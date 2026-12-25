@@ -12,7 +12,7 @@ internal sealed class View
     private readonly Camera3D _lens = new() { Near = 0.025f, Far = 5000, Current = true };
     private readonly Node3D _station = new();
     private readonly Node3D _ship = new();
-    private readonly Node3D _plumes = new();
+    private readonly Thrusters _thrusters;
     private readonly DirectionalLight3D _bounce = new() { LightEnergy = 0.62f, LightColor = new("aacfff") };
     private readonly DirectionalLight3D _sun = new()
     {
@@ -49,9 +49,9 @@ internal sealed class View
         root.AddChild(_bounce);
         root.AddChild(_station);
         root.AddChild(_ship);
-        _ship.AddChild(_plumes);
+        _thrusters = new(_ship, scenario.Craft);
         Models.Station(_station, (float)scenario.StationPort.Offset.Z);
-        Models.Vehicle(_ship, _plumes, (float)scenario.ShipPort.Offset.Z);
+        Models.Vehicle(_ship, _thrusters, (float)scenario.ShipPort.Offset.Z);
     }
 
     private static Vector3 Render(Vec3 v) => new((float)v.X, (float)v.Y, (float)v.Z);
@@ -79,8 +79,8 @@ internal sealed class View
                 _lens.Fov = 47;
                 break;
             case 4:
-                eye = ship.Position + ship.Attitude.Apply(new(4.7, 3.6, 11));
-                look = ship.Attitude * Rotation.FromRadians(Vec3.Up * 0.25) * Rotation.FromRadians(Vec3.Right * -0.16);
+                eye = ship.Position + ship.Attitude.Apply(new(3.9, 5.2, 14.4));
+                look = ship.Attitude * Rotation.FromRadians(Vec3.Up * 0.23) * Rotation.FromRadians(Vec3.Right * -0.29);
                 _lens.Fov = 56;
                 break;
             default:
@@ -96,7 +96,7 @@ internal sealed class View
         _station.Transform = Local(station);
         _ship.Transform = Local(ship);
         _ship.Visible = camera >= 3;
-        _plumes.Visible = command.Force.Z < 0;
+        if (_ship.Visible) _thrusters.Show(command);
         _sun.Basis = BasisOf(inverse * Rotation.FromRadians(new(-0.57, -0.6, -0.2)));
         _bounce.Basis = BasisOf(inverse * Rotation.FromRadians(Vec3.Up * 2.45));
         double ratio = _scenario.Radius / eye.Length;

@@ -8,6 +8,12 @@ namespace Prlx.Game;
 
 public partial class Main : Node3D
 {
+    private static readonly (string Name, Key Key)[] FlightKeys = [
+        ("forward", Key.W), ("reverse", Key.S), ("left", Key.A), ("right", Key.D),
+        ("down", Key.F), ("up", Key.R), ("pitch_up", Key.Up), ("pitch_down", Key.Down),
+        ("yaw_left", Key.Left), ("yaw_right", Key.Right), ("roll_left", Key.Q), ("roll_right", Key.E)
+    ];
+
     private Exercise _flight = null!;
     private FlightClock _clock = null!;
     private View _view = null!;
@@ -36,10 +42,8 @@ public partial class Main : Node3D
     private static void BindControls()
     {
         (string Name, Key Key)[] keys = [
-            ("start", Key.Enter), ("release", Key.U), ("pause", Key.Space), ("reset", Key.Backspace),
-            ("forward", Key.W), ("reverse", Key.S), ("left", Key.A), ("right", Key.D),
-            ("down", Key.F), ("up", Key.R), ("pitch_up", Key.Up), ("pitch_down", Key.Down),
-            ("yaw_left", Key.Left), ("yaw_right", Key.Right), ("roll_left", Key.Q), ("roll_right", Key.E),
+            ("start", Key.Enter), ("autopilot", Key.P), ("release", Key.U), ("pause", Key.Space), ("reset", Key.Backspace),
+            .. FlightKeys,
             ("fine", Key.Shift), ("help", Key.F1), ("camera_1", Key.Key1), ("camera_2", Key.Key2),
             ("camera_3", Key.Key3), ("camera_4", Key.Key4)
         ];
@@ -64,7 +68,11 @@ public partial class Main : Node3D
             if (input.IsActionPressed($"camera_{i}")) _camera = i;
 
         if (_help) return;
+        // A short tap can start and end between two physics ticks.
+        if (_flight.Autopilot && !_clock.Paused && FlightKeys.Any(key => input.IsActionPressed(key.Name)))
+            _flight.ToggleAutopilot();
         if (input.IsActionPressed("start")) _flight.Start();
+        if (input.IsActionPressed("autopilot")) _flight.ToggleAutopilot();
         if (input.IsActionPressed("pause")) _clock.TogglePause();
         if (input.IsActionPressed("release") && !_clock.Paused) _flight.Release();
     }
@@ -82,7 +90,7 @@ public partial class Main : Node3D
             ? _flight.Scenario.Craft.Input(translation, rotation, fine) : default;
         if (!_help) _clock.Advance(delta, ReadCommand);
         Snapshot frame = _clock.Display;
-        _view.Show(frame, _camera, _command);
+        _view.Show(frame, _camera, _flight.LastCommand);
         _hud.UpdateFrame(frame, _flight, _clock, _camera, fine, _help);
     }
 }

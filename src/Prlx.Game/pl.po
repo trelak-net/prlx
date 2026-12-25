@@ -95,7 +95,37 @@ msgid "RELEASE"
 msgstr "Odłącz"
 
 msgid "START"
-msgstr "Rozpocznij podejście"
+msgstr "Rozpocznij lot ręczny"
+
+msgid "MANUAL"
+msgstr "Lot ręczny"
+
+msgid "AUTO_START"
+msgstr "Włącz autopilota"
+
+msgid "AUTO_TOGGLE"
+msgstr "Włącz lub wyłącz autopilota"
+
+msgid "AUTOPILOT"
+msgstr "AUTOPILOT"
+
+msgid "AP_ALIGNING"
+msgstr "WYRÓWNYWANIE PORTÓW"
+
+msgid "AP_BRAKING"
+msgstr "HAMOWANIE"
+
+msgid "AP_CLOSING"
+msgstr "PODEJŚCIE DO PORTU"
+
+msgid "AP_DEPARTING"
+msgstr "ODEJŚCIE OD PORTU"
+
+msgid "TAKE_OVER"
+msgstr "Przejmij sterowanie"
+
+msgid "AUTO_HINT"
+msgstr "Paski pokazują ciąg i moment obrotowy. Każdy ruch sterami wyłącza autopilota."
 
 msgid "HINT"
 msgstr "Przesuń statek w lewo (A), potem wyhamuj w prawo (D). Obserwuj dryf."

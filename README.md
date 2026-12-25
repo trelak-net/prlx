@@ -8,7 +8,7 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Fly the last 20 m to a station in a 400 km Earth orbit. The ship and the station move at about 7.67 km/s. The docking ports close at 0.20 m/s. The initial lateral offset is 0.50 m.
 
-![The chase camera shows the ship, docking ring and Earth limb with the Polish instruments](docs/first-approach.png)
+![The chase camera shows the autopilot firing the right thrusters to align the ship with the docking ring](docs/first-approach.png)
 
 ## Run on Fedora
 
@@ -31,7 +31,17 @@ tools/play.sh
 
 The launcher builds `src/Prlx.Game/Prlx.Game.csproj`, runs the first resource import and starts the scene. The build embeds the initial conditions and limits from [m1.json](reference/m1.json). The replay commands stay in the test fixture.
 
-## Dock in about 100 seconds
+## Watch the autopilot dock
+
+Select **4** for the chase camera and press **P**. The autopilot starts the exercise, corrects the lateral offset and brings the ports together at about 0.20 m/s. The initial approach takes about 100 seconds. Watch the right thrusters move the ship to the left, then the opposite thrusters stop the drift.
+
+The six bars above the controls show the last force and torque commands in ship axes. Each bar extends toward the key for that command. Use **4** to see the main engines and maneuvering jets. Use **3** to see the braking jets from the station. The plume length changes with the command.
+
+Press **P** again or use a flight control to take over. The ship keeps its current velocity and spin. Press **P** during manual flight to let the autopilot recover the approach. It uses the same force and torque limits as the pilot. If you engage it too late to brake, the station can still reject the approach.
+
+Docking, rejection and reset switch off the autopilot. To repeat from the station, press **U**, then **P**. The ship clears the 1 m rearming distance before it returns.
+
+## Dock by hand in about 100 seconds
 
 1. Press **Enter**. Let the ship coast. Keep the amber chevron above the illuminated ring. The left instrument shows the gap and closing speed. The dot on the right shows the ship port relative to the target. Its line shows the direction of drift.
 2. At **0.60 m** on the gap display, hold **A for 1 s**, then **D for 1 s**. Use the flight timer. The second pulse stops the sideways motion. A late correction leaves less time for residual drift to move you off target.
@@ -49,7 +59,8 @@ The pilot interface is in Polish. The [capture limits](reference/m1.json) apply 
 | Q / E | Roll left / right |
 | Hold Shift | Use 10% force and torque |
 | 1 / 2 / 3 / 4 | Cockpit / ship port / station / chase |
-| Enter / U | Start / undock |
+| Enter / U | Start manual flight / undock |
+| P | Start automatic docking or switch between autopilot and manual flight |
 | Space / Backspace | Pause or resume / reset |
 | F1 | Open or close help. Flight stops while help is open. |
 

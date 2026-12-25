@@ -88,6 +88,7 @@ public partial class Instruments : Control
         Header();
         Motion();
         Alignment();
+        if (_flight.Mode == FlightMode.Approach) Thrusters();
         Footer();
         if (_flight.Mode == FlightMode.Rejected) Rejection();
         if (_help) HelpPanel();
@@ -126,8 +127,13 @@ public partial class Instruments : Control
         DrawCircle(Center, 2.4f, Aqua);
     }
 
-    private string Status => _clock.Paused ? "PAUSED" : _flight.Departing ? "DEPARTING" :
-        _flight.Mode.ToString().ToUpperInvariant();
+    private string Status()
+    {
+        string phase = _flight.Autopilot ? $"AP_{_flight.Guidance}" :
+            _flight.Departing ? "DEPARTING" : _flight.Mode.ToString();
+        string status = Tr(_clock.Paused ? "PAUSED" : phase.ToUpperInvariant());
+        return _flight.Autopilot ? Tr("AUTOPILOT") + "   ·   " + status : status;
+    }
 
     private void Header()
     {
@@ -140,7 +146,7 @@ public partial class Instruments : Control
         Text(172, 34, "M1", 16, Aqua, true);
         Text(172, 55, _flight.Scenario.Id, 13, Soft);
         Color color = _flight.Mode == FlightMode.Rejected ? Fault : _clock.Paused ? Warn : Aqua;
-        Centered(29, Tr(Status), 16, color, true);
+        Centered(29, Status(), 16, color, true);
         string objective = _flight.LastContact is Contact contact
             ? string.Format(Tr("CONTACT"), Number(contact.Seconds, 2), Number(contact.Readings.Closing, 3),
                 Number(contact.Readings.Lateral, 3))
@@ -152,7 +158,8 @@ public partial class Instruments : Control
         double time = _frame.Seconds;
         Text(1160, 32, "T +", 13, Soft);
         Text(1160, 56, $"{(int)time / 60:00}:{(int)time % 60:00},{(int)(time * 10) % 10}", 20, White, true);
-        string? note = _clock.Paused || !_flight.Running ? null : _clock.Slow ? "SLOW" : _fine ? "FINE" : null;
+        string? note = _clock.Paused || !_flight.Running ? null : _clock.Slow ? "SLOW" :
+            _fine && !_flight.Autopilot ? "FINE" : null;
         if (note != null)
         {
             DrawRect(new(485, 84, 310, 29), Ink);
@@ -227,6 +234,34 @@ public partial class Instruments : Control
         yield return (ContactResult.Spin, "SPIN", Number(_r.Spin), _limits.Spin, "°/s", 530);
     }
 
+    private void Thrusters()
+    {
+        var craft = _flight.Scenario.Craft;
+        Vec3 force = _flight.LastCommand.Force / craft.ForceLimit;
+        Vec3 torque = _flight.LastCommand.Torque / craft.TorqueLimit;
+        Panel(301, 582, 678, 42);
+        AxisGauge(360, "A", "D", force.X);
+        AxisGauge(472, "F", "R", force.Y);
+        AxisGauge(584, "W", "S", force.Z);
+        AxisGauge(696, "↑", "↓", -torque.X);
+        AxisGauge(808, "←", "→", -torque.Y);
+        AxisGauge(920, "Q", "E", -torque.Z);
+    }
+
+    private void AxisGauge(float x, string negative, string positive, double fraction)
+    {
+        float amount = (float)fraction;
+        Text(x - 53, 609, negative, 15, amount < -0.001f ? Aqua : Soft, true, 20, HorizontalAlignment.Center);
+        Text(x + 33, 609, positive, 15, amount > 0.001f ? Aqua : Soft, true, 20, HorizontalAlignment.Center);
+        DrawRect(new(x - 29, 600, 58, 6), Frame);
+        if (Math.Abs(amount) > 0.001f)
+        {
+            float w = Math.Max(2, 29 * Math.Abs(amount));
+            DrawRect(new(amount < 0 ? x - w : x, 600, w, 6), Aqua);
+        }
+        Line(x, 596, x, 610, White);
+    }
+
     private void Footer()
     {
         DrawRect(new(0, 640, 1280, 80), Ink);
@@ -240,17 +275,23 @@ public partial class Instruments : Control
         if (_clock.Paused) Centered(686, "Space   /   " + Tr("RESUME"), 19, Warn, true);
         else if (_flight.Mode == FlightMode.Ready)
         {
-            Centered(671, "Enter   /   " + Tr("START"), 20, Aqua, true);
+            Centered(671, "Enter   /   " + Tr("MANUAL") + "        P   /   " + Tr("AUTO_START"), 19, Aqua, true);
             Centered(699, Tr("READY_HINT"), 15, White, false, 668);
         }
         else if (_flight.Mode == FlightMode.Docked) Centered(687, Tr("LATCH") + "     ·     U   /   " + Tr("RELEASE"), 20, Aqua, true);
         else if (_flight.Mode == FlightMode.Rejected) Centered(687, "Backspace   /   " + Tr("RESET"), 19, Warn, true);
+        else if (_flight.Autopilot)
+        {
+            Centered(671, "P   /   " + Tr("TAKE_OVER"), 19, Aqua, true);
+            Centered(699, Tr("AUTO_HINT"), 15, White, false, 668);
+        }
         else
         {
             string hint = _flight.Departing ? "DEPART_HINT" : _r.Closing < 0 ? "FREE" :
                 _r.Drift > _limits.Drift ? "BRAKE" : _r.X > _limits.Lateral ? (_r.Gap > 0.65 ? "READY_HINT" : "HINT") :
                 _flags != ContactResult.Captured ? "WARN" : "COAST";
-            Centered(685, Tr(hint), 16, White, false, 675);
+            Centered(671, "P   /   " + Tr("AUTO_START"), 18, Aqua, true);
+            Centered(699, Tr(hint), 15, White, false, 668);
         }
     }
 
@@ -282,13 +323,14 @@ public partial class Instruments : Control
         (string Key, string Label)[] bindings = [
             ("W / S", "THRUST"), ("A / D", "LATERAL_KEYS"), ("F / R", "VERTICAL"),
             ("↑ / ↓", "PITCH"), ("← / →", "YAW"), ("Q / E", "ROLL_KEYS"), ("Shift", "PRECISION"),
+            ("P", "AUTO_TOGGLE"),
             ("1", "CAMERA_1"), ("2", "CAMERA_2"), ("3", "CAMERA_3"), ("4", "CAMERA_4"),
             ("Enter", "START"), ("U", "RELEASE"), ("Space", "PAUSE"), ("Backspace", "RESET")
         ];
         for (int i = 0; i < bindings.Length; i++)
         {
-            int x = i < 7 ? 232 : 672;
-            int y = 173 + (i < 7 ? i : i - 7) * 39;
+            int x = i < 8 ? 232 : 672;
+            int y = 173 + i % 8 * 39;
             Keycap(x, y, 94, bindings[i].Key);
             Text(x + 111, y + 19, Tr(bindings[i].Label), 16, White, false, 289);
         }

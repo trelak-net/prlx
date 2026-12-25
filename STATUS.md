@@ -1,6 +1,6 @@
 # prlx status
 
-**Current handoff** — [M1](tasks/M1.md) is playable. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. See the [Fedora setup and controls](README.md). The next recommended task is [T1, the Atlas crater terrain trial](tasks/T1.md).
+**Current handoff** — [M1](tasks/M1.md) supports manual and automatic docking. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. See the [Fedora setup and controls](README.md). The next recommended task is [T1, the Atlas crater terrain trial](tasks/T1.md).
 
 ## What exists
 
@@ -14,6 +14,21 @@
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish pilot UI with localization keys, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — Docking autopilot and thruster display
+
+Press **4**, then **P** to watch the approach. The autopilot calculates force and torque from the current port geometry and relative motion at 120 Hz. It uses the same limits and contact checks as manual flight. Press **P** again or use a flight control to take over. After docking, press **U**, then **P** to clear the station and return.
+
+### Checks
+
+- `tools/check.sh --game` passed all 44 tests, the standalone example, the independent M1 trace comparison and the headless client launch. The autopilot tests cover manual takeover, drift, spin, large attitude errors, braking, release, pause and capture at 30, 60 and 144 Hz. The trace comparison covers the original manual cases.
+- `dotnet build src/Prlx.Game/Prlx.Game.csproj --no-restore -warnaserror` and `msgfmt -o /dev/null src/Prlx.Game/pl.po` passed.
+- Used xdotool on Xvfb with Vulkan llvmpipe and `--fixed-fps 10`. The client displayed contact at 100.00 s with a closing speed of 0.200 m/s and a lateral offset of 0.000 m. After release it displayed a second contact at 124.40 s. Checked pause, a brief manual input and reactivation in flight.
+- Inspected all four cameras at 1280 × 720 and the chase view and F1 help at 1920 × 1080. The chase camera showed the right jets during the initial correction and the left jets during braking. Checked main thrust, reverse thrust in the station view, vertical thrust and all three rotations. The six command bars remain visible in the cockpit and ship port views during approach.
+
+### Limits and next step
+
+Guidance assumes the fixed station attitude in M1. If the remaining distance is too short to brake, contact can still fail. The exhaust shows the commanded forces and torques. The simulation applies these to the rigid body and does not model individual nozzle performance. Full-flight performance on a hardware GPU remains unverified. Run these checks again before [T1](tasks/T1.md).
 
 ## 2026-12-25 — First approach
 

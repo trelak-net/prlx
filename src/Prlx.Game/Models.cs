@@ -140,7 +140,7 @@ internal static class Models
         }
     }
 
-    public static void Vehicle(Node3D ship, Node3D plumes, float portZ)
+    public static void Vehicle(Node3D ship, Thrusters thrusters, float portZ)
     {
         Tube(ship, new(0, 0, -0.5f), 1.12f, 5.6f, Hull, 1.61f, 8);
         Tube(ship, new(0, 0, 1.13f), 1.58f, 0.41f, Copper, sides: 8);
@@ -157,15 +157,24 @@ internal static class Models
             Box(ship, new(1.61f * side, 0, 0.26f), new(1.81f, 0.45f, 3.05f), Steel);
             Tube(ship, new(side * 2.26f, 0, 0.52f), 0.41f, 4.3f, Hull, 0.63f, 8);
             Tube(ship, new(side * 2.26f, 0, 1.51f), 0.64f, 0.46f, Copper, sides: 8);
+            Vector3 brake = new(side * 2.26f, 0, -1.67f);
+            Tube(ship, brake, 0.32f, 0.12f, Carbon);
+            Ring(ship, brake + Vector3.Forward * 0.06f, 0.27f, 0.04f, Steel);
+            thrusters.Add(brake + Vector3.Forward * 0.07f, Vector3.Forward, 0.25f, 2.3f);
             Box(ship, new(side * 2.75f, 0, 0.34f), new(0.1f, 0.15f, 0.8f), side < 0 ? Red : Ice);
             foreach (int end in new[] { -1, 1 })
             {
                 Vector3 p = new(side * 2.26f, 0, 0.55f + end * 1.37f);
+                Vector3 lever = new(side, 0, end);
                 Box(ship, p, new(1.18f, 1.18f, 0.52f), Dark);
+                Vector3 outward = Vector3.Right * side;
+                Box(ship, p + outward * 0.61f, new(0.07f, 0.51f, 0.38f), Carbon);
+                thrusters.Add(p + outward * 0.65f, outward, 0.18f, 2.5f, lever);
                 foreach (int sign in new[] { -1, 1 })
                 {
-                    Box(ship, p + new Vector3(0, sign * 0.61f, 0), new(0.51f, 0.07f, 0.38f), Carbon);
-                    Box(ship, p + new Vector3(sign * 0.61f, 0, 0), new(0.07f, 0.51f, 0.38f), Carbon);
+                    Vector3 vertical = Vector3.Up * sign;
+                    Box(ship, p + vertical * 0.61f, new(0.51f, 0.07f, 0.38f), Carbon);
+                    thrusters.Add(p + vertical * 0.65f, vertical, 0.18f, 1.85f, lever);
                 }
             }
         }
@@ -174,8 +183,8 @@ internal static class Models
             Vector3 p = new(x, 0, 3);
             Tube(ship, p, 0.42f, 0.88f, Steel, 0.62f);
             Tube(ship, p + Vector3.Back * 0.45f, 0.54f, 0.04f, Carbon);
-            Ring(ship, p + Vector3.Back * 0.48f, 0.36f, 0.038f, Ice);
-            Tube(plumes, p + Vector3.Back * 1.46f, 0.36f, 2, Ice, 0.015f);
+            Ring(ship, p + Vector3.Back * 0.48f, 0.36f, 0.038f, Steel);
+            thrusters.Add(p + Vector3.Back * 0.49f, Vector3.Back, 0.36f, 3.5f);
         }
     }
 }
