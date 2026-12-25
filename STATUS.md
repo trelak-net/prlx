@@ -1,6 +1,6 @@
 # prlx status
 
-**Current handoff** — [M1.1](tasks/M1.1.md) supports manual and automatic docking in Polish and English. [T1](tasks/T1.md) has a playable Atlas crater trial. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. For the optional terrain scene, [prepare the lunar data](README.md#atlas-terrain-trial) and press **F3** on the Ready screen.
+**Current handoff** — [M1.1](tasks/M1.1.md) supports manual and automatic docking in Polish and English. [T1](tasks/T1.md) has two camera paths over Atlas crater. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. For the optional terrain scene, [prepare the lunar data](README.md#atlas-terrain-trial) and press **F3** on the Ready screen. Press **6**, then **Space** for the ridge pass.
 
 ## What exists
 
@@ -14,6 +14,30 @@
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — T1 ridge pass
+
+The [second camera path](docs/atlas.md#check-the-terrain-transitions) crosses both edges of the local crop in 40 seconds. The display identifies the source of the height reading and the grid step under the camera. The arrow keys pause either path and move one second at a time.
+
+- `tools/check.sh --atlas` passed 54 tests, the standalone example, the independent M1 comparison and both headless launches. The tests check radial clearance at 4,801 positions on each path. The ridge test also checks camera heading and limits the distance between consecutive samples at 120 Hz to 1.5 m.
+- Both translation catalogs passed `msgfmt` and `msgcmp` with 79 messages. Used xdotool on Xvfb with Vulkan llvmpipe at 1280 × 720 to inspect the two transitions, both Sun angles, both languages, seeking, replay and return to docking. The low Sun image at 20 s matched byte for byte after seeking back from 40 s and toggling the Sun twice.
+
+### Rendering measurements
+
+Ran both [benchmark commands](docs/atlas.md#frame-times) on Intel Iris Xe (RPL-P), Mesa 26.3.2, Vulkan 1.4.363, Godot 4.8 .NET Forward+, 1920 × 1080, V-Sync disabled, Gamescope with Xwayland at 120 Hz. Each row covers 240 frames. Each path ran in its own process. The second frame callback came 404 ms after scene entry for the descent and 443 ms for the ridge.
+
+| Path | Pass | Sun | p50 (ms) | p95 (ms) | p99 (ms) | Worst (ms) | Peak RSS (MiB) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Descent | First | High | 11.25 | 14.00 | 15.15 | 52.12 | 499 |
+| Descent | First | Low | 10.55 | 13.07 | 14.48 | 14.73 | 501 |
+| Descent | Repeat | High | 11.34 | 13.57 | 14.89 | 15.76 | 502 |
+| Descent | Repeat | Low | 10.91 | 13.21 | 14.59 | 14.68 | 503 |
+| Ridge | First | High | 10.95 | 13.26 | 14.15 | 51.99 | 503 |
+| Ridge | First | Low | 10.88 | 12.94 | 13.35 | 13.55 | 505 |
+| Ridge | Repeat | High | 11.26 | 13.78 | 15.39 | 16.00 | 506 |
+| Ridge | Repeat | Low | 11.02 | 13.12 | 13.54 | 13.73 | 507 |
+
+Both paths met the 16.7 ms warm p95 target on this system. The longest interval on each first pass still exceeded 50 ms. Low Sun shadows show some steps. All ten mesh levels stay in memory and the finest mesh covers only the center. Before expanding terrain coverage, test moving the fine grid with the camera and loading tiles on demand. The next flight task is [M2](tasks/M2.md).
 
 ## 2026-12-25 — T1 scene setup
 

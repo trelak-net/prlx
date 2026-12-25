@@ -46,7 +46,8 @@ public partial class Main : Node3D
             ("fine", Key.Shift), ("help", Key.F1), ("language", Key.F2),
             ("camera_1", Key.Key1), ("camera_2", Key.Key2),
             ("camera_3", Key.Key3), ("camera_4", Key.Key4), ("camera_5", Key.Key5),
-            ("terrain", Key.F3), ("sun", Key.L)
+            ("terrain", Key.F3), ("sun", Key.L), ("ridge", Key.Key6),
+            ("seek_back", Key.Left), ("seek_forward", Key.Right)
         ];
         foreach (var (name, key) in keys)
         {

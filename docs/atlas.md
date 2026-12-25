@@ -20,16 +20,30 @@ See [source credits and terms](../THIRD_PARTY.md) and [the trial criteria](../ta
 
 `AtlasSurface` returns the radial height in metres and the position in an east, up, south frame. Both the camera and the meshes use the same height query. Sample the local grid out to 1,536 m in the map plane. Blend to SLDEM2015 from 1,536 to 2,048 m and to LOLA from 70 to 80 km. The distances use the larger absolute map coordinate. The layers share the same reference radius. The two transition bands smooth differences between the products.
 
-The client uses ten nested grids with steps from 2,048 m down to 2 m. The outer edge of each finer grid shares the samples of the adjacent coarse grid. Each level stores its maximum midpoint deviation from the parent triangles. The refinement estimate projects that deviation or half a grid step, whichever is larger, at the camera clearance. The client adds detail above two pixels and removes it below 1.5 pixels. The displayed step applies to the center of the grid. The meshes stay in memory for the whole pass.
+The client uses ten nested grids with steps from 2,048 m down to 2 m. The outer edge of each finer grid shares the samples of the adjacent coarse grid. Each level stores its maximum midpoint deviation from the parent triangles. The refinement estimate projects that deviation or half a grid step, whichever is larger, at the camera clearance. The client adds detail above two pixels and removes it below 1.5 pixels. The displayed step applies to the visible grid directly below the camera. The meshes stay in memory for the whole pass.
 
-The client subtracts the crop center in double precision before it builds the meshes. It translates that origin relative to the camera each frame. The camera follows a fixed path and uses a constant exposure. The two Sun elevations are 40° and 10°. The client generates the rock positions and surface grain from fixed seeds. These details serve as visual scale cues. The height query returns the terrain under the rocks.
+The client subtracts the crop center in double precision before it builds the meshes. It translates that origin relative to the camera each frame. The camera uses a constant exposure. The two Sun elevations are 40° and 10°. The client generates the rock positions near the center and the surface grain from fixed seeds. These details serve as visual scale cues. The height query returns the terrain under the rocks.
+
+## Check the terrain transitions
+
+Press **6** or run `tools/play.sh res://Atlas.tscn -- --atlas-ridge`. The ridge path starts 2,100 m south of the center and ends 2,100 m north of it. The camera turns with the path and looks down at 14°. The height data field shows the source of the clearance reading. The grid step shows the mesh spacing in the map plane.
+
+Use **←** and **→** to inspect the following positions. Press **L** to change the sunlight while the camera remains still.
+
+| Time (s) | Height data | Grid step at 1080p |
+| --- | --- | --- |
+| 0 and 40 | SLDEM2015 | 32 m |
+| 1 to 5 and 35 to 39 | NAC and SLDEM2015 | 16 m |
+| 6 and 34 | LROC NAC | 16 m |
+| 20 | LROC NAC | 2 m |
 
 ## Frame times
 
-Run the same sequence of 240 camera positions four times on a desktop GPU.
+Run either command on a desktop GPU. Each command repeats 240 fixed positions four times. The first uses the descent. The second uses the ridge pass.
 
 ```bash
 tools/play.sh --resolution 1920x1080 --disable-vsync res://Atlas.tscn -- --atlas-benchmark
+tools/play.sh --resolution 1920x1080 --disable-vsync res://Atlas.tscn -- --atlas-benchmark --atlas-ridge
 ```
 
 The setup log starts at entry to `Atlas._Ready`. It reports the time for each stage, total elapsed time and managed allocations since the previous stage. The first two frame callbacks mark `first-frame-start` and `after-first-frame`. These times exclude engine startup and do not measure display latency.

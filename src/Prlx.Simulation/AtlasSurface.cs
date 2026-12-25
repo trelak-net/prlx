@@ -11,6 +11,7 @@ public sealed class AtlasSurface
 {
     public const double Radius = 1737400;
     public const double Degrees = 180 / Math.PI;
+    public const int LocalBlendStart = 1536, LocalEdge = 2048;
     public static readonly double LongitudeScale = Radius * Math.Cos(47 / Degrees);
     /// <summary>Planetocentric latitude of the crop center in degrees north.</summary>
     public double Latitude { get; }
@@ -91,12 +92,13 @@ public sealed class AtlasSurface
     public double Height(double x, double z)
     {
         double distance = Math.Max(Math.Abs(x), Math.Abs(z));
-        if (distance <= 1536) return Local(x, z);
+        if (distance <= LocalBlendStart) return Local(x, z);
         double lat = Latitude - z / Radius * Degrees, lon = Longitude + x / LongitudeScale * Degrees;
         if (distance >= 80000) return Global(lat, lon);
         double region = Sample(_region, 0, 2049, 1537, lon * 256 - 10328.5, (60 - lat) * 256 - 2708.5);
         if (distance > 70000) return Mix(region, Global(lat, lon), Smooth((distance - 70000) / 10000));
-        if (distance < 2048) return Mix(Local(x, z), region, Smooth((distance - 1536) / 512));
+        if (distance < LocalEdge)
+            return Mix(Local(x, z), region, Smooth((distance - LocalBlendStart) / (LocalEdge - LocalBlendStart)));
         return region;
     }
 

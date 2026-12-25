@@ -52,14 +52,48 @@ public class AtlasTests
             Assert.InRange((surface.Point(edge - 0.0001, 0) - surface.Point(edge + 0.0001, 0)).Length, 0, 0.001);
             Assert.InRange((surface.Point(0, edge - 0.0001) - surface.Point(0, edge + 0.0001)).Length, 0, 0.001);
         }
-        for (int i = 0; i <= 120 * AtlasTrack.Duration; i++)
+        Vec3 CheckClearance(AtlasTrack sample)
         {
-            var sample = AtlasTrack.At(i / 120.0);
             Vec3 eye = surface.Point(sample.East, sample.South, sample.Clearance);
             double radius = (eye + Vec3.Up * AtlasSurface.Radius).Length;
             double expected = AtlasSurface.Radius + surface.Height(sample.East, sample.South) + sample.Clearance;
             // Compare the actual error, including when a value lies on a decimal rounding boundary.
             Assert.InRange(Math.Abs(radius - expected), 0, 5e-9);
+            return eye;
+        }
+        Vec3 previous = CheckClearance(AtlasTrack.Ridge(0));
+        for (int i = 0; i <= 120 * AtlasTrack.Duration; i++)
+        {
+            CheckClearance(AtlasTrack.At(i / 120.0));
+            Vec3 eye = CheckClearance(AtlasTrack.Ridge(i / 120.0));
+            // The camera must also move smoothly as it enters and leaves the crop.
+            Assert.InRange((eye - previous).Length, 0, 1.5);
+            previous = eye;
+        }
+    }
+
+    [Fact]
+    public void RidgePassCrossesBothBlendBandsAndLooksAlongThePath()
+    {
+        var first = AtlasTrack.Ridge(0);
+        var last = AtlasTrack.Ridge(AtlasTrack.Duration);
+        Assert.Equal(first, AtlasTrack.Ridge(-1));
+        Assert.Equal(last, AtlasTrack.Ridge(AtlasTrack.Duration + 1));
+        Assert.True(first.South > AtlasSurface.LocalEdge && first.East < -512);
+        Assert.True(last.South < -AtlasSurface.LocalEdge && last.East > 512);
+        var center = AtlasTrack.Ridge(AtlasTrack.Duration / 2);
+        Assert.Equal(0, center.MapDistance);
+        Assert.Equal(20, center.Clearance);
+        var previous = first;
+        for (int i = 1; i <= 120 * AtlasTrack.Duration; i++)
+        {
+            var next = AtlasTrack.Ridge(i / 120.0);
+            Assert.InRange(next.Clearance, 20, 463);
+            Assert.InRange(previous.South - next.South, 0.8, 0.9);
+            Assert.True(next.East > previous.East);
+            double heading = Math.Atan2(previous.East - next.East, previous.South - next.South) * AtlasSurface.Degrees;
+            Assert.InRange(Math.Abs(heading - next.YawDegrees), 0, 0.03);
+            previous = next;
         }
     }
 

@@ -229,6 +229,12 @@ msgstr "ABOVE GROUND"
 msgid "GRID"
 msgstr "GRID STEP"
 
+msgid "TERRAIN_DATA"
+msgstr "HEIGHT DATA"
+
+msgid "RIDGE"
+msgstr "Ridge"
+
 msgid "ATLAS_MISSING"
 msgstr "Prepare the terrain data from the project directory."
 

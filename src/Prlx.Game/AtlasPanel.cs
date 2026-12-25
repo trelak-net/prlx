@@ -8,10 +8,11 @@ public partial class AtlasPanel : PilotPanel
 {
     private static readonly string[] Labels = ["5000 km", "100 km", "10 km", "1 km", "20 m"];
     private double _height, _time, _latitude, _longitude;
-    private bool _moving, _grazing;
+    private bool _moving, _grazing, _ridge;
+    private double _mapDistance;
     private int _step;
 
-    public void Update(AtlasSurface surface, AtlasTrack track, double time, bool moving, bool grazing, int step)
+    public void Update(AtlasSurface surface, AtlasTrack track, double time, bool moving, bool grazing, bool ridge, int step)
     {
         _height = track.Clearance;
         _latitude = surface.Latitude - track.South * AtlasSurface.Degrees / AtlasSurface.Radius;
@@ -19,6 +20,8 @@ public partial class AtlasPanel : PilotPanel
         _time = time;
         _moving = moving;
         _grazing = grazing;
+        _ridge = ridge;
+        _mapDistance = track.MapDistance;
         _step = step;
         QueueRedraw();
     }
@@ -39,12 +42,26 @@ public partial class AtlasPanel : PilotPanel
             return;
         }
         Centered(55, Number(_latitude, 4) + "° N    ·    " + Number(_longitude, 4) + "° E", 14, Soft);
+        if (_ridge)
+        {
+            string source = _mapDistance switch
+            {
+                <= AtlasSurface.LocalBlendStart => "LROC NAC",
+                < AtlasSurface.LocalEdge => "NAC + SLDEM2015",
+                _ => "SLDEM2015"
+            };
+            Text(793, 30, Tr("TERRAIN_DATA"), 13, Soft);
+            Text(793, 56, source, 16, White, true, 150);
+        }
         Text(959, 30, Tr("ALTITUDE"), 13, Soft);
         Text(959, 56, _height >= 1000 ? Number(_height / 1000, 1) + " km" : Number(_height, 1) + " m", 18, White, true);
         Text(1120, 30, Tr("GRID"), 13, Soft);
         Text(1120, 56, _step + " m", 18, White, true);
         Line(0, 640, 1280, 640, Frame, 3);
         Line(0, 640, (float)(_time * 1280 / AtlasTrack.Duration), 640, Aqua, 3);
+        Panel(1024, 590, 230, 30);
+        Text(1036, 610, "←  →   ±1 s", 14, Soft, true);
+        Text(1132, 610, Number(_time, 1) + " / " + AtlasTrack.Duration + " s", 14, Aqua, true, 110, HorizontalAlignment.Right);
         if (_height < AtlasMesh.RockVisibility)
         {
             Panel(26, 590, 258, 30);
@@ -52,11 +69,13 @@ public partial class AtlasPanel : PilotPanel
         }
         for (int i = 0; i < 5; i++)
         {
-            int x = 26 + i * 114;
-            Keycap(x, 667, 28, (i + 1).ToString(), Math.Min((int)(_time / 8), 4) == i);
+            int x = 26 + i * 101;
+            Keycap(x, 667, 28, (i + 1).ToString(), !_ridge && Math.Min((int)(_time / 8), 4) == i);
             Text(x + 36, 686, Labels[i], 14, White);
         }
-        Text(612, 686, "Space   /   " + Tr(_moving ? "PAUSE" : "FLY"), 16, Aqua, true);
-        Text(851, 686, "L   /   " + Tr(_grazing ? "LOW_SUN" : "HIGH_SUN"), 16, White, true);
+        Keycap(531, 667, 28, "6", _ridge);
+        Text(567, 686, Tr("RIDGE"), 14, White);
+        Text(672, 686, "Space   /   " + Tr(_moving ? "PAUSE" : "FLY"), 16, Aqua, true);
+        Text(868, 686, "L   /   " + Tr(_grazing ? "LOW_SUN" : "HIGH_SUN"), 16, White, true);
     }
 }

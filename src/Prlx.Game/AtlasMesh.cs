@@ -74,6 +74,9 @@ internal sealed class AtlasMesh
                 double x = random.NextDouble() * 240 - 120;
                 double z = (tile + random.NextDouble()) * 64;
                 float size = 0.12f + (float)Math.Pow(random.NextDouble(), 7) * 1.8f;
+                // Taper the outer rocks so the patch has no straight edge in the ridge view.
+                double edge = Math.Min(120 - Math.Abs(x), 320 - Math.Abs(z + 64));
+                size *= (float)Math.Min(1, edge / 48);
                 var axis = Basis.FromEuler(new(random.NextSingle() - 0.5f, random.NextSingle() * 6, random.NextSingle() - 0.5f));
                 var shape = axis * Basis.FromScale(new Vector3(1, 0.4f + random.NextSingle() * 0.45f, 0.7f) * size);
                 group.SetInstanceTransform(i, new(shape, Render(_surface.Point(x, z) - _origin)));
@@ -232,11 +235,11 @@ internal sealed class AtlasMesh
         return part;
     }
 
-    public int Show(Vec3 eye, double clearance, double focalPixels)
+    public int Show(Vec3 eye, AtlasTrack track, double focalPixels)
     {
         _root.Position = Render(_origin - eye);
-        _rocks.Visible = clearance < RockVisibility;
-        double pixelsPerMetre = focalPixels / clearance;
+        _rocks.Visible = track.Clearance < RockVisibility;
+        double pixelsPerMetre = focalPixels / track.Clearance;
         while (_active + 1 < _levels.Count && _levels[_active + 1].Error * pixelsPerMetre > 2) _active++;
         while (_active > 0 && _levels[_active].Error * pixelsPerMetre < 1.5) _active--;
         for (int i = 0; i < _levels.Count; i++)
@@ -244,6 +247,9 @@ internal sealed class AtlasMesh
             _levels[i].Ring.Visible = i <= _active;
             _levels[i].Center.Visible = i == _active;
         }
-        return _levels[_active].Step;
+        // The ridge pass extends beyond the finest grid. Report the ring below the camera.
+        int level = _active;
+        while (level > 0 && track.MapDistance > _levels[level].Step * Half) level--;
+        return _levels[level].Step;
     }
 }

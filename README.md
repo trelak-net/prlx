@@ -79,12 +79,16 @@ python3 tools/prepare_atlas.py
 
 Use `python3 tools/prepare_atlas.py --offline` to rebuild from verified inputs. See [Atlas data and checks](docs/atlas.md) for the projection, sampling and source comparison.
 
-Start `tools/play.sh` and press **F3** on the Ready screen. You can also launch the trial directly with `tools/play.sh res://Atlas.tscn`. The camera follows a 40-second path to a ridge inside Atlas crater. The last eight seconds take you north across a tile boundary at 20 m above the local surface.
+Start `tools/play.sh` and press **F3** on the Ready screen. You can also launch the trial directly with `tools/play.sh res://Atlas.tscn`. Each of the two camera paths takes 40 seconds. The first descends from orbit and ends with eight seconds of flight at 20 m above the ground.
+
+For a longer view of the terrain, press **6**, then **Space**. The camera crosses the ridge from southwest to northeast. At 20 seconds it passes 20 m above the center of the measured area. Pause and press **L** to compare the shadows at the same position.
 
 | Key | Atlas controls |
 | --- | --- |
 | Space or Enter | Start, pause, resume or repeat the pass |
-| 1 / 2 / 3 / 4 / 5 | Stop at 5,000 km / 100 km / 10 km / 1 km / 20 m |
+| 1 / 2 / 3 / 4 / 5 | Select the descent and stop at 5,000 km / 100 km / 10 km / 1 km / 20 m |
+| 6 | Select the ridge pass and pause at the start |
+| ← / → | Pause and move back or forward one second on either path |
 | L | Switch between high and grazing sunlight |
 | Backspace | Return to the orbital view |
 | F2 | Switch interface language |

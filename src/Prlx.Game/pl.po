@@ -229,6 +229,12 @@ msgstr "NAD TERENEM"
 msgid "GRID"
 msgstr "KROK SIATKI"
 
+msgid "TERRAIN_DATA"
+msgstr "DANE TERENU"
+
+msgid "RIDGE"
+msgstr "Grzbiet"
+
 msgid "ATLAS_MISSING"
 msgstr "Przygotuj dane terenu w katalogu projektu."
 
