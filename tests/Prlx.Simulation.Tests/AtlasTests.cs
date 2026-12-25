@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: MIT
+using Xunit;
+
+namespace Prlx.Simulation.Tests;
+
+public class AtlasTests
+{
+    private sealed class WithAtlasDataAttribute : FactAttribute
+    {
+        public WithAtlasDataAttribute()
+        {
+            if (Environment.GetEnvironmentVariable("PRLX_ATLAS_DATA") == null)
+                Skip = "Use tools/check.sh --atlas with the measured data pack.";
+        }
+    }
+
+    [WithAtlasData]
+    public void MeasuredHeightsShareTheLunarDatumAndThePathCrossesSmoothly()
+    {
+        var surface = new AtlasSurface(Environment.GetEnvironmentVariable("PRLX_ATLAS_DATA")!);
+        // Independent source samples at zero-based raster pixel centers.
+        Assert.Equal(-2061.89599609375, surface.Height(0, 0), 8);
+        double At(double lat, double lon) => surface.Height(
+            (lon - surface.Longitude) * AtlasSurface.LongitudeScale / AtlasSurface.Degrees,
+            (surface.Latitude - lat) * AtlasSurface.Radius / AtlasSurface.Degrees);
+        Assert.Equal(-2817.9938793182373, At(60 - 3600.5 / 256, 11400.5 / 256), 3);
+        Assert.Equal(-2759.5, At(90 - 910.5 / 16, 3268.5 / 16 - 180), 6);
+        foreach (int edge in new[] { -80000, -70000, -2048, -1536, -512, 0, 512, 1536, 2048, 70000, 80000 })
+        {
+            Assert.InRange((surface.Point(edge - 0.0001, 0) - surface.Point(edge + 0.0001, 0)).Length, 0, 0.001);
+            Assert.InRange((surface.Point(0, edge - 0.0001) - surface.Point(0, edge + 0.0001)).Length, 0, 0.001);
+        }
+        for (int i = 0; i <= 120 * AtlasTrack.Duration; i++)
+        {
+            var sample = AtlasTrack.At(i / 120.0);
+            Vec3 eye = surface.Point(sample.East, sample.South, sample.Clearance);
+            double radius = (eye + Vec3.Up * AtlasSurface.Radius).Length;
+            double expected = AtlasSurface.Radius + surface.Height(sample.East, sample.South) + sample.Clearance;
+            // Compare the actual error, including when a value lies on a decimal rounding boundary.
+            Assert.InRange(Math.Abs(radius - expected), 0, 5e-9);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 5000000)]
+    [InlineData(8, 100000)]
+    [InlineData(16, 10000)]
+    [InlineData(24, 1000)]
+    [InlineData(32, 20)]
+    public void TrackReachesInspectionHeights(int seconds, double metres) =>
+        Assert.Equal(metres, AtlasTrack.At(seconds).Clearance, 6);
+
+    [Fact]
+    public void LowPassCrossesTileEdgeAtConstantClearance()
+    {
+        var previous = AtlasTrack.At(0);
+        for (int i = 1; i <= 120 * AtlasTrack.Duration; i++)
+        {
+            var next = AtlasTrack.At(i / 120.0);
+            Assert.InRange(next.Clearance, 20 - 1e-10, previous.Clearance + 1e-10);
+            Assert.InRange(Math.Abs(next.South - previous.South), 0, 0.301);
+            previous = next;
+        }
+        Assert.True(AtlasTrack.At(32).South > 0);
+        Assert.True(previous.South < 0);
+    }
+}

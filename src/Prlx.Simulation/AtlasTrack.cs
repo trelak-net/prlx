@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+/// <summary>Repeatable camera path over the Atlas crop. Distances are in metres.</summary>
+public readonly record struct AtlasTrack(double East, double South, double Clearance, double PitchDegrees)
+{
+    public const int Duration = 40;
+    private static readonly double[] Levels = [5000000, 100000, 10000, 1000, 20];
+    private static readonly double[] Angles = [90, 85, 55, 28, 12];
+
+    public static AtlasTrack At(double seconds)
+    {
+        double progress = Math.Clamp(seconds, 0, 32) / 8;
+        int i = Math.Min((int)progress, 3);
+        double f = progress - i;
+        f *= f * (3 - 2 * f);
+        double clearance = Levels[i] * Math.Pow(Levels[i + 1] / Levels[i], f);
+        double pitch = Angles[i] + (Angles[i + 1] - Angles[i]) * f;
+        return new(0, Math.Clamp((36 - seconds) * 36, -144, 144), clearance, pitch);
+    }
+}
