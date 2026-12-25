@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+public sealed partial class FlightSession
+{
+    private Body? _relative;
+    private double _plannedDeltaV;
+    public bool CanVisit(Berth b) => b.Valid && !EndOfData && (FarSide ? b.StationId is World.Far or World.Relay :
+        b.StationId switch
+        {
+            World.Relay => Located,
+            World.Far => Attached?.StationId == World.Relay && Identified,
+            _ => true
+        });
+    public IEnumerable<string> AvailableStations => World.Destinations.Where(id => CanVisit(new(id, 1)));
+
+    private StationPreview? LongPreview()
+    {
+        var events = Route.Select(a => new RouteEvent(a.Phase, a.Start)).ToList();
+        if (ReviewCapture && Route.Any(a => a.Phase == StationLeg.Capture))
+        {
+            var capture = Route.Single(a => a.Phase == StationLeg.Capture);
+            events.RemoveAll(e => e.Tick >= capture.End);
+            events.Add(new(StationLeg.Review, capture.End));
+        }
+        else
+        {
+            long end = Route[^1].End;
+            events.Add(new(StopBeforeDocking ? StationLeg.Hold : StationLeg.Approach, end));
+            if (!StopBeforeDocking)
+            {
+                Tick = end;
+                Ship = Route[^1].To;
+                ArcIndex = Route.Length;
+                Leg = StationLeg.Approach;
+                _cleared = true;
+                BeginRelative();
+                while (Attached == null && !Failed && Tick < end + 200 * Rate)
+                {
+                    Step();
+                    _plannedDeltaV += LastCommand.Force.Length / (Craft.Mass * Rate);
+                }
+                if (Attached != Target) return null;
+                events.Add(new(StationLeg.Docked, Tick));
+            }
+        }
+        return new(Target, Route[0].Start, events.ToArray(), _plannedDeltaV);
+    }
+
+    private void BeginRelative()
+    {
+        var station = Target.StationAt(Seconds);
+        _relative = Ship with { Position = Ship.Position - station.Position, Velocity = Ship.Velocity - station.Velocity };
+    }
+
+    // Work in the translating station frame for the final 20 m. A round trip through
+    // geocentric coordinates each tick would quantize slow motion at several au.
+    private void CloseIn(Command pilot)
+    {
+        double time = (Tick + 1) / (double)Rate;
+        var station = Target.StationAt(time);
+        var origin = new Body(default, default, station.Attitude, default);
+        var body = _relative!.Value;
+        var sample = new Snapshot(Seconds, origin, body);
+        var r = sample.Measure(_destination);
+        var phase = DockingAutopilot.Phase(r, _basis.Limits, false);
+        LastCommand = Automatic ? DockingAutopilot.Guide(_destination, sample, phase) :
+            new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
+        if (Automatic && Leg == StationLeg.Hold)
+        {
+            var port = Target.Port.At(origin);
+            var position = port.Point + port.Normal * HoldingGap - body.Attitude.Apply(_basis.ShipPort.Offset);
+            var force = body.Attitude.Inverse.Apply((position - body.Position) * .6 - body.Velocity) * (2 * Craft.Mass);
+            LastCommand = LastCommand with { Force = force.Clamp(Craft.ForceLimit) };
+        }
+        Snapshot Sample(double f) => new((Tick + f) / Rate, origin, Flight.Step(body, Craft, LastCommand, 0, f / Rate));
+        var after = Sample(1);
+        _relative = after.Ship;
+        Ship = World.Add(station, after.Ship);
+        double gap = after.Measure(_destination).Gap;
+        if (r.Gap > 0 && gap <= 0)
+        {
+            var hit = DockingContact.Crossing(_destination, Sample, r.Gap, gap);
+            var measured = hit.Measure(_destination);
+            if (measured.Lateral <= 2.5)
+            {
+                var result = _basis.Limits.Check(measured);
+                LastContact = new(hit.Seconds, measured, result);
+                Leg = result == ContactResult.Captured ? StationLeg.Docked : StationLeg.Rejected;
+                Automatic = false;
+                LastCommand = default;
+                if (Leg == StationLeg.Docked)
+                {
+                    Attached = Target;
+                    Ship = DockingContact.Joined(_destination, time, station, hit.Ship).Ship;
+                    _relative = null;
+                }
+            }
+        }
+        Tick++;
+    }
+}

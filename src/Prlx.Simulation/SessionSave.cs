@@ -3,15 +3,18 @@ namespace Prlx.Simulation;
 
 public sealed partial class FlightSession
 {
+    private sealed record Journey(Arc[] Arcs, int Index, Body? Relative, bool Review, bool ReviewCapture,
+        int Altitude, int Duration, bool FarSide, LogEntry[] Log);
     private sealed record SaveData(int Format, string Vehicle, long Tick, Body Ship, Berth? Attached,
         Berth Origin, Berth Target, bool Cleared, StationLeg Leg, bool Automatic, bool StopBeforeDocking,
-        Command LastCommand, Contact? LastContact);
+        Command LastCommand, Contact? LastContact, Journey? Journey = null);
 
     public void Save(string path)
     {
         if (Failed) throw new InvalidOperationException("Cannot save a failed flight.");
-        var data = new SaveData(1, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
-            Leg, Automatic, StopBeforeDocking, LastCommand, LastContact);
+        var data = new SaveData(2, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
+            Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
+            OrbitOffsetKm, DurationPercent, FarSide, _log));
         Restore(_basis, data);
         FlightFile.Write(path, data);
     }
@@ -21,12 +24,12 @@ public sealed partial class FlightSession
 
     private static FlightSession Restore(Scenario basis, SaveData data)
     {
-        if (data.Format != 1 || data.Vehicle != VehicleId || data.Tick is < 0 or > (1L << 52) ||
+        if (data.Format is not (1 or 2) || (data.Format == 2 && data.Journey == null) || data.Vehicle != VehicleId || data.Tick is < 0 or > (120L * World.Duration) ||
             !data.Origin.Valid || !data.Target.Valid || !Enum.IsDefined(data.Leg) ||
             data.Leg is StationLeg.Impact or StationLeg.Rejected ||
             data.Attached.HasValue != (data.Leg == StationLeg.Docked) ||
             !Frames.Valid(data.Ship) || data.Ship.Position.Length <= LunarSystem.EarthRadius ||
-            data.LastCommand.Force.Clamp(basis.Craft.ForceLimit) != data.LastCommand.Force ||
+            data.LastCommand.Force.Length > DriveAcceleration * basis.Craft.Mass ||
             data.LastCommand.Torque.Clamp(basis.Craft.TorqueLimit) != data.LastCommand.Torque)
             throw new InvalidDataException("Invalid Earth flight.");
 
@@ -35,7 +38,7 @@ public sealed partial class FlightSession
         {
             if (!berth.Valid || data.Automatic || data.LastCommand != default ||
                 data.Ship.Omega != default || data.Ship.Velocity != berth.At(seconds).Velocity ||
-                (basis.ShipPort.At(data.Ship).Point - berth.At(seconds).Point).Length > 1e-6)
+                (basis.ShipPort.At(data.Ship).Point - berth.At(seconds).Point).Length > Math.Max(1e-6, data.Ship.Position.Length * 5e-16))
                 throw new InvalidDataException("Inconsistent berth attachment.");
             var pose = berth.At(seconds).Measure(basis.ShipPort.At(data.Ship));
             if (basis.Limits.CheckAlignment(pose) != ContactResult.Captured)
@@ -46,7 +49,36 @@ public sealed partial class FlightSession
             throw new InvalidDataException("Invalid contact record.");
 
         var flight = new FlightSession(basis);
-        flight.Select(data.Target);
+        flight.Target = data.Target;
+        flight._destination = basis with { StationPort = data.Target.Port };
+        if (data.Journey is { } j)
+        {
+            if (j.Index < 0 || j.Index > j.Arcs.Length || j.Arcs.Length > 16 ||
+                j.Log.Length > 512 || j.Log.Any(e => e.Tick > data.Tick || e.Tick < 0 || string.IsNullOrEmpty(e.Id)) ||
+                j.Relative is { } relative && !Frames.Valid(relative) ||
+                !flight.Configure(j.Altitude, j.Duration, j.ReviewCapture))
+                throw new InvalidDataException("Invalid route.");
+            for (int i = 0; i < j.Arcs.Length; i++)
+            {
+                var a = j.Arcs[i];
+                if (a == null || a.Start < 0 || a.Start >= a.End || a.End > World.Duration * (long)basis.Rate ||
+                    !Enum.IsDefined(a.Phase) || !Frames.Valid(a.From) || !Frames.Valid(a.To) ||
+                    i > 0 && j.Arcs[i - 1].End != a.Start) throw new InvalidDataException("Invalid arc.");
+            }
+            if (j.Index < j.Arcs.Length)
+            {
+                var a = j.Arcs[j.Index];
+                if (data.Tick < a.Start || data.Tick >= a.End || data.Attached != null || !data.Automatic ||
+                    (!j.Review && data.Leg != a.Phase)) throw new InvalidDataException("Invalid flight phase.");
+            }
+            else if (j.Review) throw new InvalidDataException("Invalid review.");
+            flight.Route = j.Arcs;
+            flight.ArcIndex = j.Index;
+            flight._relative = j.Relative;
+            flight.Review = j.Review;
+            flight.FarSide = j.FarSide;
+            flight._log = j.Log;
+        }
         flight.Tick = data.Tick;
         flight.Ship = data.Ship;
         flight.Attached = data.Attached;

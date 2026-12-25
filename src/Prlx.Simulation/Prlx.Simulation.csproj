@@ -5,6 +5,7 @@
     <RepositoryUrl>https://github.com/trelak-net/prlx</RepositoryUrl>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="world.bin" LogicalName="world.bin" />
     <EmbeddedResource Include="bright-stars.csv" LogicalName="bright-stars.csv" />
     <EmbeddedResource Include="phobos.json" LogicalName="phobos.json" />
     <EmbeddedResource Include="55-cnc-e.json" LogicalName="55-cnc-e.json" />

@@ -9,7 +9,7 @@ public readonly record struct Berth(string StationId, int Number)
     {
         EarthStations.A => Number is >= 1 and <= EarthStations.Towers,
         EarthStations.B => Number == 1,
-        _ => false
+        _ => Number == 1 && Array.IndexOf(World.Destinations, StationId) >= 0
     };
 
     public Port Port
@@ -25,7 +25,7 @@ public readonly record struct Berth(string StationId, int Number)
         }
     }
 
-    public Body StationAt(double seconds) => EarthStations.At(StationId, seconds);
+    public Body StationAt(double seconds) => World.Station(StationId, seconds);
     public PortPose At(double seconds) => Port.At(StationAt(seconds));
 }
 

@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+/// <summary>A powered arc in SI units. Boundary velocities are inertial, including the motion of the host.</summary>
+public sealed record Arc(StationLeg Phase, long Start, long End, Body From, Body To)
+{
+    public Body Sample(long tick, int rate, out Vec3 acceleration)
+    {
+        double seconds = (End - Start) / (double)rate, u = (tick - Start) / (double)(End - Start);
+        Vec3 slope = (To.Position - From.Position) / seconds;
+        acceleration = ((slope * 3 - From.Velocity * 2 - To.Velocity) * 2 +
+            (From.Velocity + To.Velocity - slope * 2) * (6 * u)) / seconds;
+        if (tick == End) return To;
+        if (tick == Start) return From;
+        Vec3 p = LunarSystem.Sample(u, From.Position, From.Velocity, To.Position, To.Velocity, out var v, seconds);
+        Rotation q = From.Attitude.Inverse * To.Attitude;
+        Vec3 a = new(q.X, q.Y, q.Z);
+        double n = a.Length;
+        Vec3 turn = n < 1e-14 ? default : a * (Math.CopySign(2 * Math.Atan2(n, Math.Abs(q.W)), q.W) / n);
+        return new(p, v, (From.Attitude * Rotation.FromRadians(turn * (u * u * (3 - 2 * u)))).Unit(), turn * (6 * u * (1 - u) / seconds));
+    }
+}
+
+public sealed partial class FlightSession
+{
+    // Unlimited energy, finite vector thrust. The drive follows a smooth path using inverse dynamics.
+    public const double DriveAcceleration = 48;
+    public Arc[] Route { get; private set; } = [];
+    public int ArcIndex { get; private set; }
+    public bool Review { get; private set; }
+    public bool ReviewCapture { get; private set; }
+    public int OrbitOffsetKm { get; private set; } = 120;
+    public int DurationPercent { get; private set; } = 100;
+    public bool Powered => ArcIndex < Route.Length;
+    public bool InTransit => Powered && Route[ArcIndex].Phase == StationLeg.Passage;
+    public bool FarSide { get; private set; }
+    public bool EndOfData => Tick >= World.Duration * (long)Rate;
+    public long UntilEvent => Powered ? Route[ArcIndex].End - Tick : 0;
+    public double OrbitHeight => (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
+    public bool LongRoute(Berth destination) => Attached is { } at && (!IsEarth(at) || !IsEarth(destination));
+    private static bool IsEarth(Berth b) => b.StationId is EarthStations.A or EarthStations.B;
+    public bool Configure(int altitudeKm, int percent, bool review)
+    {
+        if (Attached == null && !Review || altitudeKm is < 50 or > 500 || percent is < 80 or > 160) return false;
+        OrbitOffsetKm = altitudeKm;
+        DurationPercent = percent;
+        ReviewCapture = review;
+        return true;
+    }
+
+    private static double Radius(Berth b) => b.StationId == World.Phobos ?
+        MarsSystem.At(0).Phobos.Position.Length : World.Host(b.StationId).Orbit;
+
+    private Body Ahead(Berth b, double t, double gap)
+    {
+        var port = b.At(t);
+        return AtBerth(b, t) with { Position = AtBerth(b, t).Position + port.Normal * gap };
+    }
+
+    private Body Parking(Berth b, double t, double extra)
+    {
+        World.Site host = World.Host(b.StationId);
+        Body center = World.Center(host, t), station = b.StationAt(t);
+        double r = Radius(b) + extra;
+        return new(center.Position + (station.Position - center.Position).Unit() * r,
+            center.Velocity + (station.Velocity - center.Velocity).Unit() * Math.Sqrt(host.GM / r),
+            AtBerth(b, t).Attitude, default);
+    }
+
+    private static int LiftTime(Berth b)
+    {
+        if (b.StationId == World.Relay) return 3000;
+        var site = World.Host(b.StationId);
+        return (int)Math.Ceiling(3.9 * Math.Sqrt(Math.Pow(Radius(b), 3) / site.GM));
+    }
+
+    private static Body Anchor(Berth b, double t, Vec3 direction, Rotation pose)
+    {
+        var host = World.Host(b.StationId);
+        var center = World.Center(host, t);
+        if (b.StationId == World.Relay) return center with { Position = center.Position + Vec3.Right * 1e7, Attitude = pose };
+        Body station = b.StationAt(t);
+        var pole = (station.Position - center.Position).Cross(station.Velocity - center.Velocity).Unit();
+        var sign = Math.CopySign(1, pole.Dot(direction));
+        return center with { Position = center.Position + pole * (sign * 3 * Radius(b)), Attitude = pose };
+    }
+
+    private Arc[] Build(Berth from, Berth to, Body initial, bool correction = false)
+    {
+        var arcs = new List<Arc>();
+        long tick = Tick;
+        Body current = initial;
+        void Add(StationLeg phase, int seconds, Func<double, Body> goal)
+        {
+            long end = tick + (long)seconds * Rate;
+            if (end > (World.Duration - 300L) * Rate) throw new InvalidDataException("End of ephemeris.");
+            Body next = goal(end / (double)Rate);
+            arcs.Add(new(phase, tick, end, current, next));
+            current = next;
+            tick = end;
+        }
+        if (!correction)
+        {
+            Add(StationLeg.Depart, 95, t => Ahead(from, t, 350));
+            if (from.StationId == World.Far || to.StationId == World.Far)
+            {
+                Add(StationLeg.Rendezvous, 180, t => Ahead(from, t, 3300));
+                Add(StationLeg.Passage, 180, t => Ahead(to, t, 3300));
+            }
+            else
+            {
+                var delta = to.StationAt(Seconds).Position - initial.Position;
+                int cruise = (int)Math.Ceiling(Math.Max(3000, Math.Sqrt(delta.Length * 2.2)) * DurationPercent / 100.0);
+                Vec3 travel = delta.Unit();
+                var facing = Frames.Look(travel, TransferPlan.Pole);
+                Add(StationLeg.Climb, LiftTime(from), t => Anchor(from, t, travel, facing));
+                var direction = World.Host(to.StationId) == World.Host(from.StationId) ? travel : -travel;
+                Add(StationLeg.Transfer, cruise, t => Anchor(to, t, direction, facing));
+                if (to.StationId != World.Relay)
+                    Add(StationLeg.Capture, LiftTime(to), t => Parking(to, t, OrbitOffsetKm * 1000));
+            }
+        }
+        else Add(StationLeg.Correction, 600, t => Parking(to, t, OrbitOffsetKm * 1000));
+        Add(StationLeg.Descend, to.StationId == World.Relay ? 3200 : to.StationId == World.Far ? 180 : 520, t => Ahead(to, t, 350));
+        Add(StationLeg.Rendezvous, 100, t => Ahead(to, t, HoldingGap));
+        return arcs.ToArray();
+    }
+
+    private Command DriveCommand(Arc arc, long tick, out Body state, bool? remote = null)
+    {
+        state = arc.Sample(tick, Rate, out var a);
+        var force = state.Attitude.Inverse.Apply(a - World.Gravity(state.Position, tick / (double)Rate, remote ?? FarSide)) * Craft.Mass;
+        double u = (tick - arc.Start) / (double)(arc.End - arc.Start);
+        Vec3 omega = arc.Sample((arc.Start + arc.End) / 2, Rate, out _).Omega;
+        Vec3 torque = Craft.Inertia * omega * (4 * (1 - 2 * u) * Rate / (arc.End - arc.Start)) + state.Omega.Cross(Craft.Inertia * state.Omega);
+        if (!double.IsFinite(force.Length) || force.Length > Craft.Mass * DriveAcceleration ||
+            torque.Clamp(Craft.TorqueLimit) != torque || state.Velocity.Length > 3e6)
+            throw new InvalidDataException($"Infeasible drive request {arc.Phase} {force.Length / Craft.Mass} at {tick / Rate}.");
+        return new(force, torque);
+    }
+
+    private double Check(Arc[] arcs)
+    {
+        double dv = 0; bool far = FarSide;
+        foreach (var arc in arcs)
+        {
+            if (arc.Phase == StationLeg.Passage) { dv += 5; far = !far; continue; }
+            int steps = 256;
+            for (int i = 0; i <= steps; i++)
+            {
+                long t = arc.Start + (arc.End - arc.Start) * i / steps;
+                var command = DriveCommand(arc, t, out _, far);
+                dv += command.Force.Length / Craft.Mass * (i == 0 || i == steps ? .5 : 1) * (arc.End - arc.Start) / (Rate * steps);
+            }
+        }
+        return dv;
+    }
+
+    private bool Prepare(Berth from, Body initial, out double dv)
+    {
+        dv = 0;
+        try
+        {
+            var arcs = Build(from, Target, initial);
+            dv = Check(arcs);
+            Route = arcs;
+            ArcIndex = 0;
+            return true;
+        }
+        catch (InvalidDataException) { return false; }
+    }
+
+    public bool Correct()
+    {
+        if (!Review) return false;
+        try
+        {
+            var arcs = Build(_origin, Target, Ship, true);
+            Check(arcs);
+            Route = arcs;
+            ArcIndex = 0;
+            Review = false;
+            Leg = arcs[0].Phase;
+            return true;
+        }
+        catch (InvalidDataException) { return false; }
+    }
+
+    private long Follow(long requested)
+    {
+        var arc = Route[ArcIndex];
+        long count = Math.Min(requested, arc.End - Tick);
+        if (arc.Phase == StationLeg.Passage) return CrossGate(count, arc);
+        long end = Tick + count;
+        try
+        {
+            LastCommand = DriveCommand(arc, end, out var state);
+            Ship = state;
+        }
+        catch (InvalidDataException)
+        {
+            Leg = StationLeg.Impact;
+            LastCommand = default;
+            Automatic = false;
+            return 0;
+        }
+        Tick = end;
+        if (Tick == arc.End) NextArc(arc);
+        return count;
+    }
+
+    private void NextArc(Arc arc)
+    {
+        ArcIndex++;
+        Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking ? StationLeg.Hold : StationLeg.Approach;
+        if (arc.Phase == StationLeg.Capture && ReviewCapture)
+        {
+            Review = true;
+            Leg = StationLeg.Capture;
+            LastCommand = default;
+        }
+        if (!Powered)
+        {
+            _cleared = true;
+            BeginRelative();
+        }
+    }
+
+    public long Advance(long requested, Command pilot = default)
+    {
+        if (requested <= 0 || EndOfData || Failed || Review) return 0;
+        requested = Math.Min(requested, World.Duration * (long)Rate - Tick);
+        if (Powered && Automatic) return Follow(requested);
+        if (Attached is { } berth && requested > 1)
+        {
+            Tick += requested;
+            var port = berth.At(Seconds);
+            Ship = Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
+            return requested;
+        }
+        Step(pilot);
+        return 1;
+    }
+}

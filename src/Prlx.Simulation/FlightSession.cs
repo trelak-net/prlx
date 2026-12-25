@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 namespace Prlx.Simulation;
 
-public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact }
+public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent }
 
 public readonly record struct RouteEvent(StationLeg Leg, long Tick);
 public sealed record StationPreview(Berth Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
@@ -54,7 +54,7 @@ public sealed partial class FlightSession
 
     public bool Select(Berth destination)
     {
-        if (Attached == null || !destination.Valid) return false;
+        if (Attached == null || !CanVisit(destination)) return false;
         Target = destination;
         _destination = _basis with { StationPort = Target.Port };
         return true;
@@ -63,10 +63,16 @@ public sealed partial class FlightSession
     public bool Release(bool automatic = false, bool stopBeforeDocking = false)
     {
         if (Attached is not { } berth || (automatic && berth == Target)) return false;
+        var released = Ship with { Velocity = Ship.Velocity + berth.At(Seconds).Normal * _basis.Limits.Release };
+        Route = [];
+        ArcIndex = 0;
+        if (LongRoute(Target))
+        {
+            if (!automatic || !CanVisit(Target) || !Prepare(berth, released, out _plannedDeltaV)) return false;
+        }
         _origin = berth;
         _cleared = false;
-        var normal = berth.At(Seconds).Normal;
-        Ship = Ship with { Velocity = Ship.Velocity + normal * _basis.Limits.Release };
+        Ship = released;
         Attached = null;
         Leg = StationLeg.Depart;
         LastContact = null;
@@ -75,11 +81,12 @@ public sealed partial class FlightSession
         return true;
     }
 
-    public void TakeControl() => Automatic = false;
+    public void TakeControl() { if (!Powered) Automatic = false; }
 
     public bool ResumeGuidance()
     {
         if (Failed || Attached != null) return false;
+        if (Review) { Review = false; Leg = Route[ArcIndex].Phase; return true; }
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
         return true;
@@ -90,10 +97,11 @@ public sealed partial class FlightSession
     {
         var copy = (FlightSession)MemberwiseClone();
         if (!copy.Select(destination) || !copy.Release(true, stopBeforeDocking)) return null;
+        if (copy.Powered) return copy.LongPreview();
         var events = new List<RouteEvent> { new(copy.Leg, Tick) };
         double deltaV = 0;
         long end = Tick + 1800L * Rate;
-        while (!copy.Failed && copy.Tick < end)
+        while (!copy.Failed && !copy.EndOfData && copy.Tick < end)
         {
             StationLeg phase = copy.Leg;
             copy.Step();
@@ -185,7 +193,14 @@ public sealed partial class FlightSession
 
     public void Step(Command pilot = default)
     {
-        if (Failed) return;
+        if (Failed || EndOfData || Review) return;
+        if (Powered) { Follow(1); return; }
+        if (_relative != null)
+        {
+            if (pilot != default) TakeControl();
+            CloseIn(pilot);
+            return;
+        }
         double time = (Tick + 1) / (double)Rate;
         if (Attached is { } berth)
         {
