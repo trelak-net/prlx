@@ -25,10 +25,22 @@ public sealed class Exercise(Scenario scenario)
     public bool Departing { get; private set; }
     public Contact? LastContact { get; private set; }
     public bool Running => Mode is Mode.Approach or Mode.Docked;
+    public bool Autopilot { get; private set; }
+    public Command LastCommand { get; private set; }
+    public DockingPhase Guidance => Autopilot
+        ? DockingAutopilot.Phase(Current.Measure(Scenario), Scenario.Limits, Departing)
+        : DockingPhase.Manual;
 
     public void Start()
     {
         if (Mode == Mode.Ready) Mode = Mode.Approach;
+    }
+
+    /// <summary>Start an automatic approach from Ready or transfer control in flight.</summary>
+    public void ToggleAutopilot()
+    {
+        Start();
+        if (Mode == Mode.Approach) Autopilot = !Autopilot;
     }
 
     public void Reset()
@@ -36,6 +48,8 @@ public sealed class Exercise(Scenario scenario)
         Tick = 0;
         Mode = Mode.Ready;
         Departing = false;
+        Autopilot = false;
+        LastCommand = default;
         LastContact = null;
         Current = new(0, Scenario.Station, Scenario.Ship);
     }
@@ -93,6 +107,10 @@ public sealed class Exercise(Scenario scenario)
             return null;
         }
 
+        // Manual input takes priority on the same tick, including during departure.
+        if (command != default) Autopilot = false;
+        if (Autopilot) command = DockingAutopilot.Guide(Scenario, Current, Guidance);
+        LastCommand = command;
         Snapshot next = Free(command, 1);
         double after = next.Measure(Scenario).Gap;
         double before = Current.Measure(Scenario).Gap;
@@ -102,6 +120,8 @@ public sealed class Exercise(Scenario scenario)
             Readings readings = contact.Measure(Scenario);
             ContactResult result = Scenario.Limits.Check(readings);
             LastContact = new(contact.Seconds, readings, result);
+            Autopilot = false;
+            LastCommand = default;
             Tick++;
             if (result == ContactResult.Captured)
             {
