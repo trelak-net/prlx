@@ -12,4 +12,10 @@ Use `new FreeFlight(FreeFlight.Training(scenario))` for the M2 orbit. Supply a b
 
 Use `new LunarTransfer(scenario)` with the M1 vehicle and ports for [M3](https://github.com/trelak-net/prlx/blob/main/docs/transfer.md). Call `Release()`, then advance a `TransferClock` until the plan selection. Use `Select(index)` and `await flight.Predict()` to inspect a flight. Call `Confirm()` at departure, correction and braking. The clock stops at each decision and pauses for the manual approach. The attached `THIRD_PARTY.md` identifies the sources of the embedded four-day ephemeris.
 
+For [expeditions](https://github.com/trelak-net/prlx/blob/main/docs/expeditions.md), use `Observatory.Record` for a 120 Hz light curve. Call `Spacewalk.Step`, `LunarLanding.Step` or `Voyage.Step` once per tick for the active flight. The suit and the unattended ship advance together. The lander samples the triangles from `LandingSite.Height`.
+
+A `Voyage` starts in Mars space. Call `Guide(true)` and step until `Ready`. Use `Scan()` at each of the two observation points. Call `Inspect()` at the contact, then `Toggle()` to connect. Use `Launch()` to release a probe. Step until `Testing` clears. Call `Depart()` and step until `Flying` clears. Use `Reverse()` during transit. The ship state belongs to `CurrentId`. Use `Passage.Map` for a second view at the same tick. Supply angular velocities in body axes.
+
+Use `Voyage.Save(path)` and `Voyage.Load(path)` for the whole investigation. Use `Network.Generate(id, seed)` to reproduce a site. See the included credits for catalog versions and numerical conventions.
+
 See the [flight model](https://github.com/trelak-net/prlx/blob/main/docs/02-flight-model.md) for units, frame conventions and port geometry. Keep the included MIT license with copies or substantial portions of the library.

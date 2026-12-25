@@ -12,6 +12,8 @@ Fly the last 20 m to a station in a 400 km Earth orbit. The ship and the station
 
 The game starts in Polish on first use. Press **F2** or click **EN** at the top of the screen to use English. Click **PL** or press **F2** again to return to Polish. The game remembers your choice.
 
+For the other flights, press **F3** for Atlas, **F4** for navigation, **F6** for the lunar transfer or **F7** for [expeditions](#expeditions). Select a flight before starting the docking exercise.
+
 ## Run on Fedora
 
 Use the [.NET 10 SDK](https://learn.microsoft.com/en-us/dotnet/core/install/linux-fedora), Python 3.10 or later and the [Godot 4.8 .NET editor for Linux x86-64](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable). The first build restores packages from NuGet. Start in the repository root.
@@ -114,6 +116,29 @@ tools/play.sh res://Transfer.tscn
 
 Use **Z / X** to change the coast rate up to ×10 000. Guided maneuvers run at up to ×10. Docking runs at ×1. **F1** shows the controls. **F6** returns to the Ready screen. The [flight guide](docs/transfer.md) describes the training maneuvers, the offline ephemeris and the independent checks.
 
+## Expeditions
+
+Press **F7** on the Ready screen or run the following command.
+
+```bash
+tools/play.sh res://Expedition.tscn
+```
+
+Select a number. The first three flights start independently. The fourth takes you from the survey through the investigation in one flight.
+
+| Key | Flight | First steps |
+| --- | --- | --- |
+| 1 | Observatory | Pick **1** for Orion, **2** for Cassiopeia, **3** for Sirius or **4** for an eclipse. Press **C** to record. |
+| 2 | Spacewalk | Press **U** to go outside, then **P** to reach the nozzle. Inspect it with **Enter**. Press **P** to return and **U** to board. |
+| 3 | Lunar landing | Press **Enter** to descend. At 30 m, press **P** for a guided landing. Use **U** to go outside, **W A S D** to walk and **E** to take a sample. Return to the ladder. Press **U**, then **Enter** for ascent. |
+| 4 | Phobos survey | Press **Enter** to fly to each observation point. Press **C** at each stop. Open the log with **L** to compare the readings. |
+
+![The English observatory display shows Orion and the three stars of the belt](docs/observatory.png)
+
+Press **F1** for controls, **F2** for language, **Space** to pause, **F5** to save and **F9** to load. **Backspace** restarts the exercise. **Esc** returns to the list and **F7** returns to docking. To resume an investigation after a restart, select **4** and press **F9** before recording new data.
+
+See the [expedition guide](docs/expeditions.md) for flight limits, save files, data sources and a walkthrough. The last part contains spoilers.
+
 ## Atlas terrain trial
 
 Prepare the optional lunar data once from the repository root. The importer downloads about 309 MB and keeps the inputs and derived files in `local-data/atlas/`. The docking exercise runs independently.
@@ -145,7 +170,7 @@ Press **2**, then **L** to see the crater rim in low sunlight. Press **5**, then
 
 The scene uses elevation data from NASA, GSFC, Arizona State University and JAXA. See the [data credits](THIRD_PARTY.md#optional-lunar-data).
 
-After preparing the data, run `tools/check.sh --atlas` to check all four scenes and the measured samples. Use the [benchmark command](docs/atlas.md#frame-times) to measure rendering on your GPU.
+After preparing the data, run `tools/check.sh --atlas` to check all five scenes and the measured samples. Use the [benchmark command](docs/atlas.md#frame-times) to measure rendering on your GPU.
 
 ## Build and verify
 
@@ -155,7 +180,7 @@ Run the simulation, tests, standalone example and external comparison without Go
 tools/check.sh
 ```
 
-To build the game and start docking, free flight and the lunar transfer headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
+To build the game and start docking, free flight, the lunar transfer and the expedition menu headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
 
 Run the individual checks from the repository root.
 
@@ -181,6 +206,8 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Assess landscape quality before committing to a whole planet | [Atlas crater trial](tasks/T1.md) |
 | Plan a maneuver | [Navigation](docs/navigation.md) · [M2 acceptance criteria](tasks/M2.md) |
 | Fly to the lunar station | [Earth to Moon](docs/transfer.md) · [M3 acceptance criteria](tasks/M3.md) |
+| Take a measurement or go outside | [Expeditions](docs/expeditions.md) · [M4](tasks/M4.md) · [M5](tasks/M5.md) · [M6](tasks/M6.md) |
+| Follow the investigation | [Phobos](tasks/M7.md) · [First connection](tasks/M8.md) · [Network](tasks/M9.md) |
 | Work on sky data and the gates | [Astronomy and transit](docs/04-sky-and-gates.md) |
 | Explore story possibilities, including spoilers | [Writer's notebook](docs/05-story.md) |
 | Resume a session | [Status and decisions](STATUS.md) |

@@ -1,6 +1,8 @@
 # prlx status
 
-**Current handoff** — [M3](tasks/M3.md) connects the Earth and lunar stations. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. Press **F6** on the Ready screen, then **U** to undock. See [Earth to Moon](docs/transfer.md) for flight times, controls and reproducible checks. M1 docking, **F4** free flight and the optional **F3** [Atlas trial](README.md#atlas-terrain-trial) remain available. The next task is M4, Observatory.
+**Current handoff** — The first playable versions of [M4 through M9](docs/06-roadmap.md) are on the **F7** expedition menu. Run `tools/play.sh` or use the prlx desktop entry. Select **1** for the telescope, **2** for the suit, **3** for the lander or **4** for the Phobos flight. The last choice continues through M8 and M9. To resume, select **4** and press **F9**. See the [expedition guide](docs/expeditions.md) for all controls. The next task is a playtest and corrections.
+
+M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight and **F6** [Earth to Moon](docs/transfer.md) remain available. Run `tools/check.sh --game` for the default checkout or `tools/check.sh --atlas` with the local elevation data.
 
 ## What exists
 
@@ -14,6 +16,45 @@
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — M4 to M9 expeditions
+
+### Decisions for the first playtest
+
+- M4, M5 and M6 are separate exercises. M7 begins in Mars space. M7, M8 and M9 use one ship, clock and save slot. Each step is 1/120 s. The player can fly the survey manually. Passage through a connected pair uses guidance.
+- The observatory uses a circular training orbit and a J2000 catalog. Nearby systems use the available distances for parallax and magnitude. The diffuse sky, local landing site and occultation sweeps are generated. Atlas keeps its separate measured terrain.
+- The local contact follows a generated offset in the Phobos orbit frame. This is a working position for the investigation. The pair uses one configurable mass and aperture. The first visit exposes other destinations. Inspections preserve evidence without choosing an explanation for the marks.
+- The [data notices](THIRD_PARTY.md) identify the sources. The remote systems use catalog stars. One planet uses the measured mass and radius solution for 55 Cnc e. The other remote planets and all remote ring orbits are generated. Save version 3 keeps site parameters, seed, generator and catalog versions.
+
+### Reproducible checks
+
+Ran `tools/check.sh --atlas`. All **96 tests** passed with zero skips. The standalone example, independent one-hour M1 reference and three approach cases passed. Five Atlas source heights matched exactly. All five scenes started headless. Both gettext catalogs passed `msgfmt` and bidirectional `msgcmp` with **353** messages each. The format checks for both .NET projects and Ruff checks for all three new importers passed. Debug and ExportRelease builds passed with warnings as errors. `dotnet pack src/Prlx.Simulation -o artifacts --no-restore` produced a package with the library, README, MIT license and third-party credits.
+
+Rebuilt the three [offline data extracts](docs/expeditions.md#repeat-the-checks) from the cache. Git reported no changes to the extracts or the withheld test vectors. For Phobos the importer used every second 120 s Horizons sample as a node. These are maximum absolute component errors and maximum vector norms across the 720 withheld midpoints. The C# tests also compare ten of these midpoints. This measures interpolation error within MAR099.
+
+| Quantity | X | Y | Z | Norm |
+| --- | ---: | ---: | ---: | ---: |
+| Position, m | 0.218134 | 0.222138 | 0.132269 | 0.247038 |
+| Velocity, m/s | 1.08535e-5 | 1.11247e-5 | 7.44873e-6 | 1.27799e-5 |
+
+The M6 guided descent reached 29.99867 m gear clearance at handover. Contact occurred at 313.87199 s and 0.32629 m/s. Absolute gear clearance at contact was below 1 nm in this calculation. Ascent returned to 100,000.00135 m with a speed of 1,633.50469 m/s. A separate descent exceeded 1.50 m/s and triggered the hard landing state.
+
+The passage tests cover moving and rotating bases, handedness, blocked entry, a probe, mid-transit reversal and a return flight. The network test flew from Sol to Rigil Kentaurus, Copernicus, Vega, Procyon and back to Sol. At each crossing, the next 600 ticks after reload matched the uninterrupted ship state, frame, controls and link. The test also rejected an unknown generator version.
+
+### Window checks
+
+Used the Godot 4.8 .NET client with Xvfb, Forward+ and llvmpipe at 1280 × 720. Sent keyboard events to the window and inspected captures. Each run used an isolated user directory.
+
+- **M4** — Checked Orion, Cassiopeia, Sirius, the Galactic band and sunset behind Earth. Recorded 1,201 samples and a PNG at 30 s. The central visible fraction was 0.480677. Moved the camera and restored the observation.
+- **M5** — Released the suit, guided it to the nozzle, inspected the nozzle and boarded with zero hull contacts. Saved and reloaded the exercise.
+- **M6** — Flew the descent and landing, walked to the marker and collected the sample. Checked boarding and ascent. The final surface run used a saved walk to check recovery.
+- **M7** — Checked the station camera, both survey points, a 38.21 km baseline, two double dips and the guided approach to the contact. The holding point occurred at tick 126711.
+- **M8** — Opened the aperture, received telemetry from the far side and paused 0.39 m beyond the center. The forward and rear cameras showed different systems. Attempted shutdown, reversed and recovered the departure holding point.
+- **M9** — Completed the first transit and compared the profiles in Polish and English. Selected Copernicus, saved at tick 132979 while the hull occupied the passage, closed the process and launched it again. The loaded tick matched. The ship completed the flight at tick 135233. The log retained the original scans and three inspection sites.
+
+### Limits and next step
+
+The new window checks used software rendering. Measure the two active views on the target GPU and review frame time during a crossing. Check manual handling and the clarity of the first observation prompts with the player. The surface exercise uses a local vacuum site. The remote planets use a local two-body model and simplified lighting. The Phobos clock stops after 48 hours. A profile stores one slot per exercise. The next recording in a new survey replaces the previous investigation.
 
 ## 2026-12-25 — M3 Earth to Moon
 
