@@ -21,6 +21,8 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 
 ## 2026-12-25 — Continuous flight planning
 
+The author also wants to plan the route and individual ship movements. The proposed default is [automatic flight from port to port](docs/07-continuous-flight.md#route-and-maneuver-timeline) after one approval. Keep manual takeover, editable turns and burns, and optional decision points. Include these in the first round trip.
+
 The proposed first route uses two stations in the same 400 km orbit with 10 km of separation along the orbit. The initial berth at A, station names, separation and key assignments are working defaults. M10 through M14 are planning labels. The playable scenes, controls and saved flights are unchanged.
 
 Checked the M1 port offsets, M2 collision condition and M3 station definitions. With the current ports, aligned contact occurs at 12 m center separation. The M2 training sphere ends the flight at 24 m. M10 needs hull and port checks before the first continuous approach. The M3 burn windows depend on a fixed initial epoch. M11 needs new departure and return solutions and longer data coverage.
