@@ -23,6 +23,10 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 
 The author also wants to plan the route and individual ship movements. The proposed default is [automatic flight from port to port](docs/07-continuous-flight.md#route-and-maneuver-timeline) after one approval. Keep manual takeover, editable turns and burns, and optional decision points. Include these in the first round trip.
 
+The author wants preflight planning with opportunities to revise the remaining route during flight. Treat [orbit acquisition, orbit changes and rendezvous](docs/07-continuous-flight.md#orbits-and-correction-points) as separate goals. Test review events locally in M10 before applying them to lunar and Mars arrivals. Mars landing needs its own atmospheric trial.
+
+For the planning example, checked a coplanar transfer from 8,000 km altitude to the Mars station radius with the constants in [MarsSystem](src/Prlx.Simulation/MarsSystem.cs). The two-body half-period is 16,146.19 s. A separate 50,000-step velocity Verlet coast ended within 0.039 m of the analytic endpoint. The calculation uses ideal impulses and excludes the initial capture, phasing and docking. The game still uses the local Mars exercise.
+
 The proposed first route uses two stations in the same 400 km orbit with 10 km of separation along the orbit. The initial berth at A, station names, separation and key assignments are working defaults. M10 through M14 are planning labels. The playable scenes, controls and saved flights are unchanged.
 
 Checked the M1 port offsets, M2 collision condition and M3 station definitions. With the current ports, aligned contact occurs at 12 m center separation. The M2 training sphere ends the flight at 24 m. M10 needs hull and port checks before the first continuous approach. The M3 burn windows depend on a fixed initial epoch. M11 needs new departure and return solutions and longer data coverage.

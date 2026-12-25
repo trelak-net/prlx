@@ -7,9 +7,9 @@ The next priority is [one continuous flight](07-continuous-flight.md). Start wit
 | Planned stage | Player check |
 | --- | --- |
 | [M10 • Earth stations](../tasks/M10.md) | Select another station, inspect or edit the maneuver timeline, authorize automatic flight, dock, save, depart and return. |
-| M11 • Earth and Moon | Fly to the lunar station and back after an arbitrary local trip. |
+| M11 • Earth and Moon | Capture into lunar orbit, review the result, change orbit and dock. Plan the return from the current state. |
 | M12 • Operations at the current location | Use the telescope, suit and lander during the active flight. Return to the moving station. |
-| M13 • Mars and Phobos | Travel to Mars, dock and depart for the survey on the same clock. |
+| M13 • Mars and Phobos | Plan [Mars capture and orbit changes](07-continuous-flight.md#orbits-and-correction-points). Choose a station approach or a validated descent. Continue the Phobos survey on the same clock. |
 | M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log. |
 
 ## Existing exercises and reference cases

@@ -200,6 +200,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | --- | --- |
 | Understand what the player will experience | [Design brief](docs/01-vision.md) |
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
+| Review the planned Mars arrival and in-flight corrections | [Orbits and correction points](docs/07-continuous-flight.md#orbits-and-correction-points) |
 | Write code now | [First Codex task](CODEX_START.md) · [M1 acceptance criteria](tasks/M1.md) |
 | Check the interface in both languages | [M1.1 language checks](tasks/M1.1.md) |
 | Check the flight model independently | [Reference cases](reference/README.md) · [Physics](docs/02-flight-model.md) |

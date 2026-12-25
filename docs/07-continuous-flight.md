@@ -66,7 +66,7 @@ Keep the six flight axes and fine control from [M1](../README.md#dock-by-hand-in
 
 **Default trip.** Select B, choose **Dock** and preview the proposed route. Show the planned departure, arrival, duration, closest clearance and total Δv. **Fly route** approves the displayed sequence and starts the clock. A normal trip needs no further key presses. **Save draft** keeps the plan for later review. The pilot can also choose **Hold for manual docking**.
 
-**Route editor.** Add a waypoint, select a moving target or port, and choose a flyby, a relative hold or docking. For each stop, set a departure or arrival time or let the planner propose one. Distinguish a point fixed in an inertial frame from an offset that moves with a station. A route can include several stops. Docking ends the current leg. Keep later legs in the itinerary and check them again when the pilot chooses to depart. The pilot can approve a timed departure in advance.
+**Route editor.** Add a waypoint, [target orbit or correction point](#orbits-and-correction-points), select a moving target or port, and choose a flyby, a relative hold or docking. For each stop, set a departure or arrival time or let the planner propose one. Distinguish a point fixed in an inertial frame from an offset that moves with a station. A route can include several stops. Docking ends the current leg. Keep later legs in the itinerary and check them again when the pilot chooses to depart. The pilot can approve a timed departure in advance.
 
 **Maneuver editor.** Expand a leg to see the actions below it. A pilot who wants to work on a single turn or burn can leave the other actions under automatic control.
 
@@ -117,11 +117,53 @@ Browsing a target leaves the current flight, committed burns and guidance intact
 
 During automatic flight, manual thrust, manual torque or **P** returns control to the pilot on the same tick. Stop automatic thrust and torque, suspend pending maneuvers and keep the velocity already acquired. Press **P** again to check the remaining plan against the actual state. Show a revised plan for approval if the ship missed a maneuver. Never replay a completed impulse. **Abort approach** requests a bounded retreat if clearance permits. During an occupied gate transit, offer **Reverse** and keep both endpoints reserved until the hull clears.
 
+## Orbits and correction points
+
+Plan the full trip while docked. Choose the sequence of desired states first. Let the computer calculate the turns, burns, coasts and correction windows that connect them. The pilot can keep the destination fixed and change any future orbit.
+
+### Example • Mars arrival
+
+```mermaid
+flowchart TD
+    A["Plan at the departure station"] --> B["Depart and coast"]
+    B --> C["Review the predicted Mars approach"]
+    C --> D["Brake into the first Mars orbit"]
+    D --> E["Measure the orbit and review the plan"]
+    E --> F["Transfer to a second orbit"]
+    F --> G["Check the achieved orbit and next window"]
+    G --> H["Match station phase and velocity"]
+    H --> I["Approach the port and dock"]
+    G --> J["Align the ground track with the landing site"]
+    J --> K["Check entry conditions, descend and land"]
+```
+
+Select the planned branch before departure. Keep the alternative available for comparison. At either review, change the next orbit, change the branch or continue with the approved plan. A branch change can require a different orbital plane or altitude. Recalculate from the actual state before executing it.
+
+| Point | Show the pilot | Allow the pilot to change |
+| --- | --- | --- |
+| Cruise correction | Predicted arrival time, periapsis altitude, approach direction and braking margin | Arrival window, approach geometry or correction burn |
+| After capture | Bound or escaping trajectory, actual periapsis, apoapsis, plane and period beside the targets | First orbit correction, time spent in orbit and next orbit |
+| After the orbit change | Achieved orbit, remaining error and next feasible encounter or ground pass | Phasing, station and port, or landing site and descent window |
+| Before the final operation | Port clearance and relative velocity, or ground track and entry limits | Proceed, wait for the next window, divert or abort |
+
+An orbit target specifies the central body, periapsis and apoapsis altitudes above its stated reference radius, orbital plane, direction of travel and tolerances. Offer a circular orbit with one altitude as a shortcut. Allow the pilot to match a station's plane directly. A station encounter also needs a time and position along the orbit. A landing needs a site in the rotating body frame.
+
+For a scale check, take two circular coplanar Mars orbits. Set the first altitude to 8,000 km. The [existing Mars station](../src/Prlx.Simulation/MarsSystem.cs) has a radius of 9,450 km from the center, or 6,060.5 km above the reference sphere. An ideal two-body transfer takes about 4 h 29 min with two retrograde speed changes of 92.4 and 96.9 m/s. These are comparison values for the orbit change only. Plan the actual flight with finite burns and clearance checks. Even on the station's exact orbit, a 5° phase error leaves the ship about 824 km away. Show **Orbit reached** and **Rendezvous pending** separately.
+
+### How a review works
+
+1. Place a review at a chosen time or event, such as a burn ending, the next periapsis or the completion of one orbit. Slow time before the event. Resolve it once, even at high time acceleration.
+2. In **Automatic** mode, compare the measured state with the planned state and apply authorized corrections within their limits. In **Review** mode, pause on the event tick and show the actual path, the previous prediction and the proposed correction. If the ship missed capture, show the escape path and recovery options.
+3. Edit the remaining legs. Compare the next arrival time, Δv, closest clearance and feasibility of later stops. Keep completed actions in the log. Confirm to replace only the future portion. Cancel restores the approved plan, subject to a fresh feasibility check.
+4. Save the review tick, its completion state, alternatives and remaining approvals. Loading during review must reopen the decision without repeating a burn. A wait of one orbit advances the world and changes the next encounter.
+
+Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture and orbit changes in M11. Use the same operations at Mars in M13. Mars surface arrival also requires a validated atmospheric entry and landing model. Keep the vacuum landing test on the Moon.
+
 ## Simulation and data
 
 - **Session.** One `FlightSession` in `Prlx.Simulation` owns the tick, epoch, vehicle states, current control, attachments, guidance, maneuvers, discoveries and log. The Godot client owns the views and input focus. The map, cameras, overlays and activities read one snapshot. Only the session advances physical time.
 - **Objects.** Use stable system, body, station and port IDs. Each station supplies its pose and velocity at a requested tick, its hull and its ports. Each port supplies a local pose, limits, availability and approach corridor. Evaluate all relevant objects at the same tick, including unselected stations. Use the [frame and port equations](02-flight-model.md) for all readouts.
-- **Planning.** Share the propagator, vehicle limits, maneuver commands and event checks between predictions and flight. Run proposals on private copies. Route legs identify the target, time interval, thrust, expected handover and abort conditions. Resolve local rendezvous, planetary transfers and passage as different legs in the same plan.
+- **Planning.** Share the propagator, vehicle limits, maneuver commands and event checks between predictions and flight. Run proposals on private copies. Route legs identify the target state, tolerances, time window, maneuvers, review events, expected handover and abort conditions. Resolve local rendezvous, planetary transfers and passage as different legs in the same plan.
 - **Time.** Bound each accelerated interval by the earliest maneuver, close encounter, collision risk, data boundary or decision. Check the swept path against all relevant objects. Use 120 Hz at contact and ×1 for final approach, suit operations and transit. A time scale change cannot alter the trajectory.
 - **Saves.** Keep a versioned game save, a separate quicksave and a previous valid checkpoint. Save after docking and before irreversible maneuvers. Preserve IDs, tick, frames, full rigid states, attachments, draft and approved routes, locked actions, progress through the active burn, controller state, pilot stops, target, reference, activity, log and data versions. Validate before replacing the active session. Keep training files isolated.
 
@@ -129,10 +171,10 @@ During automatic flight, manual thrust, manual torque or **P** returns control t
 
 | Stage | Playable result | Required work and evidence |
 | --- | --- | --- |
-| [M10 • Earth stations](../tasks/M10.md) | Fly A → B → A and resume midway. | Implement the shared session, station registry, map, editable timeline, automatic flight, contact and save. Test a diversion, an unavailable port and a second departure. |
-| M11 • Earth and Moon | Leave either Earth station after a local trip, dock at the lunar station and fly back. | Solve departure and return from the actual state and epoch. Extend ephemeris coverage beyond the complete round trip. Test several delayed departures. |
+| [M10 • Earth stations](../tasks/M10.md) | Fly A → B → A and resume midway. | Implement the shared session, station registry, map, editable timeline, review points, automatic flight, contact and save. Test a diversion, an unavailable port and a second departure. |
+| M11 • Earth and Moon | Leave either Earth station after a local trip, dock at the lunar station and fly back. | Solve departure and return from the actual state and epoch. Check capture and change orbit before rendezvous. Extend ephemeris coverage beyond the complete round trip. Test several delayed departures. |
 | M12 • Operations at the current location | Observe from the ship, inspect a nozzle, land, walk, ascend and rendezvous again. | Use the current observer and clock. Keep unattended vehicles in motion. Propagate the actual surface departure to the moving station. Keep the Atlas benchmark reproducible. |
-| M13 • Mars and Phobos | Fly from Earth space to the Mars station, dock and depart for a survey. | Supply Earth and Mars states in a common frame over the journey. Verify frame changes and arrival against independent samples. Retain the survey record on return. |
+| M13 • Mars and Phobos | Plan Mars capture and a second orbit. Rendezvous and dock, or take the landing branch when entry is validated. | Supply Earth and Mars states in a common frame over the journey. Verify frame changes, capture, phasing and a separate atmospheric descent trial. Retain the survey record on return. |
 | M14 • Connected systems | Discover a passage, cross, select a remote station and return with the log intact. | Resolve known endpoints and remote stations in the same catalog. Test a mid-transit save, reversal and docking on both sides. |
 
 ### Constraints on reuse
