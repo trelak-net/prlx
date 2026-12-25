@@ -1,0 +1,22 @@
+{
+  "source": "NASA Exoplanet Archive / ps",
+  "solution": "2018A&A...619A...1B",
+  "revision": "2021-02-05",
+  "name": "55 Cnc e",
+  "mass_type": "Mass",
+  "mass_earth": [
+    7.99,
+    0.32,
+    -0.33
+  ],
+  "radius_earth": [
+    1.875,
+    0.029,
+    -0.029
+  ],
+  "period_days": [
+    0.7365474,
+    1.3e-06,
+    -1.4e-06
+  ]
+}

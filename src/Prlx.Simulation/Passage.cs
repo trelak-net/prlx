@@ -42,7 +42,7 @@ public sealed record SystemSite(int Id, string Name, Vec3 Parsecs, double GM, do
     internal Body Gate(double time)
     {
         var orbit = MarsSystem.Orbit(GM, OrbitRadius, Plane, Phase, time);
-        return MarsSystem.Attach(orbit, default, Frames.Look(new(-1, .32, .14), Vec3.Back));
+        return MarsSystem.Attach(orbit, default, Frames.Look(new(Id is 75732 or 61421 ? 1 : -1, .32, .14), Vec3.Back));
     }
 }
 
@@ -61,8 +61,6 @@ public sealed partial class Voyage
     public bool Testing => Link is { Probe: { } probe } link && (!link.ProbeAcross ||
         Passage.Local(Gate(link.To), probe.Position).Z * link.Side > -.9);
     public bool Occupied => Flying && Math.Abs(Local.Z) <= HullHalfLength;
-    public SystemSite Site(int id) => id == 0 ? SystemSite.Mars : id == SystemSite.First.Id ?
-        SystemSite.First : throw new ArgumentOutOfRangeException(nameof(id));
     public SystemSite Current => Site(CurrentId);
     public Body Gate(int id) => id == 0 ? MarsSystem.Attach(Sky.Phobos,
         Fix ?? throw new InvalidOperationException(), Facing) : Site(id).Gate(Seconds);
@@ -81,6 +79,7 @@ public sealed partial class Voyage
     {
         if (Fix == null || !Ready || Link != null) return false;
         int other = CurrentId == 0 ? SystemSite.First.Id : 0;
+        InspectSurface();
         Link = new(CurrentId, other, Side);
         Guided = true;
         return true;
@@ -163,14 +162,18 @@ public sealed partial class Voyage
         }
         if (Ready)
         {
-            if (CurrentId == link.To) Side = -Side;
+            if (CurrentId == link.To)
+            {
+                Side = -Side;
+                _visits.Add(new(CurrentId, Tick));
+            }
             Link = null;
         }
     }
 
     private void ValidateConnection()
     {
-        static bool Known(int id) => id == 0 || id == SystemSite.First.Id;
+        static bool Known(int id) => Network.Systems.Contains(id);
         if (!Known(CurrentId) || Side is not (1 or -1) ||
             (Fix == null && (Link != null || CurrentId != 0 || Side != 1)) ||
             (Link is { } l && (!Known(l.From) || !Known(l.To) || l.From == l.To || l.Side != Side ||

@@ -904,8 +904,6 @@ msgstr "End of ephemeris coverage   ·   F9 to load or Backspace to restart"
 msgid "SURVEY_LOST"
 msgstr "Surface impact   ·   F9 to load or Backspace to restart"
 
-msgid "SURVEY_FOUND"
-msgstr "Contact in sight   ·   Both scans show the same double dip"
 
 msgid "SURVEY_SCAN"
 msgstr "C   /   Record the occultation profile"
@@ -1009,5 +1007,60 @@ msgstr "Signal received on the far side   ·   Enter to cross"
 msgid "GATE_LAUNCH"
 msgstr "V   /   Launch a probe      Enter   /   Cross      O   /   Cancel"
 
-msgid "GATE_KEYS"
-msgstr "1   Tracking      2   Nose      3   Stern      R   Reverse      F5 F9   Save / load"
+
+msgid "JOURNAL"
+msgstr "Investigation log"
+
+msgid "LOG_NETWORK"
+msgstr "Connection network"
+
+msgid "LOG_SWEEPS"
+msgstr "Sweeps   /   Phobos frame"
+
+msgid "LOG_PROFILE"
+msgstr "Rim profile   /   48 sectors   /   µm"
+
+msgid "LOG_SLOTS"
+msgstr "Sectors deeper than 40 µm"
+
+msgid "LOG_MATCH"
+msgstr "Common grooves"
+
+msgid "LOG_PENDING"
+msgstr "The recorder is ready for another measurement."
+
+msgid "LOG_VISITS"
+msgstr "Visits"
+
+msgid "LOG_REPEAT"
+msgstr "Compare this profile with a reading from another site."
+
+msgid "LOG_EVIDENCE"
+msgstr "The deepest grooves line up. The wear between them is different."
+
+msgid "LOG_NAV"
+msgstr "↑ ↓   /   Compare profiles with the first measurement"
+
+msgid "LOG_CLOSE"
+msgstr "L   /   Return to flight   ·   The flight stays paused"
+
+msgid "LOG_SELECT"
+msgstr "Select a destination after the first visit"
+
+msgid "LOG_CHOOSE"
+msgstr "← →   /   Select a destination      O   /   Open      L   /   Compare profiles"
+
+msgid "LOG_SOURCE"
+msgstr "Planet data"
+
+msgid "LOG_CATALOG"
+msgstr "Catalog"
+
+msgid "LOG_GENERATED"
+msgstr "Generated"
+
+msgid "LOG_RADIUS"
+msgstr "Radius"
+
+msgid "LOG_KEYS"
+msgstr "1–3   Cameras      R   Reverse      L   Log      F5 F9   Save / load"

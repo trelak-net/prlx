@@ -40,8 +40,9 @@ public sealed partial class Voyage
     public double Speed => (Target.Velocity - Ship.Velocity).Length;
     public bool Ready => !Lost && !End && Range < .25 && Speed < .08;
 
-    public Voyage(RingSpec? ring = null)
+    public Voyage(RingSpec? ring = null, int seed = Network.DefaultSeed)
     {
+        Seed = seed;
         Ring = ring ?? new();
         if (!(Ring.Mass > 0 && Ring.Radius >= 8 && Ring.Width > 0 && Ring.Width + Ring.Radius <= 17))
             throw new InvalidDataException("Invalid construction parameters.");
@@ -101,16 +102,16 @@ public sealed partial class Voyage
     }
 
     private sealed record SaveData(int Version, long Tick, Body Ship, bool Guided, Sweep[] Records,
-        RingSpec? Ring = null, int Current = 0, int Side = 1, Connection? Link = null, bool Lost = false);
-    public void Save(string path) => FlightFile.Write(path, new SaveData(2, Tick, Ship, Guided, [.. _records], Ring, CurrentId, Side, Link, Lost));
+        RingSpec? Ring = null, int Current = 0, int Side = 1, Connection? Link = null, bool Lost = false, Archive? Archive = null);
+    public void Save(string path) => FlightFile.Write(path, new SaveData(3, Tick, Ship, Guided, [.. _records], Ring, CurrentId, Side, Link, Lost, Journal()));
 
     public static Voyage Load(string path)
     {
         var data = FlightFile.Read<SaveData>(path);
-        if (data.Version is not (1 or 2) || data.Tick is < 0 or > MarsSystem.Duration * 120L ||
+        if (data.Version is not (1 or 2 or 3) || data.Tick is < 0 or > MarsSystem.Duration * 120L ||
             !Frames.Valid(data.Ship) || data.Records.Length > 2)
             throw new InvalidDataException("Invalid survey.");
-        var f = new Voyage(data.Ring) { Link = data.Link, CurrentId = data.Current, Side = data.Side, Lost = data.Lost, Tick = data.Tick, Ship = data.Ship, Guided = data.Guided };
+        var f = new Voyage(data.Ring, data.Archive?.Seed ?? Network.DefaultSeed) { Link = data.Link, CurrentId = data.Current, Side = data.Side, Lost = data.Lost, Tick = data.Tick, Ship = data.Ship, Guided = data.Guided };
         f.Sky = MarsSystem.At(f.Seconds);
         long previous = -1;
         foreach (var s in data.Records)
@@ -123,6 +124,7 @@ public sealed partial class Voyage
         }
         if (f._records.Count == 2) f.Fix = Sweep.Fix(f._records[0], f._records[1]);
         f.ValidateConnection();
+        f.Restore(data.Archive, data.Version);
         return f;
     }
 }

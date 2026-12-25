@@ -14,15 +14,15 @@ internal sealed partial class SurveyMission : FieldMission
     private Voyage _flight = new();
     private double _budget;
     private int _camera = 1, _warp = 100;
-    public override string Id => Close ? "M8" : "M7";
-    public override string Title => Close ? "GATE_TITLE" : "MARS";
+    public override string Id => _flight.NetworkKnown ? "M9" : Close ? "M8" : "M7";
+    public override string Title => _reading ? "JOURNAL" : _flight.NetworkKnown ? "LOG_NETWORK" : Close ? "GATE_TITLE" : "MARS";
     public override double Seconds => _flight.Seconds;
     public override int Speed => _flight.Open || !_flight.Guided || _flight.Range < 50 ? 1 :
         Math.Min(_warp, _flight.Range < 1200 ? 10 : 100);
     public override (string, string)[] Help => Close ? [("C","GATE_INSPECT"),("O","GATE_TOGGLE"),("V","GATE_SEND"),("Enter","GATE_TRAVEL"),
-        ("R","GATE_REVERSE"),("1   2   3","GATE_CAMERAS"),("Space","PAUSE_HINT"),("F5   F9","SAVE_HINT")] : [("Enter","SURVEY_GO"),("C","SURVEY_CAPTURE"),("P","SURVEY_MANUAL"),
+        ("R","GATE_REVERSE"),("←   →","LOG_SELECT"),("L   ↑   ↓","LOG_NAV"),("1   2   3","GATE_CAMERAS"),("Space","PAUSE_HINT"),("F5   F9","SAVE_HINT")] : [("Enter","SURVEY_GO"),("C","SURVEY_CAPTURE"),("P","SURVEY_MANUAL"),
         ("W S   A D   R F","MOVE_AXES"),("↑ ↓   ← →   Q E","TURN_AXES"),("Shift","PRECISION"),("1   2   3","SURVEY_CAMERAS"),
-        ("Space","PAUSE_HINT"),("Z   X","SURVEY_WARP"),("F5   F9","SAVE_HINT")];
+        ("Space","PAUSE_HINT"),("Z   X","SURVEY_WARP"),("L","JOURNAL"),("F5   F9","SAVE_HINT")];
 
     public SurveyMission(SurveyView view) : base(view)
     {
@@ -39,8 +39,12 @@ internal sealed partial class SurveyMission : FieldMission
     private void Save() => _flight.Save(FilePath("m7.json"));
     public override void KeyDown(Key key)
     {
+        if (ReadLog(key)) return;
         switch (key)
         {
+            case Key.Left or Key.Right when _flight.Link is { Open: false } && _flight.NetworkKnown:
+                if (_flight.Select(key == Key.Left ? -1 : 1)) Save();
+                break;
             case Key.Space: Paused = !Paused; break;
             case Key.Enter:
                 if (_flight.Open && !_flight.Flying && !_flight.Depart()) { Notify("GATE_BLOCKED"); break; }
@@ -135,6 +139,7 @@ internal sealed partial class SurveyMission : FieldMission
     public override void Draw(FieldPanel h)
     {
         var f = _flight;
+        if (_reading) { DrawLog(h); return; }
         if (Close) { DrawGate(h); return; }
         string label = f.Fix.HasValue ? "SURVEY_FIX" : f.Records.Count == 0 ? "SURVEY_A" : "SURVEY_B";
         h.Card(24, 92, 296, "PHOBOS", ("ALTITUDE", h.Distance((f.Ship.Position - f.Sky.Phobos.Position).Length - MarsSystem.PhobosRadius)),
@@ -149,7 +154,7 @@ internal sealed partial class SurveyMission : FieldMission
             h.Card(969, 218, 285, "SURVEY_PAIR", ("SURVEY_BASE", h.Distance((a.Origin - b.Origin).Length)),
                 ("SURVEY_ANGLE", h.N(Math.Acos(a.Direction.Dot(b.Direction)) / Frames.Degrees) + "°"));
         }
-        h.Guide(f.End ? "SURVEY_END" : f.Lost ? "SURVEY_LOST" : f.Ready ? f.Fix.HasValue ? "SURVEY_FOUND" : "SURVEY_SCAN" :
+        h.Guide(f.End ? "SURVEY_END" : f.Lost ? "SURVEY_LOST" : f.Ready ? "SURVEY_SCAN" :
             f.Guided && !Paused ? "SURVEY_AUTO" : f.Fix.HasValue ? "SURVEY_FOLLOW" : f.Records.Count == 0 ? "SURVEY_FIRST" : "SURVEY_NEXT", "SURVEY_KEYS");
     }
 
@@ -173,6 +178,7 @@ internal sealed partial class SurveyMission : FieldMission
                     ("SPEED", h.N(probe.Velocity.Length) + " m/s"));
             }
         }
+        if (f.NetworkKnown && !f.Flying) SiteCard(h, link?.To ?? f.CurrentId);
         if (f.Flying)
         {
             float x = 640 + (float)Math.Clamp(local.Z * 15, -165, 165);
@@ -185,8 +191,8 @@ internal sealed partial class SurveyMission : FieldMission
         }
         string prompt = f.End ? "SURVEY_END" : f.Lost ? "SURVEY_LOST" : f.Testing ? "GATE_MEASURE" :
             f.Flying ? link!.Backing ? "GATE_BACKING" : "GATE_TRANSIT" :
-            !f.Ready ? f.Guided && !Paused ? "SURVEY_AUTO" : "GATE_APPROACH" : link == null ? "GATE_CONTACT" : !f.Open ? "GATE_READY" :
+            !f.Ready ? f.Guided && !Paused ? "SURVEY_AUTO" : "GATE_APPROACH" : link == null ? "GATE_CONTACT" : !f.Open ? f.NetworkKnown ? "LOG_CHOOSE" : "GATE_READY" :
             link.ProbeAcross ? "GATE_REPORT" : "GATE_LAUNCH";
-        h.Guide(prompt, "GATE_KEYS");
+        h.Guide(prompt, "LOG_KEYS");
     }
 }
