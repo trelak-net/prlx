@@ -1,10 +1,10 @@
 # prlx status
 
-**Current handoff** — [M2](tasks/M2.md) supports [free flight and maneuver planning](docs/navigation.md) in Polish and English. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. Press **F4** on the Ready screen, then **B** for the one-hour forecast. **Enter** schedules the burn. **Space** resumes flight. The starting scene retains manual and automatic docking. For the optional [T1](tasks/T1.md) terrain scene, [prepare the lunar data](README.md#atlas-terrain-trial) and press **F3** on the Ready screen.
+**Current handoff** — [M3](tasks/M3.md) connects the Earth and lunar stations. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. Press **F6** on the Ready screen, then **U** to undock. See [Earth to Moon](docs/transfer.md) for flight times, controls and reproducible checks. M1 docking, **F4** free flight and the optional **F3** [Atlas trial](README.md#atlas-terrain-trial) remain available. The next task is M4, Observatory.
 
 ## What exists
 
-`Prlx.Simulation` integrates inertial flight at 120 Hz. The Godot client and `Prlx.Replay` use the same commands, station orbit, port measurements and capture logic. `examples/Coast` uses the library independently. The [numerical reference](reference/README.md) retains its own Python calculation and fixtures.
+`Prlx.Simulation` uses a 120 Hz clock. M3 groups ticks during coast. The Godot client and `Prlx.Replay` use the same commands, station orbit, port measurements and capture logic. `examples/Coast` uses the library independently. The [numerical reference](reference/README.md) retains its own Python calculation and fixtures.
 
 ## Decision record
 
@@ -14,6 +14,45 @@
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — M3 Earth to Moon
+
+### Ephemeris checks
+
+Ran `local-data/m3-tools/bin/python tools/prepare_m3.py --offline` against the cached [SPICE kernels and Horizons responses](THIRD_PARTY.md#m3-ephemerides). The comparison uses geometric Earth-centered equatorial vectors in J2000 / ICRF axes at 00:00 TDB on 1, 2, 3, 4 and 5 January 2027. Horizons identified DE441 for both bodies. The client uses DE440s. Each component column gives the maximum absolute difference. The last column gives the largest vector norm at a single epoch.
+
+| Body and unit | X | Y | Z | Norm |
+| --- | ---: | ---: | ---: | ---: |
+| Moon, m | 2.12383 | 1.92155 | 0.947297 | 2.29434 |
+| Moon, m/s | 5.555e-6 | 4.716e-6 | 2.560e-6 | 6.102e-6 |
+| Sun, m | 0.025742 | 0.023438 | 0.011505 | 0.027936 |
+| Sun, m/s | 6.749e-8 | 5.731e-8 | 3.111e-8 | 7.414e-8 |
+
+Separately, a 450 s grid compared interpolation of the 1,800 s nodes with direct DE440s samples. The maximum norms were **0.0004513 m** and **7.522e-7 m/s** for the Moon, **0.00004594 m** and **4.141e-8 m/s** for the Sun. Five off-grid samples per body also passed the C# interpolation test. The tests reject times outside the four-day interval.
+
+### Flight checks
+
+Ran [the M3 tests](docs/transfer.md#repeat-the-checks). Each row compares the flown path with seven states from direct SPICE and DOP853. The errors measure numerical agreement for the same gravity model and thrust inputs. They exclude the accuracy of the real ephemeris and the effect of forces outside this model.
+
+| Flight time | Max. position error | Max. speed vector error | Min. sampled altitude | Port gap at handover | Contact speed | Lateral offset |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 70 h 02 min 13 s | 0.000690 m | 4.713e-7 m/s | 99,990.13 m | 15.008 m | 0.17646 m/s | 0.06578 m |
+| 72 h | 0.000691 m | 5.790e-7 m/s | 99,996.77 m | 15.008 m | 0.17641 m/s | 0.06579 m |
+| 73 h 57 min 47 s | 0.000974 m | 8.134e-7 m/s | 99,996.78 m | 14.996 m | 0.17636 m/s | 0.06926 m |
+
+- All three flights stayed within the force and torque limits. Each arrived with a lunar two-body specific orbital energy of about −1.334 MJ/kg. A 42-tick manual forward command followed by coast gave capture in each case. The tests continued for 600 ticks to check rigid motion.
+- The prediction left the live state unchanged. The clock stopped at each decision and paused for docking at ×1. Loading the pre-correction save reproduced every snapshot and command for the next 600 ticks. The ×1000 and ×10 000 runs reached the same approach state. Omitting the correction on the 72 h plan gave a range of 695.45 km at the braking decision.
+- `tools/check.sh --atlas` passed **83 tests** with zero skips, the standalone example, the independent M1 comparison and all four headless scenes. Both translation catalogs passed with 206 messages each. The format checks, builds with warnings as errors, `ExportRelease` build and `dotnet pack src/Prlx.Simulation -o artifacts` passed. The package includes the MIT license and third-party credits.
+
+### Playable checks
+
+Used xdotool on Xvfb with Vulkan llvmpipe at 1280 × 720. Checked Polish and English, the three transfer previews, all five views, thrust plumes, turning towards Earth, the save before correction, reload, braking and the final handover. On the 72 h plan, the autopilot docked at 0.20000 m/s. On the short plan, skipping correction gave a station range of 660.6 km. Reloading and applying the correction brought the ship to the port. The client rejected a 3.874 m/s approach and showed the 0.25 m/s limit.
+
+For the manual flight, a precision forward command gave 0.170 m/s. The first test process ended during the coast. Reloaded the saved approach with the autopilot off. The ports latched at T + 252,222.536 s with 0.17154 m/s closing speed, 0.07268 m offset and 0.00163 m/s drift.
+
+### Limits and next step
+
+The scenario uses three prepared maneuvers per flight, guided attitude control, prescribed circular station orbits and a four-day ephemeris. The orbit view uses generated clouds and crater relief. Hardware GPU performance remains unmeasured for M3. The next [milestone](docs/06-roadmap.md) is M4, Observatory. Define the star catalog, direction and brightness checks, and a repeatable eclipse observation before implementation.
 
 ## 2026-12-25 — M2 free flight
 
@@ -44,8 +83,6 @@ For a separate 600 s coast, the position differed from the analytic circular sol
 ### Limits and next step
 
 The predictor assumes released pilot controls and the current assistance mode. A turn changes the direction of a scheduled burn. M2 uses a spherical Earth and a 24 m station collision radius. Forecasts stop at contact. The clock uses a five-second linear check for early slowdown and a separate segment test on each simulation tick. The display checks used software rendering. Hardware frame times for M2 remain unmeasured.
-
-The [next milestone](docs/06-roadmap.md) is M3, Earth to Moon. Write its task card and define the ephemeris data, reference cases and acceptance tests before changing the gravity model.
 
 ## 2026-12-25 — T1 ridge pass
 

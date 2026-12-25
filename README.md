@@ -96,6 +96,24 @@ Press **F4** on the Ready screen or run `tools/play.sh res://Navigation.tscn`. T
 
 Use the same thrust and rotation controls as in docking. In the planner, **J / L** change the start time, **K / I** change the duration, and **W S A D F R** select a thrust direction. **Esc** discards the preview. See [flight planning](docs/navigation.md) for precise adjustments, the time limits and the save format.
 
+## Fly from Earth to the Moon
+
+Press **F6** on the Ready screen or start the mission directly.
+
+```bash
+tools/play.sh res://Transfer.tscn
+```
+
+1. Press **U** to undock. Use **←** and **→** to select a flight of about 70, 72 or 74 hours. Compare the predicted altitude and braking Δv. Press **Enter** to start the maneuver.
+2. Select **4** to watch the engines. During coast, press **H** to turn the ship towards Earth. Select **1** to watch Earth recede or **5** for the telescope. Press **H** again to turn towards the Moon.
+3. At the correction decision, press **F5** to save. Press **Enter** to correct the course. To see the effect of a missed correction, press **K** instead. **F9** loads the last M3 save.
+4. At the next stop, press **Enter** to turn and brake. The ship enters lunar orbit and aligns with the port. Flight pauses about 15 m from the port.
+5. Press **Space** and hold **Shift + W** until the closing speed reaches **0.17 m/s**. Release both keys and coast. Use **S** to brake. For automatic docking, press **P** at the approach pause.
+
+![The English transfer planner shows the ship path, the lunar orbit, the correction and the predicted approach](docs/transfer.png)
+
+Use **Z / X** to change the coast rate up to ×10 000. Guided maneuvers run at up to ×10. Docking runs at ×1. **F1** shows the controls. **F6** returns to the Ready screen. The [flight guide](docs/transfer.md) describes the training maneuvers, the offline ephemeris and the independent checks.
+
 ## Atlas terrain trial
 
 Prepare the optional lunar data once from the repository root. The importer downloads about 309 MB and keeps the inputs and derived files in `local-data/atlas/`. The docking exercise runs independently.
@@ -127,7 +145,7 @@ Press **2**, then **L** to see the crater rim in low sunlight. Press **5**, then
 
 The scene uses elevation data from NASA, GSFC, Arizona State University and JAXA. See the [data credits](THIRD_PARTY.md#optional-lunar-data).
 
-After preparing the data, run `tools/check.sh --atlas` to check both scenes and the measured samples. Use the [benchmark command](docs/atlas.md#frame-times) to measure rendering on your GPU.
+After preparing the data, run `tools/check.sh --atlas` to check all four scenes and the measured samples. Use the [benchmark command](docs/atlas.md#frame-times) to measure rendering on your GPU.
 
 ## Build and verify
 
@@ -137,7 +155,7 @@ Run the simulation, tests, standalone example and external comparison without Go
 tools/check.sh
 ```
 
-To build the game and start docking and free flight headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
+To build the game and start docking, free flight and the lunar transfer headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
 
 Run the individual checks from the repository root.
 
@@ -162,6 +180,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Reuse the core in a different simulator | [Architecture and reuse](docs/03-architecture.md) · [Contribution guide](CONTRIBUTING.md) |
 | Assess landscape quality before committing to a whole planet | [Atlas crater trial](tasks/T1.md) |
 | Plan a maneuver | [Navigation](docs/navigation.md) · [M2 acceptance criteria](tasks/M2.md) |
+| Fly to the lunar station | [Earth to Moon](docs/transfer.md) · [M3 acceptance criteria](tasks/M3.md) |
 | Work on sky data and the gates | [Astronomy and transit](docs/04-sky-and-gates.md) |
 | Explore story possibilities, including spoilers | [Writer's notebook](docs/05-story.md) |
 | Resume a session | [Status and decisions](STATUS.md) |

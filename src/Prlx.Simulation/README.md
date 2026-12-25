@@ -10,4 +10,6 @@ Use `Exercise` to run the [M1 scenario](https://github.com/trelak-net/prlx/blob/
 
 Use `new FreeFlight(FreeFlight.Training(scenario))` for the M2 orbit. Supply a body-axis command to `Step` or pass elapsed seconds and the command to `NavigationClock.Advance`. The clock starts paused. Use `FlightForecast.Predict(flight, pulse)` to test a burn on a copy. Call `flight.Schedule(pulse)` to add it to the live queue. Each pulse begins at its first tick and ends before its last tick.
 
+Use `new LunarTransfer(scenario)` with the M1 vehicle and ports for [M3](https://github.com/trelak-net/prlx/blob/main/docs/transfer.md). Call `Release()`, then advance a `TransferClock` until the plan selection. Use `Select(index)` and `await flight.Predict()` to inspect a flight. Call `Confirm()` at departure, correction and braking. The clock stops at each decision and pauses for the manual approach. The attached `THIRD_PARTY.md` identifies the sources of the embedded four-day ephemeris.
+
 See the [flight model](https://github.com/trelak-net/prlx/blob/main/docs/02-flight-model.md) for units, frame conventions and port geometry. Keep the included MIT license with copies or substantial portions of the library.
