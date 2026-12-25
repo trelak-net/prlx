@@ -26,6 +26,7 @@ public partial class Atlas : Node3D
 
     public override void _Ready()
     {
+        _benchmark?.BeginSetup();
         Main.BindControls();
         var layer = new CanvasLayer();
         AddChild(layer);
@@ -37,7 +38,9 @@ public partial class Atlas : Node3D
         try
         {
             _surface = new AtlasSurface(directory);
+            _benchmark?.MarkSetup("elevations");
             _terrain = new AtlasMesh(this, _surface, directory);
+            _benchmark?.MarkSetup("meshes");
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException
             or KeyNotFoundException or InvalidOperationException or FormatException or UnauthorizedAccessException)

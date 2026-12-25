@@ -32,4 +32,6 @@ Run the same sequence of 240 camera positions four times on a desktop GPU.
 tools/play.sh --resolution 1920x1080 --disable-vsync res://Atlas.tscn -- --atlas-benchmark
 ```
 
+The setup log starts at entry to `Atlas._Ready`. It reports the time for each stage, total elapsed time and managed allocations since the previous stage. The first two frame callbacks mark `first-frame-start` and `after-first-frame`. These times exclude engine startup and do not measure display latency.
+
 The first high and low passes are labeled cold. The repeats are labeled warm. This is the first use of each lighting condition in the process. The benchmark leaves the driver's shader cache in place. It measures wall time between frame callbacks, including first-frame work after scene setup. It reports nearest-rank percentiles, maximum frame interval and peak resident memory for the process. The path uses fixed positions per frame, so benchmark duration depends on rendering speed.

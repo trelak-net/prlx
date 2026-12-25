@@ -15,6 +15,23 @@
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
 
+## 2026-12-25 — T1 scene setup
+
+The loader reads each raster directly into its typed array and checks its length and digest. Worker threads sample independent rows. The main thread reuses the upload buffers and sends only the vertices each mesh uses.
+
+One [benchmark](docs/atlas.md#frame-times) before and after the change on the Intel system below gave these results. The driver cache stayed in place.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Elevation loading | 116.74 ms | 99.42 ms |
+| Mesh construction | 419.39 ms | 247.69 ms |
+| Scene entry to second frame callback | 611.18 ms | 418.86 ms |
+| Managed allocations during loading and mesh construction | 244.1 MiB | 94.5 MiB |
+| Peak process RSS | 662 MiB | 501 MiB |
+| Warm p95, high / low Sun | 14.64 / 14.41 ms | 12.97 / 12.91 ms |
+
+`tools/check.sh --atlas` passed 53 tests, including two new checks for truncated and corrupt tiles. At 1280 × 720 the globe, crater, ridge and docking screenshots matched the previous build byte for byte. The next terrain check is a longer path across both sides of the local crop.
+
 ## 2026-12-25 — T1 first playable pass
 
 The [Atlas scene](docs/atlas.md) contains a curved lunar surface and a fixed camera path with five inspection heights. Use **1** to **5** for the presets, **Space** to fly, **L** to change the sunlight, **F2** to change language and **F3** to return to docking.

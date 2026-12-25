@@ -5,6 +5,28 @@ namespace Prlx.Simulation.Tests;
 
 public class AtlasTests
 {
+    [Theory]
+    [InlineData(0, "Incorrect size")]
+    [InlineData(64 * 257 * 257 * sizeof(float), "Checksum mismatch")]
+    public void RejectsIncompleteOrCorruptTilesBeforeSampling(int length, string reason)
+    {
+        var directory = Directory.CreateTempSubdirectory("prlx-atlas-");
+        try
+        {
+            File.WriteAllText(Path.Combine(directory.FullName, "manifest.json"), """
+                {"version":1,"radius_m":1737400,"latitude_deg":46.41561636,"longitude_deg":44.34571911,
+                 "files":{"local.f32":"invalid"}}
+                """);
+            using (var file = File.Create(Path.Combine(directory.FullName, "local.f32"))) file.SetLength(length);
+            var error = Assert.Throws<InvalidDataException>(() => new AtlasSurface(directory.FullName));
+            Assert.StartsWith(reason, error.Message);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     private sealed class WithAtlasDataAttribute : FactAttribute
     {
         public WithAtlasDataAttribute()

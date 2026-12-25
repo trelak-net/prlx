@@ -36,10 +36,16 @@ internal sealed class AtlasMesh
         _material.SetShaderParameter("dust", ImageTexture.CreateFromImage(dust));
         scene.AddChild(_root);
         BuildGlobe();
+        const int side = 2 * Half + 1;
+        var grid = new Grid(side, side);
+        var center = new Patch(side, side, Part.Center);
+        var ring = new Patch(side, side, Part.Ring);
         for (int step = OuterStep; step >= 2; step /= 2)
         {
             double[] axis = Range(-Half * step, Half * step, 2 * Half);
-            Grid(axis, axis, step);
+            grid.Sample(_surface, _origin, axis, axis);
+            var outer = step == OuterStep ? new Patch(side, side, Part.Ring, stitch: false) : ring;
+            _levels.Add(new(Upload(grid, outer), Upload(grid, center), Math.Max(grid.Error, step * 0.5f), step));
         }
         BuildRocks();
     }
@@ -89,79 +95,141 @@ internal sealed class AtlasMesh
         double[][] rows = [Range(north, -Extent, 64), middle, Range(Extent, south, 160)];
         foreach (var xs in columns)
             foreach (var zs in rows)
-                if (xs != middle || zs != middle) Grid(xs, zs, 0);
+            {
+                if (xs == middle && zs == middle) continue;
+                var grid = new Grid(xs.Length, zs.Length);
+                grid.Sample(_surface, _origin, xs, zs);
+                Upload(grid, new Patch(xs.Length, zs.Length, Part.Globe, stitch: false));
+            }
     }
 
     internal static Vector3 Render(Vec3 v) => new((float)v.X, (float)v.Y, (float)v.Z);
 
-    private void Grid(double[] xs, double[] zs, int step)
+    // Workers write disjoint rows of plain arrays. Godot objects stay on the main thread.
+    private sealed class Grid(int width, int height)
     {
-        int width = xs.Length, height = zs.Length;
-        var vertices = new Vector3[width * height];
-        var normals = new Vector3[vertices.Length];
-        var uv = new Vector2[vertices.Length];
-        var ring = new List<int>();
-        var center = new List<int>();
-        float error = 0;
-        for (int j = 0; j < height; j++)
-            for (int i = 0; i < width; i++)
-            {
-                int k = j * width + i;
-                vertices[k] = Render(_surface.Point(xs[i], zs[j]) - _origin);
-                uv[k] = new((float)(0.5 + _surface.Longitude / 360 + xs[i] / (Math.Tau * AtlasSurface.LongitudeScale)),
-                    (float)(0.5 - _surface.Latitude / 180 + zs[j] / (Math.PI * AtlasSurface.Radius)));
-            }
+        public readonly Vector3[] Points = new Vector3[width * height];
+        public readonly Vector3[] Normals = new Vector3[width * height];
+        public readonly Vector2[] UV = new Vector2[width * height];
+        private readonly float[] _errors = new float[height];
+        public float Error => _errors.Max();
 
-        // Collapse odd outer vertices onto the coarser neighbor's shared samples.
-        int Index(int i, int j)
+        public void Sample(AtlasSurface surface, Vec3 origin, double[] xs, double[] zs)
         {
-            if (step > 0 && step < OuterStep)
+            Parallel.For(0, height, j =>
             {
-                if (i == 0 || i == width - 1) j -= j % 2;
-                if (j == 0 || j == height - 1) i -= i % 2;
-            }
-            return j * width + i;
-        }
-
-        for (int j = 0; j < height; j++)
-            for (int i = 0; i < width; i++)
-            {
-                int k = j * width + i;
-                Vector3 dx = vertices[k + (i == width - 1 ? 0 : 1)] - vertices[k - (i == 0 ? 0 : 1)];
-                Vector3 dz = vertices[k + (j == height - 1 ? 0 : width)] - vertices[k - (j == 0 ? 0 : width)];
-                Vector3 normal = dz.Cross(dx).Normalized();
-                normals[k] = normal.IsZeroApprox() ? Render(_surface.Radial(xs[i], zs[j])) : normal;
-                if (step != 0 && ((i | j) & 1) != 0)
+                float v = (float)(0.5 - surface.Latitude / 180 + zs[j] / (Math.PI * AtlasSurface.Radius));
+                for (int i = 0; i < width; i++)
                 {
+                    int k = j * width + i;
+                    Points[k] = Render(surface.Point(xs[i], zs[j]) - origin);
+                    UV[k] = new((float)(0.5 + surface.Longitude / 360 + xs[i] / (Math.Tau * AtlasSurface.LongitudeScale)), v);
+                }
+            });
+
+            // Finish all rows before reading neighboring rows for the normals.
+            Parallel.For(0, height, j =>
+            {
+                float error = 0;
+                for (int i = 0; i < width; i++)
+                {
+                    int k = j * width + i;
+                    Vector3 dx = Points[k + (i == width - 1 ? 0 : 1)] - Points[k - (i == 0 ? 0 : 1)];
+                    Vector3 dz = Points[k + (j == height - 1 ? 0 : width)] - Points[k - (j == 0 ? 0 : width)];
+                    Vector3 normal = dz.Cross(dx).Normalized();
+                    Normals[k] = normal.IsZeroApprox() ? Render(surface.Radial(xs[i], zs[j])) : normal;
+                    if (((i | j) & 1) == 0) continue;
                     // Compare a new vertex with the edge or diagonal it would replace.
                     int offset = (j % 2) * width - i % 2;
-                    Vector3 middle = (vertices[k + offset] + vertices[k - offset]) / 2;
-                    error = Math.Max(error, vertices[k].DistanceTo(middle));
+                    Vector3 midpoint = (Points[k + offset] + Points[k - offset]) / 2;
+                    error = Math.Max(error, Points[k].DistanceTo(midpoint));
                 }
-                if (i == width - 1 || j == height - 1) continue;
-                bool inside = step > 0 && i >= Half / 2 && i < Half * 3 / 2 && j >= Half / 2 && j < Half * 3 / 2;
-                var indices = inside ? center : ring;
-                int a = Index(i, j), b = Index(i + 1, j), c = Index(i, j + 1), d = Index(i + 1, j + 1);
-                indices.Add(a); indices.Add(b); indices.Add(c);
-                indices.Add(b); indices.Add(d); indices.Add(c);
+                _errors[j] = error;
+            });
+        }
+    }
+
+    private enum Part { Globe, Ring, Center }
+
+    // Every nested level has the same topology. Reuse its compact vertex map
+    // and upload buffers after ArrayMesh has copied the previous level.
+    private sealed class Patch
+    {
+        public readonly int[] Indices;
+        public readonly int[] Samples;
+        public readonly Vector3[] Points, Normals;
+        public readonly Vector2[] UV;
+
+        public Patch(int width, int height, Part part, bool stitch = true)
+        {
+            int cells = (width - 1) * (height - 1);
+            int count = part switch
+            {
+                Part.Center => cells / 4,
+                Part.Ring => cells * 3 / 4,
+                _ => cells
+            };
+            Indices = new int[count * 6];
+            var mapping = new int[width * height];
+            var samples = new List<int>(count + width + height);
+            int next = 0;
+
+            int Index(int i, int j)
+            {
+                if (stitch)
+                {
+                    if (i == 0 || i == width - 1) j -= j % 2;
+                    if (j == 0 || j == height - 1) i -= i % 2;
+                }
+                int k = j * width + i;
+                if (mapping[k] == 0)
+                {
+                    samples.Add(k);
+                    mapping[k] = samples.Count;
+                }
+                return mapping[k] - 1;
             }
 
-        MeshInstance3D Build(List<int> indices)
-        {
-            using var arrays = new Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-            arrays[(int)Mesh.ArrayType.Normal] = normals;
-            arrays[(int)Mesh.ArrayType.TexUV] = uv;
-            arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-            var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            var part = new MeshInstance3D { Mesh = mesh, MaterialOverride = _material };
-            _root.AddChild(part);
-            return part;
+            for (int j = 0; j < height - 1; j++)
+                for (int i = 0; i < width - 1; i++)
+                {
+                    bool inside = i >= Half / 2 && i < Half * 3 / 2 && j >= Half / 2 && j < Half * 3 / 2;
+                    if (part != Part.Globe && (part == Part.Center) != inside) continue;
+                    int a = Index(i, j), b = Index(i + 1, j), c = Index(i, j + 1), d = Index(i + 1, j + 1);
+                    Indices[next++] = a;
+                    Indices[next++] = b;
+                    Indices[next++] = c;
+                    Indices[next++] = b;
+                    Indices[next++] = d;
+                    Indices[next++] = c;
+                }
+            Samples = samples.ToArray();
+            Points = new Vector3[Samples.Length];
+            Normals = new Vector3[Samples.Length];
+            UV = new Vector2[Samples.Length];
         }
-        var outer = Build(ring);
-        if (step > 0) _levels.Add(new(outer, Build(center), Math.Max(error, step * 0.5f), step));
+    }
+
+    private MeshInstance3D Upload(Grid grid, Patch patch)
+    {
+        for (int i = 0; i < patch.Samples.Length; i++)
+        {
+            int k = patch.Samples[i];
+            patch.Points[i] = grid.Points[k];
+            patch.Normals[i] = grid.Normals[k];
+            patch.UV[i] = grid.UV[k];
+        }
+        using var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = patch.Points;
+        arrays[(int)Mesh.ArrayType.Normal] = patch.Normals;
+        arrays[(int)Mesh.ArrayType.TexUV] = patch.UV;
+        arrays[(int)Mesh.ArrayType.Index] = patch.Indices;
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        var part = new MeshInstance3D { Mesh = mesh, MaterialOverride = _material };
+        _root.AddChild(part);
+        return part;
     }
 
     public int Show(Vec3 eye, double clearance, double focalPixels)

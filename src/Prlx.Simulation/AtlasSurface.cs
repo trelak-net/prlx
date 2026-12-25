@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace Prlx.Simulation;
@@ -32,24 +33,23 @@ public sealed class AtlasSurface
             throw new InvalidDataException("Unexpected center for the Atlas v1 grid.");
         (_sin, _cos) = Math.SinCos(Latitude / Degrees);
 
-        void Load(string name, Array data)
+        T[] Load<T>(string name, int count) where T : unmanaged
         {
-            string path = Path.Combine(directory, name);
-            if (new FileInfo(path).Length != Buffer.ByteLength(data))
+            using var stream = File.OpenRead(Path.Combine(directory, name));
+            var data = GC.AllocateUninitializedArray<T>(count);
+            Span<byte> bytes = MemoryMarshal.AsBytes(data.AsSpan());
+            if (stream.Length != bytes.Length)
                 throw new InvalidDataException($"Incorrect size for {name}.");
-            byte[] bytes = File.ReadAllBytes(path);
+            stream.ReadExactly(bytes);
             string hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
             if (hash != root.GetProperty("files").GetProperty(name).GetString())
                 throw new InvalidDataException($"Checksum mismatch for {name}.");
-            Buffer.BlockCopy(bytes, 0, data, 0, bytes.Length);
+            return data;
         }
 
-        _local = new float[64 * 257 * 257];
-        _region = new float[2049 * 1537];
-        _globe = new ushort[5760 * 2880];
-        Load("local.f32", _local);
-        Load("region.f32", _region);
-        Load("globe.u16", _globe);
+        _local = Load<float>("local.f32", 64 * 257 * 257);
+        _region = Load<float>("region.f32", 2049 * 1537);
+        _globe = Load<ushort>("globe.u16", 5760 * 2880);
         foreach (var sample in root.GetProperty("source_checks").EnumerateArray())
         {
             double x = (sample.GetProperty("column").GetInt32() - 2496) * 2;
