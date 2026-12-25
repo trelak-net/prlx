@@ -46,7 +46,22 @@ internal static partial class Models
         return flame;
     }
 
-    internal static void Ground(Node3D site)
+    internal static Node3D LandingGear(Node3D ship)
+    {
+        var gear = Add(ship);
+        foreach (float side in new[] { -1f, 1f })
+            foreach (float end in new[] { -1f, 1f })
+            {
+                var foot = new Vector3(side * 2.85f, -3.0f, end * 2.45f);
+                Beam(gear, new(side * 2.26f, -.2f, end * 1.35f), foot, .116f, Steel);
+                Beam(gear, new(side * .65f, -.78f, end * 1.83f), foot, .069f, Dark);
+                Beam(gear, new(side * 2.26f, -.18f, .31f), foot, .054f, Hull);
+                Box(gear, foot, new(.89f, .2f, .96f), Copper);
+            }
+        return gear;
+    }
+
+    internal static void Ground(Node3D site, bool mars = false)
     {
         const int edge = LandingSite.Extent, step = LandingSite.Cell;
         const int count = 2 * edge / step + 1;
@@ -56,7 +71,7 @@ internal static partial class Models
             for (int x = -edge; x <= edge; x += step)
             {
                 float y = (float)LandingSite.Node(x, z);
-                tool.SetColor(new Color("444448").Lightened(.048f * (float)Math.Cos(z * 5 + x * 13)));
+                tool.SetColor(new Color(mars ? "852e11" : "444448").Lightened(.048f * (float)Math.Cos(z * 5 + x * 13)));
                 tool.AddVertex(new(x, y, z));
             }
         for (int z = 0; z < count - 1; z++)
@@ -68,7 +83,7 @@ internal static partial class Models
             }
         tool.GenerateNormals();
         site.AddChild(new MeshInstance3D { Mesh = tool.Commit(), MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } });
-        var rock = Paint("52515b");
+        var rock = Paint(mars ? "592b20" : "52515b");
         for (int i = 0; i < 160; i++)
         {
             float a = i * 2.39f, r = 30 + i * .51f;

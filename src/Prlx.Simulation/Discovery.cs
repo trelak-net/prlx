@@ -5,7 +5,17 @@ namespace Prlx.Simulation;
 public readonly record struct TransitHull(double Diameter, double Length, double Offset, double Tilt)
 {
     public const double OuterRadius = 1000, Opening = 900, HalfDepth = 50;
-    public double Clearance => Opening - Math.Abs(Offset) - Math.Abs(Math.Sin(Tilt)) * Length * .5 - Math.Abs(Math.Cos(Tilt)) * Diameter * .5;
+    // Maximize the radial projection of a circular end cap, including the transverse axis.
+    public double Clearance
+    {
+        get
+        {
+            double sine = Math.Abs(Math.Sin(Tilt)), cosine = Math.Abs(Math.Cos(Tilt));
+            double r = Diameter * .5, h = Length * .5;
+            double radius = h * cosine >= r * sine ? h * sine + r * cosine : Math.Sqrt(h * h + r * r);
+            return Opening - Math.Abs(Offset) - radius;
+        }
+    }
     public double Extent => Length * .5 * Math.Abs(Math.Cos(Tilt)) + Diameter * .5 * Math.Abs(Math.Sin(Tilt));
     public bool Fits => Diameter > 0 && Length > 0 && Clearance > 0;
     public bool Occupies(double center) => Math.Abs(center) <= Extent + HalfDepth;

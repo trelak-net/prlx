@@ -7,7 +7,13 @@ namespace Prlx.Game;
 internal sealed class SessionView
 {
     private readonly SurveyView _view;
-    private readonly Node3D _terminal, _outpost, _ship, _gate;
+    private readonly Node _owner;
+    private SurveyView? _other;
+    private SubViewport? _window;
+    private Node3D? _cargo, _exitCargo;
+    private MeshInstance3D? _aperture;
+    private readonly List<MeshInstance3D> _slices = [];
+    private readonly Node3D _terminal, _outpost, _ship, _gate, _gear;
     private readonly Dictionary<string, Node3D> _ports = [];
     internal string? Focus { get; private set; }
     private static Vec3 RemoteOffset
@@ -21,6 +27,7 @@ internal sealed class SessionView
     private readonly Thrusters _jets;
     private readonly Models.Suit _suit;
     private Node3D? _ground;
+    private bool _mars;
     internal Vector2? Marker { get; private set; }
     internal bool MoonHidden { get; private set; }
     internal double? MoonClearAt { get; private set; }
@@ -30,6 +37,7 @@ internal sealed class SessionView
 
     internal SessionView(Node owner, Scenario basis)
     {
+        _owner = owner;
         _view = new(owner, planetInFront: true);
         _terminal = Models.Add(_view.Root);
         _outpost = Models.Add(_view.Root);
@@ -43,6 +51,7 @@ internal sealed class SessionView
         _ports[EarthStations.B] = _outpost;
         _suit = new(_view.Root);
         Models.Airlock(_ship);
+        _gear = Models.LandingGear(_ship);
         _jets = new(_ship, basis.Craft);
         Models.Vehicle(_ship, _jets, (float)basis.ShipPort.Offset.Z);
     }
@@ -101,24 +110,83 @@ internal sealed class SessionView
         else _gate.Visible = false;
     }
 
-    private void Sky(FlightSession f, Vec3 eye, Vec3 moon, int camera)
+    private void PassageWindow(FlightSession f)
     {
-        _view.SetSystem(f.FarSide ? RemoteOffset : default);
+        if (!_gate.Visible || !(f.InTransit || f.Cargo != null))
+        {
+            if (_window != null)
+            {
+                _window.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+                _aperture!.Visible = _cargo!.Visible = false;
+            }
+            return;
+        }
+        if (_window == null)
+        {
+            _window = new SubViewport { Size = new(960, 540), OwnWorld3D = true };
+            _owner.AddChild(_window);
+            _other = new(_window, planetInFront: true);
+            _cargo = Models.Freighter(_view.Root);
+            _exitCargo = Models.Freighter(_other.Root);
+            Models.SliceMaterials(_exitCargo, _slices);
+            var shader = new ShaderMaterial { Shader = GD.Load<Shader>("res://Aperture.gdshader") };
+            shader.SetShaderParameter("far_image", _window.GetTexture());
+            _aperture = new()
+            {
+                Mesh = new QuadMesh { Size = new(1800, 1800) },
+                MaterialOverride = shader,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            };
+            _gate.AddChild(_aperture);
+        }
+        _window.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+        _aperture!.Visible = true;
+        var here = World.Gate(f.FarSide, f.Seconds);
+        var there = World.Gate(!f.FarSide, f.Seconds);
+        var eye = Passage.Map(here, there, new(_view.Eye, default, _view.Pose, default));
+        _other!.Aim(eye.Position, eye.Attitude, _view.Camera.Fov);
+        Illuminate(_other, f.Seconds, !f.FarSide, null);
+        _cargo!.Visible = _exitCargo!.Visible = f.Cargo != null;
+        if (f.Cargo is { } cargo)
+        {
+            double sign = cargo.FromFar ? -1 : 1;
+            var offset = Vec3.Back * (sign * cargo.Z);
+            _view.Place(_cargo, here.Position + offset, here.Attitude);
+            _other.Place(_exitCargo, there.Position + offset, there.Attitude);
+            var plane = new Vector4(0, 0, (float)-sign, (float)(sign * (there.Position.Z - eye.Position.Z)));
+            foreach (var mesh in _slices) mesh.SetInstanceShaderParameter("boundary", plane);
+        }
+    }
+
+    private static string Illuminate(SurveyView view, double time, bool far, string? instrument)
+    {
+        Vec3 eye = view.Eye;
+        view.SetSystem(far ? RemoteOffset : default);
         var bodies = new List<(string Id, Vec3 D, double R, Color Color)>();
         foreach (var site in World.Sites)
         {
-            if (site.Radius == 0 || (site.Id == World.Far) != f.FarSide) continue;
-            bodies.Add((site.Id, World.Center(site, f.Seconds).Position - eye, site.Radius, new Color(site.Tint)));
+            if (site.Radius == 0 || (site.Id == World.Far) != far) continue;
+            bodies.Add((site.Id, World.Center(site, time).Position - eye, site.Radius, new Color(site.Tint)));
         }
-        if (!f.FarSide)
-            bodies.Add((World.Phobos, World.PhobosAt(f.Seconds).Position - eye, MarsSystem.PhobosRadius, new Color("827975")));
-        var discs = bodies.OrderByDescending(x => x.R / x.D.Length).Take(2).OrderBy(x => x.D.Length).ToArray();
+        if (!far)
+            bodies.Add((World.Phobos, World.PhobosAt(time).Position - eye, MarsSystem.PhobosRadius, new Color("827975")));
+        var discs = bodies.OrderByDescending(x => x.Id == instrument).ThenByDescending(x => x.R / x.D.Length).Take(2).OrderBy(x => x.D.Length).ToArray();
+        var lights = bodies.Where(x => !discs.Contains(x) || x.R / x.D.Length < .0004)
+            .Select(x => (x.D.Unit(), x.Id == instrument ? -1.0 : 1.8, .45)).ToList();
+        if (instrument == "S17") lights.Add((Frames.Equatorial(137.22, -11.63), 2, .35));
+        view.WanderingLights(lights);
         var primary = discs[0];
         var secondary = discs.Length == 2 ? discs[1] : default;
-        Vec3 sun = f.FarSide ? new Vec3(-.4, .44, -.87) * World.Au : World.Sun(f.Seconds).Position - eye;
-        _view.Light(sun, SurveyView.Disc(primary.D, primary.R), primary.Color, SurveyView.Disc(secondary.D, secondary.R),
+        Vec3 sun = far ? new Vec3(-.4, .44, -.87) * World.Au : World.Sun(time).Position - eye;
+        view.Light(sun, SurveyView.Disc(primary.D, primary.R), primary.Color, SurveyView.Disc(secondary.D, secondary.R),
             radius: 6.96e8 / sun.Length, satelliteTint: secondary.Color);
-        Focus = bodies.MaxBy(x => x.R / x.D.Length).Id;
+        return bodies.MaxBy(x => x.R / x.D.Length).Id;
+    }
+
+    private void Sky(FlightSession f, Vec3 eye, Vec3 moon, int camera, string? instrument)
+    {
+        Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument);
+        PassageWindow(f);
         MoonHidden = camera == 5 && !f.FarSide && EarthCoversMoon(eye, moon);
         if (MoonHidden && f.Attached is { } port)
         {
@@ -154,6 +222,14 @@ internal sealed class SessionView
                 _view.Aim(eye, ship.Attitude, camera == 1 ? 70 : 50);
                 break;
             case 3:
+                if (flight.AtGate || flight.InTransit)
+                {
+                    var center = World.Gate(flight.FarSide, flight.Seconds).Position;
+                    double z = flight.FarSide ? -1 : 1;
+                    eye = center + (flight.Cargo != null ? new Vec3(3350, 1250, 3350 * z) : new Vec3(1650, 750, 2350 * z));
+                    _view.Aim(eye, Frames.Look(center + Vec3.Back * (flight.Cargo != null ? 850 * z : 0) - eye, Vec3.Up), 55);
+                    break;
+                }
                 ViewedStation = flight.Attached?.StationId ?? flight.AvailableStations
                     .Where(id => (id == World.Far) == flight.FarSide).MinBy(id => (World.Station(id, flight.Seconds).Position - ship.Position).Length);
                 var station = World.Station(ViewedStation ?? flight.Target.StationId, flight.Seconds);
@@ -172,12 +248,16 @@ internal sealed class SessionView
                 break;
         }
         bool site = flight.OnSite && flight.SurfaceHeight < 500;
+        _gear.Visible = site;
         if (site)
         {
-            if (_ground == null)
+            bool mars = flight.Target.StationId == World.Mars;
+            if (_ground == null || _mars != mars)
             {
+                _ground?.QueueFree();
+                _mars = mars;
                 _ground = Models.Add(_view.Root);
-                Models.Ground(_ground);
+                Models.Ground(_ground, mars);
             }
             if (camera is 3 or 4)
             {
@@ -207,7 +287,7 @@ internal sealed class SessionView
         _view.Place(_ship, ship.Position, ship.Attitude);
         _ship.Visible = (camera is 3 or 4 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
         _jets.Show(flight.LastCommand, flight.Powered ? flight.Craft with { ForceLimit = new(480000, 480000, 480000) } : null);
-        Sky(flight, eye, moon, camera);
+        Sky(flight, eye, moon, camera, instrument);
         Marker = (flight.Target.StationId == World.Far) == flight.FarSide ? _view.Project(target.Point - eye) : null;
     }
 }

@@ -79,6 +79,25 @@ internal static partial class Models
         }
     }
 
+    internal static Node3D Freighter(Node parent)
+    {
+        var root = Add(parent);
+        Tube(root, default, 785, 2990, Steel, sides: 96);
+        for (int i = -7; i <= 7; i++)
+            Tube(root, new(0, 0, i * 200), 800, 24, i % 3 == 0 ? Copper : Dark, sides: 96);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Tube(root, new(0, 0, 1497 * side), 680, 6, Dark, sides: 96);
+            for (int i = 0; i < 24; i++)
+            {
+                float a = i * Mathf.Tau / 24;
+                Tube(root, Radial(a, 570, 1498 * side), 28, 4, i % 6 == 0 ? Amber : Ice);
+                Box(root, Radial(a, 788, 700 * side), new(14, 32, 1150), i % 3 == 0 ? Hull : Carbon, a);
+            }
+        }
+        return root;
+    }
+
     internal static void Gateway(Node3D root)
     {
         const int pieces = 160;

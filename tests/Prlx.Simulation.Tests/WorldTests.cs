@@ -92,6 +92,24 @@ public class WorldTests
         Assert.True(f.Located);
         f = Fly(f, World.Relay);
         Assert.True(f.InspectRelay());
+        var cylinder = new TransitHull(1600, 3000, 0, 0);
+        Assert.False(f.OpenTransit(cylinder, false));
+        Assert.False(f.OpenTransit(cylinder with { Offset = 100 }));
+        Assert.True(f.OpenTransit(cylinder));
+        Assert.False(f.Release());
+        for (int i = 0; i < 781 * f.Rate; i++) f.Step();
+        f.CargoDirection(0);
+        for (int i = 0; i < 10 * f.Rate; i++) f.Step();
+        Assert.False(f.Disconnect());
+        f = Reload(f);
+        Assert.Equal(0, f.Cargo!.Speed);
+        Assert.InRange(f.Cargo.Fraction, .4999, .5001);
+        Assert.True(f.CargoDirection(1));
+        for (int i = 0; i < 800 * f.Rate && f.Cargo != null; i++) f.Step();
+        Assert.Null(f.Cargo);
+        Assert.Equal("WITHDRAWN", f.Log.Last().Id);
+        Assert.True(f.Select(new(World.Far, 1)));
+        Assert.InRange(f.Distance, 6900, 7100);
         f = Fly(f, World.Far);
         Assert.True(f.FarSide);
         f = Fly(f, World.Relay);
@@ -108,6 +126,7 @@ public class WorldTests
         Assert.Equal(100, hull.Clearance);
         Assert.False((hull with { Offset = 100 }).Fits);
         Assert.False((hull with { Tilt = .1 }).Fits);
+        Assert.False(new TransitHull(1810, 100, 0, Math.PI / 2).Fits);
         Assert.True(hull.Occupies(-1550));
         Assert.False(hull.Occupies(1551));
         Assert.Equal(.5, hull.Across(0));
@@ -183,5 +202,51 @@ public class WorldTests
         for (int i = 0; i < 200000 && f.Attached == null; i++) f.Step();
         Assert.Equal(berth, f.Attached);
         Assert.Equal(plan!.ArrivalTick, f.Tick);
+    }
+
+    [Theory]
+    [InlineData(World.Moon)]
+    [InlineData(World.Mars)]
+    public void DescendFromSecondOrbit(string id)
+    {
+        var f = new FlightSession(Basis);
+        Assert.True(f.Configure(120, 100, true));
+        Assert.True(f.Select(new(id, 1)));
+        Assert.True(f.Release(true));
+        while (!f.Review) Assert.True(f.Advance(10000000) > 0);
+        Assert.True(f.Configure(75, 100, true));
+        Assert.True(f.Correct());
+        while (!f.Review) Assert.True(f.Advance(10000000) > 0);
+        Assert.Equal(StationLeg.Correction, f.Leg);
+        f = Reload(f);
+        Assert.True(f.SurfaceFlight());
+        Assert.False(f.Review);
+        while (f.Powered) Assert.True(f.Advance(12000) > 0);
+        Assert.True(Reload(f).Landed);
+    }
+
+    [Fact]
+    public void MarsEntryAndReturn()
+    {
+        Assert.Equal(.020, Atmosphere.Density(0));
+        Assert.InRange(Atmosphere.Density(11000), .00735, .00736);
+        var drag = Atmosphere.Drag(0, new(100, 0, 0), 10000, out double pressure);
+        Assert.Equal(100, pressure);
+        Assert.Equal(-.12, drag.X, 10);
+        var f = Fly(new FlightSession(Basis), World.Mars);
+        Assert.True(f.SurfaceFlight());
+        double peak = 0;
+        while (f.Powered)
+        {
+            Assert.True(f.Advance(120) > 0);
+            peak = Math.Max(peak, f.DynamicPressure);
+        }
+        Assert.InRange(peak, 10, Atmosphere.PressureLimit);
+        f = Reload(f);
+        Assert.True(f.Landed);
+        Assert.InRange(f.SurfaceHeight, 3.09, 3.11);
+        Assert.True(f.SurfaceFlight());
+        for (int i = 0; i < 20000 && f.Attached == null; i++) f.Advance(60000);
+        Assert.Equal(World.Mars, f.Attached?.StationId);
     }
 }

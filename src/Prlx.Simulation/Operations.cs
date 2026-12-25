@@ -5,7 +5,17 @@ public enum Activity { Cabin, Suit, Walk }
 
 public sealed partial class FlightSession
 {
-    private const double Spin = 2.6617e-6;
+    private World.Site SurfaceBody => World.Host(Attached?.StationId ?? Target.StationId);
+    private double Spin => SurfaceBody.Id == World.Mars ? Atmosphere.RotationRate : 2.6617e-6;
+    public double DynamicPressure
+    {
+        get
+        {
+            if (!OnSite || SurfaceBody.Id != World.Mars) return 0;
+            Atmosphere.Sample(Ship, Seconds, Craft.Mass, out var pressure);
+            return pressure;
+        }
+    }
     public Activity Control { get; private set; }
     public Body Pilot { get; private set; } = new(default, default, Rotation.Identity, default);
     public Command PackCommand { get; private set; }
@@ -18,8 +28,8 @@ public sealed partial class FlightSession
     private double _siteTime;
     public Rotation SurfaceFrame => SurfacePose(Seconds);
     private Rotation SurfacePose(double t) => Rotation.FromRadians(TransferPlan.Pole * ((t - _siteTime) * Spin)) * _site;
-    public Vec3 SurfaceOrigin => World.Center(World.Sites[1], Seconds).Position + SurfaceFrame.Apply(Vec3.Up * LunarSystem.MoonRadius);
-    public double SurfaceHeight => (Ship.Position - World.Center(World.Sites[1], Seconds).Position).Length - LunarSystem.MoonRadius;
+    public Vec3 SurfaceOrigin => World.Center(SurfaceBody, Seconds).Position + SurfaceFrame.Apply(Vec3.Up * SurfaceBody.Radius);
+    public double SurfaceHeight => (Ship.Position - World.Center(SurfaceBody, Seconds).Position).Length - SurfaceBody.Radius;
     public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? new(4, 0, 0) : LunarLanding.SamplePoint :
         Returning ? Spacewalk.Hatch : Spacewalk.Nozzle;
     public double TaskDistance => (TaskPoint - Pilot.Position).Length;
@@ -27,7 +37,7 @@ public sealed partial class FlightSession
 
     public bool Airlock()
     {
-        if (EndOfData || Failed || (Attached == null && !Landed)) return false;
+        if (Cargo != null || EndOfData || Failed || (Attached == null && !Landed)) return false;
         if (Control == Activity.Cabin)
         {
             Control = Landed ? Activity.Walk : Activity.Suit;
@@ -87,15 +97,16 @@ public sealed partial class FlightSession
     private Body Pad(double t, double height)
     {
         Rotation frame = SurfacePose(t);
-        var radius = frame.Apply(Vec3.Up * (LunarSystem.MoonRadius + height));
-        return World.Add(World.Center(World.Sites[1], t), new(radius, TransferPlan.Pole.Cross(radius) * Spin, frame, default));
+        var radius = frame.Apply(Vec3.Up * (SurfaceBody.Radius + height));
+        return World.Add(World.Center(SurfaceBody, t), new(radius, TransferPlan.Pole.Cross(radius) * Spin, frame, default));
     }
 
-    // Pick a site below the projected ground track. Its attitude then follows lunar spin.
+    // Pick a site below the projected ground track. Its attitude then follows the local spin.
     public bool SurfaceFlight()
     {
-        if (Control != Activity.Cabin || (!Landed && Attached?.StationId != World.Moon) || Seconds + 8000 > World.Duration) return false;
-        var moon = new Berth(World.Moon, 1);
+        if (Seconds + 12000 > World.Duration || Control != Activity.Cabin || (!Landed && !Review && Attached == null) || (Attached?.StationId ?? Target.StationId) is not (World.Moon or World.Mars)) return false;
+        var basePort = new Berth(SurfaceBody.Id, 1);
+        bool mars = basePort.StationId == World.Mars;
         var list = new List<Arc>();
         long tick = Tick;
         Body from = Ship;
@@ -109,30 +120,33 @@ public sealed partial class FlightSession
         }
         if (!Landed)
         {
-            Add(StationLeg.Depart, 95, t => Ahead(moon, t, 350));
-            _siteTime = Seconds + 595;
-            var pass = moon.StationAt(Seconds + 295).Position - World.Center(World.Sites[1], Seconds + 295).Position;
+            int exitTime = Review ? 520 : 95;
+            Add(Review ? StationLeg.Descend : StationLeg.Depart, exitTime, t => Ahead(basePort, t, 350));
+            int descent = mars ? 720 : 440;
+            _siteTime = Seconds + exitTime + 60 + descent;
+            var pass = basePort.StationAt(Seconds + exitTime + (mars ? 315 : 200)).Position - World.Center(SurfaceBody, Seconds + exitTime + (mars ? 315 : 200)).Position;
             _site = Frames.Look(-TransferPlan.Pole, pass);
-            Add(StationLeg.Landing, 440, t => Pad(t, 400));
+            Add(StationLeg.Landing, descent, t => Pad(t, 400));
             Add(StationLeg.Landing, 60, t => Pad(t, 3.1));
         }
         else
         {
             Add(StationLeg.Ascent, 600, t => Pad(t, 1000000));
             Add(StationLeg.Ascent, 1200, t => Pad(t, 1200000) with { Position = Pad(t, 1200000).Position + TransferPlan.Pole * 4000000 });
-            Add(StationLeg.Ascent, 1200, t => Anchor(moon, t, TransferPlan.Pole, AtBerth(moon, t).Attitude));
-            Add(StationLeg.Capture, LiftTime(moon), t => Parking(moon, t, 120000));
-            Add(StationLeg.Descend, 520, t => Ahead(moon, t, 350));
-            Add(StationLeg.Rendezvous, 100, t => Ahead(moon, t, HoldingGap));
+            Add(StationLeg.Ascent, 1200, t => Anchor(basePort, t, TransferPlan.Pole, AtBerth(basePort, t).Attitude));
+            Add(StationLeg.Capture, LiftTime(basePort), t => Parking(basePort, t, 120000));
+            Add(StationLeg.Descend, 520, t => Ahead(basePort, t, 350));
+            Add(StationLeg.Rendezvous, 100, t => Ahead(basePort, t, HoldingGap));
         }
+        if (tick > World.Duration * (long)Rate - 300 * Rate) return false;
         try { Check(list.ToArray()); }
         catch (InvalidDataException) { return false; }
-        _origin = Target = moon;
-        _destination = _basis with { StationPort = moon.Port };
+        _origin = Target = basePort;
+        _destination = _basis with { StationPort = basePort.Port };
         Route = list.ToArray();
         ArcIndex = 0;
         Attached = null;
-        ReviewCapture = StopBeforeDocking = false;
+        Review = ReviewCapture = StopBeforeDocking = false;
         LastContact = null;
         Leg = Route[0].Phase;
         Automatic = true;

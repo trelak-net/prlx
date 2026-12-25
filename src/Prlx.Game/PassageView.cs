@@ -7,6 +7,25 @@ namespace Prlx.Game;
 
 internal static partial class Models
 {
+    internal static void SliceMaterials(Node3D root, List<MeshInstance3D> slices)
+    {
+        var materials = new Dictionary<StandardMaterial3D, ShaderMaterial>();
+        foreach (var node in root.GetChildren())
+        {
+            if (node is not MeshInstance3D { MaterialOverride: StandardMaterial3D original } mesh) continue;
+            if (!materials.TryGetValue(original, out var material))
+            {
+                material = new() { Shader = GD.Load<Shader>("res://HullSlice.gdshader") };
+                material.SetShaderParameter("paint", original.AlbedoColor);
+                material.SetShaderParameter("metal", original.Metallic);
+                material.SetShaderParameter("glow", original.EmissionEnabled ? original.EmissionEnergyMultiplier : 0f);
+                materials.Add(original, material);
+            }
+            mesh.MaterialOverride = material;
+            slices.Add(mesh);
+        }
+    }
+
     internal static Node3D Gateway(Node parent)
     {
         var gate = Add(parent);
@@ -72,21 +91,7 @@ internal sealed class PassageView
         _otherProbe = Models.Instrument(_other.Root);
         _otherShip = Models.Add(_other.Root);
         Models.Vehicle(_otherShip, new Thrusters(_otherShip, Voyage.ShipType), -4);
-        var materials = new Dictionary<StandardMaterial3D, ShaderMaterial>();
-        foreach (var node in _otherShip.GetChildren())
-        {
-            if (node is not MeshInstance3D { MaterialOverride: StandardMaterial3D original } mesh) continue;
-            if (!materials.TryGetValue(original, out var material))
-            {
-                material = new() { Shader = GD.Load<Shader>("res://HullSlice.gdshader") };
-                material.SetShaderParameter("paint", original.AlbedoColor);
-                material.SetShaderParameter("metal", original.Metallic);
-                material.SetShaderParameter("glow", original.EmissionEnabled ? original.EmissionEnergyMultiplier : 0f);
-                materials.Add(original, material);
-            }
-            mesh.MaterialOverride = material;
-            _slices.Add(mesh);
-        }
+        Models.SliceMaterials(_otherShip, _slices);
         var shader = new ShaderMaterial { Shader = GD.Load<Shader>("res://Aperture.gdshader") };
         shader.SetShaderParameter("far_image", _window.GetTexture());
         _aperture = new()

@@ -1381,7 +1381,7 @@ msgid "SESSION_END"
 msgstr "End of ephemeris coverage. Load an earlier flight."
 
 msgid "SESSION_LANDING"
-msgstr "Lunar descent"
+msgstr "Land"
 
 msgid "SESSION_ASCENT"
 msgstr "Lift off"
@@ -1390,7 +1390,7 @@ msgid "SESSION_LANDED"
 msgstr "Landed"
 
 msgid "SESSION_LAND"
-msgstr "Lunar touchdown"
+msgstr "Touchdown"
 
 msgid "SESSION_INFO"
 msgstr "Information"
@@ -1522,7 +1522,7 @@ msgid "SESSION_BOARD"
 msgstr "Return to the hatch"
 
 msgid "SESSION_SAMPLE"
-msgstr "Lunar sample"
+msgstr "Surface sample"
 
 msgid "SESSION_NOZZLE"
 msgstr "Nozzle inspection"
@@ -1531,7 +1531,7 @@ msgid "SESSION_SPEED"
 msgstr "Relative speed"
 
 msgid "SESSION_EXTRA_HELP"
-msgstr "Information / suit / lunar flight / relative speed"
+msgstr "Information / suit / surface flight / relative speed"
 
 msgid "SESSION_ORBIT_HELP"
 msgstr "Orbit review / cruise time / change capture height"
@@ -1571,3 +1571,21 @@ msgstr "Select a new Earth port to preview a diversion."
 
 msgid "SESSION_NO_REVIEW"
 msgstr "Skip review"
+
+msgid "SESSION_CARGO"
+msgstr "Freighter"
+
+msgid "SESSION_REVERSE"
+msgstr "Withdraw"
+
+msgid "SESSION_BRAKE"
+msgstr "Stop"
+
+msgid "SESSION_DELIVERED"
+msgstr "Freighter through the gate"
+
+msgid "SESSION_WITHDRAWN"
+msgstr "Freighter withdrawn"
+
+msgid "SESSION_ALT"
+msgstr "Altitude"

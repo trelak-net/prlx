@@ -1390,7 +1390,7 @@ msgid "SESSION_LANDED"
 msgstr "Na powierzchni"
 
 msgid "SESSION_LAND"
-msgstr "Lądowanie na Księżycu"
+msgstr "Lądowanie"
 
 msgid "SESSION_INFO"
 msgstr "Informacje"
@@ -1531,7 +1531,7 @@ msgid "SESSION_SPEED"
 msgstr "Prędkość względna"
 
 msgid "SESSION_EXTRA_HELP"
-msgstr "Informacje / skafander / lot księżycowy / prędkość względna"
+msgstr "Informacje / skafander / lądowanie / prędkość względna"
 
 msgid "SESSION_ORBIT_HELP"
 msgstr "Korekta orbity / czas przelotu / wysokość orbity"
@@ -1571,3 +1571,21 @@ msgstr "Wybierz nowy port ziemski, aby przeliczyć lot."
 
 msgid "SESSION_NO_REVIEW"
 msgstr "Bez korekty"
+
+msgid "SESSION_CARGO"
+msgstr "Transportowiec"
+
+msgid "SESSION_REVERSE"
+msgstr "Wycofaj"
+
+msgid "SESSION_BRAKE"
+msgstr "Zatrzymaj"
+
+msgid "SESSION_DELIVERED"
+msgstr "Transportowiec przeszedł przez bramę"
+
+msgid "SESSION_WITHDRAWN"
+msgstr "Transportowiec wycofany"
+
+msgid "SESSION_ALT"
+msgstr "Wysokość"

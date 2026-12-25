@@ -9,7 +9,7 @@ public sealed record StationPreview(Berth Destination, long DepartureTick, Route
     public long ArrivalTick => Events[^1].Tick;
 }
 
-/// <summary>One ship and two moving terminals on a single 120 Hz clock.</summary>
+/// <summary>One ship and moving terminals on a single 120 Hz clock.</summary>
 public sealed partial class FlightSession
 {
     public const string VehicleId = "prlx-01";
@@ -34,7 +34,12 @@ public sealed partial class FlightSession
     public bool Failed => Leg is StationLeg.Rejected or StationLeg.Impact;
     public Snapshot Current => new(Seconds, Target.StationAt(Seconds), Ship);
     public Readings Approach => Current.Measure(_destination);
-    public double Distance => (Target.At(Seconds).Point - _basis.ShipPort.At(Ship).Point).Length;
+    // Express both ends of a range or rate measurement in the same frame.
+    private Body InFrame(Berth berth) => (berth.StationId == World.Far) == FarSide ? Ship :
+        Passage.Map(World.Gate(FarSide, Seconds), World.Gate(!FarSide, Seconds), Ship);
+    public Body InTargetFrame => InFrame(Target);
+    public double RangeTo(Berth berth) => (berth.At(Seconds).Point - _basis.ShipPort.At(InFrame(berth)).Point).Length;
+    public double Distance => RangeTo(Target);
 
     public FlightSession(Scenario basis)
     {
@@ -54,7 +59,7 @@ public sealed partial class FlightSession
 
     public bool Select(Berth destination)
     {
-        if (Control != Activity.Cabin || Attached == null || !CanVisit(destination)) return false;
+        if (Cargo != null || Control != Activity.Cabin || Attached == null || !CanVisit(destination)) return false;
         Target = destination;
         _destination = _basis with { StationPort = Target.Port };
         return true;
@@ -62,7 +67,7 @@ public sealed partial class FlightSession
 
     public bool Release(bool automatic = false, bool stopBeforeDocking = false)
     {
-        if (Closed == Target || Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
+        if (Cargo != null || Closed == Target || Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
         var released = Ship with { Velocity = Ship.Velocity + berth.At(Seconds).Normal * _basis.Limits.Release };
         Route = [];
         ArcIndex = 0;
@@ -203,6 +208,7 @@ public sealed partial class FlightSession
     {
         if (Failed || EndOfData || Review) return;
         if (Powered) { Follow(1); return; }
+        if (Cargo != null) StepCargo();
         if (Control != Activity.Cabin) StepPilot(pilot);
         if (Landed) { Tick++; Ship = Pad(Seconds, 3.1); return; }
         if (_relative != null)

@@ -26,7 +26,7 @@ public partial class SessionScene : Node3D
     internal SessionView View { get; private set; } = null!;
     internal Screen Page { get; private set; }
     internal bool Paused { get; private set; }
-    internal int Speed => Flight.Control != Activity.Cabin ? 1 : Math.Min(Scales[_scale], Flight.InTransit ? 10 : Flight.Powered ?
+    internal int Speed => Flight.Control != Activity.Cabin ? 1 : Math.Min(Scales[_scale], Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
         (Flight.Leg == StationLeg.Transfer ? 1000000 : Flight.Leg is StationLeg.Depart or StationLeg.Rendezvous ? 100 : 1000)
         : Flight.Attached != null ? 10000 : 100);
     internal int Camera { get; private set; }
@@ -292,7 +292,7 @@ public partial class SessionScene : Node3D
                 if (Page == Screen.Information) Open(Screen.Telescope);
                 else Notice = Flight.Observe(Article) ? "RECORDED" : "OBSCURED";
             }
-            if (key == Key.B && Flight.Attached != null && Flight.Control == Activity.Cabin)
+            if (key == Key.B && Flight.Cargo == null && Flight.Attached != null && Flight.Control == Activity.Cabin)
             {
                 var b = new Berth(Article == "K27" ? World.Relay : Article == "earth" ? EarthStations.A : Article, 1);
                 if (Flight.CanVisit(b)) { Open(Screen.Navigation); Choose(b); }
@@ -321,6 +321,13 @@ public partial class SessionScene : Node3D
             }
             return;
         }
+        if (Flight.Cargo is { } cargo && key is Key.J or Key.K)
+        {
+            Flight.CargoDirection(key == Key.K ? 1 : cargo.Direction == 0 ? -1 : 0);
+            Paused = false;
+            _scale = 2;
+            return;
+        }
         if (Flight.Review && key is Key.Pageup or Key.Pagedown or Key.Enter or Key.P)
         {
             if (key is Key.Pageup or Key.Pagedown)
@@ -337,9 +344,18 @@ public partial class SessionScene : Node3D
         {
             case Key.F1: Open(Screen.Help); break;
             case Key.V: Relative = !Relative; break;
+            case Key.J:
+                if (Flight.OpenTransit(new TransitHull(1600, 3000, 0, 0)))
+                {
+                    Camera = 3;
+                    Paused = false;
+                    _scale = 2;
+                    Notice = null;
+                }
+                break;
             case Key.G:
                 if (Flight.Attached?.StationId == World.Relay && Flight.InspectRelay())
-                { Store(_checkpoint); Notice = "LINK"; break; }
+                { Camera = 3; Store(_checkpoint); Notice = "LINK"; break; }
                 if (Flight.Airlock())
                 {
                     _scale = 0;
@@ -357,14 +373,15 @@ public partial class SessionScene : Node3D
                     _scale = 2;
                     Notice = null;
                 }
+                else if (Flight.Review || Flight.Landed || Flight.Attached?.StationId is World.Moon or World.Mars) Notice = "NO_ROUTE";
                 break;
             case Key.F4:
             case Key.B:
-                if (Flight.Control != Activity.Cabin || Flight.Landed) break;
+                if (Flight.Cargo != null || Flight.Control != Activity.Cabin || Flight.Landed) break;
                 Open(Screen.Navigation);
                 if (Flight.Target == Flight.Attached)
                     Choose(Flight.FarSide ? new(World.Relay, 1) : Flight.Target.StationId == World.Relay && Flight.Identified ? new(World.Far, 1) : Flight.Target.StationId == EarthStations.A ? EarthStations.Outpost : EarthStations.Home);
-                if (key == Key.B && Flight.Attached != null) Preview();
+                if (key == Key.B && Flight.Cargo == null && Flight.Attached != null) Preview();
                 break;
             case >= Key.Key1 and <= Key.Key5: Camera = (int)key - (int)Key.Key1 + 1; break;
             case Key.Space: Paused = !Paused; break;
@@ -392,20 +409,23 @@ public partial class SessionScene : Node3D
         while (_budget >= 1)
         {
             var leg = Flight.Leg;
+            bool movingCargo = Flight.Cargo != null;
             int speed = Speed;
             long remaining = Flight.UntilEvent;
             long advanced = Flight.Advance((long)_budget, pilot);
             if (Flight.Leg != leg || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
             _budget -= advanced;
+            if (leg != Flight.Leg && Flight.InTransit) Camera = 3;
+            bool cleared = movingCargo && Flight.Cargo == null;
             bool docked = leg != StationLeg.Docked && Flight.Attached != null;
             bool landed = leg != StationLeg.Landed && Flight.Landed;
             if (docked) { Flight.Configure(120, 100, false); Hold = false; }
-            if (advanced == 0 || Flight.Review || Flight.Failed || Flight.EndOfData || docked || landed)
+            if (advanced == 0 || Flight.Review || Flight.Failed || Flight.EndOfData || cleared || docked || landed)
             {
                 if (!Flight.Review) _scale = 0;
                 Paused = true;
                 _budget = 0;
-                if (docked || landed || Flight.Review) Store(_checkpoint);
+                if (cleared || docked || landed || Flight.Review) Store(_checkpoint);
                 break;
             }
             if (_scale > 0 && ((leg != StationLeg.Hold && Flight.Leg == StationLeg.Hold) ||

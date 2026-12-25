@@ -129,6 +129,11 @@ public sealed partial class FlightSession
     private Command DriveCommand(Arc arc, long tick, out Body state, bool? remote = null)
     {
         state = arc.Sample(tick, Rate, out var a);
+        if (arc.Phase is StationLeg.Landing or StationLeg.Ascent)
+        {
+            a -= Atmosphere.Sample(state, tick / (double)Rate, Craft.Mass, out var pressure);
+            if (pressure > Atmosphere.PressureLimit) throw new InvalidDataException("Dynamic pressure limit exceeded.");
+        }
         var force = state.Attitude.Inverse.Apply(a - World.Gravity(state.Position, tick / (double)Rate, remote ?? FarSide)) * Craft.Mass;
         double u = (tick - arc.Start) / (double)(arc.End - arc.Start);
         Vec3 omega = arc.Sample((arc.Start + arc.End) / 2, Rate, out _).Omega;
@@ -213,10 +218,10 @@ public sealed partial class FlightSession
     {
         ArcIndex++;
         Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach;
-        if (arc.Phase == StationLeg.Capture && ReviewCapture)
+        if (arc.Phase is StationLeg.Capture or StationLeg.Correction && ReviewCapture)
         {
             Review = true;
-            Leg = StationLeg.Capture;
+            Leg = arc.Phase;
             LastCommand = default;
         }
         if (!Powered && arc.Phase == StationLeg.Landing)
@@ -239,7 +244,7 @@ public sealed partial class FlightSession
         if (requested <= 0 || EndOfData || Failed || Review) return 0;
         requested = Math.Min(requested, World.Duration * (long)Rate - Tick);
         if (Powered && Automatic) return Follow(requested);
-        if (Control == Activity.Cabin && Attached is { } berth && requested > 1)
+        if (Cargo == null && Control == Activity.Cabin && Attached is { } berth && requested > 1)
         {
             Tick += requested;
             var port = berth.At(Seconds);

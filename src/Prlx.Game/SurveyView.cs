@@ -18,6 +18,13 @@ internal sealed class SurveyView
         ExtraCullMargin = 10000,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
     };
+    private readonly MeshInstance3D _wandering = new()
+    {
+        IgnoreOcclusionCulling = true,
+        ExtraCullMargin = 10000,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+    };
+    private readonly ArrayMesh _movingPoints = new();
     private Vec3? _location;
     public Vec3 Eye { get; private set; }
     public Rotation Pose { get; private set; }
@@ -29,6 +36,7 @@ internal sealed class SurveyView
         parent.AddChild(Root);
         Root.AddChild(Camera);
         Root.AddChild(_stars);
+        Root.AddChild(_wandering);
         Root.AddChild(_sun);
         Root.AddChild(new WorldEnvironment
         {
@@ -57,20 +65,35 @@ internal sealed class SurveyView
     {
         if (_location == offset) return;
         _location = offset;
+        _stars.Mesh = PointMesh(Star.From(offset).Select(s => (s.Direction, s.Magnitude, s.ColorIndex ?? .46)));
+        _stars.MaterialOverride = _points;
+    }
+
+    public void WanderingLights(List<(Vec3 Direction, double Magnitude, double ColorIndex)> points)
+    {
+        _wandering.Visible = points.Count > 0;
+        if (!_wandering.Visible) return;
+        _movingPoints.ClearSurfaces();
+        PointMesh(points, _movingPoints);
+        _wandering.Mesh = _movingPoints;
+        _wandering.MaterialOverride = _points;
+    }
+
+    private static ArrayMesh PointMesh(IEnumerable<(Vec3 Direction, double Magnitude, double ColorIndex)> points, ArrayMesh? mesh = null)
+    {
         using var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         Vector2[] corners = [new(-1, -1), new(-1, 1), new(1, -1), new(-1, 1), new(1, 1), new(1, -1)];
-        foreach (Star star in Star.From(offset))
+        foreach (var star in points)
         {
-            tool.SetUV2(new((float)star.Magnitude, (float)(star.ColorIndex ?? .46)));
+            tool.SetUV2(new((float)star.Magnitude, (float)star.ColorIndex));
             foreach (var uv in corners)
             {
                 tool.SetUV(uv);
                 tool.AddVertex(Render(star.Direction));
             }
         }
-        _stars.Mesh = tool.Commit();
-        _stars.MaterialOverride = _points;
+        return tool.Commit(mesh);
     }
 
     public static Vector4 Disc(Vec3 relative, double radius)

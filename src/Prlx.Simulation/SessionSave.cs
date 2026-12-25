@@ -8,14 +8,14 @@ public sealed partial class FlightSession
         int Altitude, int Duration, bool FarSide, LogEntry[] Log);
     private sealed record SaveData(int Format, string Vehicle, long Tick, Body Ship, Berth? Attached,
         Berth Origin, Berth Target, bool Cleared, StationLeg Leg, bool Automatic, bool StopBeforeDocking,
-        Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null);
+        Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null);
 
     public void Save(string path)
     {
         if (Failed) throw new InvalidOperationException("Cannot save a failed flight.");
         var data = new SaveData(2, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
-            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed);
+            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo);
         Restore(_basis, data);
         FlightFile.Write(path, data);
     }
@@ -106,6 +106,14 @@ public sealed partial class FlightSession
         flight.StopBeforeDocking = data.StopBeforeDocking;
         flight.LastCommand = data.LastCommand;
         flight.LastContact = data.LastContact;
+        if (data.Cargo is { } cargo)
+        {
+            if (!flight.AtGate || cargo.FromFar != flight.FarSide || cargo.Direction is < -1 or > 1 ||
+               !cargo.Hull.Fits || Math.Abs(cargo.Speed) > CargoTransit.Limit ||
+               Math.Abs(cargo.Z) > cargo.Hull.Extent + 100 || flight.Control != Activity.Cabin)
+                throw new InvalidDataException("Invalid transit.");
+            flight.Cargo = cargo;
+        }
         return flight;
     }
 }
