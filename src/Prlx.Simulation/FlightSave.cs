@@ -11,15 +11,6 @@ public sealed partial class FreeFlight
         string ActiveVehicle, string StationId, bool Connected, long Tick, Snapshot State,
         bool Assist, FlightReference Reference, Command LastCommand, Pulse[] Burns);
 
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        IgnoreReadOnlyProperties = true,
-        RespectRequiredConstructorParameters = true,
-        RespectNullableAnnotations = true,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        WriteIndented = true
-    };
-
     private const int SaveFormat = 1;
     private const string VehicleId = "prlx-01", StationId = "leo-01";
 
@@ -29,34 +20,12 @@ public sealed partial class FreeFlight
         var data = new SaveData(SaveFormat, Scenario.Id, Scenario.Version, Scenario.Rate, Scenario.Frame,
             VehicleId, StationId, false, Tick, Current, Assist, reference, LastCommand, _burns.ToArray());
         Restore(Scenario, data);
-        string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                JsonSerializer.Serialize(file, data, Options);
-                file.Flush(flushToDisk: true);
-            }
-            File.Move(temporary, path, overwrite: true);
-        }
-        finally
-        {
-            File.Delete(temporary);
-        }
+        FlightFile.Write(path, data);
     }
 
     public static FreeFlight Load(Scenario scenario, string path, out FlightReference reference)
     {
-        using var file = File.OpenRead(path);
-        SaveData data;
-        try
-        {
-            data = JsonSerializer.Deserialize<SaveData>(file, Options) ?? throw new InvalidDataException("Empty flight save.");
-        }
-        catch (JsonException ex)
-        {
-            throw new InvalidDataException("Invalid flight save.", ex);
-        }
+        var data = FlightFile.Read<SaveData>(path);
         var result = Restore(scenario, data);
         reference = data.Reference;
         return result;
@@ -99,5 +68,48 @@ public sealed partial class FreeFlight
             end = burn.Until;
         }
         return result;
+    }
+}
+
+internal static class FlightFile
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        IgnoreReadOnlyProperties = true,
+        RespectRequiredConstructorParameters = true,
+        RespectNullableAnnotations = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        WriteIndented = true
+    };
+
+    internal static void Write<T>(string path, T data)
+    {
+        string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                JsonSerializer.Serialize(file, data, Options);
+                file.Flush(flushToDisk: true);
+            }
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    internal static T Read<T>(string path) where T : class
+    {
+        using var file = File.OpenRead(path);
+        try
+        {
+            return JsonSerializer.Deserialize<T>(file, Options) ?? throw new InvalidDataException("Empty flight save.");
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException("Invalid flight save.", ex);
+        }
     }
 }

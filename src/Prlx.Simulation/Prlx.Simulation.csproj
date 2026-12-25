@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="m3-sky.json" LogicalName="m3-sky.json" />
+    <EmbeddedResource Include="m3-burns.json" LogicalName="m3-burns.json" />
     <None Include="../../THIRD_PARTY.md" Pack="true" PackagePath="/" />
     <None Update="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>

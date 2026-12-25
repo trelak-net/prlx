@@ -47,7 +47,7 @@ internal static class DockingAutopilot
     private static Vec3 SpeedForError(Vec3 error, double maximum) =>
         error.Length > maximum ? error.Unit() * maximum : error;
 
-    private static Rotation MatchPorts(Port local, PortPose target)
+    internal static Rotation MatchPorts(Port local, PortPose target)
     {
         Vec3 normal = -target.Normal;
         Vec3 axis = local.Normal.Cross(normal);
@@ -59,7 +59,7 @@ internal static class DockingAutopilot
         return Rotation.FromRadians(normal * roll) * turn;
     }
 
-    private static Vec3 AlignAttitude(Body ship, Craft craft, Rotation target)
+    internal static Vec3 AlignAttitude(Body ship, Craft craft, Rotation target)
     {
         Rotation error = ship.Attitude.Inverse * target;
         Vec3 axis = new(error.X, error.Y, error.Z);
