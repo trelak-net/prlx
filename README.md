@@ -4,23 +4,78 @@
 
 Approach a moving port at 20 centimetres per second while travelling around Earth at nearly 7.7 kilometres per second. Turn the ship around without changing its course. Learn the sky well enough to notice when a familiar star is in the wrong place.
 
-**Project status** — design and implementation brief, with an executable numerical reference. The first playable build is the task in this repository. There is no compiled game or Godot scene yet.
+## First approach
 
-## Start with Codex
+Fly the last 20 m to a station in a 400 km Earth orbit. The ship and the station move at about 7.67 km/s. The docking ports close at 0.20 m/s. The initial lateral offset is 0.50 m.
 
-Extract the archive directly into your existing `prlx` Git working tree. The archive has no enclosing folder or Git metadata. Open the directory containing `AGENTS.md`. On Linux, from the parent directory, run
+![The chase camera shows the ship, docking ring and Earth limb with the Polish instruments](docs/first-approach.png)
+
+## Run on Fedora
+
+Use the [.NET 10 SDK](https://learn.microsoft.com/en-us/dotnet/core/install/linux-fedora), Python 3.10 or later and the [Godot 4.8 .NET editor for Linux x86-64](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable). The first build restores packages from NuGet. Start in the repository root.
+
+If you already have the editor, set `GODOT` to its absolute executable path. The launcher also checks the local installation below and then `godot` on PATH. To install the editor in this checkout, run
 
 ```bash
-cd prlx
-python3 tools/verify.py
-code .
+mkdir -p local-data
+curl -fL https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_mono_linux_x86_64.zip -o local-data/godot.zip
+echo "f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324  local-data/godot.zip" | sha256sum --check &&
+  unzip -q local-data/godot.zip -d local-data
 ```
 
-The Python command checks the reference values using only Python 3.10+ and its standard library. In the Codex panel in VS Code, start a session in this folder and send the following request.
+Build and launch the game with
 
-> Read AGENTS.md, STATUS.md and CODEX_START.md. Implement M1 end to end, run the tests and compare the actual simulation trace with the reference. Update STATUS.md and tell me how to fly the first approach.
+```bash
+tools/play.sh
+```
 
-The desktop target is **Godot 4 .NET and C#**. The proposed baseline is Godot 4.8 .NET and .NET SDK 10. Use the [Linux .NET editor build](https://godotengine.org/download/linux/) and a matching [SDK for Fedora](https://learn.microsoft.com/en-us/dotnet/core/install/linux-fedora). The standard Godot binary cannot build a C# game. The editor executable may have a versioned name. Check `dotnet --list-sdks` and the actual editor's `--version`. These tools are needed for implementation. The reference check runs without them.
+The launcher builds `src/Prlx.Game/Prlx.Game.csproj`, runs the first resource import and starts the scene. The build embeds the initial conditions and limits from [m1.json](reference/m1.json). The replay commands stay in the test fixture.
+
+## Dock in about 100 seconds
+
+1. Press **Enter**. Let the ship coast. Keep the amber chevron above the illuminated ring. The left instrument shows the gap and closing speed. The dot on the right shows the ship port relative to the target. Its line shows the direction of drift.
+2. At **0.60 m** on the gap display, hold **A for 1 s**, then **D for 1 s**. Use the flight timer. The second pulse stops the sideways motion. A late correction leaves less time for residual drift to move you off target.
+3. Keep the dot inside the inner circle. Aim for less than **0.05 m/s** of drift. Use **Shift** and short opposite pulses to trim the speed. The ports latch automatically at contact.
+4. Press **U** to depart at 0.40 m/s. Wait until the gap exceeds 1 m before you approach again. Use **Backspace** for a fresh run.
+
+The pilot interface is in Polish. The [capture limits](reference/m1.json) apply to the ports at the plane crossing. The closing speed must be positive and at most 0.25 m/s. The maximum lateral error is 0.25 m. A rejected approach stops at contact and shows each failed measurement and its limit.
+
+| Keys | Action |
+| --- | --- |
+| W / S | Forward / reverse |
+| A / D | Left / right |
+| F / R | Down / up |
+| Up / Down, Left / Right | Pitch, yaw |
+| Q / E | Roll left / right |
+| Hold Shift | Use 10% force and torque |
+| 1 / 2 / 3 / 4 | Cockpit / ship port / station / chase |
+| Enter / U | Start / undock |
+| Space / Backspace | Pause or resume / reset |
+| F1 | Open or close help. Flight stops while help is open. |
+
+The controls always use ship axes. Releasing a key removes the applied force or torque. The ship keeps its momentum.
+
+## Build and verify
+
+Run the simulation, tests, standalone example and external comparison without Godot or a display.
+
+```bash
+tools/check.sh
+```
+
+To include the game build and a headless launch from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
+
+Run the individual checks from the repository root.
+
+```bash
+dotnet build Prlx.slnx
+dotnet test Prlx.slnx --no-build
+dotnet run --project examples/Coast
+dotnet run --project tools/Prlx.Replay -- reference/m1.json artifacts/m1.actual.json
+python3 tools/verify.py --trace artifacts/m1.actual.json
+```
+
+The independent checker compares the one-hour orbit and three approaches. See [STATUS.md](STATUS.md) for measured results and limitations. Use `dotnet pack src/Prlx.Simulation -o artifacts` to create a library package with the MIT license.
 
 ## Choose a path through the project
 
