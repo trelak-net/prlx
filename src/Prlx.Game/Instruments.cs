@@ -11,8 +11,12 @@ public partial class Instruments : Control
     private static readonly Color Ink = new("06121ef1"), Frame = new("355168");
     private static readonly Color White = new("f3faff"), Soft = new("a5bfd0");
     private static readonly Color Aqua = new("64f1df"), Warn = new("ffc278"), Fault = new("ff866b");
-    private static readonly CultureInfo Polish = CultureInfo.GetCultureInfo("pl-PL");
+    private const string SettingsPath = "user://settings.cfg";
     private static readonly Vector2 Center = new(640, 360);
+    private readonly ConfigFile _settings = new();
+    private CultureInfo _culture = null!;
+    private Button _polish = null!;
+    private Button _english = null!;
     private Font _font = null!;
     private Font _bold = null!;
     private Exercise _flight = null!;
@@ -29,6 +33,51 @@ public partial class Instruments : Control
     {
         _font = ThemeDB.FallbackFont;
         _bold = new FontVariation { BaseFont = _font, VariationEmbolden = 0.65f };
+        _polish = LanguageButton(300, "pl");
+        _english = LanguageButton(342, "en");
+        Error error = _settings.Load(SettingsPath);
+        if (error is not (Error.Ok or Error.FileNotFound))
+            GD.PushWarning($"Could not load {SettingsPath} ({error}). Using Polish.");
+        bool english = error == Error.Ok && _settings.GetValue("interface", "language", "pl").AsString() == "en";
+        SetLanguage(english ? "en" : "pl", save: false);
+    }
+
+    private Button LanguageButton(float x, string code)
+    {
+        var button = new Button
+        {
+            Text = code.ToUpperInvariant(),
+            Position = new(x, 24),
+            Size = new(39, 26),
+            FocusMode = FocusModeEnum.None,
+            MouseDefaultCursorShape = CursorShape.PointingHand
+        };
+        button.AddThemeFontOverride("font", _bold);
+        button.AddThemeFontSizeOverride("font_size", 14);
+        button.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new("192d3e") });
+        var highlight = new StyleBoxFlat { BgColor = Frame };
+        button.AddThemeStyleboxOverride("hover", highlight);
+        button.AddThemeStyleboxOverride("pressed", highlight);
+        button.AddThemeStyleboxOverride("hover_pressed", highlight);
+        button.AddThemeStyleboxOverride("disabled", new StyleBoxFlat { BgColor = Aqua });
+        button.AddThemeColorOverride("font_disabled_color", Ink);
+        button.Pressed += () => SetLanguage(code);
+        AddChild(button);
+        return button;
+    }
+
+    public void ToggleLanguage() => SetLanguage(_culture.Name == "pl" ? "en" : "pl");
+
+    private void SetLanguage(string code, bool save = true)
+    {
+        _culture = CultureInfo.GetCultureInfo(code);
+        TranslationServer.SetLocale(code);
+        _polish.Disabled = code == "pl";
+        _english.Disabled = code == "en";
+        if (!save) return;
+        _settings.SetValue("interface", "language", code);
+        Error error = _settings.Save(SettingsPath);
+        if (error != Error.Ok) GD.PushWarning($"Could not save the language in {SettingsPath} ({error}).");
     }
 
     public void UpdateFrame(Snapshot frame, Exercise flight, FlightClock clock, int camera, bool fine, bool help)
@@ -45,10 +94,10 @@ public partial class Instruments : Control
         QueueRedraw();
     }
 
-    private static string Number(double value, int decimals = 2, bool sign = false)
+    private string Number(double value, int decimals = 2, bool sign = false)
     {
         double rounded = Math.Round(value, decimals);
-        return (sign && rounded > 0 ? "+" : "") + (rounded == 0 ? 0 : rounded).ToString($"F{decimals}", Polish);
+        return (sign && rounded > 0 ? "+" : "") + (rounded == 0 ? 0 : rounded).ToString($"F{decimals}", _culture);
     }
 
     private void Text(float x, float y, string text, int size, Color color,
@@ -92,6 +141,7 @@ public partial class Instruments : Control
         Footer();
         if (_flight.Mode == FlightMode.Rejected) Rejection();
         if (_help) HelpPanel();
+        Keycap(257, 24, 36, "F2");
     }
 
     private void Canopy()
@@ -143,7 +193,7 @@ public partial class Instruments : Control
             Line(28 + i * 8, 48, 40 + i * 8, 24, i == 2 ? White : Aqua, 4);
         Text(68, 47, "prlx", 31, White, true);
         Line(152, 20, 152, 54, Frame);
-        Text(172, 34, "M1", 16, Aqua, true);
+        Text(172, 34, "M1.1", 16, Aqua, true);
         Text(172, 55, _flight.Scenario.Id, 13, Soft);
         Color color = _flight.Mode == FlightMode.Rejected ? Fault : _clock.Paused ? Warn : Aqua;
         Centered(29, Status(), 16, color, true);
@@ -151,13 +201,14 @@ public partial class Instruments : Control
             ? string.Format(Tr("CONTACT"), Number(contact.Seconds, 2), Number(contact.Readings.Closing, 3),
                 Number(contact.Readings.Lateral, 3))
             : _flight.Departing ? Tr("REARM") : string.Format(Tr("MISSION"), Number(_limits.Closing));
-        Centered(55, objective, 17, White);
+        Centered(55, objective, 17, White, false, 486);
         Text(1010, 32, Tr("EARTH"), 13, Soft);
         Text(1010, 56, Number(_frame.Ship.Velocity.Length / 1000, 3) + " km/s", 17, White, true);
         Line(1136, 20, 1136, 54, Frame);
-        double time = _frame.Seconds;
+        long tenths = (long)(_frame.Seconds * 10);
         Text(1160, 32, "T +", 13, Soft);
-        Text(1160, 56, $"{(int)time / 60:00}:{(int)time % 60:00},{(int)(time * 10) % 10}", 20, White, true);
+        string elapsed = string.Create(_culture, $"{tenths / 600:00}:{tenths % 600 / 10.0:00.0}");
+        Text(1160, 56, elapsed, 20, White, true);
         string? note = _clock.Paused || !_flight.Running ? null : _clock.Slow ? "SLOW" :
             _fine && !_flight.Autopilot ? "FINE" : null;
         if (note != null)
@@ -337,6 +388,6 @@ public partial class Instruments : Control
         Line(232, 496, 1048, 496, Frame);
         Centered(528, Tr("HELP_HINT"), 17, Warn, true, 805);
         Centered(556, Tr("HELP_AXIS"), 16, White, false, 805);
-        Centered(594, "F1   /   " + Tr("RETURN"), 16, Aqua, true);
+        Centered(594, "F1   /   " + Tr("RETURN") + "        F2   /   " + Tr("LANGUAGE"), 16, Aqua, true);
     }
 }

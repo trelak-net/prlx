@@ -1,6 +1,6 @@
 # prlx status
 
-**Current handoff** — [M1](tasks/M1.md) supports manual and automatic docking. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. See the [Fedora setup and controls](README.md). The next recommended task is [T1, the Atlas crater terrain trial](tasks/T1.md).
+**Current handoff** — [M1.1](tasks/M1.1.md) supports manual and automatic docking in Polish and English. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. See the [Fedora setup and controls](README.md). The next recommended task is [T1, the Atlas crater terrain trial](tasks/T1.md).
 
 ## What exists
 
@@ -12,8 +12,16 @@
 | --- | --- |
 | Author confirmed | Lowercase `prlx`. Godot 4 .NET with C#. English documentation. MIT open source. Reuse in independent games and simulators is encouraged. |
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
-| Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish pilot UI with localization keys, 400 km practice orbit, early terrain trial at Atlas crater. |
+| Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — M1.1 interface language
+
+Press **F2** or click **PL** or **EN**. The language changes immediately, including in help and on the contact screen. The client remembers the selection across exercise resets and restarts. The [README](README.md) shows the English chase view.
+
+- `tools/check.sh --game` passed 44 tests, the example, the independent trace comparison and the headless client launch. The [catalog checks](tasks/M1.1.md) passed for 68 messages per language. The format placeholders matched.
+- Checked both languages with xdotool on Xvfb and Vulkan llvmpipe at 1280 × 720 and 1920 × 1080. Switched during automatic flight, pause, help and rejection. The time and gap stayed fixed during pause. The Ready screenshots matched after restarting in each language.
+- Used an isolated profile. An unknown language selected Polish. Switching to English preserved an unrelated setting. The desktop checks used software rendering. The next task is the separate T1 terrain scene.
 
 ## 2026-12-25 — Docking autopilot and thruster display
 

@@ -24,7 +24,6 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
-        TranslationServer.SetLocale("pl");
         using var data = typeof(Main).Assembly.GetManifestResourceStream("m1.json")!;
         using var json = JsonDocument.Parse(data);
         var scenario = Scenario.Read(json.RootElement);
@@ -44,7 +43,8 @@ public partial class Main : Node3D
         (string Name, Key Key)[] keys = [
             ("start", Key.Enter), ("autopilot", Key.P), ("release", Key.U), ("pause", Key.Space), ("reset", Key.Backspace),
             .. FlightKeys,
-            ("fine", Key.Shift), ("help", Key.F1), ("camera_1", Key.Key1), ("camera_2", Key.Key2),
+            ("fine", Key.Shift), ("help", Key.F1), ("language", Key.F2),
+            ("camera_1", Key.Key1), ("camera_2", Key.Key2),
             ("camera_3", Key.Key3), ("camera_4", Key.Key4)
         ];
         foreach (var (name, key) in keys)
@@ -57,6 +57,11 @@ public partial class Main : Node3D
     public override void _UnhandledInput(InputEvent input)
     {
         if (input is not InputEventKey { Pressed: true, Echo: false }) return;
+        if (input.IsActionPressed("language"))
+        {
+            _hud.ToggleLanguage();
+            return;
+        }
         if (input.IsActionPressed("reset"))
         {
             _clock.Reset();

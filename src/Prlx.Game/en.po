@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "READY"
+msgstr "READY"
+
+msgid "APPROACH"
+msgstr "APPROACH"
+
+msgid "DOCKED"
+msgstr "DOCKED"
+
+msgid "REJECTED"
+msgstr "DOCKING REJECTED"
+
+msgid "DEPARTING"
+msgstr "DEPARTING"
+
+msgid "PAUSED"
+msgstr "PAUSED"
+
+msgid "SLOW"
+msgstr "SIMULATION RUNNING SLOWLY"
+
+msgid "FINE"
+msgstr "PRECISION MODE"
+
+msgid "MISSION"
+msgstr "Align the ports and approach at up to {0} m/s."
+
+msgid "EARTH"
+msgstr "REL. TO EARTH"
+
+msgid "PORT"
+msgstr "MOTION RELATIVE TO PORT"
+
+msgid "GAP"
+msgstr "Distance"
+
+msgid "CLOSING"
+msgstr "Closing speed"
+
+msgid "DRIFT"
+msgstr "Drift"
+
+msgid "LATERAL"
+msgstr "Offset"
+
+msgid "AXIS"
+msgstr "Axis error"
+
+msgid "ROLL"
+msgstr "Roll"
+
+msgid "SPIN"
+msgstr "Spin"
+
+msgid "POSITION"
+msgstr "PORT ALIGNMENT"
+
+msgid "EXCESS"
+msgstr "OUTSIDE LIMITS"
+
+msgid "ALIGN"
+msgstr "WITHIN LIMITS"
+
+msgid "CAMERA_1"
+msgstr "Cockpit"
+
+msgid "CAMERA_2"
+msgstr "Docking port"
+
+msgid "CAMERA_3"
+msgstr "Station"
+
+msgid "CAMERA_4"
+msgstr "Chase"
+
+msgid "HELP"
+msgstr "Help"
+
+msgid "LANGUAGE"
+msgstr "Switch language"
+
+msgid "PAUSE"
+msgstr "Pause"
+
+msgid "RESUME"
+msgstr "Resume"
+
+msgid "RESET"
+msgstr "Reset"
+
+msgid "RELEASE"
+msgstr "Undock"
+
+msgid "START"
+msgstr "Start manual flight"
+
+msgid "MANUAL"
+msgstr "Manual flight"
+
+msgid "AUTO_START"
+msgstr "Engage autopilot"
+
+msgid "AUTO_TOGGLE"
+msgstr "Toggle autopilot"
+
+msgid "AUTOPILOT"
+msgstr "AUTOPILOT"
+
+msgid "AP_ALIGNING"
+msgstr "ALIGNING PORTS"
+
+msgid "AP_BRAKING"
+msgstr "BRAKING"
+
+msgid "AP_CLOSING"
+msgstr "FINAL APPROACH"
+
+msgid "AP_DEPARTING"
+msgstr "LEAVING PORT"
+
+msgid "TAKE_OVER"
+msgstr "Take control"
+
+msgid "AUTO_HINT"
+msgstr "The bars show thrust and torque. Use any flight control to take over."
+
+msgid "HINT"
+msgstr "Move left with A, then use D to stop the drift. Watch the drift gauge."
+
+msgid "COAST"
+msgstr "Keep drift low. Hold Shift for small corrections."
+
+msgid "BRAKE"
+msgstr "Use opposite thrust to stop the drift. The ship keeps moving when you release the key."
+
+msgid "REARM"
+msgstr "Move more than 1 m away before docking again."
+
+msgid "CONTROL"
+msgstr "FLIGHT CONTROLS"
+
+msgid "THRUST"
+msgstr "Forward / reverse"
+
+msgid "LATERAL_KEYS"
+msgstr "Left / right"
+
+msgid "VERTICAL"
+msgstr "Down / up"
+
+msgid "PITCH"
+msgstr "Pitch up / down"
+
+msgid "YAW"
+msgstr "Yaw left / right"
+
+msgid "ROLL_KEYS"
+msgstr "Roll left / right"
+
+msgid "PRECISION"
+msgstr "Hold for 10% thrust and torque"
+
+msgid "VIEW"
+msgstr "CAMERAS AND FLIGHT"
+
+msgid "HELP_HINT"
+msgstr "At 0.60 m, hold A for 1 s, then D for 1 s."
+
+msgid "HELP_AXIS"
+msgstr "Controls use the ship's axes in every view. Use opposite thrust to stop."
+
+msgid "STOP"
+msgstr "Docking limits exceeded"
+
+msgid "LATCH"
+msgstr "Ports connected"
+
+msgid "UNDEFINED"
+msgstr "undefined"
+
+msgid "VALUE"
+msgstr "Reading"
+
+msgid "LIMIT"
+msgstr "Limit"
+
+msgid "RETURN"
+msgstr "Back"
+
+msgid "READY_HINT"
+msgstr "At 0.60 m, hold A for 1 s, then D for 1 s. Stop the drift before contact."
+
+msgid "WARN"
+msgstr "Check the offset and closing speed."
+
+msgid "FREE"
+msgstr "The ship is moving away. Press W to approach."
+
+msgid "CONTACT"
+msgstr "Contact at {0} s   ·   Closing speed {1} m/s   ·   Offset {2} m"
+
+msgid "DEPART_HINT"
+msgstr "Wait until the distance exceeds 1 m."

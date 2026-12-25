@@ -22,7 +22,7 @@ project/assembly_name="Prlx.Game"
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://pl.po")
+locale/translations=PackedStringArray("res://pl.po", "res://en.po")
 
 [rendering]
 

@@ -82,6 +82,9 @@ msgstr "Pościg"
 msgid "HELP"
 msgstr "Pomoc"
 
+msgid "LANGUAGE"
+msgstr "Zmień język"
+
 msgid "PAUSE"
 msgstr "Pauza"
 

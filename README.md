@@ -8,7 +8,9 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Fly the last 20 m to a station in a 400 km Earth orbit. The ship and the station move at about 7.67 km/s. The docking ports close at 0.20 m/s. The initial lateral offset is 0.50 m.
 
-![The chase camera shows the autopilot firing the right thrusters to align the ship with the docking ring](docs/first-approach.png)
+![The English flight display shows the autopilot firing the right thrusters to align the ship with the docking ring](docs/first-approach.png)
+
+The game starts in Polish on first use. Press **F2** or click **EN** at the top of the screen to use English. Click **PL** or press **F2** again to return to Polish. The game remembers your choice.
 
 ## Run on Fedora
 
@@ -48,7 +50,7 @@ Docking, rejection and reset switch off the autopilot. To repeat from the statio
 3. Keep the dot inside the inner circle. Aim for less than **0.05 m/s** of drift. Use **Shift** and short opposite pulses to trim the speed. The ports latch automatically at contact.
 4. Press **U** to depart at 0.40 m/s. Wait until the gap exceeds 1 m before you approach again. Use **Backspace** for a fresh run.
 
-The pilot interface is in Polish. The [capture limits](reference/m1.json) apply to the ports at the plane crossing. The closing speed must be positive and at most 0.25 m/s. The maximum lateral error is 0.25 m. A rejected approach stops at contact and shows each failed measurement and its limit.
+The [capture limits](reference/m1.json) apply to the ports at the plane crossing. The closing speed must be positive and at most 0.25 m/s. The maximum lateral error is 0.25 m. A rejected approach stops at contact and shows each failed measurement and its limit.
 
 | Keys | Action |
 | --- | --- |
@@ -63,6 +65,7 @@ The pilot interface is in Polish. The [capture limits](reference/m1.json) apply 
 | P | Start automatic docking or switch between autopilot and manual flight |
 | Space / Backspace | Pause or resume / reset |
 | F1 | Open or close help. Flight stops while help is open. |
+| F2 | Switch between Polish and English, including during flight, pause and help. |
 
 The controls always use ship axes. Releasing a key removes the applied force or torque. The ship keeps its momentum.
 
@@ -94,6 +97,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | --- | --- |
 | Understand what the player will experience | [Design brief](docs/01-vision.md) |
 | Write code now | [First Codex task](CODEX_START.md) · [M1 acceptance criteria](tasks/M1.md) |
+| Check the interface in both languages | [M1.1 language checks](tasks/M1.1.md) |
 | Check the flight model independently | [Reference cases](reference/README.md) · [Physics](docs/02-flight-model.md) |
 | Reuse the core in a different simulator | [Architecture and reuse](docs/03-architecture.md) · [Contribution guide](CONTRIBUTING.md) |
 | Assess landscape quality before committing to a whole planet | [Atlas crater trial](tasks/T1.md) |

@@ -32,7 +32,7 @@ The pilot should understand a failure from instruments. “Lateral offset 0.51 m
 
 ## Working defaults
 
-Single player first, with keyboard and mouse controls, a Polish cockpit and localizable strings. Later support for two sticks, throttle controls, VR and a physical cockpit can build on input actions and read-only telemetry. No hardware purchase is required.
+Single player first, with keyboard and mouse controls and a choice of Polish or English in the cockpit. Later support for two sticks, throttle controls, VR and a physical cockpit can build on input actions and read-only telemetry. No hardware purchase is required.
 
 Open exploration stays enjoyable without following the story. Record observations in a flight log. Discovery should reward curiosity. There is no current requirement for combat, grinding, compulsory missions or a multiplayer service.
 
