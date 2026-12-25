@@ -21,6 +21,7 @@ public class ApproachTests
     [InlineData("station.position_m", "[1,2]")]
     [InlineData("station.orientation_xyzw", "[0,0,0,2]")]
     [InlineData("ship.port_normal_local", "[0,1,0]")]
+    [InlineData("capture.max_axis_deg", "181")]
     [InlineData("replay_horizon_ticks", "100")]
     [InlineData("replays.align", "[{\"from_tick\":2,\"until_tick\":2}]")]
     [InlineData("replays.align", "[{\"from_tick\":-1,\"until_tick\":120}]")]
@@ -36,6 +37,35 @@ public class ApproachTests
             Scenario.Read(root);
             Scenario.ReadReplays(root, out _);
         });
+    }
+
+    [Fact]
+    public void CockpitHintAllowsLateManualAlignment()
+    {
+        var e = new Exercise(Case);
+        e.Start();
+        while (e.Current.Measure(Case).Gap > 0.6 && e.Tick < 14400)
+            e.Step(default);
+        long start = e.Tick;
+        while (e.LastContact == null && e.Tick < 14400)
+            e.Step(Align(e.Tick - start));
+        Assert.Equal(Mode.Docked, e.Mode);
+        Assert.InRange(e.LastContact!.Value.Seconds, 99.2, 99.21);
+        Assert.InRange(e.LastContact.Value.Readings.Lateral, 0, 0.01);
+    }
+
+    [Theory]
+    [InlineData(3, 0)]
+    [InlineData(0, 5)]
+    public void ExactAttitudeLimitsPermitCapture(double pitch, double roll)
+    {
+        var q = Rotation.FromRadians(new Vec3(pitch, 0, roll) * (Math.PI / 180));
+        PortPose station = Case.StationPort.At(Case.Station);
+        var ship = Case.Ship with { Attitude = q, Position = station.Point - q.Apply(Case.ShipPort.Offset) };
+        Readings r = station.Measure(Case.ShipPort.At(ship));
+        Assert.Equal(pitch, r.Axis, 12);
+        Assert.Equal(roll, r.Roll, 12);
+        Assert.Equal(ContactResult.Captured, Case.Limits.Check(r));
     }
 
     [Fact]
@@ -64,6 +94,8 @@ public class ApproachTests
 
     [Theory]
     [InlineData(0, 0, 6, ContactResult.Roll)]
+    [InlineData(0, 0, 5.000000001, ContactResult.Roll)]
+    [InlineData(3.000000001, 0, 0, ContactResult.Axis)]
     [InlineData(4, 0, 0, ContactResult.Axis)]
     [InlineData(0, 6, 0, ContactResult.Axis)]
     [InlineData(90, 0, 0, ContactResult.Axis | ContactResult.Roll)]

@@ -59,9 +59,14 @@ public readonly record struct Limits(double Lateral, double Closing, double Drif
         if (r.Closing <= 0) result |= ContactResult.NotClosing;
         if (r.Closing > Closing) result |= ContactResult.TooFast;
         if (r.Drift > Drift) result |= ContactResult.LateralSpeed;
-        if (r.Axis > Axis) result |= ContactResult.Axis;
-        if (!(r.Roll <= Roll)) result |= ContactResult.Roll;
+        if (!WithinAngle(r.Axis, Axis)) result |= ContactResult.Axis;
+        if (!WithinAngle(r.Roll, Roll)) result |= ContactResult.Roll;
         if (r.Spin > Spin) result |= ContactResult.Spin;
         return result;
     }
+
+    // Compare directions on [0, pi]. Conversion to degrees can round an exact limit upwards.
+    private static bool WithinAngle(double degrees, double maximum) =>
+        degrees is >= 0 and <= 180 &&
+        Math.Cos(degrees * (Math.PI / 180)) >= Math.Cos(maximum * (Math.PI / 180));
 }

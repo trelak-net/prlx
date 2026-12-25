@@ -30,10 +30,10 @@ public sealed record Scenario(string Id, int Version, int Rate, double Radius, d
         if (!valid) throw new InvalidDataException($"Invalid M1 field {field}.");
     }
 
-    private static double Number(JsonElement obj, string key, double min = 0)
+    private static double Number(JsonElement obj, string key)
     {
         double n = obj.GetProperty(key).GetDouble();
-        Require(double.IsFinite(n) && n > min, key);
+        Require(double.IsFinite(n) && n > 0, key);
         return n;
     }
 
@@ -99,6 +99,7 @@ public sealed record Scenario(string Id, int Version, int Rate, double Radius, d
             Number(capture, "max_lateral_m_s"), Number(capture, "max_axis_deg"),
             Number(capture, "max_roll_deg"), Number(capture, "max_relative_omega_deg_s"),
             Number(capture, "undock_out_m_s"));
+        Require(limits.Axis <= 180 && limits.Roll <= 180, "capture angles");
         return new(id!, version, rate, radius, mu, target, ReadBody(ship), ReadPort(station),
             ReadPort(ship), craft, limits);
     }
