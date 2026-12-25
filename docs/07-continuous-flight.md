@@ -96,6 +96,10 @@ Use feedback to correct errors within the approved limits. If the port becomes u
 
 The proposed split of responsibilities draws on [NASA's description of Dragon operations](https://www.nasa.gov/missions/station/commercial-crew/what-you-need-to-know-about-nasas-spacex-crew-9-mission/) and [ESA's flight dynamics work](https://www.esa.int/articles/about-us/directorates/operations/ground-systems-engineering/flight-dynamics). In prlx the player can act as both the flight planner and the pilot.
 
+### Cockpit feedback
+
+Use [cockpit audio](08-cockpit-audio.md) to announce upcoming actions and requested reviews. Give each engine group its own sound. During final approach, show and sound a warning if the predicted crossing fails a docking check. Keep each message visible with sound muted.
+
 ### What counts as arrival
 
 Every destination uses the same sequence. Select a target, preview the path, confirm the plan, approach and perform the local action. The last action depends on the type of target.

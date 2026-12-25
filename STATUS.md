@@ -19,6 +19,12 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
 
+## 2026-12-25 — Cockpit audio proposal
+
+The author requested [life support, distinct engines and flight alerts](docs/08-cockpit-audio.md). The first M10 trial covers the ship and the approach. Add the suit and lander in M12. Calculate the shared jet levels before the visibility check in [View](src/Prlx.Game/View.cs). Today the plume update only runs when the ship is visible.
+
+Prepared and reviewed a local 43 s stereo listening sample at 48 kHz. Both WAV and MP3 decoded for the full duration. The WAV peak was −5.64 dBFS. The sample combines edited Sound recordings. Flight timing, mix levels and alarm priority still need an in-game trial.
+
 ## 2026-12-25 — Continuous flight planning
 
 The author also wants to plan the route and individual ship movements. The proposed default is [automatic flight from port to port](docs/07-continuous-flight.md#route-and-maneuver-timeline) after one approval. Keep manual takeover, editable turns and burns, and optional decision points. Include these in the first round trip.

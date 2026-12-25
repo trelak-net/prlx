@@ -12,6 +12,8 @@ The next priority is [one continuous flight](07-continuous-flight.md). Start wit
 | M13 • Mars and Phobos | Plan [Mars capture and orbit changes](07-continuous-flight.md#orbits-and-correction-points). Choose a station approach or a validated descent. Continue the Phobos survey on the same clock. |
 | M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log. |
 
+The [cockpit audio plan](08-cockpit-audio.md) covers life support, the three ship thruster groups and route and approach alerts in M10. M12 adds the suit and lander sounds.
+
 ## Existing exercises and reference cases
 
 | Stage | Player experience | Evidence of completion |
