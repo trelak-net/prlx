@@ -1,0 +1,64 @@
+# Flight model
+
+## Model boundaries
+
+Use classical mechanics for the intended orbital speeds. Unlimited energy, constant powered-flight mass and gate transit are deliberate fictional assumptions. The propulsion model has finite acceleration. Record the valid speed range before enabling arbitrary long continuous burns. Use gates for interstellar travel.
+
+## Conventions
+
+| Quantity | Representation |
+| --- | --- |
+| Position, velocity, acceleration | Right-handed XYZ, `double` in m, m/s and m/s². Identify the frame and epoch explicitly. |
+| Time | M1 uses an integer `long` tick and 120 ticks per second from a synthetic epoch. Use seconds for physical calculations. |
+| Force and inertia | Mass in kg, force in N, torque in N·m, principal moments about the center of mass in kg·m². |
+| Attitude | Active body-to-world quaternion serialized as `[x,y,z,w]`. Identity is `[0,0,0,1]`. Angular velocity in body axes in rad/s. Degrees only for labeled limits and display. |
+| M1 axes | Body right +X, up +Y, forward −Z. Earth is stationary at the origin. Station radius initially points +X and velocity +Y. Its orbit lies in XY and its orientation is held inertially fixed. |
+| View | Subtract the local origin and rotate in double precision before converting to renderer coordinates. One nearby world unit equals one metre. |
+
+Represent a galactic location using a system ID and a local state. Subtract positions in a common frame at the same time. Neither standard Godot vectors nor `System.Numerics.Vector3` are suitable for storing the canonical orbital state in this design. A small three-double type is enough.
+
+## M1 dynamics
+
+Use [m1.json](../reference/m1.json). Treat Earth as spherical with no atmosphere. Earth GM comes from [JPL DE440](https://ssd.jpl.nasa.gov/astro_par.html) and equatorial radius from [JPL physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html). This controlled case isolates integration errors.
+
+- `μ = 398600435507000 m³/s²`, `R = 6378136.6 m`, `r = R + 400000 m`.
+- `v = √(μ/r) ≈ 7668.558341 m/s`, `T = 2πr/v ≈ 5553.624 s`.
+- With `n = v/r` the station position is `r (cos nt, sin nt, 0)` and velocity is `v (−sin nt, cos nt, 0)`. This gives an independent circular benchmark.
+- A free vehicle obeys `a = −μp/|p|³ + Q(F_body)/m`. Let `Q(x)` rotate a body vector into the world. Releasing controls sets pilot thrust to zero. Gravity continues.
+- A suitable initial integrator is velocity Verlet. Kick for half a step, drift, recompute gravity, then finish the kick. Use a consistent midpoint attitude for body thrust over a rotating step. Resolve a contact inside the step before committing its end state.
+- Integrate `I dω/dt = τ − ω × (Iω)` in body principal axes. Compose the local rotation from midpoint angular velocity and normalize the quaternion. Torque-free motion conserves angular momentum. Components of body angular velocity can vary for asymmetric inertia.
+- Clamp each commanded force and torque axis to its fixture limit. Independent axes are a training simplification. A later thruster allocator can use `τ = offset × force` and actual nozzle capacity.
+
+## Frames and contact
+
+Changing the selected reference changes readouts. For origin `o`, world basis `B` and world angular velocity `Ω`, use `r_local = Bᵀ(p − o)` and `v_local = Bᵀ(v − v_o − Ω × (p − o))`. The physical integration frame stays inertial in M1.
+
+For each body find the port point `P = p + Q(offset)` and velocity `V = v + Q(ω) × Q(offset)`. Let `n` and `u` be the station port's outward normal and up vector in world coordinates. Set `d = P_ship − P_station` and `w = V_ship − V_station`.
+
+| Measurement | Definition |
+| --- | --- |
+| Gap | `s = d · n`, positive on approach. |
+| Lateral miss | `norm(d − s n)`. For signed HUD components use station port right and up. |
+| Closing speed | `c = −w · n`. Positive toward the fixed-orientation plane in M1. |
+| Lateral speed | `norm(w + c n)`. Use the rotating-frame derivative for future rotating guidance. |
+| Axis error | Angle between ship normal and `−n`. Clamp the dot product before taking arccosine. |
+| Roll error | Shortest angle between up vectors projected onto the station port plane. Reject degenerate projections. |
+| Relative angular speed | Norm of the difference of angular velocities in the same frame. |
+
+Detect `s0 > 0` and `s1 ≤ 0`. Find the crossing within the step. For constant orientation use `fraction = s0/(s0 − s1)`. With rotation refine the root on interpolated poses. Evaluate every threshold at that same instant. Record measurements before latching. Closing speed must be strictly positive. Maximum limits are inclusive. No magnetic capture from a distance.
+
+A successful latch stores a rigid relative pose with the correct velocity. The station follows its prescribed orbit without recoil in M1. On release the ship inherits rigid motion at its center of mass plus the specified outward speed along `+n`. Arm capture again after the gap exceeds 1 m.
+
+## Clock and prediction
+
+Use an accumulator, fixed steps and tick-addressed inputs. Interpolate rendering between consecutive states. Do not decide a collision from rendered frames. Pausing discards incoming wall time. Under load slow simulated progress and report it rather than silently skipping physics.
+
+From M2 onward, prediction runs on a private copy of state and planned commands. It consumes no live ticks, inputs or random numbers. Compare predicted and flown coordinates for matching burns. The expression `v²/(2a)` describes straight-line constant deceleration. Orbital encounters require both objects' trajectories and a finite burn.
+
+Add large time multipliers in stages. Propagate safe coasts analytically or use error-controlled integration. Bound the interval by upcoming events and search for closest approach inside it. Resume high resolution before a burn, collision, docking or transit. Multiplying the physics step by 100,000 is unsafe for contact detection.
+
+## Later astronomical dynamics
+
+Sample geometric states of gravitating bodies at a common epoch and orientation using local ephemerides. In barycentric inertial coordinates sum `μ_i (p_i − p)/|p_i − p|³`. If using a translating origin, subtract its acceleration. Count either separate masses or their appropriate aggregate. Counting both Earth and Moon plus their barycenter double-counts mass. Do not integrate ephemeris-driven bodies a second time.
+
+Spacecraft are test masses in this approximation. Convert civil dates using validated time data. Keep M1 available as a two-body regression scenario when adding lunar influences. See [astronomy and transit](04-sky-and-gates.md).

@@ -1,0 +1,17 @@
+# Build and editor output
+**/.godot/
+**/.mono/
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+__pycache__/
+*.pyc
+/artifacts/
+/exports/
+/local-data/
+.env
+.env.*
+!.env.example

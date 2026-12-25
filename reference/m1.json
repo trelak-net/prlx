@@ -1,0 +1,57 @@
+{
+  "id": "M1-LEO-01",
+  "version": 1,
+  "frame": "Earth-centered inertial, right-handed XYZ, SI, t=0 synthetic",
+  "ticks_per_second": 120,
+  "earth": {
+    "mu_m3_s2": 398600435507000.0,
+    "radius_m": 6378136.6
+  },
+  "station": {
+    "altitude_m": 400000.0,
+    "position_m": [6778136.6, 0.0, 0.0],
+    "velocity_m_s": [0.0, 7668.558341145794, 0.0],
+    "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+    "body_omega_rad_s": [0.0, 0.0, 0.0],
+    "port_local_m": [0.0, 0.0, 8.0],
+    "port_normal_local": [0.0, 0.0, 1.0],
+    "port_up_local": [0.0, 1.0, 0.0]
+  },
+  "ship": {
+    "mass_kg": 10000.0,
+    "principal_inertia_kg_m2": [60000.0, 60000.0, 30000.0],
+    "position_m": [6778137.1, 0.0, 32.0],
+    "velocity_m_s": [0.0, 7668.558341145794, -0.2],
+    "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+    "body_omega_rad_s": [0.0, 0.0, 0.0],
+    "port_local_m": [0.0, 0.0, -4.0],
+    "port_normal_local": [0.0, 0.0, -1.0],
+    "port_up_local": [0.0, 1.0, 0.0],
+    "force_limit_body_n": [5000.0, 5000.0, 5000.0],
+    "torque_limit_body_nm": [3000.0, 3000.0, 1500.0],
+    "fine_control": 0.1
+  },
+  "capture": {
+    "max_lateral_m": 0.25,
+    "min_closing_m_s": 0.0,
+    "max_closing_m_s": 0.25,
+    "max_lateral_m_s": 0.05,
+    "max_axis_deg": 3.0,
+    "max_roll_deg": 5.0,
+    "max_relative_omega_deg_s": 1.0,
+    "undock_out_m_s": 0.4
+  },
+  "replay_horizon_ticks": 14400,
+  "replays": {
+    "align": [
+      {"from_tick": 0, "until_tick": 120, "force_body_n": [-5000.0, 0.0, 0.0]},
+      {"from_tick": 120, "until_tick": 240, "force_body_n": [5000.0, 0.0, 0.0]}
+    ],
+    "drift": [],
+    "too_fast": [
+      {"from_tick": 0, "until_tick": 120, "force_body_n": [-5000.0, 0.0, 0.0]},
+      {"from_tick": 120, "until_tick": 240, "force_body_n": [5000.0, 0.0, 0.0]},
+      {"from_tick": 240, "until_tick": 360, "force_body_n": [0.0, 0.0, -5000.0]}
+    ]
+  }
+}

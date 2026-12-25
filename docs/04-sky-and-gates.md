@@ -1,0 +1,59 @@
+# Astronomy and transit
+
+## Data provenance
+
+Store the value, unit, epoch, frame, source, release and uncertainty where relevant. A catalog field can stay unknown while a separate gameplay field supplies a plausible value.
+
+| Label | Meaning | Example |
+| --- | --- | --- |
+| `OBSERVED` | A published measurement or fitted catalog value. Retain the method and uncertainty. | Transit period. |
+| `DERIVED` | Our calculation from stated inputs and assumptions. | Circular orbit radius from period and GM. |
+| `GENERATED` | A fictional choice, fixed by an author or deterministic model. | Unknown inclination, surface relief or an additional moon. |
+
+Do not silently treat minimum mass as true mass. Keep alternative parameter solutions separate. Key deterministic generation by stable system ID, body ID, layer, seed and generator version. Visit order, process hash randomization and threading must not change a world. Updating a catalog for a new game should never move an existing save's station.
+
+## Astronomy pipeline
+
+1. **M1** uses a controlled Earth and a synthetic epoch. Avoid a calendar date suggesting measured ephemerides.
+2. **Earth and Moon.** Use local [NAIF SPICE](https://naif.jpl.nasa.gov/naif/spiceconcept.html) data for trajectories (SPK), orientation and body constants (PCK), frame definitions and time conversion (LSK). Record date coverage, versions and checksums. Use geometric states for dynamics. Apply light-time and aberration models in the observation path. See [SPICE time](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/time.html) and [observation corrections](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/abcorr.html).
+3. **Cross-check.** Select five dates inside coverage. Compare vectors with [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html) using the same target, center, frame, reference plane, epoch, ephemeris version where available, units and geometric correction setting. Report component errors, vector norms and interpolation error between sample times. Show gaps instead of silently extrapolating.
+4. **Stars.** Consider [Hipparcos](https://hipparcos-tools.cosmos.esa.int/pstex/sect2_01.pdf) for bright stars and [Gaia](https://gea.esac.esa.int/archive/documentation/GDR4/index.html) for depth. Cross-match IDs, remove duplicates, propagate to a common epoch and reconcile photometric bands. For poor or negative parallaxes, prefer a sourced distance estimate or keep an uncertain direction-only entry.
+5. **Exoplanets.** Obtain a coherent subset via [NASA Exoplanet Archive TAP](https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html), such as the default solutions from `ps`. Keep a versioned offline extract and separate candidates from confirmed planets.
+
+Prepare data ahead of flight. Record the applicable terms and attribution for each source. Keep bulk archives outside the repository. Flight should continue offline.
+
+### Building a recognizable sky
+
+For right ascension α, declination δ and distance D, the Sun-relative position is `D (cos δ cos α, cos δ sin α, sin δ)`. Convert angles to radians first. After epoch adjustment, subtract the observer position and then normalize. For constant intrinsic luminosity and negligible extinction change, `m₂ = m₁ + 5 log₁₀(D₂/D₁)`. Include the Sun when visiting other systems, and suppress duplicate rendering of local stars.
+
+Within a system the naked-eye distant backdrop can be cached. Telescopes need more precise directions. Distinguish diffuse Milky Way light and dust from individual sources to avoid double counting. Earth-orbit checks should recover Cassiopeia, Orion's Belt and Sirius at a fixed camera orientation. Near Alpha Centauri A/B, the Sun appears by Cassiopeia and Sirius appears much closer to Betelgeuse. See the [qualitative comparison](https://www.constellation-guide.com/alpha-centauri/).
+
+## Gate operation
+
+One gate per connected system. Equal mass is a construction property. The relative velocity rule separately explains why the ship emerges near the destination orbit. Leave the final gate mass and dimensions configurable. The first demonstration can neglect the structure's own gravity.
+
+**Proposed sequence.** Discover, contact, select a known destination, confirm outgoing clearance, open, occupy, release. Allow cancellation before entry. Reserve both ends of a crossing until the entire hull exits or backs out. Prevent a shutdown while occupied. Predict the post-transit trajectory before entry.
+
+### Transform
+
+At one epoch use orthonormal right-handed passage bases A and B. Use local +Z along the direction of travel at both ends. If models both use outward normals, rotate the entrance basis by π around a transverse axis. Flipping only the normal would mirror the hull. The map `R = B Aᵀ` has determinant +1.
+
+Let `a, b` be gate centers, `v_A, v_B` their linear velocities and `Ω_A, Ω_B` their angular velocities in the respective inertial frames. Use local differences. Never subtract two galaxy-scale floating-point positions for contact.
+
+```text
+d  = p − a
+d' = R d
+p' = b + d'
+v' = v_B + Ω_B × d' + R (v − v_A − Ω_A × d)
+Q' = R Q
+ω'_world = Ω_B + R (ω_world − Ω_A)
+```
+
+Q here is a rotation matrix. Quaternion composition is equivalent. At the gate centers the velocity becomes `v_B + R (v − v_A)`. Enter at 2 m/s relative to the aperture and leave at 2 m/s relative to its counterpart. A small velocity difference can still create orbital drift over time.
+
+### Later engineering checks
+
+- A→B→A at a fixed instant restores pose, linear velocity and angular velocity even off center and with rotating gates. Verify handedness.
+- Apply the same transform to the portal camera. Correctly aligned gates can show Sirius twice, once outside the aperture and once through it. Clip at the plane and limit recursion.
+- A 100 m hull moving axially at a steady 2 m/s takes 50 seconds to clear the plane, while each section crosses instantly. The forward feed can see the destination while the rear camera still sees the departure system.
+- For a first approximation switch the authoritative frame once as the center crosses. Show one physical identity in two clipped views. This omits stresses from simultaneous gravitational fields. Test stopping, reversing, crossing again and a blocked exit.
