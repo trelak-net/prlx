@@ -40,7 +40,7 @@ public sealed partial class FlightSession
         _log = [.. _log, new(Tick, id, Ship.Position, bearing)];
     }
 
-    public Vec3 Bearing(string id)
+    private Vec3 SightLine(string id)
     {
         if (id == "55CNC") return Star.Catalog.First(s => s.Hd == 75732).Direction;
         if (id == "S17") return Frames.Equatorial(137.22, -11.63);
@@ -48,26 +48,34 @@ public sealed partial class FlightSession
         {
             if (Reports < 4 || FarSide) throw new InvalidOperationException("No survey report.");
             var d = World.Gate(false, Seconds).Position - Ship.Position;
-            return (d + (Located ? default : new Vec3(4e7, -8e7, 0))).Unit();
+            return d + (Located ? default : new Vec3(4e7, -8e7, 0));
         }
         var p = id switch
         {
             "sun" => World.Sun(Seconds).Position,
+            _ when id.Contains('/') => World.Sun(Seconds).Position + BodyCatalog.Get(id).Heliocentric(Seconds).Position,
             World.Phobos => World.PhobosAt(Seconds).Position,
             _ => World.Center(World.Host(id), Seconds).Position
         };
-        return (p - Ship.Position).Unit();
+        return p - Ship.Position;
     }
+
+    public Vec3 Bearing(string id) => SightLine(id).Unit();
 
     public bool Visible(string id)
     {
         if (FarSide) return false;
-        Vec3 ray = Bearing(id);
+        Vec3 sight = SightLine(id);
+        Vec3 ray = sight.Unit();
+        double range = id is "55CNC" or "S17" ? double.PositiveInfinity : sight.Length;
+        bool Covered(Vec3 d, double radius) => d.Dot(ray) > 0 && d.Dot(ray) < range && d.Cross(ray).Length < radius;
+        if (id != "sun" && Covered(World.Sun(Seconds).Position - Ship.Position, 6.96e8)) return false;
+        if (id != World.Phobos && Covered(World.PhobosAt(Seconds).Position - Ship.Position, MarsSystem.PhobosRadius)) return false;
         foreach (var body in World.Sites)
         {
             if (body.Spk <= 0 || body.Id == id) continue;
             var d = World.Center(body, Seconds).Position - Ship.Position;
-            if (d.Dot(ray) > 0 && d.Cross(ray).Length < body.Radius) return false;
+            if (Covered(d, body.Radius)) return false;
         }
         return true;
     }

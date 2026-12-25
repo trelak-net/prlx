@@ -173,6 +173,11 @@ internal sealed class SessionView
         var discs = bodies.OrderByDescending(x => x.Id == instrument).ThenByDescending(x => x.R / x.D.Length).Take(2).OrderBy(x => x.D.Length).ToArray();
         var lights = bodies.Where(x => !discs.Contains(x) || x.R / x.D.Length < .0004)
             .Select(x => (x.D.Unit(), x.Id == instrument ? -1.0 : 1.8, .45)).ToList();
+        if (instrument != null && instrument.Contains('/'))
+        {
+            var objectPosition = World.Sun(time).Position + BodyCatalog.Get(instrument).Heliocentric(time).Position;
+            lights.Add(((objectPosition - eye).Unit(), 1.4, .51));
+        }
         if (instrument == "S17") lights.Add((Frames.Equatorial(137.22, -11.63), 2, .35));
         view.WanderingLights(lights);
         var primary = discs[0];

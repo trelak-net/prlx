@@ -1589,3 +1589,75 @@ msgstr "Freighter withdrawn"
 
 msgid "SESSION_ALT"
 msgstr "Altitude"
+
+msgid "SESSION_CERES"
+msgstr "Ceres"
+
+msgid "SESSION_PALLAS"
+msgstr "Pallas"
+
+msgid "SESSION_VESTA"
+msgstr "Vesta"
+
+msgid "SESSION_HYGIEA"
+msgstr "Hygiea"
+
+msgid "SESSION_CATALOG"
+msgstr "Catalog"
+
+msgid "SESSION_SEARCH"
+msgstr "Type a name, designation or parent body"
+
+msgid "SESSION_PRIMARY"
+msgstr "Solar System"
+
+msgid "SESSION_MINOR"
+msgstr "Minor planet"
+
+msgid "SESSION_DWARF"
+msgstr "Dwarf planet"
+
+msgid "SESSION_SAT"
+msgstr "Natural satellite"
+
+msgid "SESSION_BINARY"
+msgstr "Small-body satellite"
+
+msgid "SESSION_COMET"
+msgstr "Comet"
+
+msgid "SESSION_DIAMETER"
+msgstr "Diameter"
+
+msgid "SESSION_UNKNOWN"
+msgstr "No measurement in this release"
+
+msgid "SESSION_ELEMENTS"
+msgstr "JPL SBDB · Approximate direction from orbital elements"
+
+msgid "SESSION_ELEMENTS_ONLY"
+msgstr "JPL SBDB · Orbital elements"
+
+msgid "SESSION_DISCOVERED"
+msgstr "Discovered"
+
+msgid "SESSION_CATALOG_KEYS"
+msgstr "↑ ↓   Select     PgUp / PgDn   Page     Backspace   Delete"
+
+msgid "SESSION_NO_RESULTS"
+msgstr "No matching objects"
+
+msgid "SESSION_CATALOG_SOURCE"
+msgstr "JPL satellite tables"
+
+msgid "SESSION_OBS_ONLY"
+msgstr "No orbital terminal"
+
+msgid "SESSION_CATALOG_DAY"
+msgstr "days"
+
+msgid "SESSION_CATALOG_HINT"
+msgstr "Type the name of a planet to list its moons."
+
+msgid "SESSION_TERRA"
+msgstr "Earth"

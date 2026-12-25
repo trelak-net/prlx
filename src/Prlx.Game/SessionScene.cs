@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Flight, Navigation, Help, Menu, Settings, Load, Information, Telescope }
+internal enum Screen { Title, Flight, Navigation, Help, Menu, Settings, Load, Information, Telescope, Catalog }
 
 public partial class SessionScene : Node3D
 {
@@ -37,7 +37,67 @@ public partial class SessionScene : Node3D
     internal bool Relative { get; private set; }
     internal string[] Articles => [..(Flight.Reports>=4 ? new[]{"K27"} : Array.Empty<string>()), "S17",World.Phobos,World.Moon,World.Mars,
         "mercury","venus","jupiter","saturn","uranus","neptune","pluto","earth","sun","55CNC"];
-    internal string Article => Articles[Entry % Articles.Length];
+    internal string Article => _catalogInstrument ?? Articles[Entry % Articles.Length];
+    private Screen _catalogParent;
+    private string? _catalogInstrument;
+    internal string Query { get; private set; } = "";
+    internal CatalogBody[] Results { get; private set; } = [];
+    internal int Index { get; private set; }
+    internal CatalogBody? Selected => Results.Length > 0 ? Results[Index] : null;
+    internal const int PageSize = 11;
+
+    private void Filter(string query)
+    {
+        Query = query;
+        Index = 0;
+        Notice = null;
+        string search = query.Trim();
+        foreach (var site in World.Sites.Where(s => s.Spk > 0))
+        {
+            if (string.Equals(_panel.Translated(site.Id), search, StringComparison.OrdinalIgnoreCase))
+                search = site.Id == World.Moon ? "Moon" : site.Id;
+        }
+        Results = BodyCatalog.All.Where(x => x.Matches(search))
+            .OrderBy(x => x.Name.Equals(search, StringComparison.OrdinalIgnoreCase) || x.Designation == search && search != "" ? 0 :
+                x.Name.StartsWith(search, StringComparison.OrdinalIgnoreCase) ? 1 : 2).ToArray();
+    }
+
+    internal void Highlight(int index)
+    {
+        Index = Math.Clamp(index, 0, Math.Max(0, Results.Length - 1));
+        Notice = null;
+    }
+
+    private void DirectoryKey(Key key)
+    {
+        switch (key)
+        {
+            case Key.Escape:
+            case Key.Tab: Open(_catalogParent); break;
+            case Key.Backspace: if (Query.Length > 0) Filter(Query[..^1]); break;
+            case Key.Delete: Filter(""); break;
+            case Key.Down: Highlight(Index + 1); break;
+            case Key.Up: Highlight(Index - 1); break;
+            case Key.Pageup: Highlight(Index - PageSize); break;
+            case Key.Pagedown: Highlight(Index + PageSize); break;
+            case Key.Enter:
+                if (Selected is { CanPoint: true } body && !Flight.FarSide)
+                {
+                    _catalogInstrument = body.Instrument;
+                    Open(Screen.Telescope);
+                }
+                break;
+            case Key.F4:
+                if (Selected?.Destination is { } id && Flight.Attached != null && Flight.Cargo == null &&
+                    Flight.Control == Activity.Cabin && Flight.CanVisit(new(id, 1)))
+                {
+                    Open(Screen.Navigation);
+                    Choose(new(id, 1));
+                }
+                else Notice = "NO_ROUTE";
+                break;
+        }
+    }
     internal CabinAudio Sound { get; private set; } = null!;
     internal Berth? Diversion { get; private set; }
     internal Berth Draft => Diversion ?? Flight.Target;
@@ -96,6 +156,7 @@ public partial class SessionScene : Node3D
     {
         Flight = flight;
         Entry = 0;
+        _catalogInstrument = null;
         _playing = true;
         Paused = true;
         Camera = flight.Attached != null && flight.Control == Activity.Cabin ? 3 : 4;
@@ -218,6 +279,7 @@ public partial class SessionScene : Node3D
         if (Flight.Attached == null && !Flight.CanDivert) return;
         var target = Draft;
         var stations = Flight.CanDivert ? new[] { EarthStations.A, EarthStations.B } : Flight.AvailableStations.ToArray();
+        if (stations.Length == 0) return;
         switch (key)
         {
             case Key.Left:
@@ -268,7 +330,14 @@ public partial class SessionScene : Node3D
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
             _panel.Click(click.Position);
         if (input is InputEventKey { Pressed: true, Echo: false } key)
+        {
+            if (Page == Screen.Catalog && key.Unicode is >= 32 and < 65536 && !char.IsControl((char)key.Unicode))
+            {
+                if (Query.Length < 50) Filter(Query + (char)key.Unicode);
+                return;
+            }
             Press(key.PhysicalKeycode == Key.KpEnter ? Key.Enter : key.PhysicalKeycode);
+        }
     }
 
     internal void Press(Key key)
@@ -277,6 +346,24 @@ public partial class SessionScene : Node3D
         {
             if (Page is Screen.Menu or Screen.Load or Screen.Settings) Open(_previous);
             else { _previous = Page; Open(Screen.Menu); }
+            return;
+        }
+        if (Page == Screen.Catalog) { DirectoryKey(key); return; }
+        if (key == Key.Tab && Page is Screen.Information or Screen.Navigation)
+        {
+            _catalogParent = Page;
+            Filter("");
+            Open(Screen.Catalog);
+            return;
+        }
+        if (Page == Screen.Telescope && _catalogInstrument != null)
+        {
+            if (key is Key.I or Key.Escape)
+            {
+                _catalogInstrument = null;
+                Open(Screen.Catalog);
+            }
+            else if (key == Key.Enter) Notice = Flight.Observe(Article) ? "RECORDED" : "OBSCURED";
             return;
         }
         if (Page == Screen.Information || Page == Screen.Telescope)

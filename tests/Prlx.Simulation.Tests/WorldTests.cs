@@ -51,6 +51,34 @@ public class WorldTests
     }
 
     [Fact]
+    public void DatedDirectoryAndPointing()
+    {
+        Assert.Equal(460, BodyCatalog.All.Count(x => x.Kind == "sat"));
+        Assert.Equal(499, BodyCatalog.All.Count(x => x.Kind == "binary"));
+        Assert.Equal(5, BodyCatalog.All.Count(x => x.Dwarf));
+        Assert.Equal(4099, BodyCatalog.All.Count(x => x.Kind == "comet"));
+        Assert.Equal(9301, BodyCatalog.All.Count(x => x.Kind == "minor"));
+        Assert.Contains(BodyCatalog.All, x => x.Matches("Makemake") && x.Kind == "binary");
+        Assert.Contains(BodyCatalog.All, x => x.Name == "S/2024 J1");
+        foreach (string name in new[] { "Europa", "Titan", "Miranda", "Triton", "Charon", "Deimos" })
+            Assert.Contains(BodyCatalog.All, x => x.Name == name && x.SatellitePeriod != "");
+        var ceres = BodyCatalog.Get("minor/20000001");
+        Assert.Equal(939.4, ceres.DiameterKm);
+        Assert.Equal("ceres", ceres.Destination);
+        Assert.InRange(ceres.Heliocentric(0).Position.Length / World.Au, 2.5, 3.1);
+        var v = (ceres.Heliocentric(2).Position - ceres.Heliocentric(0).Position) * .5;
+        Assert.InRange((v - ceres.Heliocentric(1).Velocity).Length, 0, 1);
+        var eris = BodyCatalog.Get("minor/20136199");
+        Assert.Null(eris.DiameterKm);
+        var f = new FlightSession(Basis);
+        f.Advance(120 * 60 * 60);
+        Assert.InRange(f.Bearing(eris.Instrument).Length, .999999, 1.000001);
+        for (int i = 0; i < 120 && !f.Visible(eris.Instrument); i++) f.Advance(60 * 120);
+        Assert.True(f.Observe(eris.Instrument));
+        Assert.Equal(eris.Id, Reload(f).Log.Single().Id);
+    }
+
+    [Fact]
     public void SolarRoundTrip()
     {
         var f = new FlightSession(Basis);
@@ -73,6 +101,10 @@ public class WorldTests
     [InlineData("uranus")]
     [InlineData("neptune")]
     [InlineData("pluto")]
+    [InlineData("ceres")]
+    [InlineData("vesta")]
+    [InlineData("pallas")]
+    [InlineData("hygiea")]
     public void OtherStations(string id)
     {
         var f = Fly(new FlightSession(Basis), id);

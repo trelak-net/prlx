@@ -19,11 +19,15 @@ public static class World
         new("uranus",7,5.7945564e15,25559000,35559000,"70c9d9"),
         new("neptune",8,6.8365271e15,24764000,34764000,"486bca"),
         new("pluto",9,9.755e11,1188300,1888300,"b29482"),
+        new("ceres",20000001,6.2628888644409933e10,469700,669700,"877a73"),
+        new("pallas",20000002,1.3665878145967422e10,256500,456500,"8d8a85"),
+        new("vesta",20000004,1.7288232879171513e10,261385,461385,"b89d8b"),
+        new("hygiea",20000010,5.6251476453852289e9,203560,403560,"766c69"),
         new(Relay,0,0,0,0,"eeeedd"),
         new(Far,-1,2.45e14,5100000,12900000,"32becc")
     ];
     public static readonly string[] Destinations = [EarthStations.A, EarthStations.B, Moon, Mars, Phobos,
-        "mercury","venus","jupiter","saturn","uranus","neptune","pluto", Relay, Far];
+        "mercury","venus","jupiter","saturn","uranus","neptune","pluto","ceres","pallas","vesta","hygiea", Relay, Far];
     private sealed record Table(int Step, (Vec3 P, Vec3 V)[] Samples);
     private static readonly Dictionary<int, Table> Tables = Read();
     private static readonly Body PhobosSeed = MarsSystem.At(0).Phobos;
@@ -77,6 +81,7 @@ public static class World
         399 or -1 => new(default, default, Rotation.Identity, default),
         301 => Vector(301, time),
         0 => Gate(false, time),
+        >= 20000000 => Add(Sun(time), BodyCatalog.Get("minor/" + site.Spk).Heliocentric(time)),
         _ => Add(Sun(time), Vector(site.Spk, time))
     };
 

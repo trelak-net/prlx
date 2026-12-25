@@ -63,3 +63,14 @@ This work uses data from the NASA Exoplanet Archive, operated by the California 
 ## Cockpit sound
 
 The ten stereo Ogg Vorbis files in `src/Audio` use the project's six original Sound effects recorded for the cockpit listening test. The mix separates the fan, main drive, braking jets, maneuvering jets, suit and lander loops. Four edited signals indicate a maneuver, a review, a caution and an impact. The game sets their timing from the flight state.
+
+## Solar System directory
+
+The [directory importer](tools/prepare_catalog.py) uses these NASA/JPL Solar System Dynamics data sources. The snapshot date is 2026-12-25. The data in `src/Prlx.Simulation/catalog.tsv.gz` contain designations and numerical results. The source responses stay in `local-data/expedition`. The MIT license applies to the importer and flight code.
+
+- The [planetary satellite discovery table](https://ssd.jpl.nasa.gov/sats/discovery.html) supplies names, provisional designations and discovery years for 460 satellites of Mars through Pluto. The [mean elements](https://ssd.jpl.nasa.gov/sats/elem/) supply semimajor axes in km and periods in days when the names match. The Moon has a separate DE440s entry.
+- The [small-body satellite table](https://ssd.jpl.nasa.gov/sb/sats.html) supplies 499 confirmed entries. Its periods use hours. Labels with a number sign identify unnamed companions within this snapshot.
+- The [Small-Body Database query](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) supplies 9,301 minor planet records and 4,099 comet records. The first query selects diameters of at least 100 km or candidates from absolute magnitude. The second includes comets regardless of diameter. Missing diameter and uncertainty fields stay empty. Magnitude alone cannot establish the diameter.
+- The simulation converts elliptic SBDB elements from the J2000 ecliptic to approximate equatorial states. The four additional stations use the SBDB diameters and DE440 GM values of Ceres, Pallas, Vesta and Hygiea. The orbital elements describe a two-body approximation. The station orbits are generated.
+
+Run `python3 tools/prepare_catalog.py --offline` with the cached inputs to reproduce the index. Omit `--offline` to fetch missing inputs. The importer prints each input digest and checks the table lengths and identifiers. The directory tests check counts for this release. Review changes in the source tables before updating these counts.

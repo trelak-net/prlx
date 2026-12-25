@@ -1589,3 +1589,75 @@ msgstr "Transportowiec wycofany"
 
 msgid "SESSION_ALT"
 msgstr "Wysokość"
+
+msgid "SESSION_CERES"
+msgstr "Ceres"
+
+msgid "SESSION_PALLAS"
+msgstr "Pallas"
+
+msgid "SESSION_VESTA"
+msgstr "Westa"
+
+msgid "SESSION_HYGIEA"
+msgstr "Hygiea"
+
+msgid "SESSION_CATALOG"
+msgstr "Katalog"
+
+msgid "SESSION_SEARCH"
+msgstr "Wpisz nazwę, oznaczenie lub ciało macierzyste"
+
+msgid "SESSION_PRIMARY"
+msgstr "Układ Słoneczny"
+
+msgid "SESSION_MINOR"
+msgstr "Planetoida"
+
+msgid "SESSION_DWARF"
+msgstr "Planeta karłowata"
+
+msgid "SESSION_SAT"
+msgstr "Księżyc"
+
+msgid "SESSION_BINARY"
+msgstr "Satelita małego ciała"
+
+msgid "SESSION_COMET"
+msgstr "Kometa"
+
+msgid "SESSION_DIAMETER"
+msgstr "Średnica"
+
+msgid "SESSION_UNKNOWN"
+msgstr "Brak pomiaru w tej wersji katalogu"
+
+msgid "SESSION_ELEMENTS"
+msgstr "JPL SBDB · Przybliżony kierunek z elementów orbity"
+
+msgid "SESSION_ELEMENTS_ONLY"
+msgstr "JPL SBDB · Elementy orbity"
+
+msgid "SESSION_DISCOVERED"
+msgstr "Rok odkrycia"
+
+msgid "SESSION_CATALOG_KEYS"
+msgstr "↑ ↓   Wybierz     PgUp / PgDn   Strona     Backspace   Usuń znak"
+
+msgid "SESSION_NO_RESULTS"
+msgstr "Brak wyników"
+
+msgid "SESSION_CATALOG_SOURCE"
+msgstr "Tabele satelitów JPL"
+
+msgid "SESSION_OBS_ONLY"
+msgstr "Brak stacji orbitalnej"
+
+msgid "SESSION_CATALOG_DAY"
+msgstr "dni"
+
+msgid "SESSION_CATALOG_HINT"
+msgstr "Wpisz nazwę planety, aby wyświetlić jej księżyce."
+
+msgid "SESSION_TERRA"
+msgstr "Ziemia"

@@ -11,7 +11,9 @@ internal partial class SessionPanel : PilotPanel
     private FlightSession Flight => Scene.Flight;
     private string T(string key) => Tr("SESSION_" + key);
     private string Leg(StationLeg leg) => T(leg.ToString().ToUpperInvariant());
-    private string NameOf(string id) => T(id.ToUpperInvariant());
+    internal string Translated(string id) => T(id == "earth" ? "TERRA" : id.ToUpperInvariant());
+    private string GroupOf(CatalogBody body) => body.Kind is "primary" or "sat" && body.Group != "" ? NameOf(body.Group.ToLowerInvariant()) : body.Group;
+    private string NameOf(string id) => id.Contains('/') ? BodyCatalog.Find(id)?.Name ?? id : Translated(id);
     private string Id(Berth berth) => (berth.StationId switch { EarthStations.A => "A", EarthStations.B => "B", _ => NameOf(berth.StationId) }) + " / " + berth.Code;
     private string Range => FormatRange(Flight.RangeTo(Scene.Page == Screen.Navigation ? Scene.Draft : Flight.Target));
     private string FormatRange(double distance) => distance > 1e10 ? Number(distance / World.Au, 3) + " au" : distance > 1e7 ? Number(distance / 1000, 0) + " km" : distance < 1000 ? Number(distance) + " m" : Number(distance * .001) + " km";
@@ -42,6 +44,7 @@ internal partial class SessionPanel : PilotPanel
         {
             case Screen.Flight: Hud(); break;
             case Screen.Information: Information(); break;
+            case Screen.Catalog: Directory(); break;
             case Screen.Telescope: Instrument(); break;
             case Screen.Navigation: Navigation(); break;
             case Screen.Help: Help(); break;
@@ -49,12 +52,12 @@ internal partial class SessionPanel : PilotPanel
         }
     }
 
-    private void ButtonAt(float x, float y, float width, string label, Action click, bool active = false)
+    private void ButtonAt(float x, float y, float width, string label, Action click, bool active = false, float height = 40)
     {
-        Rect2 area = new(x, y, width, 40);
+        Rect2 area = new(x, y, width, height);
         DrawRect(area, active ? Aqua : new Color("142d41"));
         DrawRect(area, active ? Aqua : Frame, false);
-        Text(x + 9, y + 26, label, 16, active ? Ink : White, true, width - 18, HorizontalAlignment.Center);
+        Text(x + 9, y + height * .5f + 6, label, 16, active ? Ink : White, true, width - 18, HorizontalAlignment.Center);
         _buttons.Add((area, click));
     }
 
@@ -96,10 +99,66 @@ internal partial class SessionPanel : PilotPanel
         }
     }
 
+    private void Directory()
+    {
+        Panel(40, 35, 1200, 650);
+        Text(74, 89, T("CATALOG"), 31, White, true, 300);
+        Text(385, 85, "NASA / JPL     ·     2026-12-25", 17, Soft);
+        ButtonAt(1034, 60, 162, "Esc   " + T("BACK"), () => Scene.Press(Key.Escape));
+        Line(74, 115, 1196, 115, Frame);
+        DrawRect(new Rect2(75, 135, 472, 44), new Color("142d41"));
+        Text(89, 164, Scene.Query.Length == 0 ? T("SEARCH") : Scene.Query + "_", 17, Scene.Query.Length == 0 ? Soft : Aqua, true, 446);
+        var results = Scene.Results;
+        int offset = Scene.Index / SessionScene.PageSize * SessionScene.PageSize;
+        for (int i = offset; i < Math.Min(offset + SessionScene.PageSize, results.Length); i++)
+        {
+            int k = i;
+            var body = results[i];
+            string name = body.Kind == "primary" ? NameOf(body.Instrument) : body.Name;
+            string suffix = GroupOf(body);
+            ButtonAt(75, 193 + (i - offset) * 37, 472, name + (suffix.Length == 0 ? "" : "   ·   " + suffix), () => Scene.Highlight(k), k == Scene.Index, 33);
+        }
+        Text(75, 630, T("CATALOG_KEYS"), 15, Soft, false, 475);
+        Text(75, 658, T("CATALOG_HINT"), 15, Aqua, false, 475);
+        Line(576, 145, 576, 650, Frame);
+        if (Scene.Selected is not { } obj)
+        {
+            Text(611, 173, T("NO_RESULTS"), 21, White, true);
+            return;
+        }
+        Text(611, 166, T(obj.Dwarf ? "DWARF" : obj.Kind.ToUpperInvariant()), 19, Aqua, true, 360);
+        Text(1000, 166, (Scene.Index + 1) + " / " + results.Length, 16, Soft, true, 198, HorizontalAlignment.Right);
+        Text(611, 218, obj.Kind == "primary" ? NameOf(obj.Instrument) : obj.Name, 32, White, true, 586);
+        Text(611, 255, obj.Designation + "     " + GroupOf(obj), 18, Soft, false, 576);
+        if (obj.Satellite)
+        {
+            Text(611, 306, T("DISCOVERED") + "   " + obj.DiscoveryYear, 19, White, true);
+            Text(611, 346, "a    " + (obj.SatelliteAxis.Length > 0 ? obj.SatelliteAxis + " km" : "—"), 18, White);
+            Text(611, 386, "P    " + (obj.SatellitePeriod.Length > 0 ? obj.SatellitePeriod + (obj.Kind == "sat" ? " " + T("CATALOG_DAY") : " h") : "—"), 18, White);
+            Text(611, 431, T("CATALOG_SOURCE"), 17, Soft);
+        }
+        else
+        {
+            var size = obj.DiameterKm is double diameter ? Number(diameter, 2) + (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) : "") + " km" : T("UNKNOWN");
+            Text(611, 306, T("DIAMETER") + "    " + size, 18, White, true, 585);
+            if (obj.AxisAu is double a) Text(611, 346, "a    " + Number(a, 4) + " au", 18, White);
+            Text(611, 402, T(obj.Kind == "primary" ? "SOURCE" : obj.CanPoint ? "ELEMENTS" : "ELEMENTS_ONLY"), 16, Soft, false, 585);
+        }
+        if (obj.CanPoint && !Flight.FarSide)
+            ButtonAt(611, 470, 584, "Enter    /    " + T("OBSERVE"), () => Scene.Press(Key.Enter));
+        if (obj.Destination != null && Flight.Attached != null && !Flight.FarSide && Flight.Control == Activity.Cabin && Flight.Cargo == null)
+            ButtonAt(611, 527, 584, "F4    /    " + T("PLAN"), () => Scene.Press(Key.F4), true);
+        Text(611, 610, Scene.Notice != null ? T(Scene.Notice) : obj.Destination == null ? T("OBS_ONLY") : "", 18, Warn, true, 576);
+        ButtonAt(611, 626, 94, "PgUp", () => Scene.Press(Key.Pageup));
+        ButtonAt(717, 626, 94, "PgDn", () => Scene.Press(Key.Pagedown));
+        ButtonAt(823, 626, 94, "Del", () => Scene.Press(Key.Delete));
+    }
+
     private void Information()
     {
         Panel(40, 35, 1200, 650);
         Text(74, 89, T("INFO"), 31, White, true);
+        ButtonAt(755, 60, 243, "Tab    " + T("CATALOG"), () => Scene.Press(Key.Tab));
         ButtonAt(1034, 60, 162, "Esc   " + T("CLOSE"), () => Scene.Press(Key.Escape));
         Line(74, 115, 1196, 115, Frame);
         var keys = Scene.Articles;
@@ -173,7 +232,8 @@ internal partial class SessionPanel : PilotPanel
     {
         Panel(40, 35, 1200, 650);
         Text(75, 88, T("NAV"), 31, White, true);
-        ButtonAt(354, 71, 196, "I    " + T("INFO"), () => Scene.Press(Key.I));
+        ButtonAt(327, 49, 220, "I    " + T("INFO"), () => Scene.Press(Key.I));
+        ButtonAt(327, 95, 220, "Tab   " + T("CATALOG"), () => Scene.Press(Key.Tab));
         Text(75, 123, T(Flight.FarSide ? "CENTAURI" : "SOL"), 15, Aqua, true);
         Text(620, 86, Flight.Attached is { } port ? T("DOCKED") + "    " + Id(port) : Leg(Flight.Leg), 20, Warn, true, 416);
         Text(620, 122, T("TARGET") + "    " + Id(Scene.Draft) + "     /     " + Range, 19, Aqua, true, 582);
@@ -183,8 +243,8 @@ internal partial class SessionPanel : PilotPanel
         int row = 0;
         foreach (string station in Flight.AvailableStations)
         {
-            float x = 76 + 240 * (row % 2), y = 165 + 45 * (row / 2);
-            ButtonAt(x, y, 230, NameOf(station), () => Scene.Choose(new(station, 1)), Scene.Draft.StationId == station);
+            float x = 76 + 240 * (row % 2), y = 154 + 37 * (row / 2);
+            ButtonAt(x, y, 230, NameOf(station), () => Scene.Choose(new(station, 1)), Scene.Draft.StationId == station, 33);
             row++;
         }
         if (!Flight.FarSide)
