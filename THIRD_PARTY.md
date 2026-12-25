@@ -33,3 +33,13 @@ The [Atlas importer](tools/prepare_atlas.py) downloads the following files for l
 - [NAC_DTM_ATLAS v1.9](https://data.lroc.im-ldi.com/lroc/view_rdr_product/NAC_DTM_ATLAS), NASA/GSFC/Arizona State University, LROC team, PDS LRO-L-LROC-5-RDR-V1.0. Extracted and tiled a section of the elevation model.
 - [SLDEM2015 V2.0](https://pgda.gsfc.nasa.gov/products/54), NASA GSFC LOLA and JAXA SELENE Terrain Camera teams. Extracted a regional crop and converted kilometres to metres. See [Barker et al., Icarus 273 (2016), 346–355](https://doi.org/10.1016/j.icarus.2015.07.039).
 - [CGI Moon Kit, SVS 4720](https://svs.gsfc.nasa.gov/4720/), Ernie Wright, NASA Scientific Visualization Studio, LRO LOLA and LROC teams. Extracted the global elevation raster and retained the original low-resolution color JPEG.
+
+## M3 ephemerides
+
+The [small flight table](src/Prlx.Simulation/m3-sky.json) and test vectors contain numerical results derived from NASA/JPL-Caltech NAIF SPICE data. Credit to the JPL Solar System Dynamics team and NAIF. See [SPICE usage rules](https://naif.jpl.nasa.gov/naif/rules.html) and [acknowledgment guidance](https://naif.jpl.nasa.gov/naif/credit.html). The MIT license covers the original code. The repository and NuGet package include derived numbers only. The kernels, toolkit and Horizons responses stay in the local cache.
+
+[prepare_m3.py](tools/prepare_m3.py) records the SHA-256 digests of the following files from the [NAIF generic kernel archive](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/).
+
+- [DE440s](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp) supplies geometric Moon and Sun states relative to Earth. The importer converts km and km/s to SI units.
+- [gm_de440.tpc](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) supplies GM. [pck00011.tpc](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc) supplies radii and the IAU rotations. [naif0012.tls](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls) supplies time conversion data.
+- The [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html) provides a separate geometric vector comparison. The importer samples 2027-01-01 00:00 through 2027-01-05 00:00 TDB at 30-minute intervals in J2000 axes.
