@@ -1,6 +1,6 @@
 # One continuous flight
 
-**Design proposal.** Start one game, fly the same ship between moving stations and choose the next destination after each docking. The first implementation target is [M10](../tasks/M10.md). The [current controls](../README.md) still apply to the existing exercises.
+**Design proposal.** Start one game, fly the same ship between moving stations and choose the next destination after each docking. The [first M10 build](../README.md#fly-between-earth-stations) starts in the station view. It supports the automatic round trip and a hold before docking. See the [M10 task](../tasks/M10.md) for the full acceptance criteria.
 
 ## The first trip
 

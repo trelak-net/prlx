@@ -1,10 +1,31 @@
 # prlx status
 
-**Current handoff** — The author wants one game with repeatable docking at different stations and consistent navigation. See the [integration plan](docs/07-continuous-flight.md) and [roadmap](docs/06-roadmap.md). The next implementation task is [M10](tasks/M10.md). Start with one ship docked at Earth station A / D01, select B / D01 and restore both the attachment and the selected destination after a restart.
+**Current build** — [M10](tasks/M10.md) has a [playable Earth station round trip](README.md#fly-between-earth-stations). Run `tools/play.sh` or use the prlx desktop entry. Select **New game → F4 → Enter → Enter** for an automatic flight from A / D01 to B / D01. Press **X** for ×100. Open **F4** again to choose a return port. Use **F10** for save, load and settings.
 
-**Current build** — The first playable versions of [M4 through M9](docs/06-roadmap.md) are on the **F7** expedition menu. Run `tools/play.sh` or use the prlx desktop entry. Select **1** for the telescope, **2** for the suit, **3** for the lander or **4** for the Phobos flight. The last choice continues through M8 and M9. To resume, select **4** and press **F9**. See the [expedition guide](docs/expeditions.md) for all controls.
+**Next task** — Continue [M10](tasks/M10.md#acceptance) with port availability and approach safety. Reserve a berth, persist its state and test a closure on final approach. Show the measured cause and limit when a capture fails. Use the same geometry for the visible structures and swept contact checks. Keep the current round trip as a regression test.
 
-M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight and **F6** [Earth to Moon](docs/transfer.md) remain available. Run `tools/check.sh --game` for the default checkout or `tools/check.sh --atlas` with the local elevation data.
+## 2026-12-25 — First continuous Earth flight
+
+The new default scene owns one `FlightSession` at 120 Hz. Both stations follow 400 km orbits. A has a 240 m frame, 480 m solar wings and twelve ports at a radius of 96 m. B is 10 km ahead and has one docking port. The ship starts paused at A / D01 in the station view so the player can see all twelve port labels. The destination and the occupied berth have separate IDs.
+
+The preview flies a copy of the session through the same bounded guidance and contact checks. It lists phase times and total Δv. The pilot can request a hold at 20 m, take control or resume guidance. Automatic trips start at ×10. The clock returns to ×1 at the hold and inside the last metre. Capture pauses the flight and writes the checkpoint. The manual slot, automatic slot and interface settings use separate files.
+
+### Checks
+
+- Ran `tools/check.sh --atlas`. All 102 tests passed with zero skips. The standalone example, independent M1 comparison and six headless scenes passed. The new simulation tests cover all twelve towers, delayed departure, a berth change, rejection for excess speed, a hold, pilot takeover and 600 matching ticks after a midflight reload.
+- Ran `dotnet format Prlx.slnx --no-restore --verify-no-changes` and `dotnet format src/Prlx.Game/Prlx.Game.csproj --no-restore --verify-no-changes`. Checked both catalogs with `msgfmt --check-format` and compared their message IDs.
+- Ran Godot 4.8 .NET in 1280 × 720 X11 windows under Xvfb with Vulkan llvmpipe, isolated game data and `--fixed-fps 4`. Switched to English in Settings. Flew A / D01 → B / D01 → A / D08 using the keyboard. B captured at tick 91,975. A captured at tick 184,500. After a process restart, Continue restored the same D08 image. The next flight reached D12 at tick 239,723. The route preview image also matched after saving via F10 and returning to Navigation.
+- In Polish, used the mouse to choose a port, request the hold and start the flight. Saved at the hold and loaded the same state paused. A corrupt manual file produced an error. The original session remained available and completed the approach to B. The flight keys F2, F3, F5, F6, F7 and F9 left the flight view active.
+- In a separate flight, saved during departure at tick 3,900. After loading, the saved state matched the original. The ship reached B at tick 91,975. Tested both display mode actions.
+- The first Moon view at B pointed into a station module. Changed camera 5 to use an external viewpoint while docked. Rebuilt with `dotnet build src/Prlx.Game/Prlx.Game.csproj --no-restore -warnaserror` and repeated the headless launch and window check. At A, the initial countdown showed 10 min to full disc visibility. Verified the Moon in the station A view at 30 min 38 s and in the station B view at 12 min 46 s on a new flight.
+
+### Limits
+
+The planner uses fixed phases and feedback control between the current berth and one selected destination. It computes the preview synchronously. In flight, Navigation shows the selected port and current phase. The [maneuver editor and route revisions](docs/07-continuous-flight.md#route-and-maneuver-timeline) remain open. Station collisions use approximate volumes and a finite docking face. A failed contact ends this attempt. Load a valid save to retry.
+
+The sky uses the star catalog and the four-day Earth, Sun and Moon data. The Moon view reports Earth occultation. Full sky coverage, the [audio mix](docs/08-cockpit-audio.md) and [onboard information](docs/09-onboard-information.md) remain on the [roadmap](docs/06-roadmap.md). Measure frame times and review readability on the target GPU.
+
+The earlier exercises remain available for development. Run `tools/play.sh res://Main.tscn` for the M1 Ready screen, `tools/play.sh res://Navigation.tscn` for free flight, `tools/play.sh res://Transfer.tscn` for the lunar transfer or `tools/play.sh res://Expedition.tscn` for [M4 through M9](docs/expeditions.md). Run `tools/check.sh --game` for the default checkout or `tools/check.sh --atlas` with local elevation data.
 
 ## What exists
 

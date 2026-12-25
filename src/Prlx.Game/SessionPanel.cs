@@ -210,10 +210,14 @@ internal partial class SessionPanel : PilotPanel
         if (Scene.Camera == 5)
         {
             string key = Flight.Seconds > LunarSystem.Duration ? "EXPIRED" : Scene.View.MoonHidden ? "HIDDEN" : "MOON";
-            Panel(386, 97, 508, 46);
-            Centered(127, T(key), 18, White, true, 490);
+            string source = Flight.Attached is { } at ? T(at.StationId == EarthStations.A ? "A" : "B") : "PRLX-01";
+            Panel(386, 97, 508, Scene.View.MoonClearAt.HasValue ? 80 : 46);
+            Centered(127, source + "    /    " + T(key), 18, White, true, 490);
+            if (Scene.View.MoonClearAt is { } time)
+                Centered(156, T("CLEAR") + "   " + Clock(Math.Ceiling(time - Flight.Seconds)), 16, Aqua);
         }
-        if (Scene.Notice != null || Flight.Failed || Flight.Leg == StationLeg.Hold || Flight.Attached != null || Scene.Paused)
+        if (Scene.Notice != null || Flight.Failed || Flight.Leg == StationLeg.Hold ||
+            (Scene.Camera != 5 && (Flight.Attached != null || Scene.Paused)))
         {
             float top = Scene.Camera == 3 ? 574 : 491;
             Panel(382, top, 516, 56);

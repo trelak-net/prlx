@@ -1313,3 +1313,6 @@ msgstr "Flight menu, save, load and settings"
 
 msgid "SESSION_SPACE"
 msgstr "Space"
+
+msgid "SESSION_CLEAR"
+msgstr "Full disc visible in"

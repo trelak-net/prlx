@@ -1,6 +1,6 @@
 # Roadmap
 
-The next priority is [one continuous flight](07-continuous-flight.md). Start with [M10](../tasks/M10.md), a repeatable trip between two moving Earth stations. Each later route uses the same navigation panel, clock, ship and save.
+[M10](../tasks/M10.md) is in progress. The [first playable route](../README.md#fly-between-earth-stations) connects two moving Earth stations. The game supports repeat flights, port selection, a route preview, an optional hold, automatic docking and saved flights. The next steps in [continuous flight](07-continuous-flight.md) cover port clearance, maneuver editing and changes during flight.
 
 ## Player requests
 

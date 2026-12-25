@@ -11,6 +11,8 @@ internal sealed class SessionView
     private readonly Thrusters _jets;
     internal Vector2? Marker { get; private set; }
     internal bool MoonHidden { get; private set; }
+    internal double? MoonClearAt { get; private set; }
+    private (string Station, int Second)? _forecast;
     internal string? ViewedStation { get; private set; }
     internal Vector2? Project(Vec3 point) => _view.Project(point - _view.Eye);
 
@@ -25,6 +27,34 @@ internal sealed class SessionView
         Models.BerthSign(_outpost, EarthStations.Outpost, new(0, -2.95f, 7.45f), .33f);
         _jets = new(_ship, basis.Craft);
         Models.Vehicle(_ship, _jets, (float)basis.ShipPort.Offset.Z);
+    }
+
+    // While docked, place the external camera beyond the station on the side facing the Moon.
+    private static Vec3 LunarEye(string station, double time, Vec3 moon)
+    {
+        Vec3 center = EarthStations.At(station, time).Position;
+        double radius = station == EarthStations.A ? 260 : 40;
+        return center + (moon - center).Unit() * radius;
+    }
+
+    private static bool EarthCoversMoon(Vec3 eye, Vec3 moon)
+    {
+        Vec3 ray = moon - eye;
+        double earthAngle = Math.Asin(Math.Min(1, LunarSystem.EarthRadius / eye.Length));
+        double moonAngle = Math.Asin(Math.Min(1, LunarSystem.MoonRadius / ray.Length));
+        return (-eye).Unit().Dot(ray.Unit()) > Math.Cos(earthAngle + moonAngle);
+    }
+
+    private static int? NextClearSecond(string station, int now)
+    {
+        // Check the next orbit, bounded by the ephemeris coverage.
+        int end = Math.Min(now + 6000, LunarSystem.Duration);
+        for (int t = now + 1; t <= end; t++)
+        {
+            var moon = LunarSystem.At(t).Moon;
+            if (!EarthCoversMoon(LunarEye(station, t, moon), moon)) return t;
+        }
+        return null;
     }
 
     internal void Render(FlightSession flight, int camera)
@@ -61,7 +91,7 @@ internal sealed class SessionView
                 _view.Aim(eye, Frames.Look(ship.Position - eye, up), 50);
                 break;
             default:
-                eye = ship.Position;
+                eye = flight.Attached is { } berth ? LunarEye(berth.StationId, flight.Seconds, sky.Moon) : ship.Position;
                 _view.Aim(eye, Frames.Look(sky.Moon - eye, TransferPlan.Pole), 1.4);
                 break;
         }
@@ -73,7 +103,21 @@ internal sealed class SessionView
         _jets.Show(flight.LastCommand, null);
         var planet = SurveyView.Disc(-eye, LunarSystem.EarthRadius);
         var moon = flight.Seconds <= LunarSystem.Duration ? SurveyView.Disc(sky.Moon - eye, LunarSystem.MoonRadius) : default;
-        MoonHidden = (sky.Moon - eye).Unit().Dot((-eye).Unit()) > planet.W;
+        MoonHidden = camera == 5 && flight.Seconds <= LunarSystem.Duration && EarthCoversMoon(eye, sky.Moon);
+        if (MoonHidden && flight.Attached is { } port)
+        {
+            int now = (int)flight.Seconds;
+            if (_forecast != (port.StationId, now))
+            {
+                MoonClearAt = NextClearSecond(port.StationId, now);
+                _forecast = (port.StationId, now);
+            }
+        }
+        else
+        {
+            MoonClearAt = null;
+            _forecast = null;
+        }
         _view.Light(sky.Sun - eye, planet, new Color("1a64cf"), moon, satelliteTint: new Color("b7b3b0"));
         Marker = _view.Project(target.Point - eye);
     }

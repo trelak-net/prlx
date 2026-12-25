@@ -4,15 +4,38 @@
 
 Approach a moving port at 20 centimetres per second while travelling around Earth at nearly 7.7 kilometres per second. Turn the ship around without changing its course. Learn the sky well enough to notice when a familiar star is in the wrong place.
 
-## First approach
+## Fly between Earth stations
 
-Fly the last 20 m to a station in a 400 km Earth orbit. The ship and the station move at about 7.67 km/s. The docking ports close at 0.20 m/s. The initial lateral offset is 0.50 m.
+Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-![The English flight display shows the autopilot firing the right thrusters to align the ship with the docking ring](docs/first-approach.png)
+Choose **New game**. The station camera shows your ship at **A / D01**. The clock is paused. The amber label marks your berth. The target is **B / D01**, about 10 km away.
 
-The game starts in Polish on first use. Press **F2** or click **EN** at the top of the screen to use English. Click **PL** or press **F2** again to return to Polish. The game remembers your choice.
+![Station A with twelve numbered docking ports and the ship at D01](docs/earth-station.png)
 
-For the other flights, press **F3** for Atlas, **F4** for navigation, **F6** for the lunar transfer or **F7** for [expeditions](#expeditions). Select a flight before starting the docking exercise.
+1. Press **F4** to open Navigation. Click a port or use **← / →** to switch stations and **↑ / ↓** to select a tower on A. The ship stays attached to its current port.
+2. Press **Enter** to preview the route. Read the elapsed time for each phase and the total Δv. To stop 20 m from the port, press **H**. The last line of the preview now shows the hold.
+3. Press **Enter** again to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. With automatic docking selected, the first flight takes about 12 min 46 s of simulation time. It starts at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
+4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **P** to start final approach.
+5. The game pauses and saves after docking. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
+
+![Route preview from A D01 to B D01 with the elapsed time for each phase](docs/earth-route.png)
+
+| Control | Action in the Earth flight |
+| --- | --- |
+| F4 / B | Open or close Navigation / preview a route while docked |
+| Enter / Esc | Confirm the selected action / go back |
+| H | In Navigation, switch between automatic docking and a hold at 20 m |
+| 1 / 2 / 3 / 4 / 5 | Cockpit / docking / nearest station / chase / Moon |
+| Space / Z / X | Pause or resume / decrease or increase the time scale |
+| P | Take control or resume guidance. At the hold, start final approach |
+| U | Undock under manual control |
+| W S / A D / R F | Forward and back / left and right / up and down |
+| Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
+| F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and Main menu |
+
+Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **Space** and **X** twice to watch at ×100.
+
+The flight menu stops the clock. **Resume** returns to the previous panel and pause state. **Save game** writes `user://earth.json`. New game, docking and return to the main menu write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lets you select either file. **Continue** opens the newest valid save. Both commands start paused at ×1. Language and display settings persist across loads.
 
 ## Run on Fedora
 
@@ -34,6 +57,14 @@ tools/play.sh
 ```
 
 The launcher builds `src/Prlx.Game/Prlx.Game.csproj`, runs the first resource import and starts the scene. The build embeds the initial conditions and limits from [m1.json](reference/m1.json). The replay commands stay in the test fixture.
+
+## First approach
+
+Run `tools/play.sh res://Main.tscn` to open the docking exercise. The controls from this point through the Atlas section apply to the standalone exercises. They use separate saves. On the exercise Ready screen, **F3** opens Atlas, **F4** opens free flight, **F6** opens the lunar transfer and **F7** opens [expeditions](#expeditions). **F2** changes the exercise language.
+
+Fly the last 20 m to a station in a 400 km Earth orbit. The ship and the station move at about 7.67 km/s. The docking ports close at 0.20 m/s. The initial lateral offset is 0.50 m.
+
+![The English flight display shows the autopilot firing the right thrusters to align the ship with the docking ring](docs/first-approach.png)
 
 ## Watch the autopilot dock
 
@@ -149,7 +180,7 @@ python3 tools/prepare_atlas.py
 
 Use `python3 tools/prepare_atlas.py --offline` to rebuild from verified inputs. See [Atlas data and checks](docs/atlas.md) for the projection, sampling and source comparison.
 
-Start `tools/play.sh` and press **F3** on the Ready screen. You can also launch the trial directly with `tools/play.sh res://Atlas.tscn`. Each of the two camera paths takes 40 seconds. The first descends from orbit and ends with eight seconds of flight at 20 m above the ground.
+Start `tools/play.sh res://Main.tscn` and press **F3** on the Ready screen. You can also launch the trial directly with `tools/play.sh res://Atlas.tscn`. Each of the two camera paths takes 40 seconds. The first descends from orbit and ends with eight seconds of flight at 20 m above the ground.
 
 For a longer view of the terrain, press **6**, then **Space**. The camera crosses the ridge from southwest to northeast. At 20 seconds it passes 20 m above the center of the measured area. Pause and press **L** to compare the shadows at the same position.
 
@@ -180,7 +211,7 @@ Run the simulation, tests, standalone example and external comparison without Go
 tools/check.sh
 ```
 
-To build the game and start docking, free flight, the lunar transfer and the expedition menu headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
+To build the game and start the Earth flight menu, docking exercise, free flight, lunar transfer and expedition menu headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. In New game, try all five cameras while paused. Check that the clock, attachment and target stay fixed. For a rejection in the standalone docking exercise, run `tools/play.sh res://Main.tscn`, press Enter and coast without a correction.
 
 Run the individual checks from the repository root.
 
@@ -200,10 +231,10 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | --- | --- |
 | Understand what the player will experience | [Design brief](docs/01-vision.md) |
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
-| Review the planned startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
+| Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |
 | Check the planned coverage of planets, moons and small bodies | [Solar System catalog](docs/06-roadmap.md#solar-system-catalog) |
-| Inspect the planned Earth station | [Berth layout D01–D12](docs/07-continuous-flight.md#earth-station-a) · [Geometry and test cases](tasks/M10.md#station-geometry-and-berth-identity) |
+| Inspect Earth station A | [Berth layout D01–D12](docs/07-continuous-flight.md#earth-station-a) · [Geometry and test cases](tasks/M10.md#station-geometry-and-berth-identity) |
 | Follow a proposed discovery from a bulletin to the telescope | [Onboard encyclopedia and news](docs/09-onboard-information.md) · [Kuiper belt report](docs/09-onboard-information.md#the-kuiper-belt-report) |
 | Review the proposed engine sounds and flight alerts | [Cockpit audio](docs/08-cockpit-audio.md) |
 | Review the planned Mars arrival and in-flight corrections | [Orbits and correction points](docs/07-continuous-flight.md#orbits-and-correction-points) |

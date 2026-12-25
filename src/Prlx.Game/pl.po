@@ -1313,3 +1313,6 @@ msgstr "Menu lotu, zapis, wczytywanie i ustawienia"
 
 msgid "SESSION_SPACE"
 msgstr "Spacja"
+
+msgid "SESSION_CLEAR"
+msgstr "Cała tarcza będzie widoczna za"
