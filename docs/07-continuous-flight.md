@@ -92,7 +92,7 @@ The view looks at the station from the approach side. Number the ports clockwise
 
 ### Map and controls
 
-- Zoom from the system to a body, station and port. Retain the target, planned path and time cursor at every scale. Use the same identifiers in search results, map markers, the flight display and the log. Filter undiscovered objects before building any of these views.
+- Zoom from the system to a body, station and port. Retain the target, planned path and time cursor at every scale. Search the [Solar System catalog](06-roadmap.md#solar-system-catalog) by name or designation and expand a body to see its moons. Use the same identifiers in search results, map markers, the flight display and the log. Filter undiscovered objects before building any of these views.
 - Draw the active path in cyan and the proposal in amber. Label both paths. Scrub the ship and moving target together. Show the instant of closest approach and relative speed there. Report a flyby separately from an arrival that permits braking and capture.
 - Show a station's orbit and port availability before departure. Keep the station range visible when the approach panel adds port gap, signed closing speed, lateral offset, drift, attitude, roll and spin. Label the measured points and units. In the proposed A / D01 berth the station center is 109.18 m from the ship center at zero gap.
 - Keep a permanent flight view behind each panel. **Esc** closes the top panel and restores the previous view. Planning and loading leave flight paused. On return to flight, require release of any flight keys held during editing.

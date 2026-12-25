@@ -13,12 +13,29 @@ All items below belong to the same game. The stage in each row identifies the fi
 | M10 | Start at a [large Earth station with twelve docking ports D01–D12](07-continuous-flight.md#earth-station-a). Read the numbers on the structure and in Navigation. Choose a free port, change berths, dock at another station and return to a different berth. |
 | M10 | [Plan the route and ship movements](07-continuous-flight.md#route-and-maneuver-timeline) before departure. Approve automatic flight once. Take control or change the remaining route at a review point. |
 | M10 | See the Moon, stars, the Milky Way and visible planets from ordinary flight cameras. Use the telescope from the same ship. Identify what blocks a target and when it will reappear. |
+| M10 onward | Find all [major Solar System bodies](#solar-system-catalog) in Navigation and the encyclopedia. Browse a planet and its moons, locate a minor planet and check when it can be observed or visited. |
 | M10 | Hear [fans, life support and distinct engine sounds](08-cockpit-audio.md) in flight. Hear advance notices for route events and warnings for unsafe docking. Read the same information with sound off. |
 | M10 | Browse the [onboard encyclopedia and astronomy bulletins](09-onboard-information.md). Follow a new planet from candidate to confirmation. Open the object in Navigation without changing the route. |
 | M11 | Enter lunar orbit, review the result, change orbit and dock. Depart again without restarting. |
 | M12 | Point the telescope from a bulletin, record an observation and add it to the log. Hear the suit jets and lander engine from their own listening positions. |
 | M13 | [Arrive at Mars](07-continuous-flight.md#orbits-and-correction-points), check the first orbit, transfer to a second orbit and choose station docking or landing. |
 | Before M14 | Receive a [report about an unidentified object](09-onboard-information.md#the-kuiper-belt-report) on a provisional orbit around the Sun in the Kuiper belt. Follow later reports, narrow the search and investigate. Keep its identity open. |
+
+## Solar System catalog
+
+Use one dated, offline catalog for the map, sky, telescope, route planner and encyclopedia. Include every known body in the groups below for that release. The examples identify objects to check during development.
+
+| Group | Planned coverage |
+| --- | --- |
+| Sun and planets | The Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune |
+| Dwarf planets | Ceres, Pluto, Haumea, Makemake and Eris. Keep candidates distinct from [recognized dwarf planets](https://science.nasa.gov/solar-system/planets/). |
+| Natural satellites | All confirmed moons of planets, dwarf planets and included small bodies, regardless of size. Include moons with provisional designations. Check the Moon, Phobos, Deimos, Europa, Titan, Miranda, Triton and Charon. |
+| Asteroids and other minor planets | Large bodies across the main belt, Trojan populations, Centaurs and the region beyond Neptune. Check Vesta, Pallas, Hygiea, Quaoar, Orcus and Sedna. |
+| Comets | Large known comet nuclei, including those on long-period orbits |
+
+For the first catalog check, use **100 km in diameter** as a proposed threshold for asteroids, other minor planets and comet nuclei. Retain possible large bodies with uncertain sizes for review. The [catalog checks](04-sky-and-gates.md#solar-system-catalog-checks) cover missing diameters, duplicate names and updates.
+
+Start with the planet list and the Earth–Moon system in M10. Extend the same catalog through the Mars flights and complete the coverage check before M14. Show the data available for each object. Enable a route when the planner can verify the trajectory for the whole trip.
 
 ## Integration plan
 

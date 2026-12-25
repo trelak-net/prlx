@@ -19,6 +19,10 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
 
+## 2026-12-25 — Solar System catalog
+
+The author requested [all known major Solar System bodies](docs/06-roadmap.md#solar-system-catalog), including Pluto and Ceres. The proposed 100 km threshold applies only to the smaller body populations. Include confirmed moons regardless of size. Start with the shared catalog in M10. Check uncertain sizes, satellite coverage and duplicate designations before claiming completeness. This change defines the scope and checks for a future import.
+
 ## 2026-12-25 — Menus and settings
 
 The [M10 plan](docs/07-continuous-flight.md#menus-and-settings) puts language selection in Settings before play. During flight, **F10** opens the menu for saving, loading and changing settings. The current exercises still use **F2**, **F5** and **F9**. Check both shared input actions and direct key handlers when integrating the menus. The [M10 checks](tasks/M10.md#acceptance) cover pause state, failed loads and settings persistence.

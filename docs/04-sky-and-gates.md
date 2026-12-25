@@ -22,6 +22,15 @@ Do not silently treat minimum mass as true mass. Keep alternative parameter solu
 
 Prepare data ahead of flight. Record the applicable terms and attribution for each source. Keep bulk archives outside the repository. Flight should continue offline.
 
+### Solar System catalog checks
+
+For each [planned catalog release](06-roadmap.md#solar-system-catalog), record the source revisions and extraction date. Compare the imported bodies with the source lists by stable ID. Keep the report with the release.
+
+- Use the [NASA planet list](https://science.nasa.gov/solar-system/planets/) for planets and dwarf planets. Include Earth's Moon explicitly. Combine the JPL lists of [planetary satellites and Pluto's moons](https://ssd.jpl.nasa.gov/sats/discovery.html) and [small-body satellites](https://ssd.jpl.nasa.gov/sb/sats.html). Preserve confirmation status and link each satellite to its parent.
+- Query the [JPL Small-Body Database](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) for designations, orbits, effective diameters and uncertainties. Convert km to m on import. Check estimates that overlap the size threshold. Keep missing diameters unknown and review other published size estimates for those bodies. Report unresolved cases separately.
+- Merge aliases and duplicate records. For example, a search for Ceres by name or number must open the same entry in the asteroid belt and the dwarf planet list. Check the link from Pluto to Charon and back. Verify that changing the interface language preserves the selected body.
+- Report missing entries, duplicates, unresolved parent IDs and limits on trajectory coverage. Keep the catalog revision with the save. Verify that a catalog update leaves existing flights and discoveries intact.
+
 ### Building a recognizable sky
 
 For right ascension α, declination δ and distance D, the Sun-relative position is `D (cos δ cos α, cos δ sin α, sin δ)`. Convert angles to radians first. After epoch adjustment, subtract the observer position and then normalize. For constant intrinsic luminosity and negligible extinction change, `m₂ = m₁ + 5 log₁₀(D₂/D₁)`. Include the Sun when visiting other systems, and suppress duplicate rendering of local stars.

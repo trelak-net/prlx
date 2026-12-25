@@ -202,6 +202,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the planned startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |
+| Check the planned coverage of planets, moons and small bodies | [Solar System catalog](docs/06-roadmap.md#solar-system-catalog) |
 | Inspect the planned Earth station | [Berth layout D01–D12](docs/07-continuous-flight.md#earth-station-a) · [Geometry and test cases](tasks/M10.md#station-geometry-and-berth-identity) |
 | Follow a proposed discovery from a bulletin to the telescope | [Onboard encyclopedia and news](docs/09-onboard-information.md) · [Kuiper belt report](docs/09-onboard-information.md#the-kuiper-belt-report) |
 | Review the proposed engine sounds and flight alerts | [Cockpit audio](docs/08-cockpit-audio.md) |
