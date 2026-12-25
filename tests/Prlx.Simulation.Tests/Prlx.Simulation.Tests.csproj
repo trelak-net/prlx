@@ -7,6 +7,7 @@
     <ProjectReference Include="../../src/Prlx.Simulation/Prlx.Simulation.csproj" />
     <None Include="../../reference/m1.json" Link="m1.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../reference/m3-sky-check.json" Link="m3-sky-check.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../reference/phobos-check.json" Link="phobos-check.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../reference/m3-flight-check.json" Link="m3-flight-check.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageReference Include="xunit" Version="2.9.3" />

@@ -846,3 +846,81 @@ msgstr "Poza lądowiskiem    ·    F9   /   Wczytaj lot"
 
 msgid "LAND_KEYS"
 msgstr "1–3   /   Kamery      Z X   /   Tempo      Space   /   Pauza      F5 F9   /   Zapis i odczyt      Backspace   /   Od nowa"
+
+msgid "MARS"
+msgstr "Badania Fobosa"
+
+msgid "MARS_INTRO"
+msgstr "Wykonaj dwa przeloty i porównaj pomiary."
+
+msgid "PHOBOS"
+msgstr "Mars   /   Fobos"
+
+msgid "SURVEY_GO"
+msgstr "Leć do wyznaczonego punktu"
+
+msgid "SURVEY_CAPTURE"
+msgstr "Zapisz pomiar w punkcie obserwacji"
+
+msgid "SURVEY_MANUAL"
+msgstr "Przełącz sterowanie ręczne i autopilota"
+
+msgid "SURVEY_CAMERAS"
+msgstr "Kamera śledząca, dziób, stacja Marsa"
+
+msgid "SURVEY_WARP"
+msgstr "Ustaw maksymalne tempo dolotu z autopilotem"
+
+msgid "SURVEY_NEAR"
+msgstr "Utrzymaj odległość do 0,25 m i prędkość poniżej 0,08 m/s"
+
+msgid "SURVEY_FLUX"
+msgstr "Strumień   /   10 µrad na próbkę"
+
+msgid "SURVEY_FIX"
+msgstr "Nieznany obiekt"
+
+msgid "SURVEY_A"
+msgstr "Punkt pomiarowy A"
+
+msgid "SURVEY_B"
+msgstr "Punkt pomiarowy B"
+
+msgid "SURVEY_STATION"
+msgstr "Stacja Marsa"
+
+msgid "SURVEY_PAIR"
+msgstr "A + B   /   triangulacja"
+
+msgid "SURVEY_BASE"
+msgstr "Baza"
+
+msgid "SURVEY_ANGLE"
+msgstr "Paralaksa"
+
+msgid "SURVEY_END"
+msgstr "Koniec efemerydy   ·   F9 wczytuje lot, Backspace rozpoczyna nowy"
+
+msgid "SURVEY_LOST"
+msgstr "Zderzenie z powierzchnią   ·   F9 wczytuje lot, Backspace rozpoczyna nowy"
+
+msgid "SURVEY_FOUND"
+msgstr "Obiekt w zasięgu wzroku   ·   Oba pomiary pokazują podwójny spadek"
+
+msgid "SURVEY_SCAN"
+msgstr "C   /   Zarejestruj profil zakrycia"
+
+msgid "SURVEY_AUTO"
+msgstr "Lot do punktu obserwacji   ·   Po dotarciu lot zatrzyma się"
+
+msgid "SURVEY_FOLLOW"
+msgstr "Profile są zgodne   ·   Enter rozpocznie lot do obiektu"
+
+msgid "SURVEY_FIRST"
+msgstr "Enter   /   Zbliż się do Fobosa i leć do punktu A"
+
+msgid "SURVEY_NEXT"
+msgstr "Dwa spadki w jednym pomiarze   ·   Enter powtórzy przelot z punktu B"
+
+msgid "SURVEY_KEYS"
+msgstr "1–3   Kamery      P   Pilot      Z X   Tempo      Spacja   Pauza      F5 F9   Zapis / odczyt"

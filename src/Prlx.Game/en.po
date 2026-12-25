@@ -846,3 +846,81 @@ msgstr "Outside the landing site    ·    F9   /   Load flight"
 
 msgid "LAND_KEYS"
 msgstr "1–3   /   Cameras      Z X   /   Time scale      Space   /   Pause      F5 F9   /   Save and load      Backspace   /   Restart"
+
+msgid "MARS"
+msgstr "Phobos survey"
+
+msgid "MARS_INTRO"
+msgstr "Fly two observing legs and compare the scans."
+
+msgid "PHOBOS"
+msgstr "Mars   /   Phobos"
+
+msgid "SURVEY_GO"
+msgstr "Fly to the active waypoint"
+
+msgid "SURVEY_CAPTURE"
+msgstr "Record a sweep at the waypoint"
+
+msgid "SURVEY_MANUAL"
+msgstr "Switch between manual control and guidance"
+
+msgid "SURVEY_CAMERAS"
+msgstr "Tracking camera, nose, Mars station"
+
+msgid "SURVEY_WARP"
+msgstr "Set maximum speed for the guided approach"
+
+msgid "SURVEY_NEAR"
+msgstr "Hold within 0.25 m at less than 0.08 m/s"
+
+msgid "SURVEY_FLUX"
+msgstr "Flux   /   10 µrad per sample"
+
+msgid "SURVEY_FIX"
+msgstr "Unknown contact"
+
+msgid "SURVEY_A"
+msgstr "Survey point A"
+
+msgid "SURVEY_B"
+msgstr "Survey point B"
+
+msgid "SURVEY_STATION"
+msgstr "Mars station"
+
+msgid "SURVEY_PAIR"
+msgstr "A + B   /   triangulation"
+
+msgid "SURVEY_BASE"
+msgstr "Baseline"
+
+msgid "SURVEY_ANGLE"
+msgstr "Parallax"
+
+msgid "SURVEY_END"
+msgstr "End of ephemeris coverage   ·   F9 to load or Backspace to restart"
+
+msgid "SURVEY_LOST"
+msgstr "Surface impact   ·   F9 to load or Backspace to restart"
+
+msgid "SURVEY_FOUND"
+msgstr "Contact in sight   ·   Both scans show the same double dip"
+
+msgid "SURVEY_SCAN"
+msgstr "C   /   Record the occultation profile"
+
+msgid "SURVEY_AUTO"
+msgstr "Tracking the survey point   ·   The flight will pause on arrival"
+
+msgid "SURVEY_FOLLOW"
+msgstr "Both profiles match   ·   Enter to investigate the contact"
+
+msgid "SURVEY_FIRST"
+msgstr "Enter   /   Approach Phobos and fly to point A"
+
+msgid "SURVEY_NEXT"
+msgstr "Two dips in one scan   ·   Enter to repeat from point B"
+
+msgid "SURVEY_KEYS"
+msgstr "1–3   Cameras      P   Pilot      Z X   Rate      Space   Pause      F5 F9   Save / load"

@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="bright-stars.csv" LogicalName="bright-stars.csv" />
+    <EmbeddedResource Include="phobos.json" LogicalName="phobos.json" />
     <EmbeddedResource Include="m3-sky.json" LogicalName="m3-sky.json" />
     <EmbeddedResource Include="m3-burns.json" LogicalName="m3-burns.json" />
     <None Include="../../THIRD_PARTY.md" Pack="true" PackagePath="/" />

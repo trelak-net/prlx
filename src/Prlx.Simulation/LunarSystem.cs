@@ -48,13 +48,13 @@ public static class LunarSystem
     }
 
     // Cubic Hermite interpolation in elapsed seconds. Differentiate the same polynomial for velocity.
-    private static Vec3 Sample(double t, Vec3 a, Vec3 va, Vec3 b, Vec3 vb, out Vec3 velocity)
+    internal static Vec3 Sample(double t, Vec3 a, Vec3 va, Vec3 b, Vec3 vb, out Vec3 velocity, double interval = Interval)
     {
-        Vec3 slope = (b - a) / Interval;
+        Vec3 slope = (b - a) / interval;
         Vec3 quadratic = slope * 3 - va * 2 - vb;
         Vec3 cubic = va + vb - slope * 2;
         velocity = va + (quadratic * 2 + cubic * (3 * t)) * t;
-        return a + (va + (quadratic + cubic * t) * t) * (t * Interval);
+        return a + (va + (quadratic + cubic * t) * t) * (t * interval);
     }
 
     public static LunarSky At(double seconds)
