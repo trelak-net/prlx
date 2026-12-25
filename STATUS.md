@@ -19,6 +19,12 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
 
+## 2026-12-25 — Onboard information
+
+The author wants an [encyclopedia with discovery news](docs/09-onboard-information.md). Start with a short series about a planet, then support a report of an unidentified object on a heliocentric orbit in the Kuiper belt. All example names, orbital values and dates of future reports are design choices. Keep the object's identity open.
+
+Checked the existing 55 Cnc e solution, generated sites and survey journal. M10 needs stable links between reports, known objects and Navigation. The later investigation needs a provisional orbit and a visibility check that cannot disclose hidden data. The current Phobos exercise remains a regression case.
+
 ## 2026-12-25 — Earth station layout
 
 The author selected planning only for the [large station with D01–D12](docs/07-continuous-flight.md#earth-station-a). The ring radius, wing span and smaller station B are working choices. Checked the twelve proposed offsets and their 49.69 m minimum separation. At zero port gap the aligned ship center is 109.18 m from A's center. Keep the old 12 m reference case intact. Check hull and approach clearance in M10 before enabling berth changes.

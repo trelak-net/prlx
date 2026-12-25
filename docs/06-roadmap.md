@@ -13,11 +13,11 @@ All items below belong to the same game. The stage in each row identifies the fi
 | M10 | [Plan the route and ship movements](07-continuous-flight.md#route-and-maneuver-timeline) before departure. Approve automatic flight once. Take control or change the remaining route at a review point. |
 | M10 | See the Moon, stars, the Milky Way and visible planets from ordinary flight cameras. Use the telescope from the same ship. Identify what blocks a target and when it will reappear. |
 | M10 | Hear [fans, life support and distinct engine sounds](08-cockpit-audio.md) in flight. Hear advance notices for route events and warnings for unsafe docking. Read the same information with sound off. |
-| M10 | Browse the onboard encyclopedia and receive a series of astronomy bulletins. Follow a new planet from candidate to confirmation. Open the object in Navigation without changing the route. |
+| M10 | Browse the [onboard encyclopedia and astronomy bulletins](09-onboard-information.md). Follow a new planet from candidate to confirmation. Open the object in Navigation without changing the route. |
 | M11 | Enter lunar orbit, review the result, change orbit and dock. Depart again without restarting. |
 | M12 | Point the telescope from a bulletin, record an observation and add it to the log. Hear the suit jets and lander engine from their own listening positions. |
 | M13 | [Arrive at Mars](07-continuous-flight.md#orbits-and-correction-points), check the first orbit, transfer to a second orbit and choose station docking or landing. |
-| Before M14 | Receive a report about an unidentified object on a provisional orbit around the Sun in the Kuiper belt. Follow later reports, narrow the search and investigate. Keep its identity open. |
+| Before M14 | Receive a [report about an unidentified object](09-onboard-information.md#the-kuiper-belt-report) on a provisional orbit around the Sun in the Kuiper belt. Follow later reports, narrow the search and investigate. Keep its identity open. |
 
 ## Integration plan
 
@@ -27,7 +27,8 @@ All items below belong to the same game. The stage in each row identifies the fi
 | M11 • Earth and Moon | Capture into lunar orbit, review the result, change orbit and dock. Plan the return from the current state. |
 | M12 • Operations at the current location | Use the telescope, suit and lander during the active flight. Return to the moving station. |
 | M13 • Mars and Phobos | Plan [Mars capture and orbit changes](07-continuous-flight.md#orbits-and-correction-points). Choose a station approach or a validated descent. Continue the Phobos survey on the same clock. |
-| M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log. |
+| Before M14 • Outer Solar System | Follow the Kuiper belt story from the first report to an observation. Verify the orbit and data coverage before planning a survey. |
+| M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log and earlier bulletins. |
 
 Keep the [existing exercises](#existing-exercises-and-reference-cases) as development and regression fixtures. In the game, provide optional training instructions for the current flight.
 

@@ -19,6 +19,7 @@ Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F
 | Pilot action | Result in the same session |
 | --- | --- |
 | Select the Moon, Mars or a station | Open its entry and preview a route from the present orbit or berth. |
+| Read an astronomy bulletin | Open the [encyclopedia](09-onboard-information.md) and locate the object. Keep the approved maneuvers and port assignment. |
 | Aim the telescope | Observe from the ship at the current tick. Close the instrument to return to the previous view. |
 | Approach a surface | Load nearby terrain under the current trajectory. Use the selected vehicle for descent. |
 | Leave the airlock | Control the suit and track the moving ship. Boarding restores control of that ship. |
@@ -148,6 +149,10 @@ The pilot should see a recognizable sky through the cockpit window, during docki
 
 Use [cockpit audio](08-cockpit-audio.md) to announce upcoming actions and requested reviews. Give each engine group its own sound. During final approach, show and sound a warning if the predicted crossing fails a docking check. Keep each message visible with sound muted.
 
+### Information
+
+The [onboard encyclopedia and news](09-onboard-information.md) link the known sky to reports, observation windows and the pilot's log. Start with a series of planet discoveries. A later [Kuiper belt bulletin](09-onboard-information.md#the-kuiper-belt-report) gives the pilot a reason to compare observations. Show the area covered by a provisional solution. Keep the approved route active while the pilot investigates.
+
 ### What counts as arrival
 
 Every destination uses the same sequence. Select a target, preview the path, confirm the plan, approach and perform the local action. The last action depends on the type of target.
@@ -217,7 +222,7 @@ Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture a
 - **Objects.** Use stable system, body, station and port IDs. Each station supplies its pose and velocity at a requested tick, its hull and its ports. Each port supplies a local pose, limits, availability and approach corridor. Evaluate all relevant objects at the same tick, including unselected stations. Use the [frame and port equations](02-flight-model.md) for all readouts.
 - **Planning.** Share the propagator, vehicle limits, maneuver commands and event checks between predictions and flight. Run proposals on private copies. Route legs identify the target state, tolerances, time window, maneuvers, review events, expected handover and abort conditions. Resolve local rendezvous, planetary transfers and passage as different legs in the same plan.
 - **Time.** Bound each accelerated interval by the earliest maneuver, close encounter, collision risk, data boundary or decision. Check the swept path against all relevant objects. Use 120 Hz at contact and ×1 for final approach, suit operations and transit. A time scale change cannot alter the trajectory.
-- **Saves.** Keep a versioned game save, a separate quicksave and a previous valid checkpoint. Save after docking and before irreversible maneuvers. Preserve IDs, tick, frames, full rigid states, attachments, draft and approved routes, locked actions, progress through the active burn, controller state, pilot stops, target, reference, activity, log and data versions. Validate before replacing the active session. Keep training files isolated.
+- **Saves.** Keep a versioned game save, a separate quicksave and a previous valid checkpoint. Save after docking and before irreversible maneuvers. Preserve IDs, tick, frames, full rigid states, attachments, draft and approved routes, locked actions, progress through the active burn, controller state, pilot stops, target, reference, activity, log, received reports, discovery state and data versions. Validate before replacing the active session. Keep training files isolated.
 
 ## Delivery order
 
@@ -227,6 +232,7 @@ Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture a
 | M11 • Earth and Moon | Leave either Earth station after a local trip, dock at the lunar station and fly back. | Solve departure and return from the actual state and epoch. Check capture and change orbit before rendezvous. Extend ephemeris coverage beyond the complete round trip. Test several delayed departures. |
 | M12 • Operations at the current location | Observe from the ship, inspect a nozzle, land, walk, ascend and rendezvous again. | Use the current observer and clock. Keep unattended vehicles in motion. Propagate the actual surface departure to the moving station. Keep the Atlas benchmark reproducible. |
 | M13 • Mars and Phobos | Plan Mars capture and a second orbit. Rendezvous and dock, or take the landing branch when entry is validated. | Supply Earth and Mars states in a common frame over the journey. Verify frame changes, capture, phasing and a separate atmospheric descent trial. Retain the survey record on return. |
+| Before M14 • Outer Solar System | Investigate a bulletin from the current orbit. | Keep the provisional fit separate from the hidden state. Verify sight lines, uncertainty and coverage for a possible survey route. |
 | M14 • Connected systems | Discover a passage, cross, select a remote station and return with the log intact. | Resolve known endpoints and remote stations in the same catalog. Test a mid-transit save, reversal and docking on both sides. |
 
 ### Constraints on reuse
