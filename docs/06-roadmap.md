@@ -2,6 +2,23 @@
 
 The next priority is [one continuous flight](07-continuous-flight.md). Start with [M10](../tasks/M10.md), a repeatable trip between two moving Earth stations. Each later route uses the same navigation panel, clock, ship and save.
 
+## Player requests
+
+All items below belong to the same game. The stage in each row identifies the first playable check. Later stages extend the flight already in progress.
+
+| First check | Requested behavior |
+| --- | --- |
+| M10 | Start or continue one game. Use the same ship, clock, saves and [Navigation](07-continuous-flight.md#one-navigation-panel) everywhere. Keys open instruments and views. Select destinations on the map. |
+| M10 | Start at a large Earth station with twelve docking ports **D01–D12**. Read the numbers on the structure and in Navigation. Choose a free port, dock at another station and return to a different berth. |
+| M10 | [Plan the route and ship movements](07-continuous-flight.md#route-and-maneuver-timeline) before departure. Approve automatic flight once. Take control or change the remaining route at a review point. |
+| M10 | See the Moon, stars, the Milky Way and visible planets from ordinary flight cameras. Use the telescope from the same ship. Identify what blocks a target and when it will reappear. |
+| M10 | Hear [fans, life support and distinct engine sounds](08-cockpit-audio.md) in flight. Hear advance notices for route events and warnings for unsafe docking. Read the same information with sound off. |
+| M10 | Browse the onboard encyclopedia and receive a series of astronomy bulletins. Follow a new planet from candidate to confirmation. Open the object in Navigation without changing the route. |
+| M11 | Enter lunar orbit, review the result, change orbit and dock. Depart again without restarting. |
+| M12 | Point the telescope from a bulletin, record an observation and add it to the log. Hear the suit jets and lander engine from their own listening positions. |
+| M13 | [Arrive at Mars](07-continuous-flight.md#orbits-and-correction-points), check the first orbit, transfer to a second orbit and choose station docking or landing. |
+| Before M14 | Receive a report about an unidentified object on a provisional orbit around the Sun in the Kuiper belt. Follow later reports, narrow the search and investigate. Keep its identity open. |
+
 ## Integration plan
 
 | Planned stage | Player check |
@@ -12,7 +29,7 @@ The next priority is [one continuous flight](07-continuous-flight.md). Start wit
 | M13 • Mars and Phobos | Plan [Mars capture and orbit changes](07-continuous-flight.md#orbits-and-correction-points). Choose a station approach or a validated descent. Continue the Phobos survey on the same clock. |
 | M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log. |
 
-The [cockpit audio plan](08-cockpit-audio.md) covers life support, the three ship thruster groups and route and approach alerts in M10. M12 adds the suit and lander sounds.
+Keep the [existing exercises](#existing-exercises-and-reference-cases) as development and regression fixtures. In the game, provide optional training instructions for the current flight.
 
 ## Existing exercises and reference cases
 
@@ -32,4 +49,4 @@ The [cockpit audio plan](08-cockpit-audio.md) covers life support, the three shi
 
 **First complete voyage.** At M3 demonstrate undocking, choosing a transfer time, inspecting closest approach, executing a maneuver, turning to watch Earth recede, braking at the Moon and docking by hand.
 
-Keep the training scenarios as regression cases. Write a task card for each integration stage as it approaches. Hand off a new session through [STATUS.md](../STATUS.md).
+Write a task card for each integration stage as it approaches. Hand off a new session through [STATUS.md](../STATUS.md).

@@ -10,7 +10,19 @@
 4. The ship matches B's velocity in front of the selected port. The autopilot checks clearance and alignment before closing. If you request a stop here, inspect the port instruments and choose to continue automatically or fly the final meters by hand. The ship latches only after a valid physical contact.
 5. The clock and both stations keep moving. The cockpit now identifies B as the occupied station. Select A, depart and return. Save at any point and resume in the same place.
 
-The main menu offers **Continue**, **New game**, **Training**, **Settings** and **Quit**. Continue loads the most recent valid game checkpoint, paused. Keep the existing scenario starts under Training, with their own saves and direct launch commands. Keep milestone numbers out of the flight interface.
+## One game from launch to landing
+
+The main menu offers **Continue**, **New game**, **Settings** and **Quit**. Continue loads the most recent valid game checkpoint, paused. New game creates a session. All later trips start from the current vehicle state. Offer training tips through Help during that flight. Keep the old standalone starts and saves for developer tests.
+
+Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F4** toggles the Navigation panel. A view can load terrain or other graphics while the session retains the clock, ship, target and approved maneuvers. Keep milestone numbers out of the cockpit.
+
+| Pilot action | Result in the same session |
+| --- | --- |
+| Select the Moon, Mars or a station | Open its entry and preview a route from the present orbit or berth. |
+| Aim the telescope | Observe from the ship at the current tick. Close the instrument to return to the previous view. |
+| Approach a surface | Load nearby terrain under the current trajectory. Use the selected vehicle for descent. |
+| Leave the airlock | Control the suit and track the moving ship. Boarding restores control of that ship. |
+| Dock again | Attach to the actual port. Keep the itinerary, discoveries and log for the next departure. |
 
 ## One navigation panel
 
@@ -96,6 +108,19 @@ Use feedback to correct errors within the approved limits. If the port becomes u
 
 The proposed split of responsibilities draws on [NASA's description of Dragon operations](https://www.nasa.gov/missions/station/commercial-crew/what-you-need-to-know-about-nasas-spacex-crew-9-mission/) and [ESA's flight dynamics work](https://www.esa.int/articles/about-us/directorates/operations/ground-systems-engineering/flight-dynamics). In prlx the player can act as both the flight planner and the pilot.
 
+## Sky during flight
+
+The pilot should see a recognizable sky through the cockpit window, during docking and from the external cameras. Show the Moon from Earth orbit whenever the line of sight is clear and the disc is in the field of view. Render visible planets during ordinary flight. The telescope magnifies the same sky.
+
+- Share [catalog stars](../src/Prlx.Simulation/Observatory.cs), color, brightness and the Milky Way across flight cameras. Use the orientation and position of each lens. Turning a camera changes the view. Changing the display reference leaves the sky fixed.
+- Use one epoch and compatible [body states](04-sky-and-gates.md) for the map, lighting, occultations and the view. Extend the offline Earth, Moon and Sun data with verified planetary positions and brightness estimates for the session dates. Test with Venus, Mars and Jupiter. Keep navigation dynamics separate from apparent directions at the observer.
+- Draw unresolved planets as points and nearby bodies as illuminated discs at their apparent diameter. Preserve total brightness at the transition. Hide sources behind the ship, station, terrain or a nearer disc. Dim faint stars in glare. Allow exposure adjustment without losing the instruments.
+- From a known object, offer **Locate** and **Track**. Indicate the direction of an off-screen object. If a body blocks the line of sight, identify it and predict the next visibility window within the available data. Tracking steers the optics only. Changing the flight path needs approval.
+
+**Current reference case.** The [ordinary view](../src/Prlx.Game/View.cs) draws Earth. The transfer supplies [lunar data](../src/Prlx.Game/TransferScene.cs). The [survey view](../src/Prlx.Game/SurveyView.cs) has the star field. At the initial M3 berth, the Moon's center is 32.12° from Earth's center. Earth's angular radius is 70.22°. A telescope aimed at the Moon sees Earth. For a test observer that stays with that berth, geometric emergence starts at about 591.4 s and ends at 599.3 s. Use the M3 fixture, its original port and spherical radii for this check. Recompute the times for each new berth.
+
+## Flight operations
+
 ### Cockpit feedback
 
 Use [cockpit audio](08-cockpit-audio.md) to announce upcoming actions and requested reviews. Give each engine group its own sound. During final approach, show and sound a warning if the predicted crossing fails a docking check. Keep each message visible with sound muted.
@@ -175,7 +200,7 @@ Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture a
 
 | Stage | Playable result | Required work and evidence |
 | --- | --- | --- |
-| [M10 • Earth stations](../tasks/M10.md) | Fly A → B → A and resume midway. | Implement the shared session, station registry, map, editable timeline, review points, automatic flight, contact and save. Test a diversion, an unavailable port and a second departure. |
+| [M10 • Earth stations](../tasks/M10.md) | Fly A → B → A and resume midway. | Implement the shared session, station registry, map, flight sky, editable timeline, review points, automatic flight, contact and save. Test a diversion, an unavailable port and a second departure. |
 | M11 • Earth and Moon | Leave either Earth station after a local trip, dock at the lunar station and fly back. | Solve departure and return from the actual state and epoch. Check capture and change orbit before rendezvous. Extend ephemeris coverage beyond the complete round trip. Test several delayed departures. |
 | M12 • Operations at the current location | Observe from the ship, inspect a nozzle, land, walk, ascend and rendezvous again. | Use the current observer and clock. Keep unattended vehicles in motion. Propagate the actual surface departure to the moving station. Keep the Atlas benchmark reproducible. |
 | M13 • Mars and Phobos | Plan Mars capture and a second orbit. Rendezvous and dock, or take the landing branch when entry is validated. | Supply Earth and Mars states in a common frame over the journey. Verify frame changes, capture, phasing and a separate atmospheric descent trial. Retain the survey record on return. |

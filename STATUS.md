@@ -19,6 +19,12 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
 
+## 2026-12-25 — One game and the flight sky
+
+Record new player requests in the [roadmap](docs/06-roadmap.md#player-requests) as the author describes them. The author wants [one game](docs/07-continuous-flight.md#one-game-from-launch-to-landing) with in-flight navigation, a large Earth station with D01–D12, a common sky, onboard reference articles and discovery bulletins. Keep standalone scenario launches for regression tests. These are plans for the next build.
+
+Checked the current M1, M2 and M3 view calls. M1 and M2 omit lunar data. The expedition renderer has the star mesh. The common view needs consistent exposure, occultation and planetary data. In an isolated Xvfb window, started the game, selected **F6** and **5** and checked the telescope in both languages at tick zero. The Moon was hidden by Earth. The station geometry and the first M3 table sample give a center separation of 32.12° against Earth's angular radius of 70.22°. Propagating the original berth gives [a visibility test](docs/07-continuous-flight.md#sky-during-flight) for an observer that stays in orbit. An interactive test of emergence remains open.
+
 ## 2026-12-25 — Cockpit audio proposal
 
 The author requested [life support, distinct engines and flight alerts](docs/08-cockpit-audio.md). The first M10 trial covers the ship and the approach. Add the suit and lander in M12. Calculate the shared jet levels before the visibility check in [View](src/Prlx.Game/View.cs). Today the plume update only runs when the ship is visible.
