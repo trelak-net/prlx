@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="650" viewBox="0 0 1240 650">
+    <title>Solar System gate and large object clearance test</title>
+    <desc>Two views at the same scale. The gate has a 2,000 m outer diameter, a 1,800 m opening and a square 100 m rim section. A centered cylinder 1,600 m across and 3,000 m long has 100 m clearance all around.</desc>
+    <rect width="1240" height="650" fill="#09131f"/>
+    <path d="M520 28V615" stroke="#30455b"/>
+    <g font-family="DejaVu Sans, sans-serif" font-size="20" text-anchor="middle" fill="#e1edf7">
+        <g fill="#9bb6cb" font-size="17" font-weight="bold" letter-spacing="2">
+            <text x="270" y="46">FRONT VIEW</text>
+            <text x="870" y="46">AXIAL SECTION</text>
+        </g>
+        <!-- Both views use 0.2 drawing units per metre. -->
+        <g fill="none" stroke="#88a4bd" stroke-width="1.5">
+            <path d="M70 340V91M470 340V91M70 104H470M64 110l12 -12M464 110l12 -12"/>
+            <path d="M90 340V594M450 340V594M90 581H450M84 587l12 -12M444 587l12 -12"/>
+            <path d="M570 500V594M1170 500V594M570 581H1170M564 587l12 -12M1164 587l12 -12"/>
+        </g>
+        <circle id="rim" cx="270" cy="340" r="190" fill="none" stroke="#ffb454" stroke-width="20"/>
+        <g fill="#ffb454">
+            <rect id="upper-section" x="860" y="140" width="20" height="20"/>
+            <rect id="lower-section" x="860" y="520" width="20" height="20"/>
+            <text x="270" y="89">2,000 m outer diameter</text>
+            <text x="870" y="89">100 × 100 m rim section</text>
+        </g>
+        <path d="M870 101V140" stroke="#ffb454" stroke-width="2"/>
+        <g fill="#143a48" stroke="#63e3d3" stroke-width="2">
+            <circle id="object-front" cx="270" cy="340" r="160"/>
+            <rect id="object-side" x="570" y="180" width="600" height="320"/>
+        </g>
+        <path d="M110 340H430M870 159V520" stroke="#9bb6cb" stroke-dasharray="8 6"/>
+        <path d="M110 340l13 -6v12ZM430 340l-13 -6v12Z" fill="#9bb6cb"/>
+        <text x="270" y="320">1,600 m diameter</text>
+        <text x="270" y="375" fill="#63e3d3">Test object</text>
+        <text x="270" y="616">1,800 m opening</text>
+        <text x="870" y="616" fill="#63e3d3">3,000 m object length</text>
+        <path d="M640 340H1095" stroke="#63e3d3" stroke-width="3"/>
+        <path d="M1100 340l-20 -9v18Z" fill="#63e3d3"/>
+        <text x="735" y="318" fill="#63e3d3">Direction of travel</text>
+        <text x="982" y="469">Transfer plane</text>
+        <path d="M880 160H915M880 180H915M908 160V180" stroke="#e1edf7" stroke-width="1.5"/>
+        <text x="925" y="167" text-anchor="start">100 m clearance</text>
+    </g>
+</svg>

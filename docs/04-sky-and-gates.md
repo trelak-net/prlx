@@ -39,9 +39,29 @@ Within a system the naked-eye distant backdrop can be cached. Telescopes need mo
 
 ## Gate operation
 
-One gate per connected system. Equal mass is a construction property. The relative velocity rule separately explains why the ship emerges near the destination orbit. Leave the final gate mass and dimensions configurable. The first demonstration can neglect the structure's own gravity.
+One gate per connected system. Equal mass is a construction property. The relative velocity rule separately explains why the ship emerges near the destination orbit. Keep the mass configurable. The first demonstration can neglect the structure's own gravity.
 
 **Proposed sequence.** Discover, contact, select a known destination, confirm outgoing clearance, open, occupy, release. Allow cancellation before entry. Reserve both ends of a crossing until the entire hull exits or backs out. Prevent a shutdown while occupied. Predict the post-transit trajectory before entry.
+
+### Solar System gate geometry
+
+The [M14 design](06-roadmap.md#player-requests) specifies a circular gate with a **2,000 m outer diameter**. A section through the rim in the radial and axial directions is a **100 m square**. The opening is **1,800 m in diameter**.
+
+![Front view and axial section of the gate with a centered test cylinder at the same scale](gate-clearance.svg)
+
+Use the gate center as the origin and local Z as the passage axis. The rim occupies radii from 900 to 1,000 m and extends from −50 to +50 m along Z. The transfer plane is at Z = 0. Use the same dimensions for the mesh, telescope, occultation profiles and collision checks. A face-on scan through the center of the closed ring should show two 100 m bands separated by 1,800 m of clear space.
+
+Keep the gate hidden from the catalog and map until discovery. Its location and mass remain open. The [Kuiper belt report](09-onboard-information.md#the-kuiper-belt-report) leaves the identity of the reported object open.
+
+### Large object transit
+
+An object can be longer than the gate diameter. Before entry, predict the path of the entire hull, including protrusions, lateral drift and rotation relative to each moving gate. Check the sections that pass through the full depth of both rims. Show the minimum predicted clearance and flag any contact before authorizing transit. Keep both ends reserved until the last part clears the exit face or withdraws past the entrance face.
+
+Use **1,600 m in diameter** as an example of a medium-sized object. The test cylinder in the drawing is **3,000 m long**. Its length is a test parameter. Repeat the checks with longer objects and wider hulls.
+
+- Align the cylinder with the passage axis and center it. Verify 100 m radial clearance. Offset the axis by 100 m and verify contact. Repeat with a tilted object whose leading end fits but whose trailing end would strike the rim.
+- At a constant relative speed of 2 m/s, the cylinder takes 1,500 s to cross the transfer plane and 1,550 s to clear the full 100 m depth. Check that the gate stays open for the entire transit.
+- Stop halfway, save, reload and reverse. Keep one object identity across both views and prevent shutdown while any part occupies the passage. Repeat with a blocked exit.
 
 ### Transform
 

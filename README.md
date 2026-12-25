@@ -216,7 +216,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Fly to the lunar station | [Earth to Moon](docs/transfer.md) · [M3 acceptance criteria](tasks/M3.md) |
 | Take a measurement or go outside | [Expeditions](docs/expeditions.md) · [M4](tasks/M4.md) · [M5](tasks/M5.md) · [M6](tasks/M6.md) |
 | Follow the investigation | [Phobos](tasks/M7.md) · [First connection](tasks/M8.md) · [Network](tasks/M9.md) |
-| Work on sky data and the gates | [Astronomy and transit](docs/04-sky-and-gates.md) |
+| Work on sky data and the gates | [Astronomy and transit](docs/04-sky-and-gates.md) · [Planned gate dimensions and clearance](docs/04-sky-and-gates.md#solar-system-gate-geometry) |
 | Explore story possibilities, including spoilers | [Writer's notebook](docs/05-story.md) |
 | Resume a session | [Status and decisions](STATUS.md) |
 

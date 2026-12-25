@@ -16,8 +16,15 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | --- | --- |
 | Author confirmed | Lowercase `prlx`. Godot 4 .NET with C#. English documentation. MIT open source. Reuse in independent games and simulators is encouraged. |
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
+| Author confirmed | The Solar System gate has a 2 km outer diameter and a 100 × 100 m square rim section. It must permit very large objects to pass. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — Solar System gate
+
+The [M14 design and scale drawing](docs/04-sky-and-gates.md#solar-system-gate-geometry) give a 1,800 m opening. The proposed 3,000 m long test cylinder has 100 m radial clearance when centered. At 2 m/s it takes 1,550 s to clear the full depth.
+
+The current [Phobos exercise](src/Prlx.Simulation/Passage.cs) retains its 28 m outer diameter. Its [survey](src/Prlx.Simulation/Voyage.cs) limits the outer radius to 17 m and holds the ship 32 m from the transfer plane. For M14, update the scan angles, hold position and clearance checks for the larger structure. Build the square section directly in the [renderer](src/Prlx.Game/PassageView.cs). The flight and rendering checks for the new gate remain open.
 
 ## 2026-12-25 — Solar System catalog
 

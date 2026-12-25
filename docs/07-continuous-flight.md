@@ -247,7 +247,7 @@ Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture a
 | M12 • Operations at the current location | Observe from the ship, inspect a nozzle, land, walk, ascend and rendezvous again. | Use the current observer and clock. Keep unattended vehicles in motion. Propagate the actual surface departure to the moving station. Keep the Atlas benchmark reproducible. |
 | M13 • Mars and Phobos | Plan Mars capture and a second orbit. Rendezvous and dock, or take the landing branch when entry is validated. | Supply Earth and Mars states in a common frame over the journey. Verify frame changes, capture, phasing and a separate atmospheric descent trial. Retain the survey record on return. |
 | Before M14 • Outer Solar System | Investigate a bulletin from the current orbit. | Keep the provisional fit separate from the hidden state. Verify sight lines, uncertainty and coverage for a possible survey route. |
-| M14 • Connected systems | Discover a passage, cross, select a remote station and return with the log intact. | Resolve known endpoints and remote stations in the same catalog. Test a mid-transit save, reversal and docking on both sides. |
+| M14 • Connected systems | Discover a passage, cross, select a remote station and return with the log intact. | Resolve known endpoints and remote stations in the same catalog. Test [large object clearance](04-sky-and-gates.md#large-object-transit), a mid-transit save, reversal and docking on both sides. |
 
 ### Constraints on reuse
 
