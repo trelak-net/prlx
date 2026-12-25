@@ -54,10 +54,16 @@ public readonly record struct Limits(double Lateral, double Closing, double Drif
 {
     public ContactResult Check(Readings r)
     {
-        ContactResult result = ContactResult.Captured;
-        if (r.Lateral > Lateral) result |= ContactResult.Offset;
+        ContactResult result = CheckAlignment(r);
         if (r.Closing <= 0) result |= ContactResult.NotClosing;
         if (r.Closing > Closing) result |= ContactResult.TooFast;
+        return result;
+    }
+
+    internal ContactResult CheckAlignment(Readings r)
+    {
+        ContactResult result = ContactResult.Captured;
+        if (r.Lateral > Lateral) result |= ContactResult.Offset;
         if (r.Drift > Drift) result |= ContactResult.LateralSpeed;
         if (!WithinAngle(r.Axis, Axis)) result |= ContactResult.Axis;
         if (!WithinAngle(r.Roll, Roll)) result |= ContactResult.Roll;
@@ -69,4 +75,31 @@ public readonly record struct Limits(double Lateral, double Closing, double Drif
     private static bool WithinAngle(double degrees, double maximum) =>
         degrees is >= 0 and <= 180 &&
         Math.Cos(degrees * (Math.PI / 180)) >= Math.Cos(maximum * (Math.PI / 180));
+}
+
+internal static class DockingContact
+{
+    // The Earth ports have fixed attitudes in inertial space.
+    internal static Snapshot Joined(Scenario scenario, double time, Body station, Body ship)
+    {
+        PortPose port = scenario.StationPort.At(station);
+        Vec3 position = port.Point - ship.Attitude.Apply(scenario.ShipPort.Offset);
+        return new(time, station, new(position, port.Velocity, ship.Attitude, default));
+    }
+
+    internal static Snapshot Crossing(Scenario scenario, Func<double, Snapshot> sample, double before, double after)
+    {
+        // Evaluate partial steps from the same initial pose. A rotating port follows an arc.
+        double low = 0, high = 1, fraction = before / (before - after);
+        for (int i = 0; i < 45; i++)
+        {
+            Snapshot point = sample(fraction);
+            double gap = point.Measure(scenario).Gap;
+            if (Math.Abs(gap) < 1e-12) return point;
+            if (gap > 0) low = fraction;
+            else high = fraction;
+            fraction = (low + high) / 2;
+        }
+        return sample(fraction);
+    }
 }

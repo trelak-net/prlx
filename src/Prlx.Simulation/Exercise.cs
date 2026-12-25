@@ -65,35 +65,11 @@ public sealed class Exercise(Scenario scenario)
         LastContact = null;
     }
 
-    // M1 holds the station attitude fixed in inertial space. Lock the two points together.
-    private Snapshot Joined(double time, Body station, Body ship)
-    {
-        PortPose port = Scenario.StationPort.At(station);
-        Vec3 position = port.Point - ship.Attitude.Apply(Scenario.ShipPort.Offset);
-        return new(time, station, new(position, port.Velocity, ship.Attitude, default));
-    }
-
     private Snapshot Free(Command command, double fraction)
     {
         double seconds = (Tick + fraction) / Scenario.Rate;
         Body ship = Flight.Step(Current.Ship, Scenario.Craft, command, Scenario.Mu, Scenario.StepSeconds * fraction);
         return new(seconds, Scenario.StationAt(seconds), ship);
-    }
-
-    private Snapshot Crossing(Command command, double before, double after)
-    {
-        // Evaluate partial steps from the same initial pose. A rotating port follows an arc.
-        double low = 0, high = 1, fraction = before / (before - after);
-        for (int i = 0; i < 45; i++)
-        {
-            Snapshot point = Free(command, fraction);
-            double gap = point.Measure(Scenario).Gap;
-            if (Math.Abs(gap) < 1e-12) return point;
-            if (gap > 0) low = fraction;
-            else high = fraction;
-            fraction = (low + high) / 2;
-        }
-        return Free(command, fraction);
     }
 
     /// <summary>Consume one tick. Return a contact only on the crossing tick, before the response.</summary>
@@ -103,7 +79,7 @@ public sealed class Exercise(Scenario scenario)
         if (Mode == Mode.Docked)
         {
             double time = ++Tick / (double)Scenario.Rate;
-            Current = Joined(time, Scenario.StationAt(time), Current.Ship);
+            Current = DockingContact.Joined(Scenario, time, Scenario.StationAt(time), Current.Ship);
             return null;
         }
 
@@ -116,7 +92,7 @@ public sealed class Exercise(Scenario scenario)
         double before = Current.Measure(Scenario).Gap;
         if (!Departing && before > 0 && after <= 0)
         {
-            Snapshot contact = Crossing(command, before, after);
+            Snapshot contact = DockingContact.Crossing(Scenario, f => Free(command, f), before, after);
             Readings readings = contact.Measure(Scenario);
             ContactResult result = Scenario.Limits.Check(readings);
             LastContact = new(contact.Seconds, readings, result);
@@ -126,7 +102,7 @@ public sealed class Exercise(Scenario scenario)
             if (result == ContactResult.Captured)
             {
                 Mode = Mode.Docked;
-                Current = Joined(next.Seconds, next.Station, contact.Ship);
+                Current = DockingContact.Joined(Scenario, next.Seconds, next.Station, contact.Ship);
             }
             else
             {

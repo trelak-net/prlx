@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact }
+
+public readonly record struct RouteEvent(StationLeg Leg, long Tick);
+public sealed record StationPreview(Berth Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
+{
+    public long ArrivalTick => Events[^1].Tick;
+}
+
+/// <summary>One ship and two moving terminals on a single 120 Hz clock.</summary>
+public sealed partial class FlightSession
+{
+    public const string VehicleId = "prlx-01";
+    public const double HoldingGap = 20;
+    private readonly Scenario _basis;
+    private Scenario _destination;
+    private Berth _origin;
+    private bool _cleared;
+
+    public long Tick { get; private set; }
+    public double Seconds => Tick / (double)_basis.Rate;
+    public int Rate => _basis.Rate;
+    public Body Ship { get; private set; }
+    public Craft Craft => _basis.Craft;
+    public Berth? Attached { get; private set; }
+    public Berth Target { get; private set; }
+    public StationLeg Leg { get; private set; }
+    public bool Automatic { get; private set; }
+    public bool StopBeforeDocking { get; private set; }
+    public Command LastCommand { get; private set; }
+    public Contact? LastContact { get; private set; }
+    public bool Failed => Leg is StationLeg.Rejected or StationLeg.Impact;
+    public Snapshot Current => new(Seconds, Target.StationAt(Seconds), Ship);
+    public Readings Approach => Current.Measure(_destination);
+    public double Distance => (Target.At(Seconds).Point - _basis.ShipPort.At(Ship).Point).Length;
+
+    public FlightSession(Scenario basis)
+    {
+        _basis = basis;
+        Attached = _origin = EarthStations.Home;
+        Target = EarthStations.Outpost;
+        _destination = basis with { StationPort = Target.Port };
+        Ship = AtBerth(_origin, 0);
+    }
+
+    private Body AtBerth(Berth berth, double seconds)
+    {
+        PortPose pose = berth.At(seconds);
+        Rotation attitude = DockingAutopilot.MatchPorts(_basis.ShipPort, pose);
+        return new(pose.Point - attitude.Apply(_basis.ShipPort.Offset), pose.Velocity, attitude, default);
+    }
+
+    public bool Select(Berth destination)
+    {
+        if (Attached == null || !destination.Valid) return false;
+        Target = destination;
+        _destination = _basis with { StationPort = Target.Port };
+        return true;
+    }
+
+    public bool Release(bool automatic = false, bool stopBeforeDocking = false)
+    {
+        if (Attached is not { } berth || (automatic && berth == Target)) return false;
+        _origin = berth;
+        _cleared = false;
+        var normal = berth.At(Seconds).Normal;
+        Ship = Ship with { Velocity = Ship.Velocity + normal * _basis.Limits.Release };
+        Attached = null;
+        Leg = StationLeg.Depart;
+        LastContact = null;
+        Automatic = automatic;
+        StopBeforeDocking = stopBeforeDocking;
+        return true;
+    }
+
+    public void TakeControl() => Automatic = false;
+
+    public bool ResumeGuidance()
+    {
+        if (Failed || Attached != null) return false;
+        if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
+        Automatic = true;
+        return true;
+    }
+
+    /// <summary>Fly a private copy to contact. All control and contact checks run at flight resolution.</summary>
+    public StationPreview? Preview(Berth destination, bool stopBeforeDocking = false)
+    {
+        var copy = (FlightSession)MemberwiseClone();
+        if (!copy.Select(destination) || !copy.Release(true, stopBeforeDocking)) return null;
+        var events = new List<RouteEvent> { new(copy.Leg, Tick) };
+        double deltaV = 0;
+        long end = Tick + 1800L * Rate;
+        while (!copy.Failed && copy.Tick < end)
+        {
+            StationLeg phase = copy.Leg;
+            copy.Step();
+            deltaV += copy.LastCommand.Force.Length / (Craft.Mass * Rate);
+            if (phase != copy.Leg) events.Add(new(copy.Leg, copy.Tick));
+            if (copy.Leg is StationLeg.Docked or StationLeg.Hold)
+                return new(destination, Tick, events.ToArray(), deltaV);
+        }
+        return null;
+    }
+
+    // Clear the departure face, then cross above the orbital plane. The two fixed port
+    // directions rotate relative to the line between stations as the orbit progresses.
+    private Command Guide()
+    {
+        if (Leg == StationLeg.Approach)
+            return DockingAutopilot.Guide(_destination, Current,
+                DockingAutopilot.Phase(Approach, _basis.Limits, false));
+
+        Berth berth = Leg is StationLeg.Depart or StationLeg.Climb ? _origin : Target;
+        var pose = berth.At(Seconds);
+        Rotation attitude = DockingAutopilot.MatchPorts(_basis.ShipPort, pose);
+        double gap = Leg is StationLeg.Rendezvous or StationLeg.Hold ? HoldingGap : 350;
+        double height = Leg is StationLeg.Climb or StationLeg.Transfer ? 650 : 0;
+        Vec3 aim = pose.Point + pose.Normal * gap + TransferPlan.Pole * height
+            - attitude.Apply(_basis.ShipPort.Offset);
+        Vec3 error = aim - Ship.Position;
+        double distance = error.Length;
+        Vec3 velocity = Ship.Velocity - pose.Velocity;
+        if (distance < .035 && velocity.Length < .025 &&
+            (Leg != StationLeg.Rendezvous || (Approach.Axis < .5 && Approach.Roll < .5 && Approach.Spin < .2)))
+        {
+            Leg = Leg switch
+            {
+                StationLeg.Depart => StationLeg.Climb,
+                StationLeg.Climb => StationLeg.Transfer,
+                StationLeg.Transfer => StationLeg.Descend,
+                StationLeg.Descend => StationLeg.Rendezvous,
+                StationLeg.Rendezvous => StopBeforeDocking ? StationLeg.Hold : StationLeg.Approach,
+                _ => Leg
+            };
+        }
+
+        // Bound relative speed by stopping distance at 0.22 m/s², leaving control authority
+        // for orbital drift. Damp the final meters in the moving reference frame.
+        double speed = Math.Min(42, Math.Min(distance * .6, Math.Sqrt(2 * .22 * distance)));
+        Vec3 desired = distance > 0 ? error * (speed / distance) : default;
+        Vec3 force = Ship.Attitude.Inverse.Apply(desired - velocity) * (2 * Craft.Mass);
+        Vec3 torque = DockingAutopilot.AlignAttitude(Ship, Craft, attitude);
+        return new(force.Clamp(Craft.ForceLimit), torque.Clamp(Craft.TorqueLimit));
+    }
+
+    private void CheckApproach(Body previous, Body next, double time)
+    {
+        double seconds = Seconds;
+        var target = Target.StationAt(time);
+        double after = new Snapshot(time, target, next).Measure(_destination).Gap;
+        if (!_cleared && _origin.At(time).Measure(_basis.ShipPort.At(next)).Gap > 1)
+            _cleared = true;
+        if (after > 0 || (!_cleared && Target == _origin)) return;
+        double before = new Snapshot(seconds, Target.StationAt(seconds), previous).Measure(_destination).Gap;
+        if (before <= 0) return;
+
+        Snapshot Sample(double fraction)
+        {
+            double at = (Tick + fraction) / Rate;
+            return new(at, Target.StationAt(at),
+                Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, fraction / Rate));
+        }
+        Snapshot hit = DockingContact.Crossing(_destination, Sample, before, after);
+        Readings reading = hit.Measure(_destination);
+        if (reading.Lateral > 2.5) return; // Outside the finite docking face.
+        ContactResult result = _basis.Limits.Check(reading);
+        LastContact = new(hit.Seconds, reading, result);
+        Automatic = false;
+        LastCommand = default;
+        if (result == ContactResult.Captured)
+        {
+            Attached = Target;
+            Ship = DockingContact.Joined(_destination, time, target, hit.Ship).Ship;
+            Leg = StationLeg.Docked;
+        }
+        else
+        {
+            Ship = hit.Ship;
+            Leg = StationLeg.Rejected;
+        }
+    }
+
+    public void Step(Command pilot = default)
+    {
+        if (Failed) return;
+        double time = (Tick + 1) / (double)Rate;
+        if (Attached is { } berth)
+        {
+            var port = berth.At(time);
+            Ship = Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
+        }
+        else
+        {
+            if (pilot != default) TakeControl();
+            LastCommand = Automatic ? Guide() :
+                new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
+            Body previous = Ship;
+            Ship = Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, _basis.StepSeconds);
+            CheckApproach(previous, Ship, time);
+            if (!Failed && Attached == null && (Ship.Position.Length <= LunarSystem.EarthRadius ||
+                EarthStations.Obstructed(EarthStations.A, EarthStations.At(EarthStations.A, time), Ship.Position) ||
+                EarthStations.Obstructed(EarthStations.B, EarthStations.At(EarthStations.B, time), Ship.Position)))
+            {
+                Leg = StationLeg.Impact;
+                Automatic = false;
+                LastCommand = default;
+            }
+        }
+        Tick++;
+    }
+}
