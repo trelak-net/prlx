@@ -24,6 +24,16 @@ Prepare data ahead of flight. Record the applicable terms and attribution for ea
 
 ### Solar System catalog checks
 
+The [2026-12-25 index](../THIRD_PARTY.md#solar-system-directory) contains 14,359 imported entries and 11 entries from the primary flight model. The importer checks duplicate keys and input counts. The following counts describe the cached release.
+
+| Check | Result |
+| --- | --- |
+| Planetary satellites other than the Moon | 460 discovery records, 459 matched periods. The mean element table has two epochs for Puck. Use the later one. S/2009 S1 has no matching orbit in that table. |
+| Small-body satellites | 499 confirmed companions of 481 primaries. 346 of these primaries fall outside the minor planet selection. Their names stay in the satellite entries. 415 companions have no period in the source response. |
+| Minor planets | 240 supplied diameters of at least 100 km. For 24 entries the numeric uncertainty interval spans 100 km. 8,753 records have no supplied diameter. |
+| Comets | 4,099 entries. The source supplies 105 diameters, all below 100 km. The remaining 3,994 sizes need separate review. |
+| Telescope | 9,300 minor planets and 1,811 comets have the elliptic elements used by the pointing model. Period and semimajor axis alone permit a directory entry. Accurate pointing needs a complete state or a suitable set of elements. |
+
 For each [planned catalog release](06-roadmap.md#solar-system-catalog), record the source revisions and extraction date. Compare the imported bodies with the source lists by stable ID. Keep the report with the release.
 
 - Use the [NASA planet list](https://science.nasa.gov/solar-system/planets/) for planets and dwarf planets. Include Earth's Moon explicitly. Combine the JPL lists of [planetary satellites and Pluto's moons](https://ssd.jpl.nasa.gov/sats/discovery.html) and [small-body satellites](https://ssd.jpl.nasa.gov/sb/sats.html). Preserve confirmation status and link each satellite to its parent.
@@ -54,6 +64,10 @@ Use the gate center as the origin and local Z as the passage axis. The rim occup
 Keep the gate hidden from the catalog and map until discovery. Its location and mass remain open. The [Kuiper belt report](09-onboard-information.md#the-kuiper-belt-report) leaves the identity of the reported object open.
 
 ### Large object transit
+
+In the shared game, inspect the site before selecting a connected station. **B** previews the crossing and **Enter** starts the flight. Repeat at the other station to return. The log travels with the ship.
+
+At either connected station press **J** to send a 1.6 km diameter, 3 km long test freighter. The camera shows the opening and the progress panel shows the fraction through the plane. Press **J** to brake, **J** again to continue or **K** to withdraw. The clearance check includes the end caps, axial offset, tilt and rim depth. The simulation blocks disconnection while the volume intersects the rim slab. The transit state is part of the manual save.
 
 An object can be longer than the gate diameter. Before entry, predict the path of the entire hull, including protrusions, lateral drift and rotation relative to each moving gate. Check the sections that pass through the full depth of both rims. Show the minimum predicted clearance and flag any contact before authorizing transit. Keep both ends reserved until the last part clears the exit face or withdraws past the entrance face.
 

@@ -18,24 +18,54 @@ Choose **New game**. The station camera shows your ship at **A / D01**. The cloc
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **P** to start final approach.
 5. The game pauses and saves after docking. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
 
-![Route preview from A D01 to B D01 with the elapsed time for each phase](docs/earth-route.png)
+For a scheduled return to the departure port, press **Y** in Navigation before you approve an Earth trip. The ship docks, waits ten minutes of simulation time and checks the route again. The countdown shows the remaining time. Press **Y** during the flight or stop to cancel the return. To try a closure, open Navigation, select a target and press **C**. Use **C** again to reopen the port.
 
-| Control | Action in the Earth flight |
+## Plan a flight to Mars
+
+1. From a new game, press **F4** and click **Mars**. You can also press **→** twice from the default target B. The destination list includes the Moon, Phobos, the planets, Pluto, Ceres, Pallas, Vesta and Hygiea.
+2. Press **O** for an orbit review. The default first orbit is 120 km above the station orbit. Use **PgUp** or **PgDn** to change the offset and **T** to adjust the transfer duration. Press **Enter** to preview and **Enter** again to start.
+3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stops for a second review. Press **P** to dock or **L** to land. You can also land directly from the first review.
+4. On the surface press **G** to walk. Wait for the suit to reach the marker. Press **G** to take a sample, then **G** at the ship to board. Press **L** to lift off and dock in orbit.
+5. Press **F4** and select **Phobos**. At the survey station press **I**, select **Phobos**, press **Enter** to aim and **Enter** to record. Return to Navigation to plan the next flight.
+
+![Mars flight plan from station A with a review after orbit insertion](docs/earth-route.png)
+
+Use the same procedure to land on the Moon. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a direct Earth flight, open **F4** and select another Earth port to preview a diversion. The clock stops while the panel is open.
+
+## Look up a destination
+
+Press **Tab** from **F4** or **I**. Type a name, designation or parent body. For example, enter `Jupiter` to list its moons. Use **↑ / ↓** or **PgUp / PgDn** to select a result. Press **Del** to clear the search. Use **Enter** to aim the telescope when a direction is available. If the object has a station, press **F4** to select it in Navigation. Check the [catalog sources and accuracy](THIRD_PARTY.md#solar-system-directory).
+
+![Jupiter and its satellites in the searchable offline directory](docs/flight-catalog.png)
+
+Open **I** to see news and recent observations. Reports follow simulation time. Select S-17 and use **← / →** to read earlier reports. Use **PgUp / PgDn** to browse the log. For a first observation, advance the clock with **Space** and **X**. Choose a report, press **Enter** to aim and **Enter** again to log the observation. If a body blocks the line of sight, close the panel and let the ship move. A second observation can require a different position. The report gives the minimum interval and distance. **B** selects a visit when a route is available.
+
+## Flight controls
+
+| Control | Action in the main game |
 | --- | --- |
 | F4 / B | Open or close Navigation / preview a route while docked |
 | Enter / Esc | Confirm the selected action / go back |
-| H | In Navigation, switch between automatic docking and a hold at 20 m |
+| H / C | Request a hold at 20 m / close or reopen the selected port |
+| O / T / PgUp / PgDn | Request an orbit review / set duration / raise or lower the orbit |
+| Y | Request or cancel a return after a ten-minute stop on an Earth trip |
+| I / Tab | Open Information / search the catalog from Information or Navigation |
+| V | Show speed relative to the selected port |
+| G | Inspect a site, leave the ship, do the task or board |
+| L | Land or lift off on the Moon or Mars |
 | 1 / 2 / 3 / 4 / 5 | Cockpit / docking / nearest station / chase / Moon |
 | Space / Z / X | Pause or resume / decrease or increase the time scale |
-| P | Take control or resume guidance. At the hold, start final approach |
-| U | Undock under manual control |
+| P | Take control or resume local guidance. Continue from a review or hold. Pause a powered leg. Toggle suit assistance |
+| U | Undock under manual control on a direct Earth route |
 | W S / A D / R F | Forward and back / left and right / up and down |
 | Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
 | F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and Main menu |
 
 Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **Space** and **X** twice to watch at ×100.
 
-The flight menu stops the clock. **Resume** returns to the previous panel and pause state. **Save game** writes `user://earth.json`. New game, docking and return to the main menu write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lets you select either file. **Continue** opens the newest valid save. Both commands start paused at ×1. Language and display settings persist across loads.
+The flight menu stops the clock. **Resume** returns to the previous panel and pause state. **Save game** writes `user://earth.json`. A new game, docking, orbit reviews, touchdown, boarding and return to the main menu write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lets you select either file. **Continue** opens the newest valid save. Both commands start paused at ×1. Language, display and sound settings persist across loads. In **Settings** use **← / →** to adjust master, ventilation, engine and alert levels. The fan continues during a pause. The different drive, braking, maneuvering, suit and landing sounds follow their commands. The instruments show flight events and unsafe approach readings when sound is off.
+
+The shared flight uses a fictional high-thrust engine. Flight times and Δv differ from the separate reference exercises. The clock covers 730 days from 2027-01-01 TDB. See [current limits and test results](STATUS.md).
 
 ## Run on Fedora
 

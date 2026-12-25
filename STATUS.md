@@ -1,8 +1,35 @@
 # prlx status
 
-**Current build** — [M10](tasks/M10.md) has a [playable Earth station round trip](README.md#fly-between-earth-stations). Run `tools/play.sh` or use the prlx desktop entry. Select **New game → F4 → Enter → Enter** for an automatic flight from A / D01 to B / D01. Press **X** for ×100. Open **F4** again to choose a return port. Use **F10** for save, load and settings.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) have playable paths in one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Start **New game → F4 → Mars → O → Enter → Enter**. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **P** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
-**Next task** — Continue [M10](tasks/M10.md#acceptance) with port availability and approach safety. Reserve a berth, persist its state and test a closure on final approach. Show the measured cause and limit when a capture fails. Use the same geometry for the visible structures and swept contact checks. Keep the current round trip as a regression test.
+**Next task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
+
+## 2026-12-25 — Shared routes and operations
+
+| Stage | Implemented and exercised |
+| --- | --- |
+| M10 | Earth station selection, a hold at 20 m, local diversion, port closure and reopening, approach readings, swept local collision volumes, optional 420 km parking orbit and an approved return after a ten-minute stop. The schedule survives a reload. A failed clearance check cancels automatic departure. |
+| M11 | The Moon, the Earth terminals and the planetary stations use one clock, ship and save. Choose a transfer duration and orbit height. Review, correct, review again and continue from the actual ship state. |
+| M12 | Point the telescope, log a measurement, inspect a nozzle in a powered suit, land, collect a surface sample and return to orbit. The mixer uses the six continuous sounds and four signals from the listening sample. |
+| M13 | Review the Mars capture, choose a second orbit, land or dock, then visit Phobos. The trial atmosphere includes drag, rotation and a 15 kPa dynamic pressure limit. Four additional stations orbit Ceres, Pallas, Vesta and Hygiea. |
+| Survey and M14 | The bulletin and encounter state survive saves. Two sight lines test a candidate orbit. Inspect the site, fly to the connected system, dock and return. A guided freighter can stop and reverse in the opening. |
+
+### Checks
+
+The suite passed all 126 tests with zero skips. The replay met the independent M1 limits. A second offline extraction produced a byte-identical catalog. Both translation files passed `msgfmt --check-format` and contained the same message IDs.
+
+- `tools/check.sh --atlas` builds the solution, runs the test suite, checks the M1 trace against the independent reference, imports Atlas from the local cache and starts the Godot scenes headless. Run `dotnet test tests/Prlx.Simulation.Tests --filter FullyQualifiedName~WorldTests` for the integrated flight cases.
+- Run `dotnet format Prlx.slnx --no-restore --verify-no-changes` and `dotnet format src/Prlx.Game/Prlx.Game.csproj --no-restore --verify-no-changes`. Use `python3 tools/prepare_catalog.py --offline` with the cached inputs to check the [directory release](docs/04-sky-and-gates.md#solar-system-catalog-checks).
+- Window checks used Godot 4.8 .NET in Xvfb with Vulkan llvmpipe and isolated user data. In Polish, A → B → A completed one scheduled departure exactly 72,000 ticks after capture. A second departure stopped at 420 km and continued to B. In English, a Mars review at 520 km led to a second review at 545 km, touchdown and a return to the station. A separate English flight saved during departure resumed in Polish and landed on Mars.
+- Other window checks covered the lunar surface save, sample collection, return to orbit, Mars, Phobos, return to B, an Eris telescope observation attempt and docking at Ceres from a catalog search. The survey sequence reached the relay. The 1.6 km freighter crossed the aperture. The ship docked in the connected system and returned. The simulation tests also cover refusal to close an occupied passage and a reversal after a reload at 50 percent transit.
+- Godot Movie Maker recorded a seven-second flight excerpt at 12 FPS. FFmpeg decoded 48 kHz stereo with a peak of −14.8 dBFS. The window closed without the earlier leaked Ogg playback warning. Physical speaker balance and hardware GPU performance remain unverified.
+
+### Scope and limits
+
+- Version 2 saves include the planned arcs, operation state, log, closures, active cargo and return schedule. The reader accepts the original Earth save format. Interface and mixer preferences stay outside the save.
+- The [flight table](THIRD_PARTY.md#continuous-flight-sky) covers 730 days. Long transfers use cubic Hermite arcs and inverse dynamics with a fictional 48 m/s² vectored drive and a 3,000 km/s speed limit. The planner samples 256 intervals per arc. These samples do not prove continuous clearance or constitute an independent validation of the long transfers. Near-contact guidance uses 120 Hz. The separate M3 transfer remains the reference exercise.
+- Direct pilot takeover and replanning apply to local guidance. Powered legs support pause and review. A scheduled return covers an Earth round trip. Terminal collision checks use padded primitives. The game has a pilot-controlled port closure and a test freighter. Dynamic traffic scheduling, a full hull mesh test and arbitrary multi-stop plans remain open.
+- Surface terrain, the atmospheric profile, the circular extrapolation of Phobos, S-17 and the two connected sites are generated. The lander follows a guided descent. The pressure test covers the generated model. Independent thermal and entry validation remains open. The survey fit tests a specified circular-orbit hypothesis. The directory uses approximate elliptic elements where available. See the [catalog coverage report](docs/04-sky-and-gates.md#solar-system-catalog-checks).
 
 ## 2026-12-25 — First continuous Earth flight
 

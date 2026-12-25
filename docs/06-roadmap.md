@@ -1,6 +1,6 @@
 # Roadmap
 
-[M10](../tasks/M10.md) is in progress. The [first playable route](../README.md#fly-between-earth-stations) connects two moving Earth stations. The game supports repeat flights, port selection, a route preview, an optional hold, automatic docking and saved flights. The next steps in [continuous flight](07-continuous-flight.md) cover port clearance, maneuver editing and changes during flight.
+The [main game](../README.md#fly-between-earth-stations) now includes playable routes for M10 through M14. Start at station A, use **F4** for every flight and continue from the current berth. The [flight guide](../README.md#plan-a-flight-to-mars) includes the Mars orbit review and landing. See [STATUS](../STATUS.md) for verified paths and remaining acceptance checks.
 
 ## Player requests
 
@@ -36,11 +36,11 @@ Use one dated, offline catalog for the map, sky, telescope, route planner and en
 
 For the first catalog check, use **100 km in diameter** as a proposed threshold for asteroids, other minor planets and comet nuclei. Retain possible large bodies with uncertain sizes for review. The [catalog checks](04-sky-and-gates.md#solar-system-catalog-checks) cover missing diameters, duplicate names and updates.
 
-Start with the planet list and the Earth–Moon system in M10. Extend the same catalog through the Mars flights and complete the coverage check before M14. Show the data available for each object. Enable a route when the planner can verify the trajectory for the whole trip.
+The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains the Sun, eight planets, the Moon, Pluto, 460 other planetary satellites, 499 confirmed small-body satellites, 9,301 minor planet records and 4,099 comets. **Tab** opens the same search from Navigation and Information. Entries show the available measurements. The four main belt stations use approximate elliptic orbits. Track the remaining diameter and satellite coverage checks separately from the list of reachable stations.
 
 ## Integration plan
 
-| Planned stage | Player check |
+| Playable stage | Player check |
 | --- | --- |
 | [M10 • Earth stations](../tasks/M10.md) | Select another station, inspect or edit the maneuver timeline, authorize automatic flight, dock, save, depart and return. |
 | M11 • Earth and Moon | Capture into lunar orbit, review the result, change orbit and dock. Plan the return from the current state. |
@@ -48,6 +48,14 @@ Start with the planet list and the Earth–Moon system in M10. Extend the same c
 | M13 • Mars and Phobos | Plan [Mars capture and orbit changes](07-continuous-flight.md#orbits-and-correction-points). Choose a station approach or a validated descent. Continue the Phobos survey on the same clock. |
 | Before M14 • Outer Solar System | Follow the Kuiper belt story from the first report to an observation. Verify the orbit and data coverage before planning a survey. |
 | M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log and earlier bulletins. Test a [large object in transit](04-sky-and-gates.md#large-object-transit), including a stop and reversal. |
+
+## Acceptance work
+
+- **M10**. Compare the per-maneuver flight trace with the approved plan. Extend the editor to individual burns, turns and arbitrary multi-stop itineraries. Test additional occupied ports and recovery after a rejected approach.
+- **M11**. Compare the powered orbit changes with an independent propagator. Check continuous clearance between forecast samples on the longest trips.
+- **M12**. Verify perception of the warning mix on speakers, test sight lines on a physical GPU and extend the suit checks to freely moving vehicles. Complete the bulletin filters and follow controls.
+- **M13**. Validate the atmospheric model and heating limits with independent entry cases. Check higher precision satellite ephemerides against the two-body catalog estimates.
+- **M14**. Extend obstruction checks to moving exit traffic and additional hull shapes. Compare the two views during ship rotation and reversal. Keep the identity and origin of the object open.
 
 Keep the [existing exercises](#existing-exercises-and-reference-cases) as development and regression fixtures. In the game, provide optional training instructions for the current flight.
 

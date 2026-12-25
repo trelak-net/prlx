@@ -1,6 +1,6 @@
 # One continuous flight
 
-**Design proposal.** Start one game, fly the same ship between moving stations and choose the next destination after each docking. The [first M10 build](../README.md#fly-between-earth-stations) starts in the station view. It supports the automatic round trip and a hold before docking. See the [M10 task](../tasks/M10.md) for the full acceptance criteria.
+**Current implementation.** Start in the station view at A / D01. Open **F4** to select a station, port, optional hold and orbit review. **Y** schedules a return after ten minutes on a local trip. **O** adds the Earth parking orbit or enables a review on the way to a distant station. At the review, change the orbit, continue to the port or start a supported descent. See the [flight guide](../README.md#flight-controls) and [verification record](../STATUS.md). The design below also includes acceptance targets for the editor and map.
 
 ## The first trip
 

@@ -1,6 +1,6 @@
 # Cockpit audio
 
-**Design proposal for [continuous flight](07-continuous-flight.md).** The pilot should hear the ship at work, recognize the active engines and know when to check the instruments. The 43 s listening sample combines short examples from several vehicles. Its timing is independent of the duration of a flight.
+**In the main game.** Ten recordings from the [cockpit sample](../THIRD_PARTY.md#cockpit-sound) supply six continuous sounds and four short signals. The mixer follows flight commands. It lowers engine noise during an approach warning. The pilot can adjust master, fans, engines and alerts separately in Settings. The following listening guide describes the 43 s sample and the design targets for [continuous flight](07-continuous-flight.md).
 
 ## What the pilot hears
 

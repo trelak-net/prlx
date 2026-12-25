@@ -1,6 +1,6 @@
 # Onboard encyclopedia and news
 
-**Design proposal.** Open **Information** from the cockpit or [Navigation](07-continuous-flight.md#one-navigation-panel) during the same flight. The pilot can look up an object, read what changed and decide whether to investigate. The system works offline.
+**In the main game.** Press **I** during flight or from [Navigation](07-continuous-flight.md#one-navigation-panel). Select an article with **↑ / ↓**. The S-17 reports appear at 35, 140 and 320 seconds. Use **← / →** to read the sequence. **Tab** opens the [offline catalog](../THIRD_PARTY.md#solar-system-directory). **Enter** opens the telescope and records a measurement. **PgUp / PgDn** scroll the observation log. The design below includes proposed filters and follow controls.
 
 ## From a bulletin to an observation
 
@@ -26,6 +26,8 @@ Include independent reports from other systems between updates. A later report c
 For a real catalog entry, use the [55 Cnc e extract](../src/Prlx.Simulation/55-cnc-e.json) as a test. Keep its solution, revision and uncertainty. Apply the [data labels](04-sky-and-gates.md#data-provenance) to each value. Distinguish published results, calculated quantities and fictional game data. A catalog import date and a discovery date are separate fields.
 
 ## The Kuiper belt report
+
+In the game, the first K-27 report appears at 600 s. Observe from two positions at least 100 km and 60 s apart. The solver transforms the measured directions into the frame of the provisional circular orbit. It checks parallax, positive ranges, the distance between the rays, the fitted radius and the distance from the orbital plane. A poor fit retains another observation for a later attempt. A valid fit adds the survey station to Navigation. Dock there and press **G** to inspect the site.
 
 Introduce the mystery among routine discoveries after the flight has begun. Use a release event in the story data. Keep the timing, orbital elements and nature of the object configurable. The following text is an example of a fictional report.
 
