@@ -42,8 +42,25 @@ def rows(text):
         ]
 
 
+def satellite_key(group, name):
+    # JPL uses both "S2017_J_2" and "S/2017 J2". Match the two spelling
+    # differences by IAU number XIX (519) and LVIII (558) in this release.
+    aliases = {"Magaclite": "Megaclite", "Philophrosyn": "Philophrosyne"}
+    return group, re.sub(r"[ /_]", "", aliases.get(name, name)).lower()
+
+
 def collect(source):
-    elements = {(r[1], r[2]): r for r in rows(source["elements.html"]) if len(r) == 20}
+    elements = {}
+    for row in rows(source["elements.html"]):
+        if len(row) != 20:
+            continue
+        key = satellite_key(row[1], row[2])
+        if key in elements:
+            if row[3] != elements[key][3]:
+                raise ValueError(f"Ambiguous moon {key}")
+            if row[6] <= elements[key][6]:
+                continue
+        elements[key] = row
     group = None
     moons = 0
     for r in rows(source["discovery.html"]):
@@ -52,7 +69,9 @@ def collect(source):
         if len(r) != 6 or not group:
             continue
         name = r[1] or r[2]
-        elem = elements.get((group, name))
+        elem = elements.get(satellite_key(group, name)) or elements.get(
+            satellite_key(group, r[2])
+        )
         moons += 1
         yield [
             "sat",

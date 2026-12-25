@@ -35,6 +35,8 @@ public partial class SessionScene : Node3D
     internal bool Hold { get; private set; }
     internal StationPreview? Plan { get; private set; }
     internal int Entry { get; private set; }
+    internal int LogPage { get; private set; }
+    internal int Bulletin { get; private set; }
     internal bool Relative { get; private set; }
     internal string[] Articles => [..(Flight.Reports>=4 ? new[]{"K27"} : Array.Empty<string>()), "S17",World.Phobos,World.Moon,World.Mars,
         "mercury","venus","jupiter","saturn","uranus","neptune","pluto","earth","sun","55CNC"];
@@ -120,6 +122,8 @@ public partial class SessionScene : Node3D
             GetWindow().Mode = Window.ModeEnum.Fullscreen;
         Flight = new(_basis);
         Sound = new(this, _display);
+        GetTree().AutoAcceptQuit = false;
+        GetWindow().CloseRequested += Quit;
         View = new(this, _basis);
         var layer = new CanvasLayer();
         AddChild(layer);
@@ -127,6 +131,17 @@ public partial class SessionScene : Node3D
         layer.AddChild(_panel);
         Open(Screen.Title);
         GD.Print("Loaded Earth flight menu.");
+    }
+
+    private void Quit()
+    {
+        if (!IsProcessing()) return;
+        SetProcess(false);
+        SetProcessUnhandledInput(false);
+        Sound.Stop();
+        // Let the audio mixer release the final playback buffers before the tree exits.
+        var tree = GetTree();
+        tree.CreateTimer(.16).Timeout += () => tree.Quit();
     }
 
     private void Open(Screen page)
@@ -234,7 +249,7 @@ public partial class SessionScene : Node3D
                 Flight = new(_basis);
                 Open(Screen.Title);
                 break;
-            case "QUIT": GetTree().Quit(); break;
+            case "QUIT": Quit(); break;
         }
     }
 
@@ -379,6 +394,10 @@ public partial class SessionScene : Node3D
         }
         if (Page == Screen.Information || Page == Screen.Telescope)
         {
+            if (Page == Screen.Information && key is Key.Pageup or Key.Pagedown)
+                LogPage = Math.Clamp(LogPage + (key == Key.Pagedown ? 1 : -1), 0, Math.Max(0, (Flight.Log.Count - 1) / 5));
+            if (Page == Screen.Information && Article == "S17" && Flight.Reports > 0 && key is Key.Left or Key.Right)
+                Bulletin = Math.Clamp(Bulletin + (key == Key.Right ? 1 : -1), 1, Math.Min(3, Flight.Reports));
             if (key is Key.I or Key.Escape) { Open(Page == Screen.Telescope ? Screen.Information : Screen.Flight); return; }
             if (key is Key.Down or Key.Up)
             {
@@ -398,7 +417,7 @@ public partial class SessionScene : Node3D
             }
             return;
         }
-        if (key == Key.I && Page is Screen.Navigation or Screen.Flight) { Entry = 0; Open(Screen.Information); return; }
+        if (key == Key.I && Page is Screen.Navigation or Screen.Flight) { Entry = LogPage = 0; Bulletin = Math.Min(3, Flight.Reports); Open(Screen.Information); return; }
         if (Page == Screen.Navigation) { Navigate(key); return; }
         if (Page == Screen.Help)
         {

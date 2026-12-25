@@ -139,7 +139,7 @@ internal partial class SessionPanel : PilotPanel
         }
         else
         {
-            var size = obj.DiameterKm is double diameter ? Number(diameter, 2) + (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) : "") + " km" : T("UNKNOWN");
+            var size = obj.DiameterKm is double diameter ? Number(diameter, 2) + (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) : obj.DiameterBounds.Length > 0 ? " " + obj.DiameterBounds : "") + " km" : T("UNKNOWN");
             Text(611, 306, T("DIAMETER") + "    " + size, 18, White, true, 585);
             if (obj.AxisAu is double a) Text(611, 346, "a    " + Number(a, 4) + " au", 18, White);
             Text(611, 402, T(obj.Kind == "primary" ? "SOURCE" : obj.CanPoint ? "ELEMENTS" : "ELEMENTS_ONLY"), 16, Soft, false, 585);
@@ -178,9 +178,15 @@ internal partial class SessionPanel : PilotPanel
             string key = Scene.Article switch
             {
                 "K27" => Flight.Identified ? "FOUND" : Flight.Located ? "FIT" : "REPORT",
-                "S17" => "NEWS" + Math.Min(3, Flight.Reports),
+                "S17" => "NEWS" + Scene.Bulletin,
                 _ => "ARCHIVE"
             };
+            if (Scene.Article == "S17" && Scene.Bulletin > 0)
+            {
+                ButtonAt(865, 132, 52, "←", () => Scene.Press(Key.Left));
+                Text(931, 158, "T+" + Clock(FlightSession.BulletinTimes[Scene.Bulletin - 1]) + "   " + Scene.Bulletin + " / " + Math.Min(3, Flight.Reports), 16, White, true, 188);
+                ButtonAt(1130, 132, 52, "→", () => Scene.Press(Key.Right));
+            }
             Text(385, 213, T(key), 19, White, true, 799);
             Text(385, 247, T(key + "_NOTE"), 17, Soft, false, 799);
         }
@@ -200,8 +206,14 @@ internal partial class SessionPanel : PilotPanel
         }
         Line(385, 381, 1196, 381, Frame);
         Text(385, 420, T("LOG"), 19, Aqua, true);
+        if (Flight.Log.Count > 5)
+        {
+            Text(890, 419, (Scene.LogPage + 1) + " / " + ((Flight.Log.Count + 4) / 5), 16, Soft, true);
+            ButtonAt(980, 392, 94, "PgUp", () => Scene.Press(Key.Pageup));
+            ButtonAt(1088, 392, 94, "PgDn", () => Scene.Press(Key.Pagedown));
+        }
         int row = 0;
-        foreach (var e in Flight.Log.Reverse().Take(5))
+        foreach (var e in Flight.Log.Reverse().Skip(Scene.LogPage * 5).Take(5))
         {
             float y = 454 + row++ * 29;
             Text(385, y, Clock(e.Tick / (double)Flight.Rate), 15, Soft);

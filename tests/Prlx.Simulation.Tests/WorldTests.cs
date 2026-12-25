@@ -59,7 +59,8 @@ public class WorldTests
         Assert.Equal(4099, BodyCatalog.All.Count(x => x.Kind == "comet"));
         Assert.Equal(9301, BodyCatalog.All.Count(x => x.Kind == "minor"));
         Assert.Contains(BodyCatalog.All, x => x.Matches("Makemake") && x.Kind == "binary");
-        Assert.Contains(BodyCatalog.All, x => x.Name == "S/2024 J1");
+        Assert.Contains(BodyCatalog.All, x => x.Name == "S/2024 J1" && x.SatellitePeriod != "");
+        Assert.Equal("S/2009 S1", Assert.Single(BodyCatalog.All, x => x.Kind == "sat" && x.SatellitePeriod == "").Name);
         foreach (string name in new[] { "Europa", "Titan", "Miranda", "Triton", "Charon", "Deimos" })
             Assert.Contains(BodyCatalog.All, x => x.Name == name && x.SatellitePeriod != "");
         var ceres = BodyCatalog.Get("minor/20000001");
@@ -188,6 +189,12 @@ public class WorldTests
             if (f.Reports == 4) f.Observe("K27");
         }
         Assert.True(f.Located);
+        var first = f.Log.First(e => e.Id == "K27");
+        var second = f.Log.First(e => e.Id == "FIX");
+        Assert.True(SurveyOrbit.TryLocate(first, second, f.Rate, out var estimate));
+        Assert.InRange((estimate - World.Gate(false, f.Seconds).Position).Length, 0, 1e7);
+        Assert.False(SurveyOrbit.TryLocate(first, second with { Bearing = Vec3.Right }, f.Rate, out _));
+        Assert.False(SurveyOrbit.TryLocate(first, first, f.Rate, out _));
         f = Fly(f, World.Relay);
         Assert.True(f.InspectRelay());
         var cylinder = new TransitHull(1600, 3000, 0, 0);

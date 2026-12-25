@@ -93,7 +93,7 @@ public static class World
             var g = SystemSite.First.Gate(t);
             return g with { Attitude = Rotation.Identity, Omega = default };
         }
-        var orbit = MarsSystem.Orbit(LunarSystem.SunGM, 44 * Au, Rotation.FromRadians(Vec3.Right * (29.44 * Frames.Degrees)), 1.12, t);
+        var orbit = MarsSystem.Orbit(LunarSystem.SunGM, SurveyOrbit.Radius, SurveyOrbit.Plane, 1.12, t);
         return Add(Sun(t), orbit) with { Attitude = Rotation.Identity, Omega = default };
     }
 

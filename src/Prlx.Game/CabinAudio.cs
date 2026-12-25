@@ -24,13 +24,22 @@ internal sealed class CabinAudio
             using var stream = typeof(CabinAudio).Assembly.GetManifestResourceStream(name + ".ogg")!;
             byte[] data = new byte[stream.Length];
             stream.ReadExactly(data);
-            var audio = AudioStreamOggVorbis.LoadFromBuffer(data);
+            using var audio = AudioStreamOggVorbis.LoadFromBuffer(data);
             audio.Loop = name is "fan" or "drive" or "brake" or "pack" or "rcs" or "lander";
             var player = new AudioStreamPlayer { Stream = audio, VolumeDb = -80 };
             owner.AddChild(player);
             _players.Add(name, player);
             _levels[name] = 0;
             if (audio.Loop) player.Play();
+        }
+    }
+
+    public void Stop()
+    {
+        foreach (var player in _players.Values)
+        {
+            player.Stop();
+            player.Stream = null;
         }
     }
 

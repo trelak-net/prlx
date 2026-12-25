@@ -27,6 +27,7 @@ public sealed class CatalogBody
     public bool Dwarf => Id is "primary/pluto" or "minor/20000001" or "minor/20136108" or "minor/20136199" or "minor/20136472";
     public double? DiameterKm => Satellite ? Destination == World.Phobos ? MarsSystem.PhobosRadius / 500 : null : Value(5);
     public double? DiameterSigma => Kind is "minor" or "comet" ? Value(6) : null;
+    public string DiameterBounds => Kind is "minor" or "comet" && DiameterSigma == null ? _data[6] : "";
     public double? AxisAu => Kind is "minor" or "comet" ? Value(8) : null;
     public bool CanPoint => Kind == "primary" || Destination == World.Phobos || AxisAu > 0 && Value(9) is >= 0 and < 1 && _data.Skip(7).All(v => v.Length > 0);
     public string Instrument => Kind == "primary" ? _data[1] : Destination ?? Id;
