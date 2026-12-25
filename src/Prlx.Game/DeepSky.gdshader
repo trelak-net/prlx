@@ -3,6 +3,7 @@ shader_type sky;
 uniform vec4 planet;
 uniform vec4 satellite;
 uniform vec3 tint;
+uniform vec3 moon_tint;
 uniform vec3 solar;
 uniform float sun_radius;
 uniform float visible;
@@ -55,7 +56,7 @@ void sky() {
         float m=dot(r,satellite.xyz)-satellite.w;
         float a=length(r-solar);
         if(m>0.0) {
-            c=disc(r,satellite,vec3(0.39,0.32,0.25));
+            c=disc(r,satellite,moon_tint);
         } else if (e>0.0) {
             c=disc(r,planet,tint);
         } else {
