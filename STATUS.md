@@ -1,6 +1,8 @@
 # prlx status
 
-**Current handoff** — The first playable versions of [M4 through M9](docs/06-roadmap.md) are on the **F7** expedition menu. Run `tools/play.sh` or use the prlx desktop entry. Select **1** for the telescope, **2** for the suit, **3** for the lander or **4** for the Phobos flight. The last choice continues through M8 and M9. To resume, select **4** and press **F9**. See the [expedition guide](docs/expeditions.md) for all controls. The next task is a playtest and corrections.
+**Current handoff** — The author wants one game with repeatable docking at different stations and consistent navigation. See the [integration plan](docs/07-continuous-flight.md) and [roadmap](docs/06-roadmap.md). The next implementation task is [M10](tasks/M10.md). Start with one ship docked at Earth station A, select B and restore both the attachment and the selected destination after a restart.
+
+**Current build** — The first playable versions of [M4 through M9](docs/06-roadmap.md) are on the **F7** expedition menu. Run `tools/play.sh` or use the prlx desktop entry. Select **1** for the telescope, **2** for the suit, **3** for the lander or **4** for the Phobos flight. The last choice continues through M8 and M9. To resume, select **4** and press **F9**. See the [expedition guide](docs/expeditions.md) for all controls.
 
 M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight and **F6** [Earth to Moon](docs/transfer.md) remain available. Run `tools/check.sh --game` for the default checkout or `tools/check.sh --atlas` with the local elevation data.
 
@@ -16,6 +18,14 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — Continuous flight planning
+
+The proposed first route uses two stations in the same 400 km orbit with 10 km of separation along the orbit. The initial berth at A, station names, separation and key assignments are working defaults. M10 through M14 are planning labels. The playable scenes, controls and saved flights are unchanged.
+
+Checked the M1 port offsets, M2 collision condition and M3 station definitions. With the current ports, aligned contact occurs at 12 m center separation. The M2 training sphere ends the flight at 24 m. M10 needs hull and port checks before the first continuous approach. The M3 burn windows depend on a fixed initial epoch. M11 needs new departure and return solutions and longer data coverage.
+
+Ran `tools/check.sh --atlas` on the existing build. All 96 tests passed with zero skips, the M1 trace passed and all five scenes loaded headless. Both .NET format checks passed. In a separate Xvfb window with an isolated profile, launched the default Godot scene, opened **F4**, advanced the free flight to tick 360 and paused. Returned with **F4**, opened **F6**, returned with **F6** and opened **F4** again. The transfer and the new free flight each started at tick zero. This confirms the current scene reset that M10 must eliminate in the game.
 
 ## 2026-12-25 — M4 to M9 expeditions
 

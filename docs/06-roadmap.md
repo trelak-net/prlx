@@ -1,6 +1,18 @@
 # Roadmap
 
-Every milestone ends in something someone can do. The sequence is a recommendation. The first implementation session is confined to M1. T1 is an early independent graphics experiment.
+The next priority is [one continuous flight](07-continuous-flight.md). Start with [M10](../tasks/M10.md), a repeatable trip between two moving Earth stations. Each later route uses the same navigation panel, clock, ship and save.
+
+## Integration plan
+
+| Planned stage | Player check |
+| --- | --- |
+| [M10 • Earth stations](../tasks/M10.md) | Start docked, select another station, fly there, dock, save, depart and return. |
+| M11 • Earth and Moon | Fly to the lunar station and back after an arbitrary local trip. |
+| M12 • Operations at the current location | Use the telescope, suit and lander during the active flight. Return to the moving station. |
+| M13 • Mars and Phobos | Travel to Mars, dock and depart for the survey on the same clock. |
+| M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log. |
+
+## Existing exercises and reference cases
 
 | Stage | Player experience | Evidence of completion |
 | --- | --- | --- |
@@ -18,4 +30,4 @@ Every milestone ends in something someone can do. The sequence is a recommendati
 
 **First complete voyage.** At M3 demonstrate undocking, choosing a transfer time, inspecting closest approach, executing a maneuver, turning to watch Earth recede, braking at the Moon and docking by hand.
 
-After M1 either T1 or M2 can come first. Use actual measurements to refine later stages. Write one task card for each later milestone as it approaches. Keep the earlier training scenario available as a regression test. Hand off a new session through [STATUS.md](../STATUS.md).
+Keep the training scenarios as regression cases. Write a task card for each integration stage as it approaches. Hand off a new session through [STATUS.md](../STATUS.md).
