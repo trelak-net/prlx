@@ -4,9 +4,9 @@ Reusing part of the simulator in another game, research prototype, teaching tool
 
 ## First reusable example
 
-M1 should include a small `examples/Coast` console project. It references only `Prlx.Simulation`. Supply a position, velocity, gravity parameter and step count through public types. Propagate a craft with zero thrust for 60 seconds. Print time, radius and speed with units and verify the radius against the circular solution. Keep the example self-contained, free of scene paths, engine assemblies, network calls and game-specific singletons.
+M1 includes a small `examples/Coast` console project. It references only `Prlx.Simulation`. Supply a position, velocity, gravity parameter and step count through public types. Propagate a craft with zero thrust for 60 seconds. Print time, radius and speed with units and verify the radius against the circular solution. Keep the example self-contained, free of scene paths, engine assemblies, network calls and game-specific singletons.
 
-A future consumer should be able to run `dotnet run --project examples/Coast` in a clean environment with only the matching SDK. Add this to the build checks once implemented.
+Run `dotnet run --project examples/Coast` in a clean environment with only the matching SDK.
 
 ## Changes
 

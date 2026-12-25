@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/Coast/Coast.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Prlx.Simulation/Prlx.Simulation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Prlx.Simulation.Tests/Prlx.Simulation.Tests.csproj" />
+  </Folder>
+</Solution>
