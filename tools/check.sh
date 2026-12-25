@@ -17,16 +17,19 @@ python3 tools/verify.py --trace artifacts/m1.actual.json
 if [[ ${1:-} == --game || ${1:-} == --atlas ]]; then
     # Godot can report script errors with exit status zero.
     launcher=$PWD/tools/play.sh
-    (cd /tmp && "$launcher" --headless --quit-after 10) 2>&1 | tee artifacts/client-headless.log
-    grep -Fq "Loaded M1-LEO-01 at 120 Hz." artifacts/client-headless.log
-    if grep -Eq 'ERROR:|Unhandled exception' artifacts/client-headless.log; then
-        exit 1
-    fi
-    if [[ $1 == --atlas ]]; then
-        (cd /tmp && "$launcher" --headless --quit-after 10 res://Atlas.tscn) 2>&1 | tee artifacts/atlas-headless.log
-        grep -Fq "Loaded T1 Atlas terrain." artifacts/atlas-headless.log
-        if grep -Eq 'ERROR:|Unhandled exception' artifacts/atlas-headless.log; then
+    check_scene() {
+        local name=$1 expected=$2
+        shift 2
+        local log=artifacts/$name-headless.log
+        (cd /tmp && "$launcher" --headless --quit-after 10 "$@") 2>&1 | tee "$log"
+        grep -Fq "$expected" "$log"
+        if grep -Eq 'ERROR:|Unhandled exception' "$log"; then
             exit 1
         fi
+    }
+    check_scene client "Loaded M1-LEO-01 at 120 Hz."
+    check_scene navigation "Loaded M2-LEO-01 at 120 Hz." res://Navigation.tscn
+    if [[ $1 == --atlas ]]; then
+        check_scene atlas "Loaded T1 Atlas terrain." res://Atlas.tscn
     fi
 fi

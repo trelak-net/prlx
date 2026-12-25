@@ -1,6 +1,6 @@
 # prlx status
 
-**Current handoff** — [M1.1](tasks/M1.1.md) supports manual and automatic docking in Polish and English. [T1](tasks/T1.md) has two camera paths over Atlas crater. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. For the optional terrain scene, [prepare the lunar data](README.md#atlas-terrain-trial) and press **F3** on the Ready screen. Press **6**, then **Space** for the ridge pass.
+**Current handoff** — [M2](tasks/M2.md) supports [free flight and maneuver planning](docs/navigation.md) in Polish and English. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. Press **F4** on the Ready screen, then **B** for the one-hour forecast. **Enter** schedules the burn. **Space** resumes flight. The starting scene retains manual and automatic docking. For the optional [T1](tasks/T1.md) terrain scene, [prepare the lunar data](README.md#atlas-terrain-trial) and press **F3** on the Ready screen.
 
 ## What exists
 
@@ -14,6 +14,38 @@
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — M2 free flight
+
+The M2 scenario starts on a 399.5 km circular orbit with the station 500 m higher. The initial separation is about 1.3 km. The controller brakes spin on idle axes in assist mode. The planner runs on private copies and schedules finite body-axis burns. The simulation always integrates at 120 Hz.
+
+### Forecast consistency
+
+Ran the [detailed M2 tests](docs/navigation.md#repeat-the-checks). The eight-second forward burn starts at 180 s. The clock returns to ×1 five seconds before the burn. The test selects the requested rate again after the burn. The live position and velocity matched the prediction at **120, 183, 240, 360 and 600 seconds**.
+
+| Selected rate | Maximum position difference | Maximum velocity difference |
+| --- | ---: | ---: |
+| ×1 | 0 m | 0 m/s |
+| ×10 | 0 m | 0 m/s |
+| ×100 | 0 m | 0 m/s |
+
+### Independent physics check
+
+For a separate 600 s coast, the position differed from the analytic circular solution by 0.00006247 m. The velocity error was 0.00000006042 m/s. A 180° rotation with the translational engines off left the center of mass on the same path. The spin test checked the torque limits on each tick.
+
+### Integration checks
+
+- `tools/check.sh --atlas` passed 77 tests, the example, the independent M1 comparison and all three headless scene launches. The build with warnings as errors, format checks and both translation catalogs passed. Each catalog has 149 messages.
+- All 23 M2 tests passed in the separate detailed run. The Godot project built in `ExportRelease`. The package from `dotnet pack src/Prlx.Simulation -o artifacts` contains the library, README and MIT license.
+- Discarding a one-hour preview preserved the paused tick, both bodies and the existing queue. The default burn reduced the closest distance from 500 m to 188.1 m. The clock slowed before ignition and again before entry into the 200 m zone. A second flyby had both endpoints outside the zone and passed within 75 m. Separate cases covered a crossing inside one tick and contact with Earth.
+- Reloading before and during a burn reproduced every state and applied command for the next 600 ticks. The tests also checked invalid files, overlapping burns and preservation of the previous save.
+- Used xdotool on Xvfb with Vulkan llvmpipe at 1280 × 720 and 1920 × 1080. Checked both languages, all cameras, the three plot projections, mouse and keyboard seeking, a 500 N lateral burn preview, cancellation and save recovery. After loading the default maneuver, the live client applied −5,000 N on body Z between 60 and 62 s. Checked the exhaust and the empty queue afterwards. Returned to M1, engaged the autopilot, paused, switched language and visited Atlas. The Ready image matched byte for byte immediately after the M2 round trip.
+
+### Limits and next step
+
+The predictor assumes released pilot controls and the current assistance mode. A turn changes the direction of a scheduled burn. M2 uses a spherical Earth and a 24 m station collision radius. Forecasts stop at contact. The clock uses a five-second linear check for early slowdown and a separate segment test on each simulation tick. The display checks used software rendering. Hardware frame times for M2 remain unmeasured.
+
+The [next milestone](docs/06-roadmap.md) is M3, Earth to Moon. Write its task card and define the ephemeris data, reference cases and acceptance tests before changing the gravity model.
 
 ## 2026-12-25 — T1 ridge pass
 

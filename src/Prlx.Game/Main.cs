@@ -22,11 +22,16 @@ public partial class Main : Node3D
     private bool _help;
     private Command _command;
 
-    public override void _Ready()
+    internal static Scenario LoadScenario()
     {
         using var data = typeof(Main).Assembly.GetManifestResourceStream("m1.json")!;
         using var json = JsonDocument.Parse(data);
-        var scenario = Scenario.Read(json.RootElement);
+        return Scenario.Read(json.RootElement);
+    }
+
+    public override void _Ready()
+    {
+        var scenario = LoadScenario();
         _flight = new(scenario);
         _clock = new(_flight);
         _view = new(this, scenario);
@@ -47,7 +52,12 @@ public partial class Main : Node3D
             ("camera_1", Key.Key1), ("camera_2", Key.Key2),
             ("camera_3", Key.Key3), ("camera_4", Key.Key4), ("camera_5", Key.Key5),
             ("terrain", Key.F3), ("sun", Key.L), ("ridge", Key.Key6),
-            ("seek_back", Key.Left), ("seek_forward", Key.Right)
+            ("seek_back", Key.Left), ("seek_forward", Key.Right),
+            ("navigation", Key.F4), ("save_flight", Key.F5), ("load_flight", Key.F9),
+            ("assist", Key.C), ("reference", Key.V), ("plan", Key.B), ("discard", Key.Escape),
+            ("slower", Key.Z), ("faster", Key.X), ("cancel_burn", Key.Delete), ("plane", Key.Tab),
+            ("earlier", Key.J), ("later", Key.L), ("longer", Key.I), ("shorter", Key.K),
+            ("first_sample", Key.Home), ("last_sample", Key.End)
         ];
         foreach (var (name, key) in keys)
         {
@@ -78,6 +88,8 @@ public partial class Main : Node3D
         if (_help) return;
         if (_flight.Mode == FlightMode.Ready && input.IsActionPressed("terrain"))
             GetTree().ChangeSceneToFile("res://Atlas.tscn");
+        if (_flight.Mode == FlightMode.Ready && input.IsActionPressed("navigation"))
+            GetTree().ChangeSceneToFile("res://Navigation.tscn");
         // A short tap can start and end between two physics ticks.
         if (_flight.Autopilot && !_clock.Paused && FlightKeys.Any(key => input.IsActionPressed(key.Name)))
             _flight.ToggleAutopilot();
@@ -89,18 +101,23 @@ public partial class Main : Node3D
 
     private Command ReadCommand(long tick) => _command;
 
-    public override void _Process(double delta)
+    internal static Command ReadPilot(Craft craft)
     {
         bool fine = Input.IsActionPressed("fine");
         Vec3 translation = new(Input.GetAxis("left", "right"), Input.GetAxis("down", "up"),
             Input.GetAxis("forward", "reverse"));
         Vec3 rotation = new(Input.GetAxis("pitch_down", "pitch_up"), Input.GetAxis("yaw_right", "yaw_left"),
             Input.GetAxis("roll_right", "roll_left"));
+        return craft.Input(translation, rotation, fine);
+    }
+
+    public override void _Process(double delta)
+    {
         _command = _flight.Mode == FlightMode.Approach && !_clock.Paused && !_help
-            ? _flight.Scenario.Craft.Input(translation, rotation, fine) : default;
+            ? ReadPilot(_flight.Scenario.Craft) : default;
         if (!_help) _clock.Advance(delta, ReadCommand);
         Snapshot frame = _clock.Display;
         _view.Show(frame, _camera, _flight.LastCommand);
-        _hud.UpdateFrame(frame, _flight, _clock, _camera, fine, _help);
+        _hud.UpdateFrame(frame, _flight, _clock, _camera, Input.IsActionPressed("fine"), _help);
     }
 }

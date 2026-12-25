@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 using Godot;
+using Prlx.Simulation;
 using System.Globalization;
 
 namespace Prlx.Game;
@@ -102,6 +103,68 @@ public abstract partial class PilotPanel : Control
         DrawRect(new(x, y, width, 26), active ? Aqua : new Color("192d3e"));
         DrawRect(new(x, y, width, 26), active ? Aqua : Frame, false);
         Text(x, y + 18, label, 14, active ? Ink : White, true, width, HorizontalAlignment.Center);
+    }
+
+    private static readonly Vector2 Center = new(640, 360);
+
+    protected void Canopy()
+    {
+        foreach (int side in new[] { -1, 1 })
+        {
+            float Edge(float offset) => 640 + side * (640 - offset);
+            Vector2[] rim = [new(Edge(0), 72), new(Edge(0), 648), new(Edge(270), 648),
+                new(Edge(245), 602), new(Edge(76), 538), new(Edge(31), 195), new(Edge(193), 72)];
+            DrawColoredPolygon(rim, new Color("091421"));
+            DrawPolyline(rim, new Color("38485c"), 6, true);
+            Line(Edge(12), 168, Edge(153), 61, Frame, 11);
+            Line(Edge(105), 566, Edge(224), 612, Frame, 12);
+            Line(Edge(116), 571, Edge(177), 595, Aqua, 2);
+        }
+    }
+
+    protected void Reticle()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            float a = Mathf.Pi * 0.5f * i;
+            Vector2 d = Vector2.Right.Rotated(a);
+            foreach (bool outline in new[] { true, false })
+            {
+                Color color = outline ? new("001523ce") : White;
+                float weight = outline ? 3.5f : 1.5f;
+                DrawLine(Center + d * 9, Center + d * 21, color, weight, true);
+                DrawArc(Center, 75, a - 0.22f, a + 0.22f, 18, color, weight, true);
+                DrawLine(Center + d * 75, Center + d * 89, color, weight, true);
+            }
+        }
+        DrawCircle(Center, 2.4f, Aqua);
+    }
+
+    protected void Thrusters(Craft craft, Command command)
+    {
+        Vec3 force = command.Force / craft.ForceLimit;
+        Vec3 torque = command.Torque / craft.TorqueLimit;
+        Panel(301, 582, 678, 42);
+        AxisGauge(360, "A", "D", force.X);
+        AxisGauge(472, "F", "R", force.Y);
+        AxisGauge(584, "W", "S", force.Z);
+        AxisGauge(696, "↑", "↓", -torque.X);
+        AxisGauge(808, "←", "→", -torque.Y);
+        AxisGauge(920, "Q", "E", -torque.Z);
+    }
+
+    private void AxisGauge(float x, string negative, string positive, double fraction)
+    {
+        float amount = (float)fraction;
+        Text(x - 53, 609, negative, 15, amount < -0.001f ? Aqua : Soft, true, 20, HorizontalAlignment.Center);
+        Text(x + 33, 609, positive, 15, amount > 0.001f ? Aqua : Soft, true, 20, HorizontalAlignment.Center);
+        DrawRect(new(x - 29, 600, 58, 6), Frame);
+        if (Math.Abs(amount) > 0.001f)
+        {
+            float w = Math.Max(2, 29 * Math.Abs(amount));
+            DrawRect(new(amount < 0 ? x - w : x, 600, w, 6), Aqua);
+        }
+        Line(x, 596, x, 610, White);
     }
 
     protected void Identity(string milestone, string scenario)

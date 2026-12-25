@@ -9,6 +9,7 @@ namespace Prlx.Game;
 internal sealed class View
 {
     private readonly Scenario _scenario;
+    private readonly bool _orbital;
     private readonly Camera3D _lens = new() { Near = 0.025f, Far = 5000, Current = true };
     private readonly Node3D _station = new();
     private readonly Node3D _ship = new();
@@ -24,9 +25,11 @@ internal sealed class View
     };
     private readonly ShaderMaterial _sky = new() { Shader = GD.Load<Shader>("res://Earth.gdshader") };
 
-    public View(Node root, Scenario scenario)
+    public View(Node root, Scenario scenario, bool orbital = false)
     {
         _scenario = scenario;
+        _orbital = orbital;
+        if (orbital) _lens.Far = 250000;
         root.AddChild(new WorldEnvironment
         {
             Environment = new Environment
@@ -58,6 +61,14 @@ internal sealed class View
     private static Basis BasisOf(Rotation q) =>
         new(Render(q.Apply(Vec3.Right)), Render(q.Apply(Vec3.Up)), Render(q.Apply(Vec3.Back)));
 
+    public Vector2? StationMarker()
+    {
+        Vector3 p = _station.Position;
+        if (p.Z >= 0 || p.Length() > _lens.Far) return null;
+        float focal = 360 / Mathf.Tan(Mathf.DegToRad(_lens.Fov / 2));
+        return new Vector2(640, 360) + new Vector2(p.X, -p.Y) * (focal / -p.Z);
+    }
+
     public void Show(Snapshot frame, int camera, Command command)
     {
         Body ship = frame.Ship, station = frame.Station;
@@ -68,7 +79,7 @@ internal sealed class View
             case 2:
                 eye = _scenario.ShipPort.At(ship).Point + ship.Attitude.Apply(Vec3.Back * 0.18);
                 look = ship.Attitude;
-                _lens.Fov = 49;
+                _lens.Fov = _orbital ? 63 : 49;
                 break;
             case 3:
                 eye = _scenario.StationPort.At(station).Point + station.Attitude.Apply(new(5.2, 3.2, 0.1));
@@ -76,7 +87,8 @@ internal sealed class View
                 double yaw = Math.Atan2(-target.X, -target.Z);
                 double pitch = Math.Atan2(target.Y, Math.Sqrt(target.X * target.X + target.Z * target.Z));
                 look = station.Attitude * Rotation.FromRadians(Vec3.Up * yaw) * Rotation.FromRadians(Vec3.Right * pitch);
-                _lens.Fov = 47;
+                // Track a 60 m field around the distant ship with the station camera.
+                _lens.Fov = _orbital ? (float)Math.Clamp(Math.Atan2(30, target.Length) * 360 / Math.PI, 2, 47) : 47;
                 break;
             case 4:
                 eye = ship.Position + ship.Attitude.Apply(new(3.9, 5.2, 14.4));
@@ -86,7 +98,7 @@ internal sealed class View
             default:
                 eye = ship.Position + ship.Attitude.Apply(new(0, 0, -0.75));
                 look = ship.Attitude;
-                _lens.Fov = 54;
+                _lens.Fov = _orbital ? 68 : 54;
                 break;
         }
 
@@ -99,7 +111,7 @@ internal sealed class View
         if (_ship.Visible) _thrusters.Show(command);
         _sun.Basis = BasisOf(inverse * Rotation.FromRadians(new(-0.57, -0.6, -0.2)));
         _bounce.Basis = BasisOf(inverse * Rotation.FromRadians(Vec3.Up * 2.45));
-        double ratio = _scenario.Radius / eye.Length;
+        double ratio = Math.Min(1, _scenario.Radius / eye.Length);
         _sky.SetShaderParameter("earth_axis", Render(inverse.Apply((-eye).Unit())));
         _sky.SetShaderParameter("horizon", (float)Math.Sqrt(1 - ratio * ratio));
         _sky.SetShaderParameter("inertial", BasisOf(look));

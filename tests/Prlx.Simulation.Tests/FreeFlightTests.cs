@@ -182,6 +182,52 @@ public class FreeFlightTests(ITestOutputHelper log)
     }
 
     [Fact]
+    public void DefaultBurnReachesThePredictedStationFlybyAndBothSafetyStops()
+    {
+        var flight = new FreeFlight(Case);
+        var clock = new NavigationClock(flight) { Paused = false };
+        var burn = Burn(60, 2);
+        var forecast = FlightForecast.Predict(flight, burn, 800);
+        Assert.InRange(forecast.Closest.Distance, 188, 189);
+        Assert.True(flight.Schedule(burn));
+        clock.SetSpeed(100);
+        for (int i = 0; i < 6; i++) clock.Advance(0.1);
+        Assert.Equal(FlightHazard.Burn, clock.Limit);
+        Assert.Equal(55 * Case.Rate, flight.Tick);
+        for (int i = 0; i < 70; i++) clock.Advance(0.1);
+        Assert.Equal(forecast.Samples[62], flight.Current);
+        Assert.Empty(flight.Burns);
+        clock.SetSpeed(100);
+        for (int i = 0; i < 80 && clock.Speed > 1; i++) clock.Advance(0.1);
+        Assert.Equal(FlightHazard.Station, clock.Limit);
+        Assert.Equal(1, clock.Speed);
+        Assert.True(Navigation.Read(flight.Current, FlightReference.Station).Position.Length > FreeFlight.ProtectedRadius);
+        Assert.True(flight.Current.Seconds < forecast.Closest.Seconds);
+        long closestTick = (long)Math.Round(forecast.Closest.Seconds * Case.Rate);
+        for (long i = flight.Tick; i < closestTick; i++) clock.Advance(Case.StepSeconds);
+        var near = Navigation.Read(flight.Current, FlightReference.Station);
+        Assert.InRange(Math.Abs(near.Position.Length - forecast.Closest.Distance), 0, 0.001);
+        Assert.InRange(Math.Abs(near.Velocity.Length - forecast.Closest.Speed), 0, 0.001);
+    }
+
+    [Fact]
+    public void LowAltitudeLocksWarpAndTheSurfaceEndsBothPaths()
+    {
+        var ship = Case.Ship with { Position = Vec3.Right * (Case.Radius + 10), Velocity = -Vec3.Right * 30 };
+        var flight = new FreeFlight(Case with { Ship = ship });
+        var clock = new NavigationClock(flight) { Paused = false };
+        clock.SetSpeed(100);
+        Assert.Equal(1, clock.Speed);
+        Assert.Equal(FlightHazard.Earth, clock.Limit);
+        var forecast = FlightForecast.Predict(flight);
+        Assert.Equal(FlightHazard.Earth, forecast.Impact);
+        for (int i = 0; i < 5; i++) clock.Advance(0.1);
+        Assert.True(clock.Paused);
+        Assert.Equal(FlightHazard.Earth, flight.Impact);
+        Assert.Equal(forecast.Samples[^1], flight.Current);
+    }
+
+    [Fact]
     public void DetectsImpactInsideOneTickAndStopsTheClock()
     {
         var ship = Case.Ship with

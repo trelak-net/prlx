@@ -240,3 +240,213 @@ msgstr "Prepare the terrain data from the project directory."
 
 msgid "GENERATED_DETAIL"
 msgstr "Generated rocks and surface grain"
+
+msgid "FREE_FLIGHT"
+msgstr "Free flight"
+
+msgid "IN_FLIGHT"
+msgstr "IN FLIGHT"
+
+msgid "PLANNER"
+msgstr "Plan a burn"
+
+msgid "TIME_RATE"
+msgstr "Time scale"
+
+msgid "REL_STATION"
+msgstr "REL. TO STATION"
+
+msgid "RANGE"
+msgstr "Distance"
+
+msgid "SPEED"
+msgstr "Speed"
+
+msgid "VECTORS"
+msgstr "UNIT VECTORS  ·  XYZ"
+
+msgid "NOSE"
+msgstr "Nose"
+
+msgid "VELOCITY"
+msgstr "Velocity"
+
+msgid "ASSIST"
+msgstr "Assist"
+
+msgid "STATION_RANGE"
+msgstr "Distance to station"
+
+msgid "REL_SPEED"
+msgstr "Rel. speed"
+
+msgid "QUEUE"
+msgstr "SCHEDULED BURNS"
+
+msgid "NEXT_BURN"
+msgstr "Starts in"
+
+msgid "FIRING"
+msgstr "Firing for"
+
+msgid "NO_BURNS"
+msgstr "No burns scheduled"
+
+msgid "REMOVE_BURN"
+msgstr "Cancel next burn"
+
+msgid "HIT_STATION"
+msgstr "Flight ended at the station boundary"
+
+msgid "HIT_EARTH"
+msgstr "Flight ended at the surface of Earth"
+
+msgid "LOAD"
+msgstr "Load flight"
+
+msgid "SAVE"
+msgstr "Save flight"
+
+msgid "FLIGHT_SAVED"
+msgstr "Flight saved"
+
+msgid "FLIGHT_LOADED"
+msgstr "Flight loaded. Press Space to resume."
+
+msgid "SAVE_FAILED"
+msgstr "Could not save this flight."
+
+msgid "LOAD_FAILED"
+msgstr "Save missing or invalid. Current flight kept."
+
+msgid "BURN_REMOVED"
+msgstr "Burn canceled"
+
+msgid "BURN_ADDED"
+msgstr "Burn scheduled. Press Space to resume."
+
+msgid "LIMIT_BURN"
+msgstr "×1   ·   Scheduled burn"
+
+msgid "LIMIT_EARTH"
+msgstr "×1   ·   Approaching Earth"
+
+msgid "LIMIT_STATION"
+msgstr "×1   ·   Approaching station"
+
+msgid "MOVE_AXES"
+msgstr "Forward / sideways / vertical"
+
+msgid "TURN_AXES"
+msgstr "Pitch / yaw / roll"
+
+msgid "ASSIST_HINT"
+msgstr "Brake spin on released axes"
+
+msgid "FRAME_HINT"
+msgstr "Earth or station readouts"
+
+msgid "PAUSE_HINT"
+msgstr "Pause or resume"
+
+msgid "RATE_HINT"
+msgstr "Slower / faster   ×1  ×10  ×100"
+
+msgid "VIEWS"
+msgstr "Cockpit / port / station / chase"
+
+msgid "SAVE_HINT"
+msgstr "Save / load flight"
+
+msgid "PLAN_HINT"
+msgstr "Pause and compare two paths"
+
+msgid "START_HINT"
+msgstr "Start 10 s earlier / later"
+
+msgid "DURATION_HINT"
+msgstr "Shorten / extend burn by 1 s"
+
+msgid "AXIS_HINT"
+msgstr "Select thrust direction"
+
+msgid "PLAN_FINE"
+msgstr "10% thrust or 1 s time steps"
+
+msgid "SEEK_HINT"
+msgstr "Move cursor by 30 s"
+
+msgid "RANGE_HINT"
+msgstr "Now / one hour ahead"
+
+msgid "CHANGE_PLANE"
+msgstr "Change projection plane"
+
+msgid "DECIDE"
+msgstr "Schedule / discard preview"
+
+msgid "WARP_HINT"
+msgstr "Flight returns to ×1 before a burn, near the station or near Earth."
+
+msgid "STATION_PLOT"
+msgstr "STATION-RELATIVE PATHS"
+
+msgid "BASE_PATH"
+msgstr "Current"
+
+msgid "NEW_PATH"
+msgstr "With burn"
+
+msgid "FORECAST_FAILED"
+msgstr "Could not compute the paths."
+
+msgid "OVERLAP"
+msgstr "This burn overlaps a scheduled burn."
+
+msgid "CALCULATING"
+msgstr "Computing both paths…"
+
+msgid "CURSOR"
+msgstr "Preview"
+
+msgid "BURN_SETTINGS"
+msgstr "BURN SETTINGS"
+
+msgid "BURN_START"
+msgstr "Start"
+
+msgid "DURATION"
+msgstr "Duration"
+
+msgid "THRUST_AXIS"
+msgstr "Thrust"
+
+msgid "CLOSEST"
+msgstr "CLOSEST APPROACH TO STATION"
+
+msgid "AT_CURSOR"
+msgstr "AT THE CURSOR"
+
+msgid "PLANET"
+msgstr "Earth"
+
+msgid "CONFIRM"
+msgstr "Schedule burn"
+
+msgid "DISCARD"
+msgstr "Discard preview"
+
+msgid "HEIGHT"
+msgstr "Altitude"
+
+msgid "EARTH_HEIGHT"
+msgstr "Altitude above Earth"
+
+msgid "STATION_CLOSING"
+msgstr "Closing speed to station"
+
+msgid "NOMINAL_DV"
+msgstr "Nominal Δv"
+
+msgid "ZONE_WARNING"
+msgstr "Station clearance"

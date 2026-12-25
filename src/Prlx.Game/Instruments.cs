@@ -7,7 +7,6 @@ namespace Prlx.Game;
 
 public partial class Instruments : PilotPanel
 {
-    private static readonly Vector2 Center = new(640, 360);
     private Exercise _flight = null!;
     private FlightClock _clock = null!;
     private Snapshot _frame;
@@ -40,44 +39,11 @@ public partial class Instruments : PilotPanel
         Header();
         Motion();
         Alignment();
-        if (_flight.Mode == FlightMode.Approach) Thrusters();
+        if (_flight.Mode == FlightMode.Approach) Thrusters(_flight.Scenario.Craft, _flight.LastCommand);
         Footer();
         if (_flight.Mode == FlightMode.Rejected) Rejection();
         if (_help) HelpPanel();
         Keycap(257, 24, 36, "F2");
-    }
-
-    private void Canopy()
-    {
-        foreach (int side in new[] { -1, 1 })
-        {
-            float Edge(float offset) => 640 + side * (640 - offset);
-            Vector2[] rim = [new(Edge(0), 72), new(Edge(0), 648), new(Edge(270), 648),
-                new(Edge(245), 602), new(Edge(76), 538), new(Edge(31), 195), new(Edge(193), 72)];
-            DrawColoredPolygon(rim, new Color("091421"));
-            DrawPolyline(rim, new Color("38485c"), 6, true);
-            Line(Edge(12), 168, Edge(153), 61, Frame, 11);
-            Line(Edge(105), 566, Edge(224), 612, Frame, 12);
-            Line(Edge(116), 571, Edge(177), 595, Aqua, 2);
-        }
-    }
-
-    private void Reticle()
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            float a = Mathf.Pi * 0.5f * i;
-            Vector2 d = Vector2.Right.Rotated(a);
-            foreach (bool outline in new[] { true, false })
-            {
-                Color color = outline ? new("001523ce") : White;
-                float weight = outline ? 3.5f : 1.5f;
-                DrawLine(Center + d * 9, Center + d * 21, color, weight, true);
-                DrawArc(Center, 75, a - 0.22f, a + 0.22f, 18, color, weight, true);
-                DrawLine(Center + d * 75, Center + d * 89, color, weight, true);
-            }
-        }
-        DrawCircle(Center, 2.4f, Aqua);
     }
 
     private string Status()
@@ -183,34 +149,6 @@ public partial class Instruments : PilotPanel
         yield return (ContactResult.Spin, "SPIN", Number(_r.Spin), _limits.Spin, "°/s", 530);
     }
 
-    private void Thrusters()
-    {
-        var craft = _flight.Scenario.Craft;
-        Vec3 force = _flight.LastCommand.Force / craft.ForceLimit;
-        Vec3 torque = _flight.LastCommand.Torque / craft.TorqueLimit;
-        Panel(301, 582, 678, 42);
-        AxisGauge(360, "A", "D", force.X);
-        AxisGauge(472, "F", "R", force.Y);
-        AxisGauge(584, "W", "S", force.Z);
-        AxisGauge(696, "↑", "↓", -torque.X);
-        AxisGauge(808, "←", "→", -torque.Y);
-        AxisGauge(920, "Q", "E", -torque.Z);
-    }
-
-    private void AxisGauge(float x, string negative, string positive, double fraction)
-    {
-        float amount = (float)fraction;
-        Text(x - 53, 609, negative, 15, amount < -0.001f ? Aqua : Soft, true, 20, HorizontalAlignment.Center);
-        Text(x + 33, 609, positive, 15, amount > 0.001f ? Aqua : Soft, true, 20, HorizontalAlignment.Center);
-        DrawRect(new(x - 29, 600, 58, 6), Frame);
-        if (Math.Abs(amount) > 0.001f)
-        {
-            float w = Math.Max(2, 29 * Math.Abs(amount));
-            DrawRect(new(amount < 0 ? x - w : x, 600, w, 6), Aqua);
-        }
-        Line(x, 596, x, 610, White);
-    }
-
     private void Footer()
     {
         DrawRect(new(0, 640, 1280, 80), Ink);
@@ -224,7 +162,8 @@ public partial class Instruments : PilotPanel
         if (_clock.Paused) Centered(686, "Space   /   " + Tr("RESUME"), 19, Warn, true);
         else if (_flight.Mode == FlightMode.Ready)
         {
-            Centered(671, "Enter   /   " + Tr("MANUAL") + "        P   /   " + Tr("AUTO_START") + "        F3   /   " + Tr("ATLAS"), 19, Aqua, true);
+            Centered(671, "Enter   /   " + Tr("MANUAL") + "      P   /   " + Tr("AUTO_START") +
+                "      F3   /   " + Tr("ATLAS") + "      F4   /   " + Tr("FREE_FLIGHT"), 17, Aqua, true, 682);
             Centered(699, Tr("READY_HINT"), 15, White, false, 668);
         }
         else if (_flight.Mode == FlightMode.Docked) Centered(687, Tr("LATCH") + "     ·     U   /   " + Tr("RELEASE"), 20, Aqua, true);

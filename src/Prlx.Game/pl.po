@@ -240,3 +240,213 @@ msgstr "Przygotuj dane terenu w katalogu projektu."
 
 msgid "GENERATED_DETAIL"
 msgstr "Generowane skały i faktura gruntu"
+
+msgid "FREE_FLIGHT"
+msgstr "Swobodny lot"
+
+msgid "IN_FLIGHT"
+msgstr "W LOCIE"
+
+msgid "PLANNER"
+msgstr "Planuj manewr"
+
+msgid "TIME_RATE"
+msgstr "Tempo czasu"
+
+msgid "REL_STATION"
+msgstr "WZGL. STACJI"
+
+msgid "RANGE"
+msgstr "Odległość"
+
+msgid "SPEED"
+msgstr "Prędkość"
+
+msgid "VECTORS"
+msgstr "WEKTORY JEDNOSTKOWE  ·  XYZ"
+
+msgid "NOSE"
+msgstr "Dziób"
+
+msgid "VELOCITY"
+msgstr "Prędkość"
+
+msgid "ASSIST"
+msgstr "Asysta"
+
+msgid "STATION_RANGE"
+msgstr "Odległość od stacji"
+
+msgid "REL_SPEED"
+msgstr "Prędk. wzgl."
+
+msgid "QUEUE"
+msgstr "ZAPLANOWANE MANEWRY"
+
+msgid "NEXT_BURN"
+msgstr "Start za"
+
+msgid "FIRING"
+msgstr "Ciąg przez"
+
+msgid "NO_BURNS"
+msgstr "Brak manewrów"
+
+msgid "REMOVE_BURN"
+msgstr "Odwołaj najbliższy manewr"
+
+msgid "HIT_STATION"
+msgstr "Koniec lotu na granicy stacji"
+
+msgid "HIT_EARTH"
+msgstr "Koniec lotu na powierzchni Ziemi"
+
+msgid "LOAD"
+msgstr "Wczytaj lot"
+
+msgid "SAVE"
+msgstr "Zapisz lot"
+
+msgid "FLIGHT_SAVED"
+msgstr "Zapisano lot"
+
+msgid "FLIGHT_LOADED"
+msgstr "Wczytano lot. Naciśnij spację, aby wznowić."
+
+msgid "SAVE_FAILED"
+msgstr "Nie udało się zapisać lotu."
+
+msgid "LOAD_FAILED"
+msgstr "Brak zapisu lub błędny plik. Zachowano bieżący lot."
+
+msgid "BURN_REMOVED"
+msgstr "Odwołano manewr"
+
+msgid "BURN_ADDED"
+msgstr "Zaplanowano manewr. Naciśnij spację, aby wznowić."
+
+msgid "LIMIT_BURN"
+msgstr "×1   ·   Zaplanowany manewr"
+
+msgid "LIMIT_EARTH"
+msgstr "×1   ·   Zbliżenie do Ziemi"
+
+msgid "LIMIT_STATION"
+msgstr "×1   ·   Zbliżenie do stacji"
+
+msgid "MOVE_AXES"
+msgstr "Wzdłuż / w bok / w pionie"
+
+msgid "TURN_AXES"
+msgstr "Pochylenie / odchylenie / przechył"
+
+msgid "ASSIST_HINT"
+msgstr "Wyhamuj obrót po zwolnieniu klawiszy"
+
+msgid "FRAME_HINT"
+msgstr "Odczyty względem Ziemi lub stacji"
+
+msgid "PAUSE_HINT"
+msgstr "Pauza lub wznowienie"
+
+msgid "RATE_HINT"
+msgstr "Wolniej / szybciej   ×1  ×10  ×100"
+
+msgid "VIEWS"
+msgstr "Kokpit / port / stacja / pościg"
+
+msgid "SAVE_HINT"
+msgstr "Zapisz / wczytaj lot"
+
+msgid "PLAN_HINT"
+msgstr "Zatrzymaj lot i porównaj dwa tory"
+
+msgid "START_HINT"
+msgstr "Start 10 s wcześniej / później"
+
+msgid "DURATION_HINT"
+msgstr "Skróć / wydłuż manewr o 1 s"
+
+msgid "AXIS_HINT"
+msgstr "Wybierz kierunek ciągu"
+
+msgid "PLAN_FINE"
+msgstr "10% ciągu lub krok czasu 1 s"
+
+msgid "SEEK_HINT"
+msgstr "Przesuń kursor o 30 s"
+
+msgid "RANGE_HINT"
+msgstr "Teraz / za godzinę"
+
+msgid "CHANGE_PLANE"
+msgstr "Zmień płaszczyznę wykresu"
+
+msgid "DECIDE"
+msgstr "Zaplanuj / odrzuć podgląd"
+
+msgid "WARP_HINT"
+msgstr "Lot wraca do ×1 przed manewrem oraz przy zbliżeniu do stacji lub Ziemi."
+
+msgid "STATION_PLOT"
+msgstr "TORY WZGLĘDEM STACJI"
+
+msgid "BASE_PATH"
+msgstr "Obecny"
+
+msgid "NEW_PATH"
+msgstr "Po manewrze"
+
+msgid "FORECAST_FAILED"
+msgstr "Nie udało się wyznaczyć torów."
+
+msgid "OVERLAP"
+msgstr "Ten manewr koliduje z zaplanowanym."
+
+msgid "CALCULATING"
+msgstr "Wyznaczanie torów…"
+
+msgid "CURSOR"
+msgstr "Podgląd"
+
+msgid "BURN_SETTINGS"
+msgstr "PARAMETRY MANEWRU"
+
+msgid "BURN_START"
+msgstr "Początek"
+
+msgid "DURATION"
+msgstr "Czas trwania"
+
+msgid "THRUST_AXIS"
+msgstr "Ciąg"
+
+msgid "CLOSEST"
+msgstr "ZBLIŻENIE DO STACJI"
+
+msgid "AT_CURSOR"
+msgstr "W CHWILI PODGLĄDU"
+
+msgid "PLANET"
+msgstr "Ziemia"
+
+msgid "CONFIRM"
+msgstr "Zaplanuj manewr"
+
+msgid "DISCARD"
+msgstr "Odrzuć podgląd"
+
+msgid "HEIGHT"
+msgstr "Wysokość"
+
+msgid "EARTH_HEIGHT"
+msgstr "Wysokość nad Ziemią"
+
+msgid "STATION_CLOSING"
+msgstr "Prędkość zbliżania do stacji"
+
+msgid "NOMINAL_DV"
+msgstr "Nominalne Δv"
+
+msgid "ZONE_WARNING"
+msgstr "Odległość od stacji"

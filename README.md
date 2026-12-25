@@ -69,6 +69,33 @@ The [capture limits](reference/m1.json) apply to the ports at the plane crossing
 
 The controls always use ship axes. Releasing a key removes the applied force or torque. The ship keeps its momentum.
 
+## Free flight and navigation
+
+Press **F4** on the Ready screen or run `tools/play.sh res://Navigation.tscn`. The ship starts paused, about 1.3 km from the station. The left panel shows the direction of the nose and the direction of travel in separate columns. Press **V** to switch between the station and Earth.
+
+### Try the first maneuver
+
+1. Press **B**. Compare the current path in cyan with the proposed path in amber. The default burn starts in 60 s and lasts 2 s. It reduces the closest distance to the station from 500 m to about 188 m.
+2. Drag the time cursor, or press **←** and **→**. Use **Tab** to change the projection. Check the distance and relative speed at the cursor and at closest approach.
+3. Press **Enter** to schedule the burn when both paths appear. Press **F5** to save. Press **X** twice and **Space** to fly at ×100. The clock returns to ×1 five seconds before the burn. Watch the main engines in camera **4**.
+4. Press **F9** to load the saved flight. It opens paused at ×1. Use **Delete** to cancel the next burn or press **Space** to fly it again.
+
+![The English maneuver planner compares the current orbit with a two-second forward burn](docs/navigation.png)
+
+| Key | Free flight |
+| --- | --- |
+| Space | Pause or resume |
+| Z / X | Reduce or increase the time scale between ×1, ×10 and ×100 |
+| C | Switch between manual control and spin braking on released axes |
+| V | Switch the readouts between the station and Earth |
+| B | Pause and plan a maneuver |
+| F5 / F9 | Save or load the free flight |
+| 1 to 4 | Use the four flight cameras |
+| F1 / F2 | Show help or change language |
+| Backspace / F4 | Reset free flight or return to docking |
+
+Use the same thrust and rotation controls as in docking. In the planner, **J / L** change the start time, **K / I** change the duration, and **W S A D F R** select a thrust direction. **Esc** discards the preview. See [flight planning](docs/navigation.md) for precise adjustments, the time limits and the save format.
+
 ## Atlas terrain trial
 
 Prepare the optional lunar data once from the repository root. The importer downloads about 309 MB and keeps the inputs and derived files in `local-data/atlas/`. The docking exercise runs independently.
@@ -110,7 +137,7 @@ Run the simulation, tests, standalone example and external comparison without Go
 tools/check.sh
 ```
 
-To include the game build and a headless launch from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
+To build the game and start docking and free flight headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. Try all four cameras while paused. Check that the time and port readings stay fixed. For a rejection, press Enter and coast without a correction.
 
 Run the individual checks from the repository root.
 
@@ -134,7 +161,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Check the flight model independently | [Reference cases](reference/README.md) · [Physics](docs/02-flight-model.md) |
 | Reuse the core in a different simulator | [Architecture and reuse](docs/03-architecture.md) · [Contribution guide](CONTRIBUTING.md) |
 | Assess landscape quality before committing to a whole planet | [Atlas crater trial](tasks/T1.md) |
-| Plan the next flight | [Navigation](tasks/M2.md) · [Roadmap](docs/06-roadmap.md) |
+| Plan a maneuver | [Navigation](docs/navigation.md) · [M2 acceptance criteria](tasks/M2.md) |
 | Work on sky data and the gates | [Astronomy and transit](docs/04-sky-and-gates.md) |
 | Explore story possibilities, including spoilers | [Writer's notebook](docs/05-story.md) |
 | Resume a session | [Status and decisions](STATUS.md) |
