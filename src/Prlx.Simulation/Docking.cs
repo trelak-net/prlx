@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+/// <summary>Body-local offset (m), outward unit normal and unit up direction.</summary>
+public readonly record struct Port(Vec3 Offset, Vec3 Normal, Vec3 Up)
+{
+    public PortPose At(Body body)
+    {
+        Vec3 arm = body.Attitude.Apply(Offset);
+        Vec3 spin = body.Attitude.Apply(body.Omega);
+        return new(body.Position + arm, body.Velocity + spin.Cross(arm),
+            body.Attitude.Apply(Normal), body.Attitude.Apply(Up), spin);
+    }
+}
+
+/// <summary>Inertial port point (m), velocity (m/s), unit directions and angular velocity (rad/s).</summary>
+public readonly record struct PortPose(Vec3 Point, Vec3 Velocity, Vec3 Normal, Vec3 Up, Vec3 Spin)
+{
+    public Vec3 Right => Up.Cross(Normal);
+
+    public Readings Measure(PortPose ship)
+    {
+        Vec3 delta = ship.Point - Point;
+        Vec3 velocity = ship.Velocity - Velocity;
+        Vec3 projected = ship.Up - Normal * ship.Up.Dot(Normal);
+        double roll = projected.Length < 1e-12 ? double.NaN : Angle(Up, projected.Unit());
+        return new(delta.Dot(Normal), delta.Dot(Right), delta.Dot(Up), -velocity.Dot(Normal),
+            velocity.Dot(Right), velocity.Dot(Up), Angle(-Normal, ship.Normal), roll,
+            (ship.Spin - Spin).Length * (180 / Math.PI));
+    }
+
+    private static double Angle(Vec3 a, Vec3 b) =>
+        Math.Atan2(a.Cross(b).Length, Math.Clamp(a.Dot(b), -1, 1)) * (180 / Math.PI);
+}
+
+/// <summary>Station port axes. Distances in m, speeds in m/s, angles in degrees and rate in deg/s.</summary>
+public readonly record struct Readings(double Gap, double X, double Y, double Closing, double Vx,
+    double Vy, double Axis, double Roll, double Spin)
+{
+    public double Lateral => Math.Sqrt(X * X + Y * Y);
+    public double Drift => Math.Sqrt(Vx * Vx + Vy * Vy);
+}
+
+[Flags]
+public enum ContactResult
+{
+    Captured = 0, Offset = 1, NotClosing = 2, TooFast = 4, LateralSpeed = 8,
+    Axis = 16, Roll = 32, Spin = 64
+}
+
+/// <summary>Inclusive maxima in m, m/s, degrees and deg/s. Release speed in m/s.</summary>
+public readonly record struct Limits(double Lateral, double Closing, double Drift,
+    double Axis, double Roll, double Spin, double Release)
+{
+    public ContactResult Check(Readings r)
+    {
+        ContactResult result = ContactResult.Captured;
+        if (r.Lateral > Lateral) result |= ContactResult.Offset;
+        if (r.Closing <= 0) result |= ContactResult.NotClosing;
+        if (r.Closing > Closing) result |= ContactResult.TooFast;
+        if (r.Drift > Drift) result |= ContactResult.LateralSpeed;
+        if (r.Axis > Axis) result |= ContactResult.Axis;
+        if (!(r.Roll <= Roll)) result |= ContactResult.Roll;
+        if (r.Spin > Spin) result |= ContactResult.Spin;
+        return result;
+    }
+}
