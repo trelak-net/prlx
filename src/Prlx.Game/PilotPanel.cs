@@ -57,6 +57,8 @@ public abstract partial class PilotPanel : Control
 
     public void ToggleLanguage() => SetLanguage(Culture.Name == "pl" ? "en" : "pl");
 
+    protected void HideLanguageButtons() => _polish.Visible = _english.Visible = false;
+
     private void SetLanguage(string code, bool save = true)
     {
         Culture = CultureInfo.GetCultureInfo(code);

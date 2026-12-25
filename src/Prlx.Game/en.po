@@ -1064,3 +1064,252 @@ msgstr "Radius"
 
 msgid "LOG_KEYS"
 msgstr "1–3   Cameras      R   Reverse      L   Log      F5 F9   Save / load"
+
+msgid "SESSION_CONTINUE"
+msgstr "Continue"
+
+msgid "SESSION_NEW"
+msgstr "New game"
+
+msgid "SESSION_LOAD"
+msgstr "Load game"
+
+msgid "SESSION_SETTINGS"
+msgstr "Settings"
+
+msgid "SESSION_QUIT"
+msgstr "Quit"
+
+msgid "SESSION_MENU"
+msgstr "Flight menu"
+
+msgid "SESSION_RESUME"
+msgstr "Resume"
+
+msgid "SESSION_SAVE"
+msgstr "Save game"
+
+msgid "SESSION_RETURN"
+msgstr "Main menu"
+
+msgid "SESSION_MANUAL_SAVE"
+msgstr "Manual save"
+
+msgid "SESSION_CHECKPOINT"
+msgstr "Autosave"
+
+msgid "SESSION_BACK"
+msgstr "Back"
+
+msgid "SESSION_LANGUAGE"
+msgstr "Language"
+
+msgid "SESSION_DISPLAY"
+msgstr "Display"
+
+msgid "SESSION_FULL"
+msgstr "Full screen"
+
+msgid "SESSION_WINDOW"
+msgstr "Window"
+
+msgid "SESSION_SAVE_ERROR"
+msgstr "Cannot write the save file."
+
+msgid "SESSION_BAD_SAVE"
+msgstr "Invalid save file. Choose another save."
+
+msgid "SESSION_READ_ERROR"
+msgstr "Cannot read the save file."
+
+msgid "SESSION_SAVED"
+msgstr "Game saved."
+
+msgid "SESSION_NO_ROUTE"
+msgstr "No safe route. Select another port."
+
+msgid "SESSION_MENU_KEYS"
+msgstr "↑ ↓   Select     Enter   Confirm     Esc   Back"
+
+msgid "SESSION_EARTH"
+msgstr "Earth orbit"
+
+msgid "SESSION_A"
+msgstr "Station A"
+
+msgid "SESSION_B"
+msgstr "Station B"
+
+msgid "SESSION_NAV"
+msgstr "Navigation"
+
+msgid "SESSION_DOCKED"
+msgstr "Docked"
+
+msgid "SESSION_DEPART"
+msgstr "Undocking"
+
+msgid "SESSION_CLIMB"
+msgstr "Climb"
+
+msgid "SESSION_TRANSFER"
+msgstr "Transfer"
+
+msgid "SESSION_DESCEND"
+msgstr "Descent"
+
+msgid "SESSION_RENDEZVOUS"
+msgstr "Rendezvous"
+
+msgid "SESSION_HOLD"
+msgstr "Holding at 20 m"
+
+msgid "SESSION_APPROACH"
+msgstr "Final approach"
+
+msgid "SESSION_REJECTED"
+msgstr "Docking rejected"
+
+msgid "SESSION_IMPACT"
+msgstr "Collision"
+
+msgid "SESSION_TARGET"
+msgstr "Target"
+
+msgid "SESSION_CLOSE"
+msgstr "Close"
+
+msgid "SESSION_LOCKED"
+msgstr "Port selection is available when docked."
+
+msgid "SESSION_NAV_KEYS"
+msgstr "← →   Station     ↑ ↓   Port     Esc   Back"
+
+msgid "SESSION_AUTO"
+msgstr "Autopilot"
+
+msgid "SESSION_MANUAL"
+msgstr "Manual"
+
+msgid "SESSION_CLOSE_NAV"
+msgstr "Close Navigation to return to the flight."
+
+msgid "SESSION_PLAN"
+msgstr "Flight plan"
+
+msgid "SESSION_SAME"
+msgstr "You are docked here. Select a different port."
+
+msgid "SESSION_EXPLAIN"
+msgstr "Check the route and flight time before departure."
+
+msgid "SESSION_STOP"
+msgstr "Hold 20 m from the port"
+
+msgid "SESSION_DIRECT"
+msgstr "Dock automatically"
+
+msgid "SESSION_PREVIEW"
+msgstr "Preview route"
+
+msgid "SESSION_FLY"
+msgstr "Fly route"
+
+msgid "SESSION_PAUSED"
+msgstr "Paused"
+
+msgid "SESSION_GAP"
+msgstr "Gap"
+
+msgid "SESSION_CLOSING"
+msgstr "Closing"
+
+msgid "SESSION_LATERAL"
+msgstr "Offset"
+
+msgid "SESSION_DRIFT"
+msgstr "Drift"
+
+msgid "SESSION_AXIS"
+msgstr "Axis"
+
+msgid "SESSION_ROLL"
+msgstr "Roll"
+
+msgid "SESSION_EXPIRED"
+msgstr "Moon position outside data coverage"
+
+msgid "SESSION_HIDDEN"
+msgstr "Earth obscures the Moon"
+
+msgid "SESSION_MOON"
+msgstr "Moon"
+
+msgid "SESSION_RETRY"
+msgstr "F10   Load a saved flight"
+
+msgid "SESSION_NEXT"
+msgstr "F4   Plan your next flight"
+
+msgid "SESSION_UNPAUSE"
+msgstr "Space   Resume flight"
+
+msgid "SESSION_PROCEED"
+msgstr "P   Start final approach"
+
+msgid "SESSION_CAM1"
+msgstr "Cockpit"
+
+msgid "SESSION_CAM2"
+msgstr "Docking"
+
+msgid "SESSION_CAM3"
+msgstr "Station"
+
+msgid "SESSION_CAM4"
+msgstr "Chase"
+
+msgid "SESSION_CAM5"
+msgstr "Moon"
+
+msgid "SESSION_PAUSE"
+msgstr "Pause"
+
+msgid "SESSION_RELEASE"
+msgstr "Undock"
+
+msgid "SESSION_FINAL"
+msgstr "Approach"
+
+msgid "SESSION_HELP"
+msgstr "Help"
+
+msgid "SESSION_NAV_HELP"
+msgstr "Navigation / preview route"
+
+msgid "SESSION_PLAN_HELP"
+msgstr "Toggle a stop at 20 m / preview, then fly"
+
+msgid "SESSION_AUTO_HELP"
+msgstr "Undock / take control or resume guidance"
+
+msgid "SESSION_MOVE"
+msgstr "Forward, back / left, right / up, down"
+
+msgid "SESSION_TURN"
+msgstr "Pitch / yaw / roll"
+
+msgid "SESSION_FINE"
+msgstr "Hold for fine control"
+
+msgid "SESSION_CAMERAS"
+msgstr "Cockpit / docking / station / chase / Moon"
+
+msgid "SESSION_TIME"
+msgstr "Pause or resume / slower, faster"
+
+msgid "SESSION_MENU_HELP"
+msgstr "Flight menu, save, load and settings"
+
+msgid "SESSION_SPACE"
+msgstr "Space"

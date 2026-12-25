@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="prlx"
-run/main_scene="res://Main.tscn"
+run/main_scene="res://Session.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.01, 0.025, 0.04, 1)

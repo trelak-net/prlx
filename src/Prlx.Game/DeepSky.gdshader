@@ -2,6 +2,7 @@
 shader_type sky;
 uniform vec4 planet;
 uniform vec4 satellite;
+uniform bool planet_in_front = false;
 uniform vec3 tint;
 uniform vec3 moon_tint;
 uniform vec3 solar;
@@ -55,7 +56,7 @@ void sky() {
         float e=dot(r,planet.xyz)-planet.w;
         float m=dot(r,satellite.xyz)-satellite.w;
         float a=length(r-solar);
-        if(m>0.0) {
+        if(m>0.0 && !(planet_in_front && e>0.0)) {
             c=disc(r,satellite,moon_tint);
         } else if (e>0.0) {
             c=disc(r,planet,tint);

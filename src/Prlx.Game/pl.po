@@ -1064,3 +1064,252 @@ msgstr "Promień"
 
 msgid "LOG_KEYS"
 msgstr "1–3   Kamery      R   Zawróć      L   Dziennik      F5 F9   Zapis / odczyt"
+
+msgid "SESSION_CONTINUE"
+msgstr "Kontynuuj"
+
+msgid "SESSION_NEW"
+msgstr "Nowa gra"
+
+msgid "SESSION_LOAD"
+msgstr "Wczytaj grę"
+
+msgid "SESSION_SETTINGS"
+msgstr "Ustawienia"
+
+msgid "SESSION_QUIT"
+msgstr "Zakończ"
+
+msgid "SESSION_MENU"
+msgstr "Menu lotu"
+
+msgid "SESSION_RESUME"
+msgstr "Wznów"
+
+msgid "SESSION_SAVE"
+msgstr "Zapisz grę"
+
+msgid "SESSION_RETURN"
+msgstr "Menu główne"
+
+msgid "SESSION_MANUAL_SAVE"
+msgstr "Zapis ręczny"
+
+msgid "SESSION_CHECKPOINT"
+msgstr "Zapis automatyczny"
+
+msgid "SESSION_BACK"
+msgstr "Wróć"
+
+msgid "SESSION_LANGUAGE"
+msgstr "Język"
+
+msgid "SESSION_DISPLAY"
+msgstr "Ekran"
+
+msgid "SESSION_FULL"
+msgstr "Pełny ekran"
+
+msgid "SESSION_WINDOW"
+msgstr "Okno"
+
+msgid "SESSION_SAVE_ERROR"
+msgstr "Nie można zapisać pliku."
+
+msgid "SESSION_BAD_SAVE"
+msgstr "Błędny plik. Wybierz inny zapis."
+
+msgid "SESSION_READ_ERROR"
+msgstr "Nie można odczytać zapisu."
+
+msgid "SESSION_SAVED"
+msgstr "Gra zapisana."
+
+msgid "SESSION_NO_ROUTE"
+msgstr "Brak bezpiecznej trasy. Wybierz inny port."
+
+msgid "SESSION_MENU_KEYS"
+msgstr "↑ ↓   Wybór     Enter   Zatwierdź     Esc   Wróć"
+
+msgid "SESSION_EARTH"
+msgstr "Orbita Ziemi"
+
+msgid "SESSION_A"
+msgstr "Stacja A"
+
+msgid "SESSION_B"
+msgstr "Stacja B"
+
+msgid "SESSION_NAV"
+msgstr "Nawigacja"
+
+msgid "SESSION_DOCKED"
+msgstr "Zadokowano"
+
+msgid "SESSION_DEPART"
+msgstr "Odłączenie od stacji"
+
+msgid "SESSION_CLIMB"
+msgstr "Wznoszenie"
+
+msgid "SESSION_TRANSFER"
+msgstr "Przelot"
+
+msgid "SESSION_DESCEND"
+msgstr "Zniżanie"
+
+msgid "SESSION_RENDEZVOUS"
+msgstr "Zbliżenie do portu"
+
+msgid "SESSION_HOLD"
+msgstr "Utrzymanie odległości 20 m"
+
+msgid "SESSION_APPROACH"
+msgstr "Podejście końcowe"
+
+msgid "SESSION_REJECTED"
+msgstr "Dokowanie odrzucone"
+
+msgid "SESSION_IMPACT"
+msgstr "Kolizja"
+
+msgid "SESSION_TARGET"
+msgstr "Cel"
+
+msgid "SESSION_CLOSE"
+msgstr "Zamknij"
+
+msgid "SESSION_LOCKED"
+msgstr "Wybór portu jest dostępny po zadokowaniu."
+
+msgid "SESSION_NAV_KEYS"
+msgstr "← →   Stacja     ↑ ↓   Port     Esc   Wróć"
+
+msgid "SESSION_AUTO"
+msgstr "Autopilot"
+
+msgid "SESSION_MANUAL"
+msgstr "Sterowanie ręczne"
+
+msgid "SESSION_CLOSE_NAV"
+msgstr "Zamknij nawigację, aby wrócić do lotu."
+
+msgid "SESSION_PLAN"
+msgstr "Plan lotu"
+
+msgid "SESSION_SAME"
+msgstr "To Twój obecny port. Wybierz inny."
+
+msgid "SESSION_EXPLAIN"
+msgstr "Sprawdź przebieg trasy i czas lotu przed odłączeniem."
+
+msgid "SESSION_STOP"
+msgstr "Zatrzymaj się 20 m przed portem"
+
+msgid "SESSION_DIRECT"
+msgstr "Dokuj automatycznie"
+
+msgid "SESSION_PREVIEW"
+msgstr "Podgląd trasy"
+
+msgid "SESSION_FLY"
+msgstr "Rozpocznij lot"
+
+msgid "SESSION_PAUSED"
+msgstr "Pauza"
+
+msgid "SESSION_GAP"
+msgstr "Odstęp"
+
+msgid "SESSION_CLOSING"
+msgstr "Zbliżanie"
+
+msgid "SESSION_LATERAL"
+msgstr "Odchyłka"
+
+msgid "SESSION_DRIFT"
+msgstr "Dryf"
+
+msgid "SESSION_AXIS"
+msgstr "Oś"
+
+msgid "SESSION_ROLL"
+msgstr "Przechył"
+
+msgid "SESSION_EXPIRED"
+msgstr "Brak danych o pozycji Księżyca"
+
+msgid "SESSION_HIDDEN"
+msgstr "Ziemia zasłania Księżyc"
+
+msgid "SESSION_MOON"
+msgstr "Księżyc"
+
+msgid "SESSION_RETRY"
+msgstr "F10   Wczytaj zapisany lot"
+
+msgid "SESSION_NEXT"
+msgstr "F4   Zaplanuj następny lot"
+
+msgid "SESSION_UNPAUSE"
+msgstr "Spacja   Wznów lot"
+
+msgid "SESSION_PROCEED"
+msgstr "P   Rozpocznij podejście końcowe"
+
+msgid "SESSION_CAM1"
+msgstr "Kokpit"
+
+msgid "SESSION_CAM2"
+msgstr "Dokowanie"
+
+msgid "SESSION_CAM3"
+msgstr "Stacja"
+
+msgid "SESSION_CAM4"
+msgstr "Pościgowa"
+
+msgid "SESSION_CAM5"
+msgstr "Księżyc"
+
+msgid "SESSION_PAUSE"
+msgstr "Pauza"
+
+msgid "SESSION_RELEASE"
+msgstr "Odłącz"
+
+msgid "SESSION_FINAL"
+msgstr "Podejście"
+
+msgid "SESSION_HELP"
+msgstr "Pomoc"
+
+msgid "SESSION_NAV_HELP"
+msgstr "Nawigacja / podgląd trasy"
+
+msgid "SESSION_PLAN_HELP"
+msgstr "Postój 20 m przed portem / podgląd, potem start"
+
+msgid "SESSION_AUTO_HELP"
+msgstr "Odłącz statek / przejmij sterowanie lub wznów autopilota"
+
+msgid "SESSION_MOVE"
+msgstr "Przód, tył / lewo, prawo / góra, dół"
+
+msgid "SESSION_TURN"
+msgstr "Pochylenie / odchylenie / przechylenie"
+
+msgid "SESSION_FINE"
+msgstr "Przytrzymaj, aby sterować precyzyjnie"
+
+msgid "SESSION_CAMERAS"
+msgstr "Kokpit / dokowanie / stacja / pościgowa / Księżyc"
+
+msgid "SESSION_TIME"
+msgstr "Pauza lub wznowienie / wolniej, szybciej"
+
+msgid "SESSION_MENU_HELP"
+msgstr "Menu lotu, zapis, wczytywanie i ustawienia"
+
+msgid "SESSION_SPACE"
+msgstr "Spacja"

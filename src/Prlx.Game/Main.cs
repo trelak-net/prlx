@@ -43,9 +43,9 @@ public partial class Main : Node3D
         GD.Print($"Loaded {scenario.Id} at {scenario.Rate} Hz.");
     }
 
-    internal static void BindControls()
+    internal static void BindControls(bool pilotOnly = false)
     {
-        (string Name, Key Key)[] keys = [
+        (string Name, Key Key)[] keys = pilotOnly ? [.. FlightKeys, ("fine", Key.Shift)] : [
             ("start", Key.Enter), ("autopilot", Key.P), ("release", Key.U), ("pause", Key.Space), ("reset", Key.Backspace),
             .. FlightKeys,
             ("fine", Key.Shift), ("help", Key.F1), ("language", Key.F2),

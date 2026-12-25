@@ -27,7 +27,8 @@ if [[ ${1:-} == --game || ${1:-} == --atlas ]]; then
             exit 1
         fi
     }
-    check_scene client "Loaded M1-LEO-01 at 120 Hz."
+    check_scene client "Loaded Earth flight menu."
+    check_scene approach "Loaded M1-LEO-01 at 120 Hz." res://Main.tscn
     check_scene navigation "Loaded M2-LEO-01 at 120 Hz." res://Navigation.tscn
     check_scene transfer "Loaded M3-LUNA-01 at 120 Hz." res://Transfer.tscn
     check_scene expedition "Loaded expeditions." res://Expedition.tscn

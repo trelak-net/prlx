@@ -24,7 +24,7 @@ internal sealed class SurveyView
     public static Vector3 Render(Vec3 d) => new((float)d.X, (float)d.Y, (float)d.Z);
     public static Basis Axes(Rotation a) => new(Render(a.Apply(Vec3.Right)), Render(a.Apply(Vec3.Up)), Render(a.Apply(Vec3.Back)));
 
-    public SurveyView(Node parent)
+    public SurveyView(Node parent, bool planetInFront = false)
     {
         parent.AddChild(Root);
         Root.AddChild(Camera);
@@ -47,6 +47,7 @@ internal sealed class SurveyView
                 GlowIntensity = .42f
             }
         });
+        _sky.SetShaderParameter("planet_in_front", planetInFront);
         _sky.SetShaderParameter("north", Render(Frames.Equatorial(192.85948, 27.12825)));
         _sky.SetShaderParameter("center", Render(Frames.Equatorial(266.405, -28.936)));
         SetSystem(default);

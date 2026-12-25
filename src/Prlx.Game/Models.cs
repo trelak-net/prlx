@@ -85,6 +85,20 @@ internal static partial class Models
             Box(station, Radial(a, 1.7f, 7.2f), new(0.31f, 0.28f, 1.18f), Steel, a);
         }
 
+        DockingRing(station, portZ);
+        Arrays(station);
+        Box(station, new(0, 5.4f, -1), new(1.8f, 2.1f, 2.3f), Steel);
+        Box(station, new(0, 6.92f, -1), new(0.24f, 2.5f, 0.24f), Dark);
+        Box(station, new(0, 8.29f, -1), new(0.18f, 0.22f, 0.18f), Red);
+        Box(station, new(0, 6.4f, -1), new(3.1f, 0.16f, 0.26f), Hull);
+        Tube(station, new(-2.2f, -4.7f, -1), 1.66f, 6.5f, Steel, sides: 10);
+        Tube(station, new(-2.2f, -4.7f, 2.6f), 1.65f, 0.73f, Hull, 1.22f);
+        Tube(station, new(-2.2f, -4.7f, 3.01f), 0.85f, 0.1f, Glass);
+        Ring(station, new(-2.2f, -4.7f, 3), 0.98f, 0.08f, Copper);
+    }
+
+    private static void DockingRing(Node3D station, float portZ)
+    {
         // Recess the hatch. The contact annulus ends exactly at the simulated plane.
         Tube(station, new(0, 0, portZ - 0.36f), 1.45f, 0.19f, Carbon);
         Tube(station, new(0, 0, portZ - 0.25f), 1.1f, 0.08f, Steel);
@@ -100,16 +114,6 @@ internal static partial class Models
         }
         foreach (int side in new[] { -1, 1 })
             Box(station, new(side * 0.18f, 1.94f, portZ - 0.1f), new(0.58f, 0.15f, 0.1f), Amber, -side * 0.74f);
-
-        Arrays(station);
-        Box(station, new(0, 5.4f, -1), new(1.8f, 2.1f, 2.3f), Steel);
-        Box(station, new(0, 6.92f, -1), new(0.24f, 2.5f, 0.24f), Dark);
-        Box(station, new(0, 8.29f, -1), new(0.18f, 0.22f, 0.18f), Red);
-        Box(station, new(0, 6.4f, -1), new(3.1f, 0.16f, 0.26f), Hull);
-        Tube(station, new(-2.2f, -4.7f, -1), 1.66f, 6.5f, Steel, sides: 10);
-        Tube(station, new(-2.2f, -4.7f, 2.6f), 1.65f, 0.73f, Hull, 1.22f);
-        Tube(station, new(-2.2f, -4.7f, 3.01f), 0.85f, 0.1f, Glass);
-        Ring(station, new(-2.2f, -4.7f, 3), 0.98f, 0.08f, Copper);
     }
 
     private static void Arrays(Node3D station)
