@@ -8,4 +8,6 @@ Use `Flight.Step` to integrate translation and rotation together. A `Command` sp
 
 Use `Exercise` to run the [M1 scenario](https://github.com/trelak-net/prlx/blob/main/reference/m1.json). Call `Start()` and submit one command per tick. The crossing tick returns a `Contact` with the measurements before capture or rejection.
 
+Use `new FreeFlight(FreeFlight.Training(scenario))` for the M2 orbit. Supply a body-axis command to `Step` or pass elapsed seconds and the command to `NavigationClock.Advance`. The clock starts paused. Use `FlightForecast.Predict(flight, pulse)` to test a burn on a copy. Call `flight.Schedule(pulse)` to add it to the live queue. Each pulse begins at its first tick and ends before its last tick.
+
 See the [flight model](https://github.com/trelak-net/prlx/blob/main/docs/02-flight-model.md) for units, frame conventions and port geometry. Keep the included MIT license with copies or substantial portions of the library.
