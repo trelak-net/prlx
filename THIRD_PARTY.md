@@ -25,3 +25,11 @@ and Godot.NET.Sdk 4.8.0 (Godot contributors, MIT). The editor and the
 [.NET 10 SDK](https://github.com/dotnet/sdk) (Microsoft and contributors, MIT)
 are external tools. The cockpit uses the engine's fallback font.
 The station, vehicle, solar cells and Earth backdrop use original procedural geometry and shaders.
+
+## Optional lunar data
+
+The [Atlas importer](tools/prepare_atlas.py) downloads the following files for local use. The original data and derived tiles stay outside Git and the MIT license. Review the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and the terms of each provider before distributing any data. This project makes no grant of redistribution rights for these external files.
+
+- [NAC_DTM_ATLAS v1.9](https://data.lroc.im-ldi.com/lroc/view_rdr_product/NAC_DTM_ATLAS), NASA/GSFC/Arizona State University, LROC team, PDS LRO-L-LROC-5-RDR-V1.0. Extracted and tiled a section of the elevation model.
+- [SLDEM2015 V2.0](https://pgda.gsfc.nasa.gov/products/54), NASA GSFC LOLA and JAXA SELENE Terrain Camera teams. Extracted a regional crop and converted kilometres to metres. See [Barker et al., Icarus 273 (2016), 346–355](https://doi.org/10.1016/j.icarus.2015.07.039).
+- [CGI Moon Kit, SVS 4720](https://svs.gsfc.nasa.gov/4720/), Ernie Wright, NASA Scientific Visualization Studio, LRO LOLA and LROC teams. Extracted the global elevation raster and retained the original low-resolution color JPEG.

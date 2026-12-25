@@ -69,6 +69,16 @@ The [capture limits](reference/m1.json) apply to the ports at the plane crossing
 
 The controls always use ship axes. Releasing a key removes the applied force or torque. The ship keeps its momentum.
 
+## Atlas terrain trial
+
+Prepare the optional lunar data once from the repository root. The importer downloads about 309 MB and keeps the inputs and derived files in `local-data/atlas/`. The docking exercise runs independently.
+
+```bash
+python3 tools/prepare_atlas.py
+```
+
+Use `python3 tools/prepare_atlas.py --offline` to rebuild from verified inputs. See [Atlas data and checks](docs/atlas.md) for the projection, sampling and source comparison.
+
 ## Build and verify
 
 Run the simulation, tests, standalone example and external comparison without Godot or a display.
