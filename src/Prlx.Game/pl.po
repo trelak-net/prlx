@@ -924,3 +924,90 @@ msgstr "Dwa spadki w jednym pomiarze   ·   Enter powtórzy przelot z punktu B"
 
 msgid "SURVEY_KEYS"
 msgstr "1–3   Kamery      P   Pilot      Z X   Tempo      Spacja   Pauza      F5 F9   Zapis / odczyt"
+
+msgid "GATE_TITLE"
+msgstr "Pierwsze połączenie"
+
+msgid "GATE_INSPECT"
+msgstr "Zbadaj konstrukcję i nawiąż kontakt ze sterownikiem"
+
+msgid "GATE_TOGGLE"
+msgstr "Otwórz połączenie lub anuluj je przed odlotem"
+
+msgid "GATE_SEND"
+msgstr "Wyślij sondę przez otwór"
+
+msgid "GATE_TRAVEL"
+msgstr "Podleć do pierścienia lub przeleć przez otwartą bramę"
+
+msgid "GATE_REVERSE"
+msgstr "Odwróć kierunek lotu w trakcie przejścia"
+
+msgid "GATE_CAMERAS"
+msgstr "Kamera śledząca, dziób, rufa"
+
+msgid "GATE_BLOCKED"
+msgstr "Sprawdź prześwit   ·   Oba końce muszą pozostać otwarte podczas przelotu"
+
+msgid "GATE_PLANE"
+msgstr "Płaszczyzna Z"
+
+msgid "GATE_VEL"
+msgstr "Prędkość osiowa"
+
+msgid "GATE_OFFSET"
+msgstr "Odchylenie"
+
+msgid "GATE_VIEW"
+msgstr "Kamera"
+
+msgid "GATE_STATUS"
+msgstr "Połączenie"
+
+msgid "GATE_INSIDE"
+msgstr "Zajęte"
+
+msgid "GATE_ON"
+msgstr "Otwarte"
+
+msgid "GATE_OFF"
+msgstr "Zamknięte"
+
+msgid "GATE_HEIGHT"
+msgstr "Wys. po 60 s"
+
+msgid "GATE_SPAN"
+msgstr "Prześwit"
+
+msgid "GATE_PROBE"
+msgstr "Telemetria sondy"
+
+msgid "GATE_SIGNAL"
+msgstr "Sygnał z"
+
+msgid "GATE_MEASURE"
+msgstr "Sonda w locie   ·   Oczekiwanie na sygnał z drugiej strony"
+
+msgid "GATE_BACKING"
+msgstr "Powrót do miejsca odlotu   ·   R ponownie odwraca kierunek"
+
+msgid "GATE_TRANSIT"
+msgstr "Przelot z prędkością 2 m/s   ·   R zawraca   ·   Spacja zatrzymuje"
+
+msgid "GATE_APPROACH"
+msgstr "Enter   /   Zatrzymaj statek 32 m od otworu"
+
+msgid "GATE_CONTACT"
+msgstr "C   /   Zbadaj pierścień i nawiąż kontakt"
+
+msgid "GATE_READY"
+msgstr "Wyjście wolne   ·   O otwiera połączenie"
+
+msgid "GATE_REPORT"
+msgstr "Odebrano sygnał po drugiej stronie   ·   Enter rozpocznie przelot"
+
+msgid "GATE_LAUNCH"
+msgstr "V   /   Wyślij sondę      Enter   /   Przeleć      O   /   Anuluj"
+
+msgid "GATE_KEYS"
+msgstr "1   Śledzenie      2   Dziób      3   Rufa      R   Zawróć      F5 F9   Zapis / odczyt"

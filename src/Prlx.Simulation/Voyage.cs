@@ -33,14 +33,20 @@ public sealed partial class Voyage
     public bool Lost { get; private set; }
     public Vec3? Fix { get; private set; }
     public MarsSky Sky { get; private set; } = MarsSystem.At(0);
-    public Body Contact => MarsSystem.Attach(Sky.Phobos, Fix ?? throw new InvalidOperationException(), Facing);
-    public Body Target => Fix.HasValue ? MarsSystem.Attach(Contact, Vec3.Back * 32, Rotation.Identity)
+    private int GoalSide => Link is { Flying: true, Backing: false } ? -Side : Side;
+    public Body Target => Fix.HasValue ? MarsSystem.Attach(Contact, Vec3.Back * (32 * GoalSide), Rotation.Identity)
         : MarsSystem.Attach(Sky.Phobos, _records.Count == 0 ? new(33000, 19000, 0) : new(29000, -19000, 0), Facing);
     public double Range => (Target.Position - Ship.Position).Length;
     public double Speed => (Target.Velocity - Ship.Velocity).Length;
     public bool Ready => !Lost && !End && Range < .25 && Speed < .08;
 
-    public Voyage() => Ship = MarsSystem.Attach(Sky.Phobos, new(171000, 70000, 0), Facing);
+    public Voyage(RingSpec? ring = null)
+    {
+        Ring = ring ?? new();
+        if (!(Ring.Mass > 0 && Ring.Radius >= 8 && Ring.Width > 0 && Ring.Width + Ring.Radius <= 17))
+            throw new InvalidDataException("Invalid construction parameters.");
+        Ship = MarsSystem.Attach(Sky.Phobos, new(171000, 70000, 0), Facing);
+    }
 
     public bool Scan()
     {
@@ -54,7 +60,7 @@ public sealed partial class Voyage
         {
             Vec3 ray = bearing + tangent * ((i - 80) * 1e-5);
             double distance = (ray * (offset.X / ray.X) - offset).Length;
-            flux[i] = Math.Clamp(Math.Max(11 - distance, distance - 14) + .5, 0, 1);
+            flux[i] = Math.Clamp(Math.Max(Ring.Radius - distance, distance - Ring.Radius - Ring.Width) + .5, 0, 1);
         }
         _records.Add(new(Tick, origin, bearing, flux));
         if (_records.Count == 2) Fix = Sweep.Fix(_records[0], _records[1]);
@@ -62,7 +68,7 @@ public sealed partial class Voyage
         return true;
     }
 
-    public void Guide(bool active) => Guided = active;
+    public void Guide(bool active) => Guided = active || Open;
 
     private Command Approach(Body target, double limit)
     {
@@ -79,27 +85,32 @@ public sealed partial class Voyage
     {
         if (End || Lost) return;
         const double dt = 1.0 / 120;
-        Last = Guided ? Approach(Target, 250) : pilot;
+        Last = Guided ? Approach(Target, Open ? 2 : 250) : pilot;
         var body = Flight.Rotate(Ship, ShipType, Last.Torque, dt, out var mid);
         Vec3 thrust = mid.Apply(Last.Force.Clamp(ShipType.ForceLimit)) / ShipType.Mass;
-        Vec3 half = body.Velocity + (Sky.Acceleration(body.Position) + thrust) * (dt * .5);
+        Vec3 half = body.Velocity + (Acceleration(CurrentId, body.Position) + thrust) * (dt * .5);
         var p = body.Position + half * dt;
+        Body? probe = Link?.Probe;
+        var probeHalf = probe is { } craft ? craft.Velocity +
+            Acceleration(Link!.ProbeAcross ? Link.To : Link.From, craft.Position) * (dt * .5) : default;
         Tick++;
         Sky = MarsSystem.At(Seconds);
-        Lost = p.Length <= MarsSystem.Radius || (p - Sky.Phobos.Position).Length <= MarsSystem.PhobosRadius;
-        Ship = body with { Position = p, Velocity = Lost ? half : half + (Sky.Acceleration(p) + thrust) * (dt * .5) };
+        Lost = p.Length <= Current.Radius || (CurrentId == 0 && (p - Sky.Phobos.Position).Length <= MarsSystem.PhobosRadius);
+        Ship = body with { Position = p, Velocity = Lost ? half : half + (Acceleration(CurrentId, p) + thrust) * (dt * .5) };
+        Transit(probe, probeHalf, dt);
     }
 
-    private sealed record SaveData(int Version, long Tick, Body Ship, bool Guided, Sweep[] Records);
-    public void Save(string path) => FlightFile.Write(path, new SaveData(1, Tick, Ship, Guided, [.. _records]));
+    private sealed record SaveData(int Version, long Tick, Body Ship, bool Guided, Sweep[] Records,
+        RingSpec? Ring = null, int Current = 0, int Side = 1, Connection? Link = null, bool Lost = false);
+    public void Save(string path) => FlightFile.Write(path, new SaveData(2, Tick, Ship, Guided, [.. _records], Ring, CurrentId, Side, Link, Lost));
 
     public static Voyage Load(string path)
     {
         var data = FlightFile.Read<SaveData>(path);
-        if (data.Version != 1 || data.Tick is < 0 or > MarsSystem.Duration * 120L ||
+        if (data.Version is not (1 or 2) || data.Tick is < 0 or > MarsSystem.Duration * 120L ||
             !Frames.Valid(data.Ship) || data.Records.Length > 2)
             throw new InvalidDataException("Invalid survey.");
-        var f = new Voyage { Tick = data.Tick, Ship = data.Ship, Guided = data.Guided };
+        var f = new Voyage(data.Ring) { Link = data.Link, CurrentId = data.Current, Side = data.Side, Lost = data.Lost, Tick = data.Tick, Ship = data.Ship, Guided = data.Guided };
         f.Sky = MarsSystem.At(f.Seconds);
         long previous = -1;
         foreach (var s in data.Records)
@@ -111,6 +122,7 @@ public sealed partial class Voyage
             f._records.Add(s);
         }
         if (f._records.Count == 2) f.Fix = Sweep.Fix(f._records[0], f._records[1]);
+        f.ValidateConnection();
         return f;
     }
 }
