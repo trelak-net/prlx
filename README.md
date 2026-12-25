@@ -201,6 +201,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Understand what the player will experience | [Design brief](docs/01-vision.md) |
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |
+| Inspect the planned Earth station | [Berth layout D01–D12](docs/07-continuous-flight.md#earth-station-a) · [Geometry and test cases](tasks/M10.md#station-geometry-and-berth-identity) |
 | Review the proposed engine sounds and flight alerts | [Cockpit audio](docs/08-cockpit-audio.md) |
 | Review the planned Mars arrival and in-flight corrections | [Orbits and correction points](docs/07-continuous-flight.md#orbits-and-correction-points) |
 | Write code now | [First Codex task](CODEX_START.md) · [M1 acceptance criteria](tasks/M1.md) |

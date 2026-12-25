@@ -9,7 +9,7 @@ All items below belong to the same game. The stage in each row identifies the fi
 | First check | Requested behavior |
 | --- | --- |
 | M10 | Start or continue one game. Use the same ship, clock, saves and [Navigation](07-continuous-flight.md#one-navigation-panel) everywhere. Keys open instruments and views. Select destinations on the map. |
-| M10 | Start at a large Earth station with twelve docking ports **D01–D12**. Read the numbers on the structure and in Navigation. Choose a free port, dock at another station and return to a different berth. |
+| M10 | Start at a [large Earth station with twelve docking ports D01–D12](07-continuous-flight.md#earth-station-a). Read the numbers on the structure and in Navigation. Choose a free port, change berths, dock at another station and return to a different berth. |
 | M10 | [Plan the route and ship movements](07-continuous-flight.md#route-and-maneuver-timeline) before departure. Approve automatic flight once. Take control or change the remaining route at a review point. |
 | M10 | See the Moon, stars, the Milky Way and visible planets from ordinary flight cameras. Use the telescope from the same ship. Identify what blocks a target and when it will reappear. |
 | M10 | Hear [fans, life support and distinct engine sounds](08-cockpit-audio.md) in flight. Hear advance notices for route events and warnings for unsafe docking. Read the same information with sound off. |

@@ -4,11 +4,11 @@
 
 ## The first trip
 
-1. Choose **New game**. Start paused in the cockpit of `prlx-01`, docked at Earth station A. The station and Earth are visible. The panel identifies the occupied port and offers **Choose destination**.
+1. Choose **New game**. Start paused in the cockpit of `prlx-01`, docked at **Earth station A / D01**. The station and Earth are visible. The panel identifies the occupied port and offers **Choose destination**.
 2. Open **Navigation**. Select Earth station B from the map or the list. Both select the same object. Inspect the free port, departure time, predicted arrival, closest approach, remaining Δv and braking point.
 3. Select **Fly route** to authorize departure, transfer, braking and docking at B. The autopilot performs the approved sequence. Watch from any camera. Pause, inspect the route, take control or change the destination during flight.
 4. The ship matches B's velocity in front of the selected port. The autopilot checks clearance and alignment before closing. If you request a stop here, inspect the port instruments and choose to continue automatically or fly the final meters by hand. The ship latches only after a valid physical contact.
-5. The clock and both stations keep moving. The cockpit now identifies B as the occupied station. Select A, depart and return. Save at any point and resume in the same place.
+5. The clock and both stations keep moving. The cockpit now identifies B as the occupied station. Select **A / D08**, depart and return to the new berth. Save at any point and resume in the same place.
 
 ## One game from launch to landing
 
@@ -42,8 +42,8 @@ Keep the **destination**, **display reference**, **camera** and **physical attac
 The first screen could show the following readings before departure. A and B share an orbit. Their velocity vectors differ even when the distance between them stays constant.
 
 ```text
-prlx-01       DOCKED    Earth / A / Port 1                 PAUSED
-Navigation    Target    Earth / B / Port 1                 FREE
+prlx-01       DOCKED    Earth / A / D01                    PAUSED
+Navigation    Target    Earth / B / D01                    FREE
               Reference Earth / J2000
               A to B    10.00 km       Closing speed     0.00 m/s
               Speed     7.67 km/s      Relative speed   11.31 m/s
@@ -53,11 +53,34 @@ Navigation    Target    Earth / B / Port 1                 FREE
 
 The example rounds the initial station-to-station measurements. The live display uses the actual ship state and labels station-center distance separately from port gap.
 
+### Earth station A
+
+Build a large orbital terminal in a 400 km orbit. Use a central service hub, a 240 m outer frame, radial trusses, a ring of twelve docking towers and solar wings spanning 480 m. Keep the wings and the hub behind the approach face. These dimensions are proposed for the first test. Keep station B visibly smaller.
+
+```text
+                   D01
+           D12             D02
+      D11                       D03
+
+    D10          SERVICE          D04
+                   HUB
+      D09                       D05
+           D08             D06
+                   D07
+```
+
+The view looks at the station from the approach side. Number the ports clockwise from the top. Put an illuminated **D01** through **D12** sign and a distinct up marker on each tower. Repeat the code next to the capture ring so that the pilot can still read it in the docking camera. Show the selected port and approach axis at long range. Use the same code in both languages.
+
+1. Select the station to see the berth diagram. Show **Free**, **Reserved**, **Occupied** or **Closed**, plus a reason for each unavailable port. Offer a specific free port by default and let the pilot select another. Show the full station and port name in the route.
+2. On approval, reserve the chosen berth for arrival. Calculate a safe path to its holding point and check the corridor against the moving station and nearby ships. Keep the departure berth occupied until release and block conflicting approaches until the departing ship clears the corridor.
+3. At the holding point, recheck clearance. If the assigned berth closes, stop the approach, warn the pilot and propose a new berth. Obtain approval before moving to it. Move clear of the towers before translating between corridors.
+4. Latch only at the assigned physical ring. Record the occupied berth in the cockpit, log and save. Let the pilot undock and move to another berth on the same station using the same planner as a trip to B.
+
 ### Map and controls
 
 - Zoom from the system to a body, station and port. Retain the target, planned path and time cursor at every scale. Use the same identifiers in search results, map markers, the flight display and the log. Filter undiscovered objects before building any of these views.
 - Draw the active path in cyan and the proposal in amber. Label both paths. Scrub the ship and moving target together. Show the instant of closest approach and relative speed there. Report a flyby separately from an arrival that permits braking and capture.
-- Show a station's orbit and port availability before departure. Keep the station range visible when the approach panel adds port gap, signed closing speed, lateral offset, drift, attitude, roll and spin. Label the measured points and units. A 12 m center distance can mean zero port gap.
+- Show a station's orbit and port availability before departure. Keep the station range visible when the approach panel adds port gap, signed closing speed, lateral offset, drift, attitude, roll and spin. Label the measured points and units. In the proposed A / D01 berth the station center is 109.18 m from the ship center at zero gap.
 - Keep a permanent flight view behind each panel. **Esc** closes the top panel or opens the pause menu. Closing a panel restores the previous view. Planning and loading leave flight paused. On return to flight, require release of any flight keys held during editing.
 
 | Proposed control | Meaning throughout the game |

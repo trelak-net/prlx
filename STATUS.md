@@ -1,6 +1,6 @@
 # prlx status
 
-**Current handoff** — The author wants one game with repeatable docking at different stations and consistent navigation. See the [integration plan](docs/07-continuous-flight.md) and [roadmap](docs/06-roadmap.md). The next implementation task is [M10](tasks/M10.md). Start with one ship docked at Earth station A, select B and restore both the attachment and the selected destination after a restart.
+**Current handoff** — The author wants one game with repeatable docking at different stations and consistent navigation. See the [integration plan](docs/07-continuous-flight.md) and [roadmap](docs/06-roadmap.md). The next implementation task is [M10](tasks/M10.md). Start with one ship docked at Earth station A / D01, select B / D01 and restore both the attachment and the selected destination after a restart.
 
 **Current build** — The first playable versions of [M4 through M9](docs/06-roadmap.md) are on the **F7** expedition menu. Run `tools/play.sh` or use the prlx desktop entry. Select **1** for the telescope, **2** for the suit, **3** for the lander or **4** for the Phobos flight. The last choice continues through M8 and M9. To resume, select **4** and press **F9**. See the [expedition guide](docs/expeditions.md) for all controls.
 
@@ -18,6 +18,10 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — Earth station layout
+
+The author selected planning only for the [large station with D01–D12](docs/07-continuous-flight.md#earth-station-a). The ring radius, wing span and smaller station B are working choices. Checked the twelve proposed offsets and their 49.69 m minimum separation. At zero port gap the aligned ship center is 109.18 m from A's center. Keep the old 12 m reference case intact. Check hull and approach clearance in M10 before enabling berth changes.
 
 ## 2026-12-25 — One game and the flight sky
 
