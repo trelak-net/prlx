@@ -3,7 +3,7 @@ using Godot;
 
 namespace Prlx.Game;
 
-internal static class Models
+internal static partial class Models
 {
     private static StandardMaterial3D Paint(string hex, float metal = 0.15f, float glow = 0)
     {

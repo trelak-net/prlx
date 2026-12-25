@@ -44,7 +44,7 @@ public partial class Expedition : Node3D
     private FieldMission? _mission;
     private bool _help;
     private int _choice;
-    internal static readonly string[] Missions = ["OBSERVATORY"];
+    internal static readonly string[] Missions = ["OBSERVATORY", "SPACEWALK"];
     public override void _Ready()
     {
         Main.BindControls();
@@ -66,6 +66,7 @@ public partial class Expedition : Node3D
         _mission = number switch
         {
             1 => new Telescope(_view),
+            2 => new EvaMission(_view),
             _ => null
         };
         if (_mission == null)

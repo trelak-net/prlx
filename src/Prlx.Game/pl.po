@@ -690,3 +690,66 @@ msgstr "Krzywa blasku Słońca"
 
 msgid "OBS_KEYS"
 msgstr "Strzałki   /   Celuj      W S   /   Zoom      Q E   /   Ekspozycja      L   /   Opisy      Space   /   Start      C   /   Zapis      F9   /   Odtwórz"
+
+msgid "SPACEWALK"
+msgstr "Spacer kosmiczny"
+
+msgid "SPACEWALK_INTRO"
+msgstr "Sprawdź dyszę obracającego się statku."
+
+msgid "EVA_PACK"
+msgstr "Skafander"
+
+msgid "EVA_SHIP"
+msgstr "Statek"
+
+msgid "EVA_BUMPS"
+msgstr "Kontakty z kadłubem"
+
+msgid "EVA_HATCH"
+msgstr "Śluza"
+
+msgid "EVA_BELL"
+msgstr "Dysza 04"
+
+msgid "EVA_START"
+msgstr "U   /   Wyjdź ze statku w skafandrze"
+
+msgid "EVA_MOVE"
+msgstr "P   /   Leć do znacznika z autopilotem lub steruj ręcznie"
+
+msgid "EVA_FLYING"
+msgstr "Autopilot aktywny     ·     Poczekaj na wyrównanie pozycji i prędkości"
+
+msgid "EVA_ENTER"
+msgstr "U   /   Wejdź do śluzy"
+
+msgid "EVA_INSPECT"
+msgstr "Enter   /   Sprawdź dyszę 04"
+
+msgid "EVA_DONE"
+msgstr "Inspekcja zakończona     ·     Na pokładzie"
+
+msgid "EVA_KEYS"
+msgstr "P   /   Autopilot      H   /   Powrót      1–3   /   Kamery      Space   /   Pauza      F5 F9   /   Zapis i odczyt"
+
+msgid "EVA_LOCK"
+msgstr "Wyjdź ze statku lub wróć przez śluzę"
+
+msgid "EVA_GUIDE"
+msgstr "Prowadź skafander do celu"
+
+msgid "EVA_RETURN"
+msgstr "Wróć do śluzy"
+
+msgid "EVA_CHECK"
+msgstr "Sprawdź dyszę poniżej 0,42 m i 0,18 m/s"
+
+msgid "EVA_VIEWS"
+msgstr "Bok / silniki / z góry"
+
+msgid "EVA_UNSAFE"
+msgstr "Zbliż się na 0,42 m i zwolnij poniżej 0,18 m/s."
+
+msgid "EVA_REPORT"
+msgstr "Dysza 04 drożna. Naciśnij P, żeby wrócić."

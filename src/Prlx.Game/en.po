@@ -690,3 +690,66 @@ msgstr "Solar light curve"
 
 msgid "OBS_KEYS"
 msgstr "Arrows   /   Aim      W S   /   Zoom      Q E   /   Exposure      L   /   Labels      Space   /   Run      C   /   Record      F9   /   Replay"
+
+msgid "SPACEWALK"
+msgstr "Spacewalk"
+
+msgid "SPACEWALK_INTRO"
+msgstr "Inspect a nozzle on a rotating spacecraft."
+
+msgid "EVA_PACK"
+msgstr "Suit"
+
+msgid "EVA_SHIP"
+msgstr "Ship"
+
+msgid "EVA_BUMPS"
+msgstr "Hull contacts"
+
+msgid "EVA_HATCH"
+msgstr "Airlock"
+
+msgid "EVA_BELL"
+msgstr "Nozzle 04"
+
+msgid "EVA_START"
+msgstr "U   /   Leave the ship in the powered suit"
+
+msgid "EVA_MOVE"
+msgstr "P   /   Guide the suit to the marker or use manual thrust"
+
+msgid "EVA_FLYING"
+msgstr "Guidance active     ·     Wait for the range and speed checks"
+
+msgid "EVA_ENTER"
+msgstr "U   /   Enter the airlock"
+
+msgid "EVA_INSPECT"
+msgstr "Enter   /   Inspect nozzle 04"
+
+msgid "EVA_DONE"
+msgstr "Inspection complete     ·     Back aboard"
+
+msgid "EVA_KEYS"
+msgstr "P   /   Guidance      H   /   Return      1–3   /   Cameras      Space   /   Pause      F5 F9   /   Save and load"
+
+msgid "EVA_LOCK"
+msgstr "Leave or enter the ship through the airlock"
+
+msgid "EVA_GUIDE"
+msgstr "Guide the suit towards the target"
+
+msgid "EVA_RETURN"
+msgstr "Return to the airlock"
+
+msgid "EVA_CHECK"
+msgstr "Inspect the nozzle within 0.42 m and below 0.18 m/s"
+
+msgid "EVA_VIEWS"
+msgstr "Side / engines / overhead"
+
+msgid "EVA_UNSAFE"
+msgstr "Get within 0.42 m and below 0.18 m/s."
+
+msgid "EVA_REPORT"
+msgstr "Nozzle 04 clear. Press P to return."
