@@ -19,6 +19,10 @@ M1 docking, **F3** [Atlas](README.md#atlas-terrain-trial), **F4** free flight an
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
 
+## 2026-12-25 — Menus and settings
+
+The [M10 plan](docs/07-continuous-flight.md#menus-and-settings) puts language selection in Settings before play. During flight, **F10** opens the menu for saving, loading and changing settings. The current exercises still use **F2**, **F5** and **F9**. Check both shared input actions and direct key handlers when integrating the menus. The [M10 checks](tasks/M10.md#acceptance) cover pause state, failed loads and settings persistence.
+
 ## 2026-12-25 — Onboard information
 
 The author wants an [encyclopedia with discovery news](docs/09-onboard-information.md). Start with a short series about a planet, then support a report of an unidentified object on a heliocentric orbit in the Kuiper belt. All example names, orbital values and dates of future reports are design choices. Keep the object's identity open.

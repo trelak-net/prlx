@@ -12,7 +12,7 @@
 
 ## One game from launch to landing
 
-The main menu offers **Continue**, **New game**, **Settings** and **Quit**. Continue loads the most recent valid game checkpoint, paused. New game creates a session. All later trips start from the current vehicle state. Offer training tips through Help during that flight. Keep the old standalone starts and saves for developer tests.
+**New game** creates a session. **Continue** loads the most recent valid game checkpoint, paused. All later trips start from the current vehicle state. Offer training tips through Help during that flight. Keep the old standalone starts and saves for developer tests.
 
 Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F4** toggles the Navigation panel. A view can load terrain or other graphics while the session retains the clock, ship, target and approved maneuvers. Keep milestone numbers out of the cockpit.
 
@@ -24,6 +24,19 @@ Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F
 | Approach a surface | Load nearby terrain under the current trajectory. Use the selected vehicle for descent. |
 | Leave the airlock | Control the suit and track the moving ship. Boarding restores control of that ship. |
 | Dock again | Attach to the actual port. Keep the itinerary, discoveries and log for the next departure. |
+
+### Menus and settings
+
+| Where | Menu actions |
+| --- | --- |
+| At startup | Continue, New game, Load game, Settings, Quit |
+| During flight, press **F10** | Resume, Save game, Load game, Settings, Return to main menu |
+
+Use the same **Settings** screen in both menus. Before starting or loading a game, the player can select **Language** and choose Polish or English. Apply the choice immediately. Under **Audio**, offer master volume, mute and separate levels for [life support, engines and alerts](08-cockpit-audio.md#client-and-acceptance). Under **Display**, offer windowed and full-screen modes. Store these preferences separately from flight saves so that loading an older flight keeps the current settings.
+
+**F10** pauses the simulation and preserves the active panel, including any route draft. Use the arrow keys to navigate, **Enter** to select and **Esc** to go back one level. **Resume** or **Esc** at the top of the flight menu restores the previous view and pause state. A successful load opens the saved flight paused. If loading fails, display the reason and keep the current flight available.
+
+Leave **F2**, **F5** and **F9** unassigned in the integrated game. Show **F10 Menu** in the flight controls and help in both languages.
 
 ## One navigation panel
 
@@ -82,19 +95,20 @@ The view looks at the station from the approach side. Number the ports clockwise
 - Zoom from the system to a body, station and port. Retain the target, planned path and time cursor at every scale. Use the same identifiers in search results, map markers, the flight display and the log. Filter undiscovered objects before building any of these views.
 - Draw the active path in cyan and the proposal in amber. Label both paths. Scrub the ship and moving target together. Show the instant of closest approach and relative speed there. Report a flyby separately from an arrival that permits braking and capture.
 - Show a station's orbit and port availability before departure. Keep the station range visible when the approach panel adds port gap, signed closing speed, lateral offset, drift, attitude, roll and spin. Label the measured points and units. In the proposed A / D01 berth the station center is 109.18 m from the ship center at zero gap.
-- Keep a permanent flight view behind each panel. **Esc** closes the top panel or opens the pause menu. Closing a panel restores the previous view. Planning and loading leave flight paused. On return to flight, require release of any flight keys held during editing.
+- Keep a permanent flight view behind each panel. **Esc** closes the top panel and restores the previous view. Planning and loading leave flight paused. On return to flight, require release of any flight keys held during editing.
 
 | Proposed control | Meaning throughout the game |
 | --- | --- |
 | F4 | Open or close Navigation from the current flight |
 | V | Cycle the display reference among the local body, target and applicable local frame |
 | B | Preview the route and edit its maneuver timeline |
-| Enter / Esc | Confirm the labeled action or discard the current draft |
+| Enter / Esc | Select the highlighted action or go back one level |
 | U | Request manual undocking from the attached port. Use a separate labeled airlock action for the suit |
 | P | Take over from the autopilot or request a checked resumption of the approved plan |
 | 1–4 | Cockpit, docking camera, station camera, chase camera. Show the reason when a view is unavailable |
 | Space, Z / X | Pause or resume, reduce or increase the requested time scale |
-| F1 / F2, F5 / F9 | Help and language, quicksave and quickload |
+| F1 | Show help |
+| F10 | Open the [flight menu](#menus-and-settings) to save, load or change settings |
 
 Keep the six flight axes and fine control from [M1](../README.md#dock-by-hand-in-about-100-seconds). An active panel owns its editing keys. Provide the special operations from the telescope, suit, lander and passage as labeled actions. For example, keep **V** for the reference and put **Launch probe** on the passage panel.
 
@@ -222,7 +236,7 @@ Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture a
 - **Objects.** Use stable system, body, station and port IDs. Each station supplies its pose and velocity at a requested tick, its hull and its ports. Each port supplies a local pose, limits, availability and approach corridor. Evaluate all relevant objects at the same tick, including unselected stations. Use the [frame and port equations](02-flight-model.md) for all readouts.
 - **Planning.** Share the propagator, vehicle limits, maneuver commands and event checks between predictions and flight. Run proposals on private copies. Route legs identify the target state, tolerances, time window, maneuvers, review events, expected handover and abort conditions. Resolve local rendezvous, planetary transfers and passage as different legs in the same plan.
 - **Time.** Bound each accelerated interval by the earliest maneuver, close encounter, collision risk, data boundary or decision. Check the swept path against all relevant objects. Use 120 Hz at contact and ×1 for final approach, suit operations and transit. A time scale change cannot alter the trajectory.
-- **Saves.** Keep a versioned game save, a separate quicksave and a previous valid checkpoint. Save after docking and before irreversible maneuvers. Preserve IDs, tick, frames, full rigid states, attachments, draft and approved routes, locked actions, progress through the active burn, controller state, pilot stops, target, reference, activity, log, received reports, discovery state and data versions. Validate before replacing the active session. Keep training files isolated.
+- **Saves.** Keep manual saves separate from automatic checkpoints. Version the save format and retain the previous valid checkpoint. Save after docking and before irreversible maneuvers. Preserve IDs, tick, frames, full rigid states, attachments, draft and approved routes, locked actions, progress through the active burn, controller state, pilot stops, target, reference, activity, log, received reports, discovery state and data versions. Validate before replacing the active session. Keep training files isolated.
 
 ## Delivery order
 
