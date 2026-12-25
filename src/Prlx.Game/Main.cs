@@ -38,17 +38,19 @@ public partial class Main : Node3D
         GD.Print($"Loaded {scenario.Id} at {scenario.Rate} Hz.");
     }
 
-    private static void BindControls()
+    internal static void BindControls()
     {
         (string Name, Key Key)[] keys = [
             ("start", Key.Enter), ("autopilot", Key.P), ("release", Key.U), ("pause", Key.Space), ("reset", Key.Backspace),
             .. FlightKeys,
             ("fine", Key.Shift), ("help", Key.F1), ("language", Key.F2),
             ("camera_1", Key.Key1), ("camera_2", Key.Key2),
-            ("camera_3", Key.Key3), ("camera_4", Key.Key4)
+            ("camera_3", Key.Key3), ("camera_4", Key.Key4), ("camera_5", Key.Key5),
+            ("terrain", Key.F3), ("sun", Key.L)
         ];
         foreach (var (name, key) in keys)
         {
+            if (InputMap.HasAction(name)) continue;
             InputMap.AddAction(name);
             InputMap.ActionAddEvent(name, new InputEventKey { PhysicalKeycode = key });
         }
@@ -73,6 +75,8 @@ public partial class Main : Node3D
             if (input.IsActionPressed($"camera_{i}")) _camera = i;
 
         if (_help) return;
+        if (_flight.Mode == FlightMode.Ready && input.IsActionPressed("terrain"))
+            GetTree().ChangeSceneToFile("res://Atlas.tscn");
         // A short tap can start and end between two physics ticks.
         if (_flight.Autopilot && !_clock.Paused && FlightKeys.Any(key => input.IsActionPressed(key.Name)))
             _flight.ToggleAutopilot();

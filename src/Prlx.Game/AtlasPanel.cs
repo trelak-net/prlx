@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: MIT
+using Godot;
+using Prlx.Simulation;
+
+namespace Prlx.Game;
+
+public partial class AtlasPanel : PilotPanel
+{
+    private static readonly string[] Labels = ["5000 km", "100 km", "10 km", "1 km", "20 m"];
+    private double _height, _time, _latitude, _longitude;
+    private bool _moving, _grazing;
+    private int _step;
+
+    public void Update(AtlasSurface surface, AtlasTrack track, double time, bool moving, bool grazing, int step)
+    {
+        _height = track.Clearance;
+        _latitude = surface.Latitude - track.South * AtlasSurface.Degrees / AtlasSurface.Radius;
+        _longitude = surface.Longitude + track.East * AtlasSurface.Degrees / AtlasSurface.LongitudeScale;
+        _time = time;
+        _moving = moving;
+        _grazing = grazing;
+        _step = step;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        DrawRect(new(0, 0, 1280, 74), Ink);
+        Line(0, 74, 1280, 74, Frame);
+        Identity("T1", "ATLAS");
+        Keycap(257, 24, 36, "F2");
+        Centered(32, Tr("ATLAS").ToUpperInvariant(), 20, Aqua, true);
+        DrawRect(new(0, 640, 1280, 80), Ink);
+        Text(1100, 686, "F3   /   " + Tr("DOCKING"), 16, White, true);
+        if (_step == 0)
+        {
+            Centered(342, Tr("ATLAS_MISSING"), 20, Warn, true);
+            Centered(385, "python3 tools/prepare_atlas.py", 18, White);
+            return;
+        }
+        Centered(55, Number(_latitude, 4) + "° N    ·    " + Number(_longitude, 4) + "° E", 14, Soft);
+        Text(959, 30, Tr("ALTITUDE"), 13, Soft);
+        Text(959, 56, _height >= 1000 ? Number(_height / 1000, 1) + " km" : Number(_height, 1) + " m", 18, White, true);
+        Text(1120, 30, Tr("GRID"), 13, Soft);
+        Text(1120, 56, _step + " m", 18, White, true);
+        Line(0, 640, 1280, 640, Frame, 3);
+        Line(0, 640, (float)(_time * 1280 / AtlasTrack.Duration), 640, Aqua, 3);
+        if (_height < AtlasMesh.RockVisibility)
+        {
+            Panel(26, 590, 258, 30);
+            Text(38, 610, Tr("GENERATED_DETAIL"), 14, Soft, false, 234);
+        }
+        for (int i = 0; i < 5; i++)
+        {
+            int x = 26 + i * 114;
+            Keycap(x, 667, 28, (i + 1).ToString(), Math.Min((int)(_time / 8), 4) == i);
+            Text(x + 36, 686, Labels[i], 14, White);
+        }
+        Text(612, 686, "Space   /   " + Tr(_moving ? "PAUSE" : "FLY"), 16, Aqua, true);
+        Text(851, 686, "L   /   " + Tr(_grazing ? "LOW_SUN" : "HIGH_SUN"), 16, White, true);
+    }
+}

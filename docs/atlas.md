@@ -15,3 +15,21 @@ The local grid starts at column 1,472 and row 19,456, counting from zero. The ce
 The local manifest records the input URLs, hashes, byte ranges, grid metadata, sample comparisons and output hashes. The comparison reads five original floats from the source rows and checks them against the packed tiles. This checks conversion and indexing. It does not measure instrument error.
 
 See [source credits and terms](../THIRD_PARTY.md) and [the trial criteria](../tasks/T1.md).
+
+## Camera and surface
+
+`AtlasSurface` returns the radial height in metres and the position in an east, up, south frame. Both the camera and the meshes use the same height query. Sample the local grid out to 1,536 m in the map plane. Blend to SLDEM2015 from 1,536 to 2,048 m and to LOLA from 70 to 80 km. The distances use the larger absolute map coordinate. The layers share the same reference radius. The two transition bands smooth differences between the products.
+
+The client uses ten nested grids with steps from 2,048 m down to 2 m. The outer edge of each finer grid shares the samples of the adjacent coarse grid. Each level stores its maximum midpoint deviation from the parent triangles. The refinement estimate projects that deviation or half a grid step, whichever is larger, at the camera clearance. The client adds detail above two pixels and removes it below 1.5 pixels. The displayed step applies to the center of the grid. The meshes stay in memory for the whole pass.
+
+The client subtracts the crop center in double precision before it builds the meshes. It translates that origin relative to the camera each frame. The camera follows a fixed path and uses a constant exposure. The two Sun elevations are 40° and 10°. The client generates the rock positions and surface grain from fixed seeds. These details serve as visual scale cues. The height query returns the terrain under the rocks.
+
+## Frame times
+
+Run the same sequence of 240 camera positions four times on a desktop GPU.
+
+```bash
+tools/play.sh --resolution 1920x1080 --disable-vsync res://Atlas.tscn -- --atlas-benchmark
+```
+
+The first high and low passes are labeled cold. The repeats are labeled warm. This is the first use of each lighting condition in the process. The benchmark leaves the driver's shader cache in place. It measures wall time between frame callbacks, including first-frame work after scene setup. It reports nearest-rank percentiles, maximum frame interval and peak resident memory for the process. The path uses fixed positions per frame, so benchmark duration depends on rendering speed.

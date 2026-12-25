@@ -207,3 +207,30 @@ msgstr "Kontakt po {0} s   ·   Zbliżanie {1} m/s   ·   Odchylenie {2} m"
 
 msgid "DEPART_HINT"
 msgstr "Poczekaj, aż odległość przekroczy 1 m."
+
+msgid "ATLAS"
+msgstr "Krater Atlas"
+
+msgid "DOCKING"
+msgstr "Dokowanie"
+
+msgid "FLY"
+msgstr "Przelot"
+
+msgid "LOW_SUN"
+msgstr "Niskie Słońce"
+
+msgid "HIGH_SUN"
+msgstr "Wysokie Słońce"
+
+msgid "ALTITUDE"
+msgstr "NAD TERENEM"
+
+msgid "GRID"
+msgstr "KROK SIATKI"
+
+msgid "ATLAS_MISSING"
+msgstr "Przygotuj dane terenu w katalogu projektu."
+
+msgid "GENERATED_DETAIL"
+msgstr "Generowane skały i faktura gruntu"

@@ -1,6 +1,6 @@
 # prlx status
 
-**Current handoff** — [M1.1](tasks/M1.1.md) supports manual and automatic docking in Polish and English. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. See the [Fedora setup and controls](README.md). The next recommended task is [T1, the Atlas crater terrain trial](tasks/T1.md).
+**Current handoff** — [M1.1](tasks/M1.1.md) supports manual and automatic docking in Polish and English. [T1](tasks/T1.md) has a playable Atlas crater trial. Run `tools/check.sh --game` and `tools/play.sh` from the repository root. For the optional terrain scene, [prepare the lunar data](README.md#atlas-terrain-trial) and press **F3** on the Ready screen.
 
 ## What exists
 
@@ -14,6 +14,33 @@
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |
+
+## 2026-12-25 — T1 first playable pass
+
+The [Atlas scene](docs/atlas.md) contains a curved lunar surface and a fixed camera path with five inspection heights. Use **1** to **5** for the presets, **Space** to fly, **L** to change the sunlight, **F2** to change language and **F3** to return to docking.
+
+### Measurements
+
+- A fresh `python3 tools/prepare_atlas.py` run and an offline rebuild produced identical manifests and output hashes. Local heights range from −2,607.935 to −2,001.426 m. The five direct NAC comparisons had zero conversion error, including the center sample of −2,061.89599609375 m at column 2,496 and row 20,480.
+- `tools/check.sh --atlas` passed 51 tests, the example, the independent M1 comparison and both headless launches. The measured-data test checks an independent point in each elevation layer, continuity across the grid and blend boundaries, and radial camera clearance at 4,801 positions. The default suite skips the data test. Both catalogs now have 77 messages.
+- Used xdotool on Xvfb with Vulkan llvmpipe at 1280 × 720. Inspected the five presets with both Sun elevations, the generated rocks, low pass, language switch and return to docking. The software renderer served for image inspection only.
+
+### Hardware run
+
+Intel Iris Xe (RPL-P), Mesa 26.3.2, Vulkan 1.4.363, Godot 4.8 .NET Forward+, 1920 × 1080, V-Sync disabled. Gamescope used a separate headless display with Xwayland at 120 Hz. Godot rendered through the Intel GPU. The [benchmark](docs/atlas.md#frame-times) used 240 frames per pass.
+
+| Pass | Sun | p50 (ms) | p95 (ms) | p99 (ms) | Worst (ms) | Peak RSS (MiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| First | High | 12.39 | 15.32 | 16.20 | 40.93 | 656 |
+| First | Low | 11.64 | 14.55 | 15.61 | 16.17 | 659 |
+| Repeat | High | 12.57 | 15.53 | 16.82 | 18.17 | 660 |
+| Repeat | Low | 12.03 | 15.51 | 16.17 | 16.40 | 661 |
+
+Replacing per-fragment noise calculations with a seeded texture and mipmaps reduced warm p95 from 17.24 and 17.21 ms to below the 16.7 ms target on this machine. A separate first run with the new shader had a worst interval of 835.79 ms. The figures exclude scene construction.
+
+### Limits and next step
+
+All levels stay resident around the fixed track. The local 2 m grid covers a small part of Atlas. The first frame can stall, especially after shader changes. Some shadows show steps in low sunlight. Before extending the track, profile scene construction, check transitions on a wider route and reduce memory use. [M2](tasks/M2.md) covers free-flight navigation.
 
 ## 2026-12-25 — M1.1 interface language
 

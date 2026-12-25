@@ -207,3 +207,30 @@ msgstr "Contact at {0} s   ·   Closing speed {1} m/s   ·   Offset {2} m"
 
 msgid "DEPART_HINT"
 msgstr "Wait until the distance exceeds 1 m."
+
+msgid "ATLAS"
+msgstr "Atlas crater"
+
+msgid "DOCKING"
+msgstr "Docking"
+
+msgid "FLY"
+msgstr "Fly over"
+
+msgid "LOW_SUN"
+msgstr "Low Sun"
+
+msgid "HIGH_SUN"
+msgstr "High Sun"
+
+msgid "ALTITUDE"
+msgstr "ABOVE GROUND"
+
+msgid "GRID"
+msgstr "GRID STEP"
+
+msgid "ATLAS_MISSING"
+msgstr "Prepare the terrain data from the project directory."
+
+msgid "GENERATED_DETAIL"
+msgstr "Generated rocks and surface grain"

@@ -1,24 +1,13 @@
 // SPDX-License-Identifier: MIT
 using Godot;
 using Prlx.Simulation;
-using System.Globalization;
 using FlightMode = Prlx.Simulation.Mode;
 
 namespace Prlx.Game;
 
-public partial class Instruments : Control
+public partial class Instruments : PilotPanel
 {
-    private static readonly Color Ink = new("06121ef1"), Frame = new("355168");
-    private static readonly Color White = new("f3faff"), Soft = new("a5bfd0");
-    private static readonly Color Aqua = new("64f1df"), Warn = new("ffc278"), Fault = new("ff866b");
-    private const string SettingsPath = "user://settings.cfg";
     private static readonly Vector2 Center = new(640, 360);
-    private readonly ConfigFile _settings = new();
-    private CultureInfo _culture = null!;
-    private Button _polish = null!;
-    private Button _english = null!;
-    private Font _font = null!;
-    private Font _bold = null!;
     private Exercise _flight = null!;
     private FlightClock _clock = null!;
     private Snapshot _frame;
@@ -28,57 +17,6 @@ public partial class Instruments : Control
     private int _camera;
     private bool _help;
     private bool _fine;
-
-    public override void _Ready()
-    {
-        _font = ThemeDB.FallbackFont;
-        _bold = new FontVariation { BaseFont = _font, VariationEmbolden = 0.65f };
-        _polish = LanguageButton(300, "pl");
-        _english = LanguageButton(342, "en");
-        Error error = _settings.Load(SettingsPath);
-        if (error is not (Error.Ok or Error.FileNotFound))
-            GD.PushWarning($"Could not load {SettingsPath} ({error}). Using Polish.");
-        bool english = error == Error.Ok && _settings.GetValue("interface", "language", "pl").AsString() == "en";
-        SetLanguage(english ? "en" : "pl", save: false);
-    }
-
-    private Button LanguageButton(float x, string code)
-    {
-        var button = new Button
-        {
-            Text = code.ToUpperInvariant(),
-            Position = new(x, 24),
-            Size = new(39, 26),
-            FocusMode = FocusModeEnum.None,
-            MouseDefaultCursorShape = CursorShape.PointingHand
-        };
-        button.AddThemeFontOverride("font", _bold);
-        button.AddThemeFontSizeOverride("font_size", 14);
-        button.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new("192d3e") });
-        var highlight = new StyleBoxFlat { BgColor = Frame };
-        button.AddThemeStyleboxOverride("hover", highlight);
-        button.AddThemeStyleboxOverride("pressed", highlight);
-        button.AddThemeStyleboxOverride("hover_pressed", highlight);
-        button.AddThemeStyleboxOverride("disabled", new StyleBoxFlat { BgColor = Aqua });
-        button.AddThemeColorOverride("font_disabled_color", Ink);
-        button.Pressed += () => SetLanguage(code);
-        AddChild(button);
-        return button;
-    }
-
-    public void ToggleLanguage() => SetLanguage(_culture.Name == "pl" ? "en" : "pl");
-
-    private void SetLanguage(string code, bool save = true)
-    {
-        _culture = CultureInfo.GetCultureInfo(code);
-        TranslationServer.SetLocale(code);
-        _polish.Disabled = code == "pl";
-        _english.Disabled = code == "en";
-        if (!save) return;
-        _settings.SetValue("interface", "language", code);
-        Error error = _settings.Save(SettingsPath);
-        if (error != Error.Ok) GD.PushWarning($"Could not save the language in {SettingsPath} ({error}).");
-    }
 
     public void UpdateFrame(Snapshot frame, Exercise flight, FlightClock clock, int camera, bool fine, bool help)
     {
@@ -92,41 +30,6 @@ public partial class Instruments : Control
         _limits = flight.Scenario.Limits;
         _flags = _limits.Check(_r);
         QueueRedraw();
-    }
-
-    private string Number(double value, int decimals = 2, bool sign = false)
-    {
-        double rounded = Math.Round(value, decimals);
-        return (sign && rounded > 0 ? "+" : "") + (rounded == 0 ? 0 : rounded).ToString($"F{decimals}", _culture);
-    }
-
-    private void Text(float x, float y, string text, int size, Color color,
-        bool bold = false, float width = -1, HorizontalAlignment align = HorizontalAlignment.Left)
-    {
-        Font font = bold ? _bold : _font;
-        while (width > 0 && size > 11 && font.GetStringSize(text, fontSize: size).X > width) size--;
-        DrawString(font, new(x, y), text, align, width, size, color);
-    }
-
-    private void Centered(float y, string text, int size, Color color, bool bold = false, float width = 680) =>
-        Text(640 - width / 2, y, text, size, color, bold, width, HorizontalAlignment.Center);
-
-    private void Line(float x, float y, float endX, float endY, Color color, float weight = 1) =>
-        DrawLine(new(x, y), new(endX, endY), color, weight, true);
-
-    private void Panel(float x, float y, float w, float h)
-    {
-        Rect2 rect = new(x, y, w, h);
-        DrawRect(rect, Ink);
-        DrawRect(rect, Frame, false, 1);
-        Line(x, y, x + 24, y, Aqua, 2);
-    }
-
-    private void Keycap(float x, float y, float width, string label, bool active = false)
-    {
-        DrawRect(new(x, y, width, 26), active ? Aqua : new Color("192d3e"));
-        DrawRect(new(x, y, width, 26), active ? Aqua : Frame, false);
-        Text(x, y + 18, label, 14, active ? Ink : White, true, width, HorizontalAlignment.Center);
     }
 
     public override void _Draw()
@@ -189,12 +92,7 @@ public partial class Instruments : Control
     {
         DrawRect(new(0, 0, 1280, 74), Ink);
         Line(0, 74, 1280, 74, Frame);
-        for (int i = 0; i < 3; i++)
-            Line(28 + i * 8, 48, 40 + i * 8, 24, i == 2 ? White : Aqua, 4);
-        Text(68, 47, "prlx", 31, White, true);
-        Line(152, 20, 152, 54, Frame);
-        Text(172, 34, "M1.1", 16, Aqua, true);
-        Text(172, 55, _flight.Scenario.Id, 13, Soft);
+        Identity("M1.1", _flight.Scenario.Id);
         Color color = _flight.Mode == FlightMode.Rejected ? Fault : _clock.Paused ? Warn : Aqua;
         Centered(29, Status(), 16, color, true);
         string objective = _flight.LastContact is Contact contact
@@ -207,7 +105,7 @@ public partial class Instruments : Control
         Line(1136, 20, 1136, 54, Frame);
         long tenths = (long)(_frame.Seconds * 10);
         Text(1160, 32, "T +", 13, Soft);
-        string elapsed = string.Create(_culture, $"{tenths / 600:00}:{tenths % 600 / 10.0:00.0}");
+        string elapsed = string.Create(Culture, $"{tenths / 600:00}:{tenths % 600 / 10.0:00.0}");
         Text(1160, 56, elapsed, 20, White, true);
         string? note = _clock.Paused || !_flight.Running ? null : _clock.Slow ? "SLOW" :
             _fine && !_flight.Autopilot ? "FINE" : null;
@@ -326,7 +224,7 @@ public partial class Instruments : Control
         if (_clock.Paused) Centered(686, "Space   /   " + Tr("RESUME"), 19, Warn, true);
         else if (_flight.Mode == FlightMode.Ready)
         {
-            Centered(671, "Enter   /   " + Tr("MANUAL") + "        P   /   " + Tr("AUTO_START"), 19, Aqua, true);
+            Centered(671, "Enter   /   " + Tr("MANUAL") + "        P   /   " + Tr("AUTO_START") + "        F3   /   " + Tr("ATLAS"), 19, Aqua, true);
             Centered(699, Tr("READY_HINT"), 15, White, false, 668);
         }
         else if (_flight.Mode == FlightMode.Docked) Centered(687, Tr("LATCH") + "     ·     U   /   " + Tr("RELEASE"), 20, Aqua, true);

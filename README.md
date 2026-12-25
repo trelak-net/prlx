@@ -79,6 +79,25 @@ python3 tools/prepare_atlas.py
 
 Use `python3 tools/prepare_atlas.py --offline` to rebuild from verified inputs. See [Atlas data and checks](docs/atlas.md) for the projection, sampling and source comparison.
 
+Start `tools/play.sh` and press **F3** on the Ready screen. You can also launch the trial directly with `tools/play.sh res://Atlas.tscn`. The camera follows a 40-second path to a ridge inside Atlas crater. The last eight seconds take you north across a tile boundary at 20 m above the local surface.
+
+| Key | Atlas controls |
+| --- | --- |
+| Space or Enter | Start, pause, resume or repeat the pass |
+| 1 / 2 / 3 / 4 / 5 | Stop at 5,000 km / 100 km / 10 km / 1 km / 20 m |
+| L | Switch between high and grazing sunlight |
+| Backspace | Return to the orbital view |
+| F2 | Switch interface language |
+| F3 | Return to docking practice |
+
+Press **2**, then **L** to see the crater rim in low sunlight. Press **5**, then **Space** for the low pass. The terrain uses measured elevations. The small rocks and surface grain are generated.
+
+![Low sunlight on the ridge inside Atlas crater, 20 m above the ground](docs/atlas-pass.png)
+
+The scene uses elevation data from NASA, GSFC, Arizona State University and JAXA. See the [data credits](THIRD_PARTY.md#optional-lunar-data).
+
+After preparing the data, run `tools/check.sh --atlas` to check both scenes and the measured samples. Use the [benchmark command](docs/atlas.md#frame-times) to measure rendering on your GPU.
+
 ## Build and verify
 
 Run the simulation, tests, standalone example and external comparison without Godot or a display.
