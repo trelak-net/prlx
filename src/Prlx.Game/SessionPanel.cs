@@ -297,7 +297,11 @@ internal partial class SessionPanel : PilotPanel
             Text(1034, 498, "+" + Flight.OrbitOffsetKm + " km", 16, Aqua);
             ButtonAt(1148, 472, 50, "+", () => Scene.Press(Key.Pageup));
         }
-        ButtonAt(620, 527, 578, "H     /     " + T(Scene.Hold ? "STOP" : "DIRECT"), () => Scene.Press(Key.H));
+        else if (Flight.LocalTrip)
+            ButtonAt(620, 472, 578, "O     /     " + T("VIA_ORBIT"), () => Scene.Press(Key.O));
+        ButtonAt(620, 527, Flight.LocalTrip ? 281 : 578, "H     /     " + T(Scene.Hold ? "STOP" : "DIRECT"), () => Scene.Press(Key.H));
+        if (Flight.LocalTrip)
+            ButtonAt(909, 527, 289, "Y     /     " + T(Flight.ReturnPort != null ? "CANCEL_TRIP" : Scene.RoundTrip ? "STOP_OVER" : "SINGLE_TRIP"), () => Scene.Press(Key.Y), Scene.RoundTrip);
         if (Scene.Draft != Flight.Attached && Scene.Draft != Flight.Closed)
             ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
     }
@@ -421,6 +425,12 @@ internal partial class SessionPanel : PilotPanel
             if (Scene.Notice != null) Centered(505, T(Scene.Notice), 16, Warn);
         }
         else if (Flight.EndOfData) Centered(508, T("END"), 20, Warn, true);
+        else if (Flight.DepartureTick is { } depart)
+        {
+            Panel(328, 554, 628, 70);
+            Text(347, 597, Id(Flight.Target) + "    −" + Clock((depart - Flight.Tick) / (double)Flight.Rate), 18, Aqua, true, 311);
+            ButtonAt(671, 569, 265, "Y   " + T("CANCEL_TRIP"), () => Scene.Press(Key.Y));
+        }
         else if (Flight.Powered && !Scene.Paused)
         {
             Panel(389, 572, 502, 54);

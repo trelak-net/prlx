@@ -35,13 +35,13 @@ public sealed partial class FlightSession
     public bool InTransit => Powered && Route[ArcIndex].Phase == StationLeg.Passage;
     public bool FarSide { get; private set; }
     public bool EndOfData => Tick >= World.Duration * (long)Rate;
-    public long UntilEvent => Powered ? Route[ArcIndex].End - Tick : 0;
+    public long UntilEvent => Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
     public double OrbitHeight => (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
-    public bool LongRoute(Berth destination) => Attached is { } at && (!IsEarth(at) || !IsEarth(destination));
+    public bool LongRoute(Berth destination) => Attached is { } at && (ReviewCapture || !IsEarth(at) || !IsEarth(destination));
     private static bool IsEarth(Berth b) => b.StationId is EarthStations.A or EarthStations.B;
     public bool Configure(int altitudeKm, int percent, bool review)
     {
-        if (Attached == null && !Review || altitudeKm is < 50 or > 500 || percent is < 80 or > 160) return false;
+        if (Attached == null && !Review || altitudeKm is < 20 or > 500 || percent is < 80 or > 160) return false;
         OrbitOffsetKm = altitudeKm;
         DurationPercent = percent;
         ReviewCapture = review;
@@ -102,7 +102,11 @@ public sealed partial class FlightSession
         if (!correction)
         {
             Add(StationLeg.Depart, 95, t => Ahead(from, t, 350));
-            if (from.StationId == World.Far || to.StationId == World.Far)
+            if (IsEarth(from) && IsEarth(to))
+            {
+                Add(StationLeg.Capture, 6 * DurationPercent, t => Parking(to, t, OrbitOffsetKm * 1000));
+            }
+            else if (from.StationId == World.Far || to.StationId == World.Far)
             {
                 Add(StationLeg.Rendezvous, 180, t => Ahead(from, t, 3300));
                 Add(StationLeg.Passage, 180, t => Ahead(to, t, 3300));
@@ -246,9 +250,11 @@ public sealed partial class FlightSession
         if (Powered && Automatic) return Follow(requested);
         if (Cargo == null && Control == Activity.Cabin && Attached is { } berth && requested > 1)
         {
+            if (DepartureTick is long due) requested = Math.Min(requested, due - Tick);
             Tick += requested;
             var port = berth.At(Seconds);
             Ship = Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
+            LeaveOnTime();
             return requested;
         }
         Step(pilot);

@@ -63,20 +63,15 @@ internal static partial class Models
 
         var cells = new ShaderMaterial { Shader = GD.Load<Shader>("res://Cells.gdshader") };
         Box(root, new(0, 0, -17), new(480, 4, 5), Steel);
-        foreach (int side in new[] { -1, 1 })
+        foreach (var wing in EarthStations.SolarWings)
         {
-            for (int i = 0; i < 7; i++)
-            {
-                float x = side * (133 + 16 * i);
-                foreach (int row in new[] { -1, 1 })
-                {
-                    Box(root, new(x, 20 * row, -17), new(15.7f, 36, 1.5f), Steel);
-                    Box(root, new(x, 20 * row, -17), new(15, 35, 1.8f), cells);
-                    Box(root, new(x, 2 * row, -14), new(8, 1, 2), Copper);
-                }
-            }
-            Box(root, new(side * 239, 0, -17), new(2, 5, 6), Red);
+            Vector3 center = SurveyView.Render(wing.Center);
+            Box(root, center, SurveyView.Render(wing.Size), Steel);
+            Box(root, center, new(15, 35, 1.8f), cells);
+            Box(root, new(center.X, .1f * center.Y, -14), new(8, 1, 2), Copper);
         }
+        foreach (int side in new[] { -1, 1 })
+            Box(root, new(side * 239, 0, -17), new(2, 5, 6), Red);
     }
 
     internal static Node3D Freighter(Node parent)

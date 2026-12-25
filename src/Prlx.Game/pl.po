@@ -1661,3 +1661,21 @@ msgstr "Wpisz nazwę planety, aby wyświetlić jej księżyce."
 
 msgid "SESSION_TERRA"
 msgstr "Ziemia"
+
+msgid "SESSION_DELAYED"
+msgstr "Automatyczny odlot anulowany"
+
+msgid "SESSION_DEPARTED"
+msgstr "Rozpoczęto lot powrotny"
+
+msgid "SESSION_STOP_OVER"
+msgstr "Powrót po 10 min"
+
+msgid "SESSION_SINGLE_TRIP"
+msgstr "W jedną stronę"
+
+msgid "SESSION_CANCEL_TRIP"
+msgstr "Anuluj powrót"
+
+msgid "SESSION_VIA_ORBIT"
+msgstr "Przez orbitę 420 km"

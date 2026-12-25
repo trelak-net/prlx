@@ -51,26 +51,80 @@ public static class EarthStations
         _ => throw new ArgumentOutOfRangeException(nameof(id))
     };
 
-    // Conservative local collision volumes for the first two terminal designs.
-    internal static bool Obstructed(string id, Body station, Vec3 position)
-    {
-        Vec3 p = station.Attitude.Inverse.Apply(position - station.Position);
-        double x = Math.Abs(p.X), y = Math.Abs(p.Y);
-        if (id == B)
-            return p.Z is > -11 and < 8 && (x * x + y * y < 81 || (x < 24 && y < 11 && Math.Abs(p.Z) < 5));
+    public readonly record struct Panel(Vec3 Center, Vec3 Size);
+    public static IReadOnlyList<Panel> SolarWings { get; } = Array.AsReadOnly(
+        (from side in new[] { -1, 1 }
+         from i in Enumerable.Range(0, 7)
+         from row in new[] { -1, 1 }
+         select new Panel(new(side * (133 + 16 * i), 20 * row, -17), new(15.7, 36, 1.5))).ToArray());
+    private static readonly Vec3[] TowerCenters = Berths.Take(Towers).Select(x => x.Port.Offset).ToArray();
 
-        if (x > 245 || y > 125 || p.Z is > 49 or < -60) return false;
-        if (x < 245 && y < 42 && Math.Abs(p.Z + 17) < 8) return true;
-        if (x * x + y * y < 125 * 125 && p.Z is > -24 and < 24) return true;
-        if (x * x + y * y < 33 * 33 && p.Z is > -60 and < 40) return true;
-        if (p.Z < 48)
+    // Intersect a relative path with a closed slab. Intervals use fractions of a tick.
+    private static bool Clip(double start, double slope, double lo, double hi, ref double first, ref double last)
+    {
+        if (Math.Abs(slope) < 1e-14) return start >= lo && start <= hi;
+        double a = (lo - start) / slope, b = (hi - start) / slope;
+        first = Math.Max(first, Math.Min(a, b));
+        last = Math.Min(last, Math.Max(a, b));
+        return first <= last;
+    }
+
+    /// <summary>Test a swept ship center against padded structures in station axes.</summary>
+    public static bool Obstructed(string id, Vec3 start, Vec3 end)
+    {
+        Vec3 v = end - start;
+        bool Box(Vec3 center, Vec3 half)
         {
-            for (int i = 1; i <= Towers; i++)
+            Vec3 a = start - center;
+            double first = 0, last = 1;
+            return Clip(a.Z, v.Z, -half.Z, half.Z, ref first, ref last) &&
+                Clip(a.X, v.X, -half.X, half.X, ref first, ref last) &&
+                Clip(a.Y, v.Y, -half.Y, half.Y, ref first, ref last);
+        }
+        bool Cylinder(Vec3 axis, double radius, double lo, double hi, double inner = 0)
+        {
+            double first = 0, last = 1;
+            if (!Clip(start.Z, v.Z, lo, hi, ref first, ref last)) return false;
+            Vec3 d = start - axis;
+            double speed = v.X * v.X + v.Y * v.Y;
+            double t = speed == 0 ? first : Math.Clamp(-(d.X * v.X + d.Y * v.Y) / speed, first, last);
+            double Squared(double u)
             {
-                Vec3 d = p - new Berth(A, i).Port.Offset;
-                if (d.X * d.X + d.Y * d.Y < 12 * 12) return true;
+                double x = d.X + v.X * u, y = d.Y + v.Y * u;
+                return x * x + y * y;
             }
+            return Squared(t) <= radius * radius && (inner == 0 || Math.Max(Squared(first), Squared(last)) >= inner * inner);
+        }
+        if (id == B) return Cylinder(default, 9, -14, 11.3) || Box(default, new(25, 12, 6));
+        if (id != A) throw new ArgumentOutOfRangeException(nameof(id));
+        if (!Box(default, new(246, 126, 60))) return false;
+        if (Cylinder(default, 31, -55, 40) || Cylinder(default, 124, -14, 14, 82) ||
+            Box(new(0, 0, -17), new(244, 6, 7))) return true;
+        if (Math.Min(start.Z, end.Z) <= -12 && Math.Max(start.Z, end.Z) >= -22)
+            foreach (var wing in SolarWings)
+                if (Box(wing.Center, wing.Size * .5 + new Vec3(4, 4, 4))) return true;
+        foreach (Vec3 tower in TowerCenters)
+        {
+            if (Cylinder(tower, 13, 1, 44) || Cylinder(tower, 9, 44, 51.3)) return true;
+            if (Math.Min(start.Z, end.Z) > 17 || Math.Max(start.Z, end.Z) < -8) continue;
+            var along = tower with { Z = 0 };
+            along = along.Unit();
+            var across = Vec3.Back.Cross(along);
+            double first = 0, last = 1;
+            if (Clip(start.Z, v.Z, -8, 17, ref first, ref last) &&
+                Clip(start.Dot(along), v.Dot(along), 18, 120, ref first, ref last) &&
+                Clip(start.Dot(across), v.Dot(across), -9, 9, ref first, ref last)) return true;
         }
         return false;
+    }
+
+    internal static bool Swept(string id, double seconds, double next, Vec3 from, Vec3 to)
+    {
+        Body b = At(id, next);
+        Vec3 relative = to - b.Position;
+        double bound = (id == A ? 270 : 35) + (to - from).Length + 8000 * (next - seconds);
+        if (relative.Dot(relative) > bound * bound) return false;
+        Body a = At(id, seconds);
+        return Obstructed(id, a.Attitude.Inverse.Apply(from - a.Position), b.Attitude.Inverse.Apply(relative));
     }
 }

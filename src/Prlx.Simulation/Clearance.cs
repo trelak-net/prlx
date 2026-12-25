@@ -37,6 +37,7 @@ public sealed partial class FlightSession
     private bool Redirect(Berth b)
     {
         if (!CanDivert || !IsEarth(b) || !b.Valid || b == Closed || b == Target) return false;
+        CancelReturn();
         var old = Target;
         bool atPort = Leg is StationLeg.Approach or StationLeg.Hold;
         Target = b;

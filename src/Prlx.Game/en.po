@@ -1661,3 +1661,21 @@ msgstr "Type the name of a planet to list its moons."
 
 msgid "SESSION_TERRA"
 msgstr "Earth"
+
+msgid "SESSION_DELAYED"
+msgstr "Automatic departure canceled"
+
+msgid "SESSION_DEPARTED"
+msgstr "Return flight started"
+
+msgid "SESSION_STOP_OVER"
+msgstr "Return after 10 min"
+
+msgid "SESSION_SINGLE_TRIP"
+msgstr "One way"
+
+msgid "SESSION_CANCEL_TRIP"
+msgstr "Cancel return"
+
+msgid "SESSION_VIA_ORBIT"
+msgstr "Via 420 km orbit"

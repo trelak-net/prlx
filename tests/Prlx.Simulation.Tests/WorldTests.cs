@@ -79,6 +79,72 @@ public class WorldTests
     }
 
     [Fact]
+    public void SweepIntersectsTheWingsAndTowersButClearsTheDockingEnvelope()
+    {
+        foreach (var panel in EarthStations.SolarWings)
+        {
+            Vec3 point = panel.Center with { Y = panel.Center.Y * 1.6 };
+            Assert.True(EarthStations.Obstructed(EarthStations.A, point - Vec3.Back * 500, point + Vec3.Back * 500));
+        }
+        foreach (var berth in EarthStations.Berths)
+        {
+            Vec3 center = berth.Port.Offset + Vec3.Back * 4;
+            Assert.False(EarthStations.Obstructed(berth.StationId, center, center + Vec3.Back * 20));
+            Assert.True(EarthStations.Obstructed(berth.StationId, center, center - Vec3.Back * 10));
+        }
+        Assert.False(EarthStations.Obstructed(EarthStations.A, new(200, 60, -100), new(200, 60, 100)));
+    }
+
+    [Fact]
+    public void EarthOrbitReview()
+    {
+        var f = new FlightSession(Basis);
+        f.Configure(20, 100, true);
+        var plan = f.Preview(EarthStations.Outpost);
+        Assert.NotNull(plan);
+        Assert.True(f.StartTrip(false, false));
+        while (!f.Review) Assert.True(f.Advance(100000) > 0);
+        f = Reload(f);
+        Assert.Equal(plan.ArrivalTick, f.Tick);
+        Assert.InRange(f.OrbitHeight, 419999, 420001);
+        Assert.Null(f.Attached);
+        f.Configure(60, 100, true);
+        Assert.True(f.Correct());
+        while (!f.Review) Assert.True(f.Advance(100000) > 0);
+        Assert.InRange(f.OrbitHeight, 459999, 460001);
+        Assert.True(f.ResumeGuidance());
+        for (int i = 0; i < 20000 && f.Attached == null; i++) f.Advance(100000);
+        Assert.Equal(EarthStations.Outpost, f.Attached);
+    }
+
+    [Fact]
+    public void ScheduledStopSurvivesTwoReloadsAndRechecksClearance()
+    {
+        var f = new FlightSession(Basis);
+        Assert.True(f.StartTrip(false, true));
+        f = Reload(f);
+        for (int i = 0; i < 200000 && f.Attached == null; i++) f.Step();
+        Assert.Equal(EarthStations.Outpost, f.Attached);
+        Assert.Equal(f.Tick + 600 * f.Rate, f.DepartureTick);
+        f.Advance(300 * f.Rate);
+        var blocked = Reload(f);
+        Assert.True(blocked.ChangeClearance());
+        blocked.Advance(400 * f.Rate);
+        Assert.Equal(EarthStations.Outpost, blocked.Attached);
+        Assert.Null(blocked.DepartureTick);
+        Assert.Equal("DELAYED", blocked.Log.Last().Id);
+        f = Reload(f);
+        long due = f.DepartureTick!.Value;
+        f.Advance(500 * f.Rate);
+        Assert.Equal(due, f.Tick);
+        Assert.Null(f.Attached);
+        for (int i = 0; i < 200000 && f.Attached == null; i++) f.Step();
+        Assert.Equal(EarthStations.Home, f.Attached);
+        Assert.Null(f.ReturnPort);
+        Assert.Single(f.Log, x => x.Id == "DEPARTED");
+    }
+
+    [Fact]
     public void SolarRoundTrip()
     {
         var f = new FlightSession(Basis);

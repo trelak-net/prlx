@@ -31,6 +31,7 @@ public partial class SessionScene : Node3D
         : Flight.Attached != null ? 10000 : 100);
     internal int Camera { get; private set; }
     internal int Choice { get; private set; }
+    internal bool RoundTrip { get; private set; }
     internal bool Hold { get; private set; }
     internal StationPreview? Plan { get; private set; }
     internal int Entry { get; private set; }
@@ -161,6 +162,7 @@ public partial class SessionScene : Node3D
         Paused = true;
         Camera = flight.Attached != null && flight.Control == Activity.Cabin ? 3 : 4;
         _budget = _scale = 0;
+        RoundTrip = false;
         Hold = false;
         Plan = null;
         Open(Screen.Flight);
@@ -255,6 +257,7 @@ public partial class SessionScene : Node3D
         }
         if (Flight.Select(berth))
         {
+            if (!Flight.LocalTrip) RoundTrip = false;
             Plan = null;
             Notice = null;
         }
@@ -293,12 +296,19 @@ public partial class SessionScene : Node3D
                 int index = target.StationId == EarthStations.A ? target.Number - 1 : key == Key.Up ? 0 : -1;
                 Choose(EarthStations.Berths[(index + (key == Key.Up ? -1 : 1) + EarthStations.Towers) % EarthStations.Towers]);
                 break;
+            case Key.Y:
+                if (Flight.ReturnPort != null) Flight.CancelReturn();
+                else if (Flight.LocalTrip) RoundTrip = !RoundTrip;
+                Plan = null;
+                break;
             case Key.O:
             case Key.T:
             case Key.Pageup:
             case Key.Pagedown:
                 int delta = key == Key.Pageup ? 25 : key == Key.Pagedown ? -25 : 0;
-                Flight.Configure(Math.Clamp(Flight.OrbitOffsetKm + delta, 50, 500),
+                if (Flight.LocalTrip && !Flight.ReviewCapture && key != Key.O) break;
+                int height = Flight.LocalTrip && key == Key.O ? 20 : Flight.OrbitOffsetKm + delta;
+                Flight.Configure(Math.Clamp(height, 20, 500),
                     key == Key.T ? (Flight.DurationPercent == 160 ? 80 : Flight.DurationPercent + 20) : Flight.DurationPercent,
                     key == Key.O ? !Flight.ReviewCapture : Flight.ReviewCapture);
                 Plan = null;
@@ -312,9 +322,10 @@ public partial class SessionScene : Node3D
             case Key.B: Preview(); break;
             case Key.Enter:
                 if (Plan == null) Preview();
-                else if (Diversion is { } b ? Flight.Divert(b, Hold) : Flight.Release(true, Hold))
+                else if (Diversion is { } b ? Flight.Divert(b, Hold) : Flight.StartTrip(Hold, RoundTrip))
                 {
                     Plan = null;
+                    RoundTrip = false;
                     Paused = false;
                     Camera = 4;
                     _scale = Flight.Powered ? 5 : 1;
@@ -408,6 +419,12 @@ public partial class SessionScene : Node3D
             }
             return;
         }
+        if (key == Key.Y && Flight.ReturnPort != null)
+        {
+            Flight.CancelReturn();
+            Notice = "DELAYED";
+            return;
+        }
         if (Flight.Cargo is { } cargo && key is Key.J or Key.K)
         {
             Flight.CargoDirection(key == Key.K ? 1 : cargo.Direction == 0 ? -1 : 0);
@@ -418,7 +435,7 @@ public partial class SessionScene : Node3D
         if (Flight.Review && key is Key.Pageup or Key.Pagedown or Key.Enter or Key.P)
         {
             if (key is Key.Pageup or Key.Pagedown)
-                Flight.Configure(Math.Clamp(Flight.OrbitOffsetKm + (key == Key.Pageup ? 25 : -25), 50, 500), Flight.DurationPercent, true);
+                Flight.Configure(Math.Clamp(Flight.OrbitOffsetKm + (key == Key.Pageup ? 25 : -25), 20, 500), Flight.DurationPercent, true);
             else if (key == Key.Enter ? Flight.Correct() : Flight.ResumeGuidance())
             {
                 Paused = false;
@@ -497,6 +514,7 @@ public partial class SessionScene : Node3D
         {
             var leg = Flight.Leg;
             bool movingCargo = Flight.Cargo != null;
+            bool waiting = Flight.DepartureTick != null;
             int speed = Speed;
             long remaining = Flight.UntilEvent;
             long advanced = Flight.Advance((long)_budget, pilot);
@@ -507,6 +525,21 @@ public partial class SessionScene : Node3D
             bool docked = leg != StationLeg.Docked && Flight.Attached != null;
             bool landed = leg != StationLeg.Landed && Flight.Landed;
             if (docked) { Flight.Configure(120, 100, false); Hold = false; }
+            if (docked && Flight.DepartureTick != null)
+            {
+                _scale = 2;
+                _budget = 0;
+                if (!Store(_checkpoint)) Paused = true;
+                break;
+            }
+            if (waiting && Flight.DepartureTick == null)
+            {
+                _budget = 0;
+                if (Flight.Attached != null) { Paused = true; Notice = "DELAYED"; }
+                else { Camera = 4; _scale = 2; Notice = null; }
+                Store(_checkpoint);
+                break;
+            }
             if (advanced == 0 || Flight.Review || Flight.Failed || Flight.EndOfData || cleared || docked || landed)
             {
                 if (!Flight.Review) _scale = 0;

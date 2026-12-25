@@ -60,6 +60,7 @@ public sealed partial class FlightSession
     public bool Select(Berth destination)
     {
         if (Cargo != null || Control != Activity.Cabin || Attached == null || !CanVisit(destination)) return false;
+        if (ReturnPort != destination) CancelReturn();
         Target = destination;
         _destination = _basis with { StationPort = Target.Port };
         return true;
@@ -75,6 +76,7 @@ public sealed partial class FlightSession
         {
             if (!automatic || !CanVisit(Target) || !Prepare(berth, released, out _plannedDeltaV)) return false;
         }
+        CancelReturn();
         _origin = berth;
         _cleared = false;
         Ship = released;
@@ -215,8 +217,10 @@ public sealed partial class FlightSession
         {
             if (pilot != default) TakeControl();
             CloseIn(pilot);
+            if (Attached != null) OnArrival();
             return;
         }
+        bool moored = Attached != null;
         double time = (Tick + 1) / (double)Rate;
         if (Attached is { } berth)
         {
@@ -232,8 +236,8 @@ public sealed partial class FlightSession
             Ship = Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, _basis.StepSeconds);
             CheckApproach(previous, Ship, time);
             if (!Failed && Attached == null && (Ship.Position.Length <= LunarSystem.EarthRadius ||
-                EarthStations.Obstructed(EarthStations.A, EarthStations.At(EarthStations.A, time), Ship.Position) ||
-                EarthStations.Obstructed(EarthStations.B, EarthStations.At(EarthStations.B, time), Ship.Position)))
+                EarthStations.Swept(EarthStations.A, Seconds, time, previous.Position, Ship.Position) ||
+                EarthStations.Swept(EarthStations.B, Seconds, time, previous.Position, Ship.Position)))
             {
                 Leg = StationLeg.Impact;
                 Automatic = false;
@@ -241,5 +245,10 @@ public sealed partial class FlightSession
             }
         }
         Tick++;
+        if (Attached != null)
+        {
+            if (!moored) OnArrival();
+            else LeaveOnTime();
+        }
     }
 }
