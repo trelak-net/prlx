@@ -32,6 +32,7 @@ public sealed partial class FlightSession
 
     public Vec3 Bearing(string id)
     {
+        if (id == "55CNC") return Star.Catalog.First(s => s.Hd == 75732).Direction;
         if (id == "S17") return Frames.Equatorial(137.22, -11.63);
         if (id == "K27")
         {

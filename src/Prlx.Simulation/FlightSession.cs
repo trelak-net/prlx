@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 namespace Prlx.Simulation;
 
-public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent }
+public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed }
 
 public readonly record struct RouteEvent(StationLeg Leg, long Tick);
 public sealed record StationPreview(Berth Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
@@ -54,7 +54,7 @@ public sealed partial class FlightSession
 
     public bool Select(Berth destination)
     {
-        if (Attached == null || !CanVisit(destination)) return false;
+        if (Control != Activity.Cabin || Attached == null || !CanVisit(destination)) return false;
         Target = destination;
         _destination = _basis with { StationPort = Target.Port };
         return true;
@@ -62,7 +62,7 @@ public sealed partial class FlightSession
 
     public bool Release(bool automatic = false, bool stopBeforeDocking = false)
     {
-        if (Attached is not { } berth || (automatic && berth == Target)) return false;
+        if (Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
         var released = Ship with { Velocity = Ship.Velocity + berth.At(Seconds).Normal * _basis.Limits.Release };
         Route = [];
         ArcIndex = 0;
@@ -85,7 +85,7 @@ public sealed partial class FlightSession
 
     public bool ResumeGuidance()
     {
-        if (Failed || Attached != null) return false;
+        if (Failed || Landed || Attached != null) return false;
         if (Review) { Review = false; Leg = Route[ArcIndex].Phase; return true; }
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
@@ -195,6 +195,8 @@ public sealed partial class FlightSession
     {
         if (Failed || EndOfData || Review) return;
         if (Powered) { Follow(1); return; }
+        if (Control != Activity.Cabin) StepPilot(pilot);
+        if (Landed) { Tick++; Ship = Pad(Seconds, 3.1); return; }
         if (_relative != null)
         {
             if (pilot != default) TakeControl();

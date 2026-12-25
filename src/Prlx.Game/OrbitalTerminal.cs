@@ -78,4 +78,19 @@ internal static partial class Models
             Box(root, new(side * 239, 0, -17), new(2, 5, 6), Red);
         }
     }
+
+    internal static void Gateway(Node3D root)
+    {
+        const int pieces = 160;
+        for (int i = 0; i < pieces; i++)
+        {
+            float angle = i * Mathf.Tau / pieces;
+            Box(root, Radial(angle, 950, 0), new(100, 40, 100), i % 8 == 0 ? Copper : Dark, angle);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Box(root, Radial(angle, 915, 49 * side), new(3, 37, 2), Ice, angle);
+                Box(root, Radial(angle, 986, 49 * side), new(5, 38, 2), Steel, angle);
+            }
+        }
+    }
 }

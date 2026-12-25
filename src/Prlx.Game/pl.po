@@ -1316,3 +1316,222 @@ msgstr "Spacja"
 
 msgid "SESSION_CLEAR"
 msgstr "Cała tarcza będzie widoczna za"
+
+msgid "SESSION_SOL"
+msgstr "Układ Słoneczny"
+
+msgid "SESSION_LEO-01"
+msgstr "Ziemia · Stacja A"
+
+msgid "SESSION_LEO-02"
+msgstr "Ziemia · Stacja B"
+
+msgid "SESSION_LUNA"
+msgstr "Księżyc"
+
+msgid "SESSION_MARS"
+msgstr "Mars"
+
+msgid "SESSION_PHOBOS"
+msgstr "Fobos"
+
+msgid "SESSION_MERCURY"
+msgstr "Merkury"
+
+msgid "SESSION_VENUS"
+msgstr "Wenus"
+
+msgid "SESSION_JUPITER"
+msgstr "Jowisz"
+
+msgid "SESSION_SATURN"
+msgstr "Saturn"
+
+msgid "SESSION_URANUS"
+msgstr "Uran"
+
+msgid "SESSION_NEPTUNE"
+msgstr "Neptun"
+
+msgid "SESSION_PLUTO"
+msgstr "Pluton"
+
+msgid "SESSION_SURVEY"
+msgstr "K-27 · Stacja badawcza"
+
+msgid "SESSION_CENTAURI"
+msgstr "Alfa Centauri"
+
+msgid "SESSION_REVIEW"
+msgstr "Korekta orbity"
+
+msgid "SESSION_HEIGHT"
+msgstr "Wysokość nad orbitą stacji"
+
+msgid "SESSION_CAPTURE"
+msgstr "Wejście na orbitę"
+
+msgid "SESSION_CORRECTION"
+msgstr "Zmień orbitę"
+
+msgid "SESSION_PASSAGE"
+msgstr "Przelot przez bramę"
+
+msgid "SESSION_END"
+msgstr "Koniec danych orbitalnych. Wczytaj wcześniejszy lot."
+
+msgid "SESSION_LANDING"
+msgstr "Lądowanie"
+
+msgid "SESSION_ASCENT"
+msgstr "Start z powierzchni"
+
+msgid "SESSION_LANDED"
+msgstr "Na powierzchni"
+
+msgid "SESSION_LAND"
+msgstr "Lądowanie na Księżycu"
+
+msgid "SESSION_INFO"
+msgstr "Informacje"
+
+msgid "SESSION_S17"
+msgstr "S-17 · Tranzyty"
+
+msgid "SESSION_K27"
+msgstr "K-27 · Ruchome źródło"
+
+msgid "SESSION_55CNC"
+msgstr "55 Cancri e"
+
+msgid "SESSION_SUN"
+msgstr "Słońce"
+
+msgid "SESSION_ARCHIVE"
+msgstr "NASA Exoplanet Archive   /   05.02.2021"
+
+msgid "SESSION_ARCHIVE_NOTE"
+msgstr "7,99 masy Ziemi · 1,875 promienia Ziemi · 0,7365474 d · 2018A&A...619A...1B"
+
+msgid "SESSION_NEWS0"
+msgstr "Przegląd tranzytów · Oczekiwanie na pomiary"
+
+msgid "SESSION_NEWS0_NOTE"
+msgstr "Symulowany przegląd. Nowe raporty pojawiają się w trakcie misji."
+
+msgid "SESSION_NEWS1"
+msgstr "Zespół obserwacyjny · Powtarzające się spadki jasności S-17"
+
+msgid "SESSION_NEWS1_NOTE"
+msgstr "Raport fikcyjny 1 · Kandydat na planetę. Okres jest niepewny."
+
+msgid "SESSION_NEWS2"
+msgstr "Przegląd tranzytów · Sygnał się powtarza"
+
+msgid "SESSION_NEWS2_NOTE"
+msgstr "Raport fikcyjny 2 · Dwa obserwatoria zmierzyły ten sam okres."
+
+msgid "SESSION_NEWS3"
+msgstr "S-17 b · Potwierdzono odkrycie planety"
+
+msgid "SESSION_NEWS3_NOTE"
+msgstr "Raport fikcyjny 3 · Spektroskopia potwierdza okres obiegu."
+
+msgid "SESSION_REPORT"
+msgstr "Przegląd zewnętrznego Układu Słonecznego · Obiekt w pasie Kuipera"
+
+msgid "SESSION_REPORT_NOTE"
+msgstr "Wstępna orbita · 44 au · 6° · Wykonaj dwa pomiary w odstępie 60 s i 100 km."
+
+msgid "SESSION_FIT"
+msgstr "K-27 · Stacja badawcza dostępna w nawigacji"
+
+msgid "SESSION_FIT_NOTE"
+msgstr "Pomiary potwierdzają wstępną orbitę. Zadokuj przy K-27 i zbadaj obiekt klawiszem G."
+
+msgid "SESSION_FOUND"
+msgstr "K-27 · Aktywne przejście"
+
+msgid "SESSION_FOUND_NOTE"
+msgstr "Średnica 2 km · otwór 1,8 km · głębokość 100 m · W K-27 wybierz Alfę Centauri."
+
+msgid "SESSION_SOURCE"
+msgstr "Efemerydy lokalne · DE440s / J2000 · Stacje generowane"
+
+msgid "SESSION_RADIUS"
+msgstr "Promień"
+
+msgid "SESSION_PHOBOS_NOTE"
+msgstr "Model kołowy na podstawie MAR099. Wykonaj pomiar z portu badawczego."
+
+msgid "SESSION_CLEAR_SKY"
+msgstr "Cel nad horyzontem"
+
+msgid "SESSION_BLOCKED"
+msgstr "Widok zasłonięty. Przyspiesz czas i sprawdź ponownie."
+
+msgid "SESSION_LOG"
+msgstr "Dziennik obserwacji i lotów"
+
+msgid "SESSION_EMPTY"
+msgstr "Brak wpisów"
+
+msgid "SESSION_INFO_KEYS"
+msgstr "↑ ↓   Wpis     Enter   Teleskop     B   Zaplanuj lot     Esc   Wróć"
+
+msgid "SESSION_OBSERVE"
+msgstr "Teleskop"
+
+msgid "SESSION_RECORD"
+msgstr "Zapisz obserwację"
+
+msgid "SESSION_RECORDED"
+msgstr "Obserwacja zapisana w dzienniku"
+
+msgid "SESSION_OBSCURED"
+msgstr "Sprawdź widoczność i odstęp czasu od ostatniego pomiaru."
+
+msgid "SESSION_BASELINE"
+msgstr "Zapisz dwa pomiary w odstępie co najmniej 60 s i 100 km."
+
+msgid "SESSION_FIX"
+msgstr "K-27 · Orbita potwierdzona"
+
+msgid "SESSION_GATE"
+msgstr "K-27 · Rozpoznano przejście"
+
+msgid "SESSION_CROSS"
+msgstr "Przylot do Alfy Centauri"
+
+msgid "SESSION_LINK"
+msgstr "F4   Wybierz Alfę Centauri"
+
+msgid "SESSION_SCAN"
+msgstr "Zbadaj obiekt"
+
+msgid "SESSION_SUIT"
+msgstr "Wyjdź w skafandrze"
+
+msgid "SESSION_WALK"
+msgstr "Wyjdź na powierzchnię"
+
+msgid "SESSION_ACT"
+msgstr "Zbadaj / pobierz"
+
+msgid "SESSION_BOARD"
+msgstr "Wróć do śluzy"
+
+msgid "SESSION_SAMPLE"
+msgstr "Próbka gruntu"
+
+msgid "SESSION_NOZZLE"
+msgstr "Inspekcja dyszy"
+
+msgid "SESSION_SPEED"
+msgstr "Prędkość względna"
+
+msgid "SESSION_EXTRA_HELP"
+msgstr "Informacje / skafander / lot księżycowy / prędkość względna"
+
+msgid "SESSION_ORBIT_HELP"
+msgstr "Korekta orbity / czas przelotu / wysokość orbity"

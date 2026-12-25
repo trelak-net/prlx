@@ -112,4 +112,34 @@ public class WorldTests
         Assert.False(hull.Occupies(1551));
         Assert.Equal(.5, hull.Across(0));
     }
+
+    [Fact]
+    public void InspectLandWalkAndAscend()
+    {
+        var f = new FlightSession(Basis);
+        void ActivityRoundTrip()
+        {
+            Assert.True(f.Airlock());
+            for (int j = 0; j < 2; j++)
+            {
+                for (int i = 0; i < 5000 && !f.ReadyForTask; i++) f.Advance(1);
+                f = Reload(f);
+                Assert.True(f.Airlock());
+            }
+            Assert.Equal(Activity.Cabin, f.Control);
+        }
+        ActivityRoundTrip();
+        Assert.True(f.Inspected);
+        f = Fly(f, World.Moon);
+        Assert.True(f.SurfaceFlight());
+        for (int i = 0; i < 20 && f.Powered; i++) f.Advance(50000);
+        Assert.True(f.Landed);
+        Assert.InRange(f.SurfaceHeight, 3.09, 3.11);
+        ActivityRoundTrip();
+        Assert.True(f.HasSample);
+        Assert.True(f.SurfaceFlight());
+        for (int i = 0; i < 19000 && f.Attached == null; i++) f.Advance(50000);
+        Assert.Equal(World.Moon, f.Attached?.StationId);
+        Assert.True(Reload(f).HasSample);
+    }
 }

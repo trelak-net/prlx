@@ -219,6 +219,14 @@ public sealed partial class FlightSession
             Leg = StationLeg.Capture;
             LastCommand = default;
         }
+        if (!Powered && arc.Phase == StationLeg.Landing)
+        {
+            Leg = StationLeg.Landed;
+            Automatic = false;
+            LastCommand = default;
+            Record("LAND");
+            return;
+        }
         if (!Powered)
         {
             _cleared = true;
@@ -231,7 +239,7 @@ public sealed partial class FlightSession
         if (requested <= 0 || EndOfData || Failed || Review) return 0;
         requested = Math.Min(requested, World.Duration * (long)Rate - Tick);
         if (Powered && Automatic) return Follow(requested);
-        if (Attached is { } berth && requested > 1)
+        if (Control == Activity.Cabin && Attached is { } berth && requested > 1)
         {
             Tick += requested;
             var port = berth.At(Seconds);

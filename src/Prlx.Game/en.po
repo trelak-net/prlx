@@ -1316,3 +1316,222 @@ msgstr "Space"
 
 msgid "SESSION_CLEAR"
 msgstr "Full disc visible in"
+
+msgid "SESSION_SOL"
+msgstr "Solar System"
+
+msgid "SESSION_LEO-01"
+msgstr "Earth · Station A"
+
+msgid "SESSION_LEO-02"
+msgstr "Earth · Station B"
+
+msgid "SESSION_LUNA"
+msgstr "Moon"
+
+msgid "SESSION_MARS"
+msgstr "Mars"
+
+msgid "SESSION_PHOBOS"
+msgstr "Phobos"
+
+msgid "SESSION_MERCURY"
+msgstr "Mercury"
+
+msgid "SESSION_VENUS"
+msgstr "Venus"
+
+msgid "SESSION_JUPITER"
+msgstr "Jupiter"
+
+msgid "SESSION_SATURN"
+msgstr "Saturn"
+
+msgid "SESSION_URANUS"
+msgstr "Uranus"
+
+msgid "SESSION_NEPTUNE"
+msgstr "Neptune"
+
+msgid "SESSION_PLUTO"
+msgstr "Pluto"
+
+msgid "SESSION_SURVEY"
+msgstr "K-27 · Survey station"
+
+msgid "SESSION_CENTAURI"
+msgstr "Alpha Centauri"
+
+msgid "SESSION_REVIEW"
+msgstr "Orbit review"
+
+msgid "SESSION_HEIGHT"
+msgstr "Height above station orbit"
+
+msgid "SESSION_CAPTURE"
+msgstr "Orbit insertion"
+
+msgid "SESSION_CORRECTION"
+msgstr "Change orbit"
+
+msgid "SESSION_PASSAGE"
+msgstr "Transit"
+
+msgid "SESSION_END"
+msgstr "End of ephemeris coverage. Load an earlier flight."
+
+msgid "SESSION_LANDING"
+msgstr "Lunar descent"
+
+msgid "SESSION_ASCENT"
+msgstr "Lift off"
+
+msgid "SESSION_LANDED"
+msgstr "Landed"
+
+msgid "SESSION_LAND"
+msgstr "Lunar touchdown"
+
+msgid "SESSION_INFO"
+msgstr "Information"
+
+msgid "SESSION_S17"
+msgstr "S-17 · Transit survey"
+
+msgid "SESSION_K27"
+msgstr "K-27 · Moving source"
+
+msgid "SESSION_55CNC"
+msgstr "55 Cancri e"
+
+msgid "SESSION_SUN"
+msgstr "Sun"
+
+msgid "SESSION_ARCHIVE"
+msgstr "NASA Exoplanet Archive   /   2021-02-05"
+
+msgid "SESSION_ARCHIVE_NOTE"
+msgstr "7.99 Earth masses · 1.875 Earth radii · 0.7365474 d · 2018A&A...619A...1B"
+
+msgid "SESSION_NEWS0"
+msgstr "Transit watch · Awaiting measurements"
+
+msgid "SESSION_NEWS0_NOTE"
+msgstr "Simulated survey. New reports arrive as the mission clock advances."
+
+msgid "SESSION_NEWS1"
+msgstr "Survey team · Repeated dips in S-17"
+
+msgid "SESSION_NEWS1_NOTE"
+msgstr "Simulated report 1 · A candidate planet. The period is uncertain."
+
+msgid "SESSION_NEWS2"
+msgstr "Transit survey · The signal repeats"
+
+msgid "SESSION_NEWS2_NOTE"
+msgstr "Simulated report 2 · Two observatories measured the same period."
+
+msgid "SESSION_NEWS3"
+msgstr "S-17 b · A planet confirmed"
+
+msgid "SESSION_NEWS3_NOTE"
+msgstr "Simulated report 3 · Follow-up spectroscopy confirms the orbital period."
+
+msgid "SESSION_REPORT"
+msgstr "Outer Solar System Survey · Unidentified object in the Kuiper belt"
+
+msgid "SESSION_REPORT_NOTE"
+msgstr "Preliminary fit · 44 au · 6° · Observe twice at least 60 s and 100 km apart."
+
+msgid "SESSION_FIT"
+msgstr "K-27 · Survey station available in Navigation"
+
+msgid "SESSION_FIT_NOTE"
+msgstr "The images support the provisional orbit. Dock at K-27 and inspect the object with G."
+
+msgid "SESSION_FOUND"
+msgstr "K-27 · Active passage"
+
+msgid "SESSION_FOUND_NOTE"
+msgstr "2 km outer diameter · 1.8 km opening · 100 m depth · Select Alpha Centauri from K-27."
+
+msgid "SESSION_SOURCE"
+msgstr "Offline ephemeris · DE440s / J2000 · Generated orbital stations"
+
+msgid "SESSION_RADIUS"
+msgstr "Radius"
+
+msgid "SESSION_PHOBOS_NOTE"
+msgstr "Circular model based on MAR099. Record an image from the survey port."
+
+msgid "SESSION_CLEAR_SKY"
+msgstr "Target above the limb"
+
+msgid "SESSION_BLOCKED"
+msgstr "Line of sight blocked. Advance the clock and check again."
+
+msgid "SESSION_LOG"
+msgstr "Observation and flight log"
+
+msgid "SESSION_EMPTY"
+msgstr "No entries yet"
+
+msgid "SESSION_INFO_KEYS"
+msgstr "↑ ↓   Entry     Enter   Telescope     B   Plan visit     Esc   Return"
+
+msgid "SESSION_OBSERVE"
+msgstr "Telescope"
+
+msgid "SESSION_RECORD"
+msgstr "Record observation"
+
+msgid "SESSION_RECORDED"
+msgstr "Observation saved in the flight log"
+
+msgid "SESSION_OBSCURED"
+msgstr "Observation unavailable. Check visibility and the time since your last record."
+
+msgid "SESSION_BASELINE"
+msgstr "Record twice, at least 60 s and 100 km apart."
+
+msgid "SESSION_FIX"
+msgstr "K-27 · Orbit confirmed"
+
+msgid "SESSION_GATE"
+msgstr "K-27 · Passage identified"
+
+msgid "SESSION_CROSS"
+msgstr "Arrival in Alpha Centauri"
+
+msgid "SESSION_LINK"
+msgstr "F4   Select Alpha Centauri"
+
+msgid "SESSION_SCAN"
+msgstr "Inspect object"
+
+msgid "SESSION_SUIT"
+msgstr "Spacewalk"
+
+msgid "SESSION_WALK"
+msgstr "Walk"
+
+msgid "SESSION_ACT"
+msgstr "Inspect / collect"
+
+msgid "SESSION_BOARD"
+msgstr "Return to the hatch"
+
+msgid "SESSION_SAMPLE"
+msgstr "Lunar sample"
+
+msgid "SESSION_NOZZLE"
+msgstr "Nozzle inspection"
+
+msgid "SESSION_SPEED"
+msgstr "Relative speed"
+
+msgid "SESSION_EXTRA_HELP"
+msgstr "Information / suit / lunar flight / relative speed"
+
+msgid "SESSION_ORBIT_HELP"
+msgstr "Orbit review / cruise time / change capture height"

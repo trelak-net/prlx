@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Flight, Navigation, Help, Menu, Settings, Load }
+internal enum Screen { Title, Flight, Navigation, Help, Menu, Settings, Load, Information, Telescope }
 
 public partial class SessionScene : Node3D
 {
@@ -13,7 +13,7 @@ public partial class SessionScene : Node3D
     private const string DisplayPath = "user://display.cfg";
     private readonly string _manual = ProjectSettings.GlobalizePath("user://earth.json");
     private readonly string _checkpoint = ProjectSettings.GlobalizePath("user://earth-checkpoint.json");
-    private static readonly int[] Scales = [1, 10, 100];
+    private static readonly int[] Scales = [1, 10, 100, 1000, 10000, 100000, 1000000];
     private SessionPanel _panel = null!;
     private Screen _previous;
     private double _budget;
@@ -26,11 +26,18 @@ public partial class SessionScene : Node3D
     internal SessionView View { get; private set; } = null!;
     internal Screen Page { get; private set; }
     internal bool Paused { get; private set; }
-    internal int Speed => Scales[_scale];
+    internal int Speed => Flight.Control != Activity.Cabin ? 1 : Math.Min(Scales[_scale], Flight.InTransit ? 10 : Flight.Powered ?
+        (Flight.Leg == StationLeg.Transfer ? 1000000 : Flight.Leg is StationLeg.Depart or StationLeg.Rendezvous ? 100 : 1000)
+        : Flight.Attached != null ? 10000 : 100);
     internal int Camera { get; private set; }
     internal int Choice { get; private set; }
     internal bool Hold { get; private set; }
     internal StationPreview? Plan { get; private set; }
+    internal int Entry { get; private set; }
+    internal bool Relative { get; private set; }
+    internal string[] Articles => [..(Flight.Reports>=4 ? new[]{"K27"} : Array.Empty<string>()), "S17",World.Phobos,World.Moon,World.Mars,
+        "mercury","venus","jupiter","saturn","uranus","neptune","pluto","earth","sun","55CNC"];
+    internal string Article => Articles[Entry % Articles.Length];
     internal bool Fullscreen => GetWindow().Mode == Window.ModeEnum.Fullscreen;
     internal string? Notice { get; private set; }
     internal string[] Options => Page switch
@@ -83,9 +90,10 @@ public partial class SessionScene : Node3D
     private void Start(FlightSession flight)
     {
         Flight = flight;
+        Entry = 0;
         _playing = true;
         Paused = true;
-        Camera = flight.Attached != null ? 3 : 4;
+        Camera = flight.Attached != null && flight.Control == Activity.Cabin ? 3 : 4;
         _budget = _scale = 0;
         Hold = false;
         Plan = null;
@@ -161,6 +169,8 @@ public partial class SessionScene : Node3D
         }
     }
 
+    internal void SelectArticle(int i) { Entry = i; Notice = null; }
+
     internal void Choose(Berth berth)
     {
         if (Flight.Select(berth))
@@ -187,18 +197,30 @@ public partial class SessionScene : Node3D
         }
         if (Flight.Attached == null) return;
         var target = Flight.Target;
-        var berths = EarthStations.Berths;
+        var stations = Flight.AvailableStations.ToArray();
         switch (key)
         {
             case Key.Left:
             case Key.Right:
-                Choose(target.StationId == EarthStations.A ? EarthStations.Outpost : EarthStations.Home);
+                int next = Array.IndexOf(stations, target.StationId) + (key == Key.Left ? -1 : 1);
+                Choose(new(stations[(next + stations.Length) % stations.Length], 1));
                 break;
             case Key.Up:
             case Key.Down:
+                if (Flight.FarSide) break;
                 int index = target.StationId == EarthStations.A ? target.Number - 1 : key == Key.Up ? 0 : -1;
-                int count = EarthStations.Towers;
-                Choose(berths[(index + (key == Key.Up ? -1 : 1) + count) % count]);
+                Choose(EarthStations.Berths[(index + (key == Key.Up ? -1 : 1) + EarthStations.Towers) % EarthStations.Towers]);
+                break;
+            case Key.O:
+            case Key.T:
+            case Key.Pageup:
+            case Key.Pagedown:
+                int delta = key == Key.Pageup ? 25 : key == Key.Pagedown ? -25 : 0;
+                Flight.Configure(Math.Clamp(Flight.OrbitOffsetKm + delta, 50, 500),
+                    key == Key.T ? (Flight.DurationPercent == 160 ? 80 : Flight.DurationPercent + 20) : Flight.DurationPercent,
+                    key == Key.O ? !Flight.ReviewCapture : Flight.ReviewCapture);
+                Plan = null;
+                Notice = null;
                 break;
             case Key.H:
                 Hold = !Hold;
@@ -213,7 +235,7 @@ public partial class SessionScene : Node3D
                     Plan = null;
                     Paused = false;
                     Camera = 4;
-                    _scale = 1;
+                    _scale = Flight.Powered ? 5 : 1;
                     _budget = 0;
                     Open(Screen.Flight);
                 }
@@ -237,6 +259,28 @@ public partial class SessionScene : Node3D
             else { _previous = Page; Open(Screen.Menu); }
             return;
         }
+        if (Page == Screen.Information || Page == Screen.Telescope)
+        {
+            if (key is Key.I or Key.Escape) { Open(Page == Screen.Telescope ? Screen.Information : Screen.Flight); return; }
+            if (key is Key.Down or Key.Up)
+            {
+                Entry = (Entry + Articles.Length + (key == Key.Down ? 1 : -1)) % Articles.Length;
+                Notice = null;
+            }
+            if (key == Key.Enter && !Flight.FarSide)
+            {
+                if (Page == Screen.Information) Open(Screen.Telescope);
+                else Notice = Flight.Observe(Article) ? "RECORDED" : "OBSCURED";
+            }
+            if (key == Key.B && Flight.Attached != null && Flight.Control == Activity.Cabin)
+            {
+                var b = new Berth(Article == "K27" ? World.Relay : Article == "earth" ? EarthStations.A : Article, 1);
+                if (Flight.CanVisit(b)) { Open(Screen.Navigation); Choose(b); }
+                else Notice = "NO_ROUTE";
+            }
+            return;
+        }
+        if (key == Key.I && Page is Screen.Navigation or Screen.Flight) { Entry = 0; Open(Screen.Information); return; }
         if (Page == Screen.Navigation) { Navigate(key); return; }
         if (Page == Screen.Help)
         {
@@ -255,14 +299,49 @@ public partial class SessionScene : Node3D
             }
             return;
         }
+        if (Flight.Review && key is Key.Pageup or Key.Pagedown or Key.Enter or Key.P)
+        {
+            if (key is Key.Pageup or Key.Pagedown)
+                Flight.Configure(Math.Clamp(Flight.OrbitOffsetKm + (key == Key.Pageup ? 25 : -25), 50, 500), Flight.DurationPercent, true);
+            else if (key == Key.Enter ? Flight.Correct() : Flight.ResumeGuidance())
+            {
+                Paused = false;
+                Notice = null;
+            }
+            else Notice = "NO_ROUTE";
+            return;
+        }
         switch (key)
         {
             case Key.F1: Open(Screen.Help); break;
+            case Key.V: Relative = !Relative; break;
+            case Key.G:
+                if (Flight.Attached?.StationId == World.Relay && Flight.InspectRelay())
+                { Store(_checkpoint); Notice = "LINK"; break; }
+                if (Flight.Airlock())
+                {
+                    _scale = 0;
+                    Camera = 4;
+                    Paused = Flight.Control == Activity.Cabin;
+                    if (Paused) Store(_checkpoint);
+                    Notice = null;
+                }
+                break;
+            case Key.L:
+                if (Flight.SurfaceFlight())
+                {
+                    Camera = 4;
+                    Paused = false;
+                    _scale = 2;
+                    Notice = null;
+                }
+                break;
             case Key.F4:
             case Key.B:
+                if (Flight.Control != Activity.Cabin || Flight.Landed) break;
                 Open(Screen.Navigation);
                 if (Flight.Target == Flight.Attached)
-                    Choose(Flight.Target.StationId == EarthStations.A ? EarthStations.Outpost : EarthStations.Home);
+                    Choose(Flight.FarSide ? new(World.Relay, 1) : Flight.Target.StationId == EarthStations.A ? EarthStations.Outpost : EarthStations.Home);
                 if (key == Key.B && Flight.Attached != null) Preview();
                 break;
             case >= Key.Key1 and <= Key.Key5: Camera = (int)key - (int)Key.Key1 + 1; break;
@@ -273,6 +352,8 @@ public partial class SessionScene : Node3D
                 if (Flight.Release()) { Paused = false; _scale = 0; Camera = 4; }
                 break;
             case Key.P:
+                if (Flight.Control != Activity.Cabin) { Flight.ToggleAssist(); break; }
+                if (Flight.Powered) { Paused = !Paused; break; }
                 if (Flight.Leg == StationLeg.Hold || !Flight.Automatic) Flight.ResumeGuidance();
                 else { Flight.TakeControl(); _scale = 0; }
                 break;
@@ -281,38 +362,43 @@ public partial class SessionScene : Node3D
 
     private void Advance(double delta)
     {
-        Command pilot = Main.ReadPilot(Flight.Craft);
+        Command pilot = Main.ReadPilot(Flight.Control != Activity.Cabin ? Spacewalk.Pack : Flight.Craft);
         if (pilot == default) _waitNeutral = false;
         if (_waitNeutral) pilot = default;
-        if (pilot != default && Flight.Attached == null) _scale = 0;
+        if (pilot != default && Flight.Attached == null && !Flight.Powered) _scale = 0;
         _budget += Math.Min(delta, .25) * Speed * Flight.Rate;
         while (_budget >= 1)
         {
-            _budget--;
             var leg = Flight.Leg;
-            Flight.Step(pilot);
-            if (Flight.Failed || (leg != StationLeg.Docked && Flight.Attached != null))
+            int speed = Speed;
+            long advanced = Flight.Advance((long)_budget, pilot);
+            _budget -= advanced;
+            bool docked = leg != StationLeg.Docked && Flight.Attached != null;
+            bool landed = leg != StationLeg.Landed && Flight.Landed;
+            if (docked) { Flight.Configure(120, 100, false); Hold = false; }
+            if (advanced == 0 || Flight.Review || Flight.Failed || Flight.EndOfData || docked || landed)
             {
-                _scale = 0;
-                _budget = 0;
+                if (!Flight.Review) _scale = 0;
                 Paused = true;
-                if (!Flight.Failed) Store(_checkpoint);
+                _budget = 0;
+                if (docked || landed || Flight.Review) Store(_checkpoint);
                 break;
             }
             if (_scale > 0 && ((leg != StationLeg.Hold && Flight.Leg == StationLeg.Hold) ||
-                (Flight.Attached == null && Flight.Distance < 1)))
+                (!Flight.Powered && Flight.Attached == null && Flight.Distance < 1)))
             {
                 _scale = 0;
                 _budget = 0;
                 break;
             }
+            if (speed != Speed) { _budget = 0; break; }
         }
     }
 
     public override void _Process(double delta)
     {
         if (Page == Screen.Flight && !Paused && !Flight.Failed) Advance(delta);
-        View.Render(Flight, _playing ? Camera : 0);
+        View.Render(Flight, _playing ? Page == Screen.Telescope ? 6 : Camera : 0, Page == Screen.Telescope ? Article : null);
         _panel.QueueRedraw();
     }
 }

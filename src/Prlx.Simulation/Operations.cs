@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+public enum Activity { Cabin, Suit, Walk }
+
+public sealed partial class FlightSession
+{
+    private const double Spin = 2.6617e-6;
+    public Activity Control { get; private set; }
+    public Body Pilot { get; private set; } = new(default, default, Rotation.Identity, default);
+    public Command PackCommand { get; private set; }
+    public bool Assist { get; private set; }
+    public bool Returning { get; private set; }
+    public bool Landed => Leg == StationLeg.Landed;
+    public bool Landing => Powered && Route[^1].Phase == StationLeg.Landing;
+    public bool OnSite => Landed || Landing || Powered && Route[0].Phase == StationLeg.Ascent;
+    private Rotation _site = Rotation.Identity;
+    private double _siteTime;
+    public Rotation SurfaceFrame => SurfacePose(Seconds);
+    private Rotation SurfacePose(double t) => Rotation.FromRadians(TransferPlan.Pole * ((t - _siteTime) * Spin)) * _site;
+    public Vec3 SurfaceOrigin => World.Center(World.Sites[1], Seconds).Position + SurfaceFrame.Apply(Vec3.Up * LunarSystem.MoonRadius);
+    public double SurfaceHeight => (Ship.Position - World.Center(World.Sites[1], Seconds).Position).Length - LunarSystem.MoonRadius;
+    public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? new(4, 0, 0) : LunarLanding.SamplePoint :
+        Returning ? Spacewalk.Hatch : Spacewalk.Nozzle;
+    public double TaskDistance => (TaskPoint - Pilot.Position).Length;
+    public bool ReadyForTask => TaskDistance < .42 && Pilot.Velocity.Length < .18;
+
+    public bool Airlock()
+    {
+        if (EndOfData || Failed || (Attached == null && !Landed)) return false;
+        if (Control == Activity.Cabin)
+        {
+            Control = Landed ? Activity.Walk : Activity.Suit;
+            Pilot = new(Landed ? new(4, 0, 0) : Spacewalk.Hatch, default, Rotation.Identity, default);
+            Assist = true;
+            Returning = false;
+            return true;
+        }
+        if (!ReadyForTask) return false;
+        if (!Returning)
+        {
+            Record(Control == Activity.Walk ? "SAMPLE" : "NOZZLE");
+            Returning = true;
+            Assist = true;
+        }
+        else
+        {
+            Control = Activity.Cabin;
+            PackCommand = default;
+            Returning = Assist = false;
+        }
+        return true;
+    }
+
+    public void ToggleAssist() => Assist = !Assist;
+
+    private void StepPilot(Command command)
+    {
+        if (command != default) Assist = false;
+        Vec3 p = Pilot.Position;
+        bool walk = Control == Activity.Walk;
+        var goal = TaskPoint;
+        if (!walk && (Returning ? p.X < Spacewalk.Hatch.X - .05 : p.Z < Spacewalk.Nozzle.Z - .08))
+            goal = new(Spacewalk.Hatch.X, 0, Spacewalk.Nozzle.Z);
+        Vec3 to = goal - p;
+        Vec3 input = command.Force / Spacewalk.Pack.ForceLimit;
+        Vec3 wish = Assist ? to / Math.Max(1, to.Length / (walk ? 1.8 : .75)) : input;
+        if (walk)
+        {
+            Vec3 v = Pilot.Velocity;
+            v += (new Vec3(wish.X, 0, wish.Z) - v) * (.05);
+            var q = p + v / Rate;
+            q = q.Clamp(new(160, 160, 160));
+            if (Math.Abs(q.X) < 3.5 && Math.Abs(q.Z) < 4.5) q = p;
+            Pilot = Pilot with { Position = q with { Y = LandingSite.Height(q.X, q.Z) }, Velocity = v };
+            return;
+        }
+        var pack = Spacewalk.Pack;
+        PackCommand = Assist ? new((Pilot.Attitude.Inverse.Apply(wish - Pilot.Velocity) * (2 * pack.Mass)).Clamp(pack.ForceLimit),
+            DockingAutopilot.AlignAttitude(Pilot, pack, Rotation.Identity).Clamp(pack.TorqueLimit)) : command;
+        var next = Flight.Step(Pilot, pack, PackCommand, 0, 1.0 / Rate);
+        var pos = next.Position;
+        bool inside = Math.Abs(pos.X) < 3.12 && Math.Abs(pos.Y) < 2.29 && Math.Abs(pos.Z + .18) < 4.32;
+        Pilot = inside || pos.Length > 100 || pos.Z < -3.4 ? next with { Position = p, Velocity = default } : next;
+    }
+
+    private Body Pad(double t, double height)
+    {
+        Rotation frame = SurfacePose(t);
+        var radius = frame.Apply(Vec3.Up * (LunarSystem.MoonRadius + height));
+        return World.Add(World.Center(World.Sites[1], t), new(radius, TransferPlan.Pole.Cross(radius) * Spin, frame, default));
+    }
+
+    // Pick a site below the projected ground track. Its attitude then follows lunar spin.
+    public bool SurfaceFlight()
+    {
+        if (Control != Activity.Cabin || (!Landed && Attached?.StationId != World.Moon) || Seconds + 8000 > World.Duration) return false;
+        var moon = new Berth(World.Moon, 1);
+        var list = new List<Arc>();
+        long tick = Tick;
+        Body from = Ship;
+        void Add(StationLeg leg, int dt, Func<double, Body> goal)
+        {
+            long end = tick + (long)dt * Rate;
+            var to = goal(end / (double)Rate);
+            list.Add(new(leg, tick, end, from, to));
+            from = to;
+            tick = end;
+        }
+        if (!Landed)
+        {
+            Add(StationLeg.Depart, 95, t => Ahead(moon, t, 350));
+            _siteTime = Seconds + 595;
+            var pass = moon.StationAt(Seconds + 295).Position - World.Center(World.Sites[1], Seconds + 295).Position;
+            _site = Frames.Look(-TransferPlan.Pole, pass);
+            Add(StationLeg.Landing, 440, t => Pad(t, 400));
+            Add(StationLeg.Landing, 60, t => Pad(t, 3.1));
+        }
+        else
+        {
+            Add(StationLeg.Ascent, 600, t => Pad(t, 1000000));
+            Add(StationLeg.Ascent, 1200, t => Pad(t, 1200000) with { Position = Pad(t, 1200000).Position + TransferPlan.Pole * 4000000 });
+            Add(StationLeg.Ascent, 1200, t => Anchor(moon, t, TransferPlan.Pole, AtBerth(moon, t).Attitude));
+            Add(StationLeg.Capture, LiftTime(moon), t => Parking(moon, t, 120000));
+            Add(StationLeg.Descend, 520, t => Ahead(moon, t, 350));
+            Add(StationLeg.Rendezvous, 100, t => Ahead(moon, t, HoldingGap));
+        }
+        try { Check(list.ToArray()); }
+        catch (InvalidDataException) { return false; }
+        _origin = Target = moon;
+        _destination = _basis with { StationPort = moon.Port };
+        Route = list.ToArray();
+        ArcIndex = 0;
+        Attached = null;
+        ReviewCapture = StopBeforeDocking = false;
+        LastContact = null;
+        Leg = Route[0].Phase;
+        Automatic = true;
+        return true;
+    }
+}
