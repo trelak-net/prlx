@@ -84,7 +84,7 @@ public sealed partial class FlightSession
             var measured = hit.Measure(_destination);
             if (measured.Lateral <= 2.5)
             {
-                var result = _basis.Limits.Check(measured);
+                var result = Target == Closed ? ContactResult.Closed : _basis.Limits.Check(measured);
                 LastContact = new(hit.Seconds, measured, result);
                 Leg = result == ContactResult.Captured ? StationLeg.Docked : StationLeg.Rejected;
                 Automatic = false;

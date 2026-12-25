@@ -1535,3 +1535,39 @@ msgstr "Informacje / skafander / lot księżycowy / prędkość względna"
 
 msgid "SESSION_ORBIT_HELP"
 msgstr "Korekta orbity / czas przelotu / wysokość orbity"
+
+msgid "SESSION_MASTER"
+msgstr "Głośność"
+
+msgid "SESSION_FANS"
+msgstr "Podtrzymanie życia"
+
+msgid "SESSION_ENGINES"
+msgstr "Silniki"
+
+msgid "SESSION_ALERTS"
+msgstr "Alarmy"
+
+msgid "SESSION_UPCOMING"
+msgstr "Następny manewr za 10 s"
+
+msgid "SESSION_CAUTION"
+msgstr "Niebezpieczne podejście"
+
+msgid "SESSION_CLOSE_PORT"
+msgstr "Zamknij port"
+
+msgid "SESSION_REOPEN"
+msgstr "Otwórz port"
+
+msgid "SESSION_CLOSED"
+msgstr "Port zamknięty · Sprawdź nawigację"
+
+msgid "SESSION_RESERVED"
+msgstr "Port zarezerwowany"
+
+msgid "SESSION_DIVERT"
+msgstr "Wybierz nowy port ziemski, aby przeliczyć lot."
+
+msgid "SESSION_NO_REVIEW"
+msgstr "Bez korekty"

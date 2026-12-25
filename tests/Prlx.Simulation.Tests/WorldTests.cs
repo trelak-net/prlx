@@ -142,4 +142,46 @@ public class WorldTests
         Assert.Equal(World.Moon, f.Attached?.StationId);
         Assert.True(Reload(f).HasSample);
     }
+
+    [Fact]
+    public void ClosedArrivalHoldsAndReleasesReservation()
+    {
+        var f = new FlightSession(Basis);
+        Assert.True(f.ChangeClearance());
+        Assert.Null(f.Preview(f.Target));
+        Assert.False(f.Release(true));
+        Assert.True(f.ChangeClearance());
+        Assert.True(f.Release(true));
+        for (int i = 0; i < 100000 && f.Leg != StationLeg.Approach; i++) f.Step();
+        Assert.Equal(StationLeg.Approach, f.Leg);
+        Assert.Equal(f.Target, f.Reserved);
+        f.ChangeClearance();
+        f = Reload(f);
+        Assert.Null(f.Reserved);
+        for (int i = 0; i < 1200; i++) f.Step();
+        Assert.InRange(f.Distance, 19.98, 20.02);
+        Assert.False(f.ResumeGuidance());
+        f.ChangeClearance();
+        Assert.True(f.ResumeGuidance());
+        for (int i = 0; i < 14000 && f.Attached == null; i++) f.Step();
+        Assert.Equal(EarthStations.Outpost, f.Attached);
+    }
+
+    [Fact]
+    public void DivertDuringTransfer()
+    {
+        var f = new FlightSession(Basis);
+        Assert.True(f.Release(true));
+        for (int i = 0; i < 40000; i++) f.Step();
+        var original = f.Current;
+        var berth = new Berth(EarthStations.A, 9);
+        var plan = f.Diversion(berth);
+        Assert.NotNull(plan);
+        Assert.Equal(original, f.Current);
+        Assert.True(f.Divert(berth));
+        Assert.Equal(original.Ship, f.Ship);
+        for (int i = 0; i < 200000 && f.Attached == null; i++) f.Step();
+        Assert.Equal(berth, f.Attached);
+        Assert.Equal(plan!.ArrivalTick, f.Tick);
+    }
 }

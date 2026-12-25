@@ -1535,3 +1535,39 @@ msgstr "Information / suit / lunar flight / relative speed"
 
 msgid "SESSION_ORBIT_HELP"
 msgstr "Orbit review / cruise time / change capture height"
+
+msgid "SESSION_MASTER"
+msgstr "Master volume"
+
+msgid "SESSION_FANS"
+msgstr "Life support"
+
+msgid "SESSION_ENGINES"
+msgstr "Engines"
+
+msgid "SESSION_ALERTS"
+msgstr "Alerts"
+
+msgid "SESSION_UPCOMING"
+msgstr "Next maneuver in 10 s"
+
+msgid "SESSION_CAUTION"
+msgstr "Unsafe approach"
+
+msgid "SESSION_CLOSE_PORT"
+msgstr "Close port"
+
+msgid "SESSION_REOPEN"
+msgstr "Reopen port"
+
+msgid "SESSION_CLOSED"
+msgstr "Port closed · Check Navigation"
+
+msgid "SESSION_RESERVED"
+msgstr "Port reserved"
+
+msgid "SESSION_DIVERT"
+msgstr "Select a new Earth port to preview a diversion."
+
+msgid "SESSION_NO_REVIEW"
+msgstr "Skip review"

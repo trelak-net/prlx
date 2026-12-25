@@ -62,7 +62,7 @@ public sealed partial class FlightSession
 
     public bool Release(bool automatic = false, bool stopBeforeDocking = false)
     {
-        if (Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
+        if (Closed == Target || Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
         var released = Ship with { Velocity = Ship.Velocity + berth.At(Seconds).Normal * _basis.Limits.Release };
         Route = [];
         ArcIndex = 0;
@@ -87,6 +87,7 @@ public sealed partial class FlightSession
     {
         if (Failed || Landed || Attached != null) return false;
         if (Review) { Review = false; Leg = Route[ArcIndex].Phase; return true; }
+        if (Leg == StationLeg.Hold && Target == Closed) return false;
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
         return true;
@@ -98,6 +99,13 @@ public sealed partial class FlightSession
         var copy = (FlightSession)MemberwiseClone();
         if (!copy.Select(destination) || !copy.Release(true, stopBeforeDocking)) return null;
         if (copy.Powered) return copy.LongPreview();
+        return copy.LocalPreview();
+    }
+
+    private StationPreview? LocalPreview()
+    {
+        long start = Tick;
+        var copy = this;
         var events = new List<RouteEvent> { new(copy.Leg, Tick) };
         double deltaV = 0;
         long end = Tick + 1800L * Rate;
@@ -108,7 +116,7 @@ public sealed partial class FlightSession
             deltaV += copy.LastCommand.Force.Length / (Craft.Mass * Rate);
             if (phase != copy.Leg) events.Add(new(copy.Leg, copy.Tick));
             if (copy.Leg is StationLeg.Docked or StationLeg.Hold)
-                return new(destination, Tick, events.ToArray(), deltaV);
+                return new(Target, start, events.ToArray(), deltaV);
         }
         return null;
     }
@@ -140,7 +148,7 @@ public sealed partial class FlightSession
                 StationLeg.Climb => StationLeg.Transfer,
                 StationLeg.Transfer => StationLeg.Descend,
                 StationLeg.Descend => StationLeg.Rendezvous,
-                StationLeg.Rendezvous => StopBeforeDocking ? StationLeg.Hold : StationLeg.Approach,
+                StationLeg.Rendezvous => StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach,
                 _ => Leg
             };
         }
@@ -174,7 +182,7 @@ public sealed partial class FlightSession
         Snapshot hit = DockingContact.Crossing(_destination, Sample, before, after);
         Readings reading = hit.Measure(_destination);
         if (reading.Lateral > 2.5) return; // Outside the finite docking face.
-        ContactResult result = _basis.Limits.Check(reading);
+        ContactResult result = Target == Closed ? ContactResult.Closed : _basis.Limits.Check(reading);
         LastContact = new(hit.Seconds, reading, result);
         Automatic = false;
         LastCommand = default;

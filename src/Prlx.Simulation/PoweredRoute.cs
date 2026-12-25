@@ -212,7 +212,7 @@ public sealed partial class FlightSession
     private void NextArc(Arc arc)
     {
         ArcIndex++;
-        Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking ? StationLeg.Hold : StationLeg.Approach;
+        Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach;
         if (arc.Phase == StationLeg.Capture && ReviewCapture)
         {
             Review = true;

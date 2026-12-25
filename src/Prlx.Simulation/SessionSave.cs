@@ -8,14 +8,14 @@ public sealed partial class FlightSession
         int Altitude, int Duration, bool FarSide, LogEntry[] Log);
     private sealed record SaveData(int Format, string Vehicle, long Tick, Body Ship, Berth? Attached,
         Berth Origin, Berth Target, bool Cleared, StationLeg Leg, bool Automatic, bool StopBeforeDocking,
-        Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null);
+        Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null);
 
     public void Save(string path)
     {
         if (Failed) throw new InvalidOperationException("Cannot save a failed flight.");
         var data = new SaveData(2, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
-            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime));
+            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed);
         Restore(_basis, data);
         FlightFile.Write(path, data);
     }
@@ -93,6 +93,9 @@ public sealed partial class FlightSession
             flight._site = op.Site;
             flight._siteTime = op.Epoch;
         }
+        if (data.Closed is { } closed && (!closed.Valid || data.Attached == closed))
+            throw new InvalidDataException("Invalid closure.");
+        flight.Closed = data.Closed;
         flight.Tick = data.Tick;
         flight.Ship = data.Ship;
         flight.Attached = data.Attached;

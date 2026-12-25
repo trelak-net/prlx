@@ -59,3 +59,7 @@ This work uses data from the NASA Exoplanet Archive, operated by the California 
 ## Continuous flight sky
 
 `src/Prlx.Simulation/world.bin` contains 730 days of geometric DE440s states in J2000 axes from 2027-01-01 00:00 TDB. The [M3 kernel preparation](tools/prepare_m3.py) identifies the NASA/JPL kernels and their checksums. Run `python3 tools/prepare_world.py` with the same Python environment and cached kernels. The file stores positions in metres and velocities in metres per second. The Sun and Moon use Earth as origin. The other systems use the Sun as origin. Planetary system barycenters approximate planet centers. The additional radii and GM values in `World.cs` use the cached PCK and GM kernels. The terminal orbits, extrapolated circular Phobos orbit, survey and remote system are generated game data.
+
+## Cockpit sound
+
+The ten stereo Ogg Vorbis files in `src/Audio` use the project's six original Sound effects recorded for the cockpit listening test. The mix separates the fan, main drive, braking jets, maneuvering jets, suit and lander loops. Four edited signals indicate a maneuver, a review, a caution and an impact. The game sets their timing from the flight state.

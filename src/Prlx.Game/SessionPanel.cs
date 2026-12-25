@@ -68,13 +68,15 @@ internal partial class SessionPanel : PilotPanel
         int index = 0;
         foreach (string action in Scene.Options)
         {
-            var y = 257 + index * 60;
+            var y = Scene.Page == Screen.Settings ? 235 + index * 51 : 257 + index * 60;
             bool available = Scene.Available(action);
             bool focus = Scene.Choice == index;
             Rect2 area = new(80, y, 326, 50);
             DrawRect(area, focus ? Aqua : new Color("102437"));
             Color color = focus ? Ink : available ? White : new("728494");
             string label = T(action);
+            if (CabinAudio.Channels.Contains(action))
+                label += "   ‹ " + Scene.Sound.Level(action) + " % ›";
             if (action == "LANGUAGE") label += "    /    " + (Culture.Name == "pl" ? "Polski" : "English");
             if (action == "DISPLAY") label += "    /    " + T(Scene.Fullscreen ? "FULL" : "WINDOW");
             Text(99, y + 33, label, 21, color, focus, 262);
@@ -173,7 +175,7 @@ internal partial class SessionPanel : PilotPanel
         ButtonAt(354, 71, 196, "I    " + T("INFO"), () => Scene.Press(Key.I));
         Text(75, 123, T(Flight.FarSide ? "CENTAURI" : "SOL"), 15, Aqua, true);
         Text(620, 86, Flight.Attached is { } port ? T("DOCKED") + "    " + Id(port) : Leg(Flight.Leg), 20, Warn, true);
-        Text(620, 122, T("TARGET") + "    " + Id(Flight.Target) + "     /     " + Range, 19, Aqua, true);
+        Text(620, 122, T("TARGET") + "    " + Id(Scene.Draft) + "     /     " + Range, 19, Aqua, true);
         ButtonAt(1060, 66, 142, "F4   " + T("CLOSE"), () => Scene.Press(Key.F4));
         Line(75, 148, 1205, 148, Frame);
         Line(585, 174, 585, 640, Frame);
@@ -181,7 +183,7 @@ internal partial class SessionPanel : PilotPanel
         foreach (string station in Flight.AvailableStations)
         {
             float x = 76 + 240 * (row % 2), y = 165 + 45 * (row / 2);
-            ButtonAt(x, y, 230, NameOf(station), () => Scene.Choose(new(station, 1)), Flight.Target.StationId == station);
+            ButtonAt(x, y, 230, NameOf(station), () => Scene.Choose(new(station, 1)), Scene.Draft.StationId == station);
             row++;
         }
         if (!Flight.FarSide)
@@ -191,22 +193,25 @@ internal partial class SessionPanel : PilotPanel
             {
                 int i = berth.Number - 1;
                 float x = 76 + i % 6 * 79, y = 512 + i / 6 * 45;
-                ButtonAt(x, y, 73, berth.Code, () => Scene.Choose(berth), berth == Flight.Target);
+                ButtonAt(x, y, 73, berth.Code, () => Scene.Choose(berth), berth == Scene.Draft);
                 if (berth == Flight.Attached) Line(x, y + 40, x + 73, y + 40, Warn, 4);
             }
         }
-        Text(80, 637, T(Flight.Attached == null ? "LOCKED" : "NAV_KEYS"), 16, Soft, false, 462, HorizontalAlignment.Center);
-        if (Flight.Attached == null)
+        Text(80, 637, T(Flight.Attached == null && !Flight.CanDivert ? "LOCKED" : "NAV_KEYS"), 16, Soft, false, 462, HorizontalAlignment.Center);
+        if (!Flight.Failed && !Flight.InTransit && Flight.Target != Flight.Attached && Scene.Diversion == null)
+            ButtonAt(969, 154, 229, "C   " + T(Flight.Target == Flight.Closed ? "REOPEN" : "CLOSE_PORT"), () => Scene.Press(Key.C));
+        if (Flight.Attached == null && Scene.Diversion == null)
         {
             Text(620, 230, Leg(Flight.Leg), 29, White, true);
             Text(620, 276, T(Flight.Automatic ? "AUTO" : "MANUAL"), 20, Aqua);
-            Text(620, 323, T("CLOSE_NAV"), 17, Soft);
+            Text(620, 323, T(Flight.Closed == Flight.Target ? "CLOSED" : "RESERVED"), 17, Warn);
+            Text(620, 370, T(Flight.CanDivert ? "DIVERT" : "CLOSE_NAV"), 17, Soft);
             return;
         }
         Text(620, 200, T("PLAN"), 21, White, true);
         if (Scene.Plan is { } plan)
         {
-            Text(840, 199, "Δv   " + (plan.DeltaV >= 10000 ? Number(plan.DeltaV / 1000, 1) + " km/s" : Number(plan.DeltaV, 1) + " m/s"), 18, Aqua);
+            Text(788, 199, "Δv   " + (plan.DeltaV >= 10000 ? Number(plan.DeltaV / 1000, 1) + " km/s" : Number(plan.DeltaV, 1) + " m/s"), 18, Aqua);
             int i = 0;
             foreach (var step in plan.Events)
             {
@@ -219,20 +224,20 @@ internal partial class SessionPanel : PilotPanel
         }
         else
         {
-            Text(620, 265, Id(Flight.Attached.Value) + "     →     " + Id(Flight.Target), 33, White, true);
-            Text(620, 322, T(Scene.Notice ?? (Flight.Target == Flight.Attached ? "SAME" : "EXPLAIN")), 18,
+            Text(620, 265, Id(Flight.Attached ?? Flight.Target) + "     →     " + Id(Scene.Draft), 33, White, true);
+            Text(620, 322, T(Scene.Notice ?? (Scene.Draft == Flight.Closed ? "CLOSED" : Scene.Draft == Flight.Attached ? "SAME" : "EXPLAIN")), 18,
                 Scene.Notice == null ? Soft : Warn, false, 580);
         }
-        if (Flight.LongRoute(Flight.Target))
+        if (Flight.LongRoute(Scene.Draft) && Scene.Draft.StationId is not (World.Far or World.Relay))
         {
-            ButtonAt(620, 472, 202, "O   " + T(Flight.ReviewCapture ? "REVIEW" : "DIRECT"), () => Scene.Press(Key.O), Flight.ReviewCapture);
+            ButtonAt(620, 472, 202, "O   " + T(Flight.ReviewCapture ? "REVIEW" : "NO_REVIEW"), () => Scene.Press(Key.O), Flight.ReviewCapture);
             ButtonAt(830, 472, 138, "T   " + Flight.DurationPercent + " %", () => Scene.Press(Key.T));
             ButtonAt(976, 472, 50, "−", () => Scene.Press(Key.Pagedown));
             Text(1034, 498, "+" + Flight.OrbitOffsetKm + " km", 16, Aqua);
             ButtonAt(1148, 472, 50, "+", () => Scene.Press(Key.Pageup));
         }
         ButtonAt(620, 527, 578, "H     /     " + T(Scene.Hold ? "STOP" : "DIRECT"), () => Scene.Press(Key.H));
-        if (Flight.Target != Flight.Attached)
+        if (Scene.Draft != Flight.Attached && Scene.Draft != Flight.Closed)
             ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
     }
 
@@ -309,6 +314,19 @@ internal partial class SessionPanel : PilotPanel
             if (Flight.Landed || Flight.Attached?.StationId == World.Moon)
                 ButtonAt(20, 193, 196, "L   " + T(Flight.Landed ? "ASCENT" : "LANDING"), () => Scene.Press(Key.L));
         }
+        if (Flight.ApproachAlarm != ContactResult.Captured)
+        {
+            var r = Flight.LastContact?.Readings ?? Flight.Approach;
+            var l = Flight.Limits;
+            Panel(245, 99, 790, 78);
+            Centered(129, T("CAUTION") + "    " + T("CLOSING") + " " + Number(r.Closing) + " / " + Number(l.Closing) + " m/s    " + T("LATERAL") + " " + Number(r.Lateral) + " / " + Number(l.Lateral) + " m", 16, Fault, true, 750);
+            Centered(158, T("DRIFT") + " " + Number(r.Drift) + " / " + Number(l.Drift) + " m/s     " + T("AXIS") + " " + Number(r.Axis) + " / " + Number(l.Axis) + "°     " + T("ROLL") + " " + Number(r.Roll) + " / " + Number(l.Roll) + "°", 15, White, false, 750);
+        }
+        else if (Flight.Closed == Flight.Target || Scene.Sound.Alert != null && Scene.Camera != 5)
+        {
+            Panel(420, 95, 440, 48);
+            Centered(126, T(Flight.Closed == Flight.Target ? "CLOSED" : Scene.Sound.Alert!), 17, Warn, true, 422);
+        }
         if (Scene.Relative)
         {
             Panel(939, 94, 320, 58);
@@ -341,7 +359,7 @@ internal partial class SessionPanel : PilotPanel
             Centered(top + 35, T(prompt), 20, Flight.Failed ? Fault : White, true, 483);
         }
         DrawRect(new(0, 644, 1280, 76), Ink);
-        ButtonAt(20, 662, 199, "F4   " + T("NAV"), () => Scene.Press(Key.F4), Flight.Attached != null);
+        if (!Flight.Landed && Flight.Control == Activity.Cabin) ButtonAt(20, 662, 199, "F4   " + T("NAV"), () => Scene.Press(Key.F4), Flight.Attached != null);
         ButtonAt(234, 662, 189, "1–5   " + T("CAM" + Scene.Camera), () => Scene.Press((Key)((int)Key.Key1 + Scene.Camera % 5)));
         ButtonAt(438, 662, 186, T("SPACE") + "   " + T(Scene.Paused ? "RESUME" : "PAUSE"), () => Scene.Press(Key.Space));
         ButtonAt(638, 662, 66, "Z   −", () => Scene.Press(Key.Z));
@@ -349,8 +367,9 @@ internal partial class SessionPanel : PilotPanel
         if (!Flight.Failed && !Flight.Powered && !Flight.Landed && Flight.Control == Activity.Cabin)
         {
             bool docked = Flight.Attached != null;
-            ButtonAt(795, 662, 171, docked ? "U   " + T("RELEASE") : "P   " + T(Flight.Leg == StationLeg.Hold ? "FINAL" : Flight.Automatic ? "MANUAL" : "AUTO"),
-                () => Scene.Press(docked ? Key.U : Key.P));
+            if (!docked || !Flight.LongRoute(Flight.Target))
+                ButtonAt(795, 662, 171, docked ? "U   " + T("RELEASE") : "P   " + T(Flight.Leg == StationLeg.Hold ? "FINAL" : Flight.Automatic ? "MANUAL" : "AUTO"),
+                    () => Scene.Press(docked ? Key.U : Key.P));
         }
         ButtonAt(981, 662, 126, "F1   " + T("HELP"), () => Scene.Press(Key.F1));
         ButtonAt(1122, 662, 138, "F10   Menu", () => Scene.Press(Key.F10));

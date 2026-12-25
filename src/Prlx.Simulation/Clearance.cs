@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+public sealed partial class FlightSession
+{
+    public Berth? Closed { get; private set; }
+    public Berth? Reserved => Attached == null && !Landed && !Failed && Closed != Target ? Target : null;
+    public Limits Limits => _basis.Limits;
+    public ContactResult ApproachAlarm
+    {
+        get
+        {
+            if (Failed) return LastContact?.Result ?? ContactResult.Captured;
+            if (Powered || Attached != null || Landed) return ContactResult.Captured;
+            var r = Approach;
+            if (r.Closing <= 0 || r.Gap <= 0 || r.Gap / r.Closing > 10 || r.Lateral > 3) return ContactResult.Captured;
+            double time = r.Gap / r.Closing;
+            return Limits.Check(r with { X = r.X + r.Vx * time, Y = r.Y + r.Vy * time });
+        }
+    }
+
+    public bool ChangeClearance()
+    {
+        if (Failed || Landed || InTransit || Target == Attached || Control != Activity.Cabin) return false;
+        if (Closed == Target) { Closed = null; return true; }
+        Closed = Target;
+        if (Leg == StationLeg.Approach)
+        {
+            Leg = StationLeg.Hold;
+            Automatic = true;
+        }
+        return true;
+    }
+
+    public bool CanDivert => !Powered && !Failed && !Landed && Attached == null && IsEarth(Target) &&
+        _relative == null && !EndOfData;
+    private bool Redirect(Berth b)
+    {
+        if (!CanDivert || !IsEarth(b) || !b.Valid || b == Closed || b == Target) return false;
+        var old = Target;
+        bool atPort = Leg is StationLeg.Approach or StationLeg.Hold;
+        Target = b;
+        _destination = _basis with { StationPort = b.Port };
+        if (atPort) _origin = old;
+        Leg = atPort || Leg == StationLeg.Depart ? StationLeg.Depart : StationLeg.Climb;
+        Automatic = true;
+        return true;
+    }
+
+    public StationPreview? Diversion(Berth b, bool stop = false)
+    {
+        var copy = (FlightSession)MemberwiseClone();
+        if (!copy.Redirect(b)) return null;
+        copy.StopBeforeDocking = stop;
+        return copy.LocalPreview();
+    }
+
+    public bool Divert(Berth b, bool stop = false)
+    {
+        if (Diversion(b, stop) == null || !Redirect(b)) return false;
+        StopBeforeDocking = stop;
+        return true;
+    }
+}
