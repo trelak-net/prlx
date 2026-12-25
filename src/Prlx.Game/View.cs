@@ -69,7 +69,7 @@ internal sealed class View
         return new Vector2(640, 360) + new Vector2(p.X, -p.Y) * (focal / -p.Z);
     }
 
-    public void Show(Snapshot frame, int camera, Command command)
+    public void Show(Snapshot frame, int camera, Command command, LunarSky? sky = null, Craft? drive = null, bool watchEarth = false)
     {
         Body ship = frame.Ship, station = frame.Station;
         Vec3 eye;
@@ -95,6 +95,14 @@ internal sealed class View
                 look = ship.Attitude * Rotation.FromRadians(Vec3.Up * 0.23) * Rotation.FromRadians(Vec3.Right * -0.29);
                 _lens.Fov = 56;
                 break;
+            case 5 when sky is { } system:
+                eye = ship.Position;
+                Vec3 axis = watchEarth ? -eye : system.Moon - eye;
+                double radius = watchEarth ? LunarSystem.EarthRadius : LunarSystem.MoonRadius;
+                var tracking = Basis.LookingAt(Render(axis.Unit()), Render(TransferPlan.Pole)).GetRotationQuaternion();
+                look = new Rotation(tracking.X, tracking.Y, tracking.Z, tracking.W).Unit();
+                _lens.Fov = (float)Math.Clamp(Math.Asin(Math.Min(1, radius / axis.Length)) * 600 / Math.PI, 1, 150);
+                break;
             default:
                 eye = ship.Position + ship.Attitude.Apply(new(0, 0, -0.75));
                 look = ship.Attitude;
@@ -107,13 +115,27 @@ internal sealed class View
         Transform3D Local(Body b) => new(BasisOf(inverse * b.Attitude), Render(inverse.Apply(b.Position - eye)));
         _station.Transform = Local(station);
         _ship.Transform = Local(ship);
-        _ship.Visible = camera >= 3;
-        if (_ship.Visible) _thrusters.Show(command);
+        _station.Visible = camera != 5 && (station.Position - eye).Length < _lens.Far;
+        _ship.Visible = camera is 3 or 4 && (ship.Position - eye).Length < _lens.Far;
+        if (_ship.Visible) _thrusters.Show(command, drive);
         _sun.Basis = BasisOf(inverse * Rotation.FromRadians(new(-0.57, -0.6, -0.2)));
         _bounce.Basis = BasisOf(inverse * Rotation.FromRadians(Vec3.Up * 2.45));
-        double ratio = Math.Min(1, _scenario.Radius / eye.Length);
+        double earthRadius = sky.HasValue ? LunarSystem.EarthRadius : _scenario.Radius;
+        double ratio = Math.Min(1, earthRadius / eye.Length);
         _sky.SetShaderParameter("earth_axis", Render(inverse.Apply((-eye).Unit())));
         _sky.SetShaderParameter("horizon", (float)Math.Sqrt(1 - ratio * ratio));
         _sky.SetShaderParameter("inertial", BasisOf(look));
+        if (sky is not { } bodies) return;
+        Vec3 moon = bodies.Moon - eye;
+        Vec3 sun = (bodies.Sun - eye).Unit();
+        double fraction = Math.Min(1, LunarSystem.MoonRadius / moon.Length);
+        _sky.SetShaderParameter("transfer", true);
+        _sky.SetShaderParameter("moon_axis", Render(inverse.Apply(moon.Unit())));
+        _sky.SetShaderParameter("moon_horizon", (float)Math.Sqrt(1 - fraction * fraction));
+        _sky.SetShaderParameter("distance_ratio", (float)(moon.Length / eye.Length));
+        _sky.SetShaderParameter("moon_fixed", BasisOf(bodies.MoonFixed));
+        _sky.SetShaderParameter("earth_fixed", BasisOf(bodies.EarthFixed));
+        _sky.SetShaderParameter("sun_direction", Render(sun));
+        _sun.Basis = Basis.LookingAt(Render(inverse.Apply(-sun)), Render(inverse.Apply(TransferPlan.Pole)));
     }
 }

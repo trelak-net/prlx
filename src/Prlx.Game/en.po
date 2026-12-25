@@ -450,3 +450,174 @@ msgstr "Nominal Δv"
 
 msgid "ZONE_WARNING"
 msgstr "Station clearance"
+
+msgid "MOON"
+msgstr "Moon"
+
+msgid "M3_ROUTE"
+msgstr "EARTH   /   MOON"
+
+msgid "M3_EARTHDOCKED"
+msgstr "DOCKED IN EARTH ORBIT"
+
+msgid "M3_RELEASE"
+msgstr "CLEARING THE STATION"
+
+msgid "M3_PLAN"
+msgstr "TRANSFER PLAN"
+
+msgid "M3_DEPARTURE"
+msgstr "DEPARTURE MANEUVER"
+
+msgid "M3_OUTBOUND"
+msgstr "COAST TO CORRECTION"
+
+msgid "M3_CORRECT"
+msgstr "COURSE CORRECTION"
+
+msgid "M3_CORRECTION"
+msgstr "CORRECTING COURSE"
+
+msgid "M3_INBOUND"
+msgstr "COAST TO THE MOON"
+
+msgid "M3_BRAKE"
+msgstr "LUNAR ORBIT INSERTION"
+
+msgid "M3_BRAKING"
+msgstr "BRAKING MANEUVER"
+
+msgid "M3_ALIGN"
+msgstr "ALIGNING WITH LUNAR STATION"
+
+msgid "M3_APPROACH"
+msgstr "LUNAR STATION APPROACH"
+
+msgid "M3_JOINED"
+msgstr "DOCKED IN LUNAR ORBIT"
+
+msgid "M3_REJECTED"
+msgstr "DOCKING REJECTED"
+
+msgid "M3_MISSED"
+msgstr "MISSED THE RENDEZVOUS"
+
+msgid "M3_IMPACT"
+msgstr "SURFACE IMPACT"
+
+msgid "M3_EXPIRED"
+msgstr "END OF EPHEMERIS DATA"
+
+msgid "M3_LOADED"
+msgstr "Transfer loaded."
+
+msgid "M3_LUNAR_PORT"
+msgstr "LUNAR STATION"
+
+msgid "M3_LEO_PORT"
+msgstr "EARTH STATION"
+
+msgid "M3_ENGINE"
+msgstr "Thrust"
+
+msgid "M3_CRUISE"
+msgstr "Coast rate"
+
+msgid "M3_NEXT"
+msgstr "Next event in"
+
+msgid "M3_SCOPE"
+msgstr "Telescope"
+
+msgid "M3_TRIM"
+msgstr "Correction"
+
+msgid "M3_UNDOCK"
+msgstr "U   /   Undock and select a flight time"
+
+msgid "M3_TURN_EARTH"
+msgstr "H   /   Turn towards Earth       5   /   Telescope"
+
+msgid "M3_TURN_MOON"
+msgstr "H   /   Turn towards the Moon       5   /   Telescope"
+
+msgid "M3_APPLY_TRIM"
+msgstr "F5   /   Save       Enter   /   Correct course       K   /   Skip correction"
+
+msgid "M3_APPLY_BRAKE"
+msgstr "Enter   /   Turn and brake into lunar orbit"
+
+msgid "M3_TAKE_OVER"
+msgstr "P   /   Take control of docking"
+
+msgid "M3_START_DOCK"
+msgstr "Space   /   Start manual approach       P   /   Engage autopilot"
+
+msgid "M3_PILOT"
+msgstr "W S   /   Forward and reverse       P   /   Engage autopilot"
+
+msgid "M3_DONE"
+msgstr "Transfer complete       Backspace   /   Fly again"
+
+msgid "M3_RETRY"
+msgstr "F9   /   Load flight       Backspace   /   Try again"
+
+msgid "M3_GUIDED"
+msgstr "Automatic guidance       4   /   Watch the engines"
+
+msgid "M3_RESUME"
+msgstr "Space   /   Resume flight"
+
+msgid "M3_DOCK_TIP"
+msgstr "For manual docking, tap W for about 0.35 s. Coast at 0.17 m/s. Use S to brake."
+
+msgid "M3_KEYS"
+msgstr "Space   /   Pause      Z X   /   Time scale      F5 F9   /   Save and load      Backspace   /   Restart"
+
+msgid "M3_PROJECTION"
+msgstr "FLIGHT PATH   /   LUNAR ORBIT PLANE"
+
+msgid "M3_DURATION"
+msgstr "Flight time"
+
+msgid "M3_INJECTION"
+msgstr "Departure"
+
+msgid "M3_BRAKING_DV"
+msgstr "Braking"
+
+msgid "M3_PREDICTION"
+msgstr "PREDICTED APPROACH"
+
+msgid "M3_MINIMUM"
+msgstr "Minimum altitude"
+
+msgid "M3_CENTER"
+msgstr "Station range is measured between centers."
+
+msgid "M3_COMPUTING"
+msgstr "Calculating the flight path…"
+
+msgid "M3_EXECUTE"
+msgstr "Enter   /   Execute departure maneuver"
+
+msgid "M3_PLOT_HINT"
+msgstr "The gray arc shows the motion of the Moon. Body symbols are enlarged."
+
+msgid "M3_CONFIRM"
+msgstr "Start departure, correction or braking"
+
+msgid "M3_LOOK"
+msgstr "Turn towards Earth or the Moon while coasting"
+
+msgid "M3_SKIP"
+msgstr "Skip correction and risk missing the station"
+
+msgid "M3_WARP"
+msgstr "Coast rate from ×1 to ×10 000"
+
+msgid "M3_ZOOM"
+msgstr "Track the Moon or Earth with the telescope"
+
+msgid "M3_LIMITS"
+msgstr "Guided maneuvers run at up to ×10. Flight pauses at each decision. Docking runs at ×1."

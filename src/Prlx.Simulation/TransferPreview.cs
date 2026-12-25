@@ -29,7 +29,7 @@ public sealed partial class LunarTransfer
                 double altitude = (Ship.Position - moon).Length - LunarSystem.MoonRadius;
                 if (altitude < closest) (closest, when) = (altitude, Seconds);
                 if (path.Count == 0 || Seconds - path[^1].Seconds >= 600 ||
-                    Seconds == TransferPlan.Trim || Seconds == Plan.Arrival)
+                    Seconds % 43200 == 0 || Seconds == Plan.Arrival)
                     path.Add(new(Seconds, Ship.Position, moon));
             }
             if (Seconds >= Plan.Arrival) break;

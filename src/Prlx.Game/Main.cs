@@ -54,6 +54,7 @@ public partial class Main : Node3D
             ("terrain", Key.F3), ("sun", Key.L), ("ridge", Key.Key6),
             ("seek_back", Key.Left), ("seek_forward", Key.Right),
             ("navigation", Key.F4), ("save_flight", Key.F5), ("load_flight", Key.F9),
+            ("voyage", Key.F6), ("look_back", Key.H), ("skip_trim", Key.K),
             ("assist", Key.C), ("reference", Key.V), ("plan", Key.B), ("discard", Key.Escape),
             ("slower", Key.Z), ("faster", Key.X), ("cancel_burn", Key.Delete), ("plane", Key.Tab),
             ("earlier", Key.J), ("later", Key.L), ("longer", Key.I), ("shorter", Key.K),
@@ -90,6 +91,8 @@ public partial class Main : Node3D
             GetTree().ChangeSceneToFile("res://Atlas.tscn");
         if (_flight.Mode == FlightMode.Ready && input.IsActionPressed("navigation"))
             GetTree().ChangeSceneToFile("res://Navigation.tscn");
+        if (_flight.Mode == FlightMode.Ready && input.IsActionPressed("voyage"))
+            GetTree().ChangeSceneToFile("res://Transfer.tscn");
         // A short tap can start and end between two physics ticks.
         if (_flight.Autopilot && !_clock.Paused && FlightKeys.Any(key => input.IsActionPressed(key.Name)))
             _flight.ToggleAutopilot();

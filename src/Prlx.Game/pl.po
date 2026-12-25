@@ -450,3 +450,174 @@ msgstr "Nominalne Δv"
 
 msgid "ZONE_WARNING"
 msgstr "Odległość od stacji"
+
+msgid "MOON"
+msgstr "Księżyc"
+
+msgid "M3_ROUTE"
+msgstr "ZIEMIA   /   KSIĘŻYC"
+
+msgid "M3_EARTHDOCKED"
+msgstr "DOKOWANIE NA ORBICIE ZIEMI"
+
+msgid "M3_RELEASE"
+msgstr "ODLOT OD STACJI"
+
+msgid "M3_PLAN"
+msgstr "PLAN LOTU"
+
+msgid "M3_DEPARTURE"
+msgstr "MANEWR ODLOTU"
+
+msgid "M3_OUTBOUND"
+msgstr "LOT DO PUNKTU KOREKTY"
+
+msgid "M3_CORRECT"
+msgstr "KOREKTA KURSU"
+
+msgid "M3_CORRECTION"
+msgstr "KORYGOWANIE KURSU"
+
+msgid "M3_INBOUND"
+msgstr "LOT DO KSIĘŻYCA"
+
+msgid "M3_BRAKE"
+msgstr "WEJŚCIE NA ORBITĘ KSIĘŻYCA"
+
+msgid "M3_BRAKING"
+msgstr "MANEWR HAMOWANIA"
+
+msgid "M3_ALIGN"
+msgstr "USTAWIANIE WZGLĘDEM STACJI"
+
+msgid "M3_APPROACH"
+msgstr "PODEJŚCIE DO STACJI KSIĘŻYCOWEJ"
+
+msgid "M3_JOINED"
+msgstr "POŁĄCZENIE ZE STACJĄ KSIĘŻYCOWĄ"
+
+msgid "M3_REJECTED"
+msgstr "DOKOWANIE ODRZUCONE"
+
+msgid "M3_MISSED"
+msgstr "POZA ZASIĘGIEM STACJI"
+
+msgid "M3_IMPACT"
+msgstr "ZDERZENIE Z POWIERZCHNIĄ"
+
+msgid "M3_EXPIRED"
+msgstr "KONIEC DANYCH EFEMERYD"
+
+msgid "M3_LOADED"
+msgstr "Wczytano lot na Księżyc."
+
+msgid "M3_LUNAR_PORT"
+msgstr "STACJA KSIĘŻYCOWA"
+
+msgid "M3_LEO_PORT"
+msgstr "STACJA ZIEMSKA"
+
+msgid "M3_ENGINE"
+msgstr "Ciąg"
+
+msgid "M3_CRUISE"
+msgstr "Tempo lotu"
+
+msgid "M3_NEXT"
+msgstr "Do zdarzenia"
+
+msgid "M3_SCOPE"
+msgstr "Teleskop"
+
+msgid "M3_TRIM"
+msgstr "Korekta"
+
+msgid "M3_UNDOCK"
+msgstr "U   /   Odłącz statek i wybierz czas lotu"
+
+msgid "M3_TURN_EARTH"
+msgstr "H   /   Obróć statek ku Ziemi       5   /   Teleskop"
+
+msgid "M3_TURN_MOON"
+msgstr "H   /   Obróć statek ku Księżycowi       5   /   Teleskop"
+
+msgid "M3_APPLY_TRIM"
+msgstr "F5   /   Zapisz       Enter   /   Skoryguj kurs       K   /   Pomiń korektę"
+
+msgid "M3_APPLY_BRAKE"
+msgstr "Enter   /   Wykonaj obrót i wyhamuj na orbicie Księżyca"
+
+msgid "M3_TAKE_OVER"
+msgstr "P   /   Przejmij sterowanie przy dokowaniu"
+
+msgid "M3_START_DOCK"
+msgstr "Space   /   Rozpocznij podejście ręczne       P   /   Włącz autopilota"
+
+msgid "M3_PILOT"
+msgstr "W S   /   Do przodu i do tyłu       P   /   Włącz autopilota"
+
+msgid "M3_DONE"
+msgstr "Lot zakończony       Backspace   /   Poleć ponownie"
+
+msgid "M3_RETRY"
+msgstr "F9   /   Wczytaj lot       Backspace   /   Spróbuj ponownie"
+
+msgid "M3_GUIDED"
+msgstr "Sterowanie automatyczne       4   /   Obserwuj silniki"
+
+msgid "M3_RESUME"
+msgstr "Space   /   Wznów lot"
+
+msgid "M3_DOCK_TIP"
+msgstr "Przy ręcznym dokowaniu wciśnij W na ok. 0,35 s. Leć z prędkością 0,17 m/s. Hamuj klawiszem S."
+
+msgid "M3_KEYS"
+msgstr "Space   /   Pauza      Z X   /   Tempo      F5 F9   /   Zapis i odczyt      Backspace   /   Od nowa"
+
+msgid "M3_PROJECTION"
+msgstr "TRASA LOTU   /   PŁASZCZYZNA ORBITY KSIĘŻYCA"
+
+msgid "M3_DURATION"
+msgstr "Czas lotu"
+
+msgid "M3_INJECTION"
+msgstr "Odlot"
+
+msgid "M3_BRAKING_DV"
+msgstr "Hamowanie"
+
+msgid "M3_PREDICTION"
+msgstr "PROGNOZA ZBLIŻENIA"
+
+msgid "M3_MINIMUM"
+msgstr "Min. wysokość"
+
+msgid "M3_CENTER"
+msgstr "Odległość między środkami statku i stacji."
+
+msgid "M3_COMPUTING"
+msgstr "Obliczanie trasy lotu…"
+
+msgid "M3_EXECUTE"
+msgstr "Enter   /   Wykonaj manewr odlotu"
+
+msgid "M3_PLOT_HINT"
+msgstr "Szary łuk pokazuje ruch Księżyca. Symbole ciał są powiększone."
+
+msgid "M3_CONFIRM"
+msgstr "Rozpocznij odlot, korektę lub hamowanie"
+
+msgid "M3_LOOK"
+msgstr "W locie obróć statek ku Ziemi lub Księżycowi"
+
+msgid "M3_SKIP"
+msgstr "Pomiń korektę i ryzykuj minięcie stacji"
+
+msgid "M3_WARP"
+msgstr "Tempo lotu od ×1 do ×10 000"
+
+msgid "M3_ZOOM"
+msgstr "Śledź Księżyc lub Ziemię przez teleskop"
+
+msgid "M3_LIMITS"
+msgstr "Manewry do ×10. Lot zatrzymuje się przed każdą decyzją. Dokowanie w tempie ×1."

@@ -29,10 +29,10 @@ internal sealed class Thrusters(Node3D ship, Craft craft)
         _jets.Add(new(mesh, mouth, exhaust, length, -exhaust, lever.Cross(-exhaust)));
     }
 
-    public void Show(Command command)
+    public void Show(Command command, Craft? drive)
     {
         static Vector3 Render(Vec3 v) => new((float)v.X, (float)v.Y, (float)v.Z);
-        Vector3 force = Render(command.Force / craft.ForceLimit);
+        Vector3 force = Render(command.Force / (drive ?? craft).ForceLimit);
         Vector3 torque = Render(command.Torque / craft.TorqueLimit);
         foreach (var jet in _jets)
         {

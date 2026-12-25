@@ -88,12 +88,19 @@ public class TransferTests(ITestOutputHelper log)
             var before = flight.Current;
             var preview = await flight.Predict();
             Assert.Equal(before, flight.Current);
+            for (int hour = 12; hour < 70; hour += 12)
+                Assert.Contains(preview.Path, point => point.Seconds == hour * 3600);
             Assert.InRange(preview.StationDistance, 26.9, 27.1);
             Assert.InRange(preview.RelativeSpeed, 0, 0.001);
             Assert.InRange(preview.MinimumAltitude, 99000, 101000);
             flight.Confirm();
             for (int i = 0; i < 300 && !flight.Cruising; i++) clock.Advance(0.1);
             Assert.True(flight.Cruising);
+            for (int i = 0; i < 4; i++) clock.ChangeSpeed(false);
+            for (int i = 0; i < 15; i++) clock.Advance(0.1);
+            Assert.Equal(281, flight.Seconds);
+            Assert.Equal(280.5, clock.Display.Seconds);
+            for (int i = 0; i < 4; i++) clock.ChangeSpeed(true);
             flight.ToggleLookBack();
             clock.Advance(0.1);
             Assert.True((-flight.Ship.Position.Unit()).Dot(flight.Ship.Attitude.Apply(-Vec3.Back)) > 0.999);
@@ -111,12 +118,20 @@ public class TransferTests(ITestOutputHelper log)
             log.WriteLine($"Without trim: {omitted.Phase} at {omitted.Seconds} s. Station range {(omitted.Ship.Position - omitted.Station.Position).Length} m.");
             Assert.True(omitted.Phase is TransferPhase.Missed or TransferPhase.Impact);
             var copy = LunarTransfer.Load(Basis, path);
+            flight.Confirm();
+            copy.Confirm();
+            for (int i = 0; i < 600; i++)
+            {
+                flight.Step();
+                copy.Step();
+                Assert.Equal(flight.Current, copy.Current);
+                Assert.Equal(flight.LastCommand, copy.LastCommand);
+            }
             var slower = new TransferClock(copy);
             slower.ChangeSpeed(false);
             Assert.Equal(1000, slower.CruiseSpeed);
             foreach (var (craft, timer) in new[] { (flight, clock), (copy, slower) })
             {
-                craft.Confirm();
                 Run(craft, timer, TransferPhase.Brake);
                 craft.Confirm();
                 Run(craft, timer, TransferPhase.Approach);
