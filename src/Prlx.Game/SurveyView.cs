@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: MIT
+using Godot;
+using Prlx.Simulation;
+using Rotation = Prlx.Simulation.Rotation;
+
+namespace Prlx.Game;
+
+internal sealed class SurveyView
+{
+    internal readonly Node3D Root = new();
+    public readonly Camera3D Camera = new() { Current = true, Near = .06f, Far = 120000 };
+    private readonly ShaderMaterial _sky = new() { Shader = GD.Load<Shader>("res://DeepSky.gdshader") };
+    private readonly ShaderMaterial _points = new() { Shader = GD.Load<Shader>("res://Stars.gdshader") };
+    private readonly DirectionalLight3D _sun = new() { LightEnergy = 1.8f, LightColor = new("fff0d9"), ShadowEnabled = true, DirectionalShadowMaxDistance = 120 };
+    private readonly MeshInstance3D _stars = new()
+    {
+        IgnoreOcclusionCulling = true,
+        ExtraCullMargin = 10000,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+    };
+    private Vec3? _location;
+    public Vec3 Eye { get; private set; }
+    public Rotation Pose { get; private set; }
+    public static Vector3 Render(Vec3 d) => new((float)d.X, (float)d.Y, (float)d.Z);
+    public static Basis Axes(Rotation a) => new(Render(a.Apply(Vec3.Right)), Render(a.Apply(Vec3.Up)), Render(a.Apply(Vec3.Back)));
+
+    public SurveyView(Node parent)
+    {
+        parent.AddChild(Root);
+        Root.AddChild(Camera);
+        Root.AddChild(_stars);
+        Root.AddChild(_sun);
+        Root.AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Sky,
+                Sky = new Sky { SkyMaterial = _sky },
+                AmbientLightSource = Godot.Environment.AmbientSource.Color,
+                AmbientLightColor = new("abbfd6"),
+                AmbientLightEnergy = .35f,
+                AmbientLightSkyContribution = 0,
+                ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled,
+                TonemapMode = Godot.Environment.ToneMapper.Filmic,
+                TonemapWhite = 4,
+                GlowEnabled = true,
+                GlowIntensity = .42f
+            }
+        });
+        _sky.SetShaderParameter("north", Render(Frames.Equatorial(192.85948, 27.12825)));
+        _sky.SetShaderParameter("center", Render(Frames.Equatorial(266.405, -28.936)));
+        SetSystem(default);
+    }
+
+    public void SetSystem(Vec3 offset)
+    {
+        if (_location == offset) return;
+        _location = offset;
+        using var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        Vector2[] corners = [new(-1, -1), new(-1, 1), new(1, -1), new(-1, 1), new(1, 1), new(1, -1)];
+        foreach (Star star in Star.From(offset))
+        {
+            tool.SetUV2(new((float)star.Magnitude, (float)(star.ColorIndex ?? .46)));
+            foreach (var uv in corners)
+            {
+                tool.SetUV(uv);
+                tool.AddVertex(Render(star.Direction));
+            }
+        }
+        _stars.Mesh = tool.Commit();
+        _stars.MaterialOverride = _points;
+    }
+
+    public static Vector4 Disc(Vec3 relative, double radius)
+    {
+        if (radius <= 0) return new(0, 0, 0, 1);
+        var d = Render(relative.Unit());
+        double ratio = Math.Min(1, radius / relative.Length);
+        return new(d.X, d.Y, d.Z, (float)Math.Sqrt(1 - ratio * ratio));
+    }
+
+    public void Aim(Vec3 eye, Rotation pose, double fov = 55)
+    {
+        Eye = eye;
+        Pose = pose;
+        Camera.Basis = Axes(pose);
+        Camera.Fov = (float)fov;
+    }
+
+    public void Place(Node3D model, Vec3 center, Rotation pose)
+    {
+        model.Transform = new(Axes(pose), Render(center - Eye));
+    }
+
+    public Vector2? Project(Vec3 direction)
+    {
+        Vec3 p = Pose.Inverse.Apply(direction);
+        if (p.Z >= 0) return null;
+        float focal = 360 / Mathf.Tan(Mathf.DegToRad(Camera.Fov * .5f));
+        return new Vector2(640, 360) + new Vector2((float)p.X, (float)-p.Y) * (focal / (float)-p.Z);
+    }
+
+    public void Light(Vec3 sun, Vector4 planet, Color tint, Vector4 satellite = default, double exposure = 1,
+        double radius = .0047, double visible = 1, Vec3 beta = default)
+    {
+        if (satellite == default) satellite = new(0, 0, 0, 1);
+        if (planet == default) planet = new(0, 0, 0, 1);
+        _sun.Basis = Axes(Frames.Look(-sun, Vec3.Back));
+        _sun.LightEnergy = (float)(1.8 * visible);
+        foreach (var shader in new[] { _sky, _points })
+        {
+            shader.SetShaderParameter("planet", planet);
+            shader.SetShaderParameter("satellite", satellite);
+            shader.SetShaderParameter("exposure", (float)exposure);
+        }
+        _sky.SetShaderParameter("tint", new Vector3(tint.R, tint.G, tint.B));
+        _sky.SetShaderParameter("solar", Render(sun.Unit()));
+        _sky.SetShaderParameter("sun_radius", (float)radius);
+        _sky.SetShaderParameter("visible", (float)visible);
+        _points.SetShaderParameter("beta", Render(beta));
+    }
+}

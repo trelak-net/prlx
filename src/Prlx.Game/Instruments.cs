@@ -32,6 +32,11 @@ public partial class Instruments : DockingPanel
         if (_camera == 1) Canopy();
         if (_camera <= 2) Reticle();
         Header();
+        if (_flight.Mode == FlightMode.Ready)
+        {
+            Panel(487, 89, 306, 40);
+            Centered(115, "F7    /    " + Tr("FIELD_MENU"), 17, Aqua, true, 292);
+        }
         Motion();
         Alignment();
         if (_flight.Mode == FlightMode.Approach) Thrusters(_flight.Scenario.Craft, _flight.LastCommand);

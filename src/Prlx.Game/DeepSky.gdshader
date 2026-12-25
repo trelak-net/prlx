@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: MIT
+shader_type sky;
+uniform vec4 planet;
+uniform vec4 satellite;
+uniform vec3 tint;
+uniform vec3 solar;
+uniform float sun_radius;
+uniform float visible;
+uniform float exposure;
+uniform vec3 north;
+uniform vec3 center;
+
+float hash(vec3 p) {
+    p=fract(p*0.1031);
+    p+=dot(p,p.yzx+33.33);
+    return fract((p.x+p.y)*p.z);
+}
+
+float dust(vec3 p) {
+    vec3 i=floor(p);
+    vec3 u=fract(p);
+    u=u*u*(3.0-2.0*u);
+    vec3 x=vec3(1,0,0), y=vec3(0,1,0), z=vec3(0,0,1);
+    return mix(
+        mix(mix(hash(i),hash(i+x),u.x),mix(hash(i+y),hash(i+x+y),u.x),u.y),
+        mix(mix(hash(i+z),hash(i+x+z),u.x),mix(hash(i+y+z),hash(i+x+y+z),u.x),u.y),u.z);
+}
+
+float clouds(vec3 p) {
+    float a=0.0, w=0.5;
+    for (int i=0;i<5;i++) {
+        a+=dust(p)*w;
+        p=p.zxy*2.08+7.13;
+        w*=0.58;
+    }
+    return a;
+}
+
+vec3 disc(vec3 ray,vec4 body,vec3 albedo) {
+    float c=dot(ray,body.xyz);
+    float h=sqrt(max(0.0,c*c-body.w*body.w));
+    vec3 n=normalize(ray*(c-h)-body.xyz);
+    float shade=max(0.0,dot(n,solar));
+    float texture_value=clouds(n*12.0);
+    float limb=(c-body.w)/max(0.00001,1.0-body.w);
+    vec3 base=albedo*(0.43+texture_value)+smoothstep(0.67,1.03,texture_value)*vec3(0.38,0.42,0.46);
+    return base*(0.013+shade*0.75)+albedo*exp(-limb*110.0)*(0.08+shade);
+}
+
+void sky() {
+    vec3 r=normalize(EYEDIR);
+    vec3 c=vec3(0.0006,0.0013,0.0038);
+    if (!AT_CUBEMAP_PASS) {
+        float e=dot(r,planet.xyz)-planet.w;
+        float m=dot(r,satellite.xyz)-satellite.w;
+        float a=length(r-solar);
+        if(m>0.0) {
+            c=disc(r,satellite,vec3(0.39,0.32,0.25));
+        } else if (e>0.0) {
+            c=disc(r,planet,tint);
+        } else {
+            float lat=dot(north,r);
+            float core=pow(max(0.0,dot(r,center)),4.0);
+            float haze=clouds(10.0*r);
+            float lane=lat+0.095*(haze-0.6);
+            float glow=exp(-abs(lat)*8.0)*(0.23+core)*haze*haze;
+            float extinction=1.0-0.9*exp(-abs(lane)*55.0)*smoothstep(0.26,0.7,clouds(r*40.0));
+            c+=exposure*glow*extinction*mix(vec3(0.11,0.16,0.30),vec3(0.8,0.51,0.29),core);
+            if(sun_radius>0.0) {
+                c+=vec3(12.0,9.0,5.0)*(1.0-smoothstep(0.98,1.01,a/sun_radius));
+                c+=visible*vec3(1.0,0.6,0.26)*(0.1*exp(-a*12.0)+1.4*exp(-a/(sun_radius*1.7)));
+            }
+            c+=tint*0.3*exp(130.0*e/max(0.0001,1.0-planet.w));
+        }
+    }
+    COLOR=c*min(1.0,exposure);
+}

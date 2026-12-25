@@ -621,3 +621,72 @@ msgstr "Track the Moon or Earth with the telescope"
 
 msgid "M3_LIMITS"
 msgstr "Guided maneuvers run at up to ×10. Flight pauses at each decision. Docking runs at ×1."
+
+msgid "FIELD"
+msgstr "Field lab"
+
+msgid "FIELD_MENU"
+msgstr "Expeditions"
+
+msgid "FIELD_SELECT"
+msgstr "Select a number to start     ·     F7   /   Return to docking"
+
+msgid "FIELD_FILE_ERROR"
+msgstr "File operation failed. Check the recording."
+
+msgid "FIELD_HELP"
+msgstr "F2   /   Language      Backspace   /   Restart      Esc   /   Menu      F7   /   Docking"
+
+msgid "OBSERVATORY"
+msgstr "Observatory"
+
+msgid "OBSERVATORY_INTRO"
+msgstr "Find Orion and record an eclipse in Earth orbit."
+
+msgid "OBS_TARGETS"
+msgstr "1   Orion      2   Cassiopeia      3   Sirius      4   Eclipse"
+
+msgid "OBS_PAN"
+msgstr "Point the telescope"
+
+msgid "OBS_ZOOM"
+msgstr "Zoom in or out"
+
+msgid "OBS_EV"
+msgstr "Reduce or increase exposure"
+
+msgid "OBS_LABELS"
+msgstr "Toggle catalog labels and constellation lines"
+
+msgid "OBS_TIME"
+msgstr "Change time scale from ×1 to ×100"
+
+msgid "OBS_CAPTURE"
+msgstr "Save the image, pose, exposure and solar light curve"
+
+msgid "OBS_LOAD"
+msgstr "Restore the observation"
+
+msgid "OBS_SAVED"
+msgstr "Saved observation   /   m4.json  +  m4.png"
+
+msgid "OBS_LOADED"
+msgstr "Observation restored"
+
+msgid "OBS_OPTICS"
+msgstr "Telescope"
+
+msgid "OBS_FOV"
+msgstr "Field of view"
+
+msgid "OBS_EXPOSURE"
+msgstr "Exposure"
+
+msgid "OBS_SUN"
+msgstr "Visible Sun"
+
+msgid "OBS_SAMPLE"
+msgstr "Solar light curve"
+
+msgid "OBS_KEYS"
+msgstr "Arrows   /   Aim      W S   /   Zoom      Q E   /   Exposure      L   /   Labels      Space   /   Run      C   /   Record      F9   /   Replay"

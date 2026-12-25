@@ -621,3 +621,72 @@ msgstr "Śledź Księżyc lub Ziemię przez teleskop"
 
 msgid "M3_LIMITS"
 msgstr "Manewry do ×10. Lot zatrzymuje się przed każdą decyzją. Dokowanie w tempie ×1."
+
+msgid "FIELD"
+msgstr "Wyprawy"
+
+msgid "FIELD_MENU"
+msgstr "Wyprawy"
+
+msgid "FIELD_SELECT"
+msgstr "Wybierz numer wyprawy     ·     F7   /   Wróć do dokowania"
+
+msgid "FIELD_FILE_ERROR"
+msgstr "Błąd pliku. Sprawdź zapis."
+
+msgid "FIELD_HELP"
+msgstr "F2   /   Język      Backspace   /   Od nowa      Esc   /   Menu      F7   /   Dokowanie"
+
+msgid "OBSERVATORY"
+msgstr "Obserwatorium"
+
+msgid "OBSERVATORY_INTRO"
+msgstr "Znajdź Oriona i zarejestruj zaćmienie z orbity Ziemi."
+
+msgid "OBS_TARGETS"
+msgstr "1   Orion      2   Kasjopeja      3   Syriusz      4   Zaćmienie"
+
+msgid "OBS_PAN"
+msgstr "Skieruj teleskop"
+
+msgid "OBS_ZOOM"
+msgstr "Zmień powiększenie"
+
+msgid "OBS_EV"
+msgstr "Zmniejsz lub zwiększ ekspozycję"
+
+msgid "OBS_LABELS"
+msgstr "Pokaż lub ukryj opisy i linie gwiazdozbiorów"
+
+msgid "OBS_TIME"
+msgstr "Zmień tempo od ×1 do ×100"
+
+msgid "OBS_CAPTURE"
+msgstr "Zapisz obraz, położenie, ekspozycję i krzywą blasku Słońca"
+
+msgid "OBS_LOAD"
+msgstr "Odtwórz obserwację"
+
+msgid "OBS_SAVED"
+msgstr "Zapisano obserwację   /   m4.json  +  m4.png"
+
+msgid "OBS_LOADED"
+msgstr "Odtworzono obserwację"
+
+msgid "OBS_OPTICS"
+msgstr "Teleskop"
+
+msgid "OBS_FOV"
+msgstr "Pole widzenia"
+
+msgid "OBS_EXPOSURE"
+msgstr "Ekspozycja"
+
+msgid "OBS_SUN"
+msgstr "Widoczne Słońce"
+
+msgid "OBS_SAMPLE"
+msgstr "Krzywa blasku Słońca"
+
+msgid "OBS_KEYS"
+msgstr "Strzałki   /   Celuj      W S   /   Zoom      Q E   /   Ekspozycja      L   /   Opisy      Space   /   Start      C   /   Zapis      F9   /   Odtwórz"
