@@ -1,0 +1,14 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <IsPackable>false</IsPackable>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Prlx.Simulation/Prlx.Simulation.csproj" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)m1.json" LogicalName="m1.json" />
+  </ItemGroup>
+  <Target Name="PrepareScenario" BeforeTargets="PrepareForBuild" Inputs="../../reference/m1.json;../../tools/prepare_scenario.py" Outputs="$(IntermediateOutputPath)m1.json">
+    <Exec Command="python3 ../../tools/prepare_scenario.py &quot;$(IntermediateOutputPath)m1.json&quot;" />
+  </Target>
+</Project>

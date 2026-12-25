@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: MIT
+using Godot;
+using Prlx.Simulation;
+using Rotation = Prlx.Simulation.Rotation;
+using Environment = Godot.Environment;
+
+namespace Prlx.Game;
+
+internal sealed class View
+{
+    private readonly Scenario _scenario;
+    private readonly Camera3D _lens = new() { Near = 0.025f, Far = 5000, Current = true };
+    private readonly Node3D _station = new();
+    private readonly Node3D _ship = new();
+    private readonly Node3D _plumes = new();
+    private readonly DirectionalLight3D _bounce = new() { LightEnergy = 0.62f, LightColor = new("aacfff") };
+    private readonly DirectionalLight3D _sun = new()
+    {
+        LightEnergy = 1.65f,
+        LightColor = new("fff3db"),
+        ShadowEnabled = true,
+        DirectionalShadowMaxDistance = 70,
+        ShadowBias = 0.05f
+    };
+    private readonly ShaderMaterial _sky = new() { Shader = GD.Load<Shader>("res://Earth.gdshader") };
+
+    public View(Node root, Scenario scenario)
+    {
+        _scenario = scenario;
+        root.AddChild(new WorldEnvironment
+        {
+            Environment = new Environment
+            {
+                BackgroundMode = Environment.BGMode.Sky,
+                Sky = new Sky { SkyMaterial = _sky },
+                AmbientLightSource = Environment.AmbientSource.Color,
+                AmbientLightColor = new("b9d6ff"),
+                AmbientLightEnergy = 0.44f,
+                AmbientLightSkyContribution = 0,
+                ReflectedLightSource = Environment.ReflectionSource.Disabled,
+                TonemapMode = Environment.ToneMapper.Filmic,
+                TonemapWhite = 5,
+                GlowEnabled = true,
+                GlowIntensity = 0.6f
+            }
+        });
+        root.AddChild(_lens);
+        root.AddChild(_sun);
+        root.AddChild(_bounce);
+        root.AddChild(_station);
+        root.AddChild(_ship);
+        _ship.AddChild(_plumes);
+        Models.Station(_station, (float)scenario.StationPort.Offset.Z);
+        Models.Vehicle(_ship, _plumes, (float)scenario.ShipPort.Offset.Z);
+    }
+
+    private static Vector3 Render(Vec3 v) => new((float)v.X, (float)v.Y, (float)v.Z);
+    private static Basis BasisOf(Rotation q) =>
+        new(Render(q.Apply(Vec3.Right)), Render(q.Apply(Vec3.Up)), Render(q.Apply(Vec3.Back)));
+
+    public void Show(Snapshot frame, int camera, Command command)
+    {
+        Body ship = frame.Ship, station = frame.Station;
+        Vec3 eye;
+        Rotation look;
+        switch (camera)
+        {
+            case 2:
+                eye = _scenario.ShipPort.At(ship).Point + ship.Attitude.Apply(Vec3.Back * 0.18);
+                look = ship.Attitude;
+                _lens.Fov = 49;
+                break;
+            case 3:
+                eye = _scenario.StationPort.At(station).Point + station.Attitude.Apply(new(5.2, 3.2, 0.1));
+                Vec3 target = station.Attitude.Inverse.Apply(ship.Position - eye);
+                double yaw = Math.Atan2(-target.X, -target.Z);
+                double pitch = Math.Atan2(target.Y, Math.Sqrt(target.X * target.X + target.Z * target.Z));
+                look = station.Attitude * Rotation.FromRadians(Vec3.Up * yaw) * Rotation.FromRadians(Vec3.Right * pitch);
+                _lens.Fov = 47;
+                break;
+            case 4:
+                eye = ship.Position + ship.Attitude.Apply(new(4.7, 3.6, 11));
+                look = ship.Attitude * Rotation.FromRadians(Vec3.Up * 0.25) * Rotation.FromRadians(Vec3.Right * -0.16);
+                _lens.Fov = 56;
+                break;
+            default:
+                eye = ship.Position + ship.Attitude.Apply(new(0, 0, -0.75));
+                look = ship.Attitude;
+                _lens.Fov = 54;
+                break;
+        }
+
+        // Keep the lens at the origin. Complete both frame operations before conversion to float.
+        Rotation inverse = look.Inverse;
+        Transform3D Local(Body b) => new(BasisOf(inverse * b.Attitude), Render(inverse.Apply(b.Position - eye)));
+        _station.Transform = Local(station);
+        _ship.Transform = Local(ship);
+        _ship.Visible = camera >= 3;
+        _plumes.Visible = command.Force.Z < 0;
+        _sun.Basis = BasisOf(inverse * Rotation.FromRadians(new(-0.57, -0.6, -0.2)));
+        _bounce.Basis = BasisOf(inverse * Rotation.FromRadians(Vec3.Up * 2.45));
+        double ratio = _scenario.Radius / eye.Length;
+        _sky.SetShaderParameter("earth_axis", Render(inverse.Apply((-eye).Unit())));
+        _sky.SetShaderParameter("horizon", (float)Math.Sqrt(1 - ratio * ratio));
+        _sky.SetShaderParameter("inertial", BasisOf(look));
+    }
+}

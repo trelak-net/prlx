@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "READY"
+msgstr "GOTOWOŚĆ"
+
+msgid "APPROACH"
+msgstr "PODEJŚCIE"
+
+msgid "DOCKED"
+msgstr "ZADOKOWANO"
+
+msgid "REJECTED"
+msgstr "ODRZUCENIE"
+
+msgid "DEPARTING"
+msgstr "ODEJŚCIE"
+
+msgid "PAUSED"
+msgstr "PAUZA"
+
+msgid "SLOW"
+msgstr "SPOWOLNIENIE SYMULACJI"
+
+msgid "FINE"
+msgstr "TRYB PRECYZYJNY"
+
+msgid "MISSION"
+msgstr "Wyrównaj porty i zbliżaj się z prędkością do {0} m/s."
+
+msgid "EARTH"
+msgstr "WZGL. ZIEMI"
+
+msgid "PORT"
+msgstr "RUCH WZGLĘDEM PORTU"
+
+msgid "GAP"
+msgstr "Odległość"
+
+msgid "CLOSING"
+msgstr "Zbliżanie"
+
+msgid "DRIFT"
+msgstr "Dryf"
+
+msgid "LATERAL"
+msgstr "Odchylenie"
+
+msgid "AXIS"
+msgstr "Błąd osi"
+
+msgid "ROLL"
+msgstr "Przechył"
+
+msgid "SPIN"
+msgstr "Obrót"
+
+msgid "POSITION"
+msgstr "POŁOŻENIE WZGLĘDEM OSI"
+
+msgid "EXCESS"
+msgstr "POZA LIMITEM"
+
+msgid "ALIGN"
+msgstr "W LIMITACH"
+
+msgid "CAMERA_1"
+msgstr "Kokpit"
+
+msgid "CAMERA_2"
+msgstr "Port statku"
+
+msgid "CAMERA_3"
+msgstr "Stacja"
+
+msgid "CAMERA_4"
+msgstr "Pościg"
+
+msgid "HELP"
+msgstr "Pomoc"
+
+msgid "PAUSE"
+msgstr "Pauza"
+
+msgid "RESUME"
+msgstr "Wznów"
+
+msgid "RESET"
+msgstr "Od nowa"
+
+msgid "RELEASE"
+msgstr "Odłącz"
+
+msgid "START"
+msgstr "Rozpocznij podejście"
+
+msgid "HINT"
+msgstr "Przesuń statek w lewo (A), potem wyhamuj w prawo (D). Obserwuj dryf."
+
+msgid "COAST"
+msgstr "Utrzymuj mały dryf. Do drobnych korekt przytrzymaj Shift."
+
+msgid "BRAKE"
+msgstr "Wyhamuj dryf przeciwnym ciągiem. Zwolnienie klawisza nie zatrzymuje ruchu."
+
+msgid "REARM"
+msgstr "Po oddaleniu się na ponad 1 m możesz ponownie dokować."
+
+msgid "CONTROL"
+msgstr "STEROWANIE STATKIEM"
+
+msgid "THRUST"
+msgstr "Do przodu / do tyłu"
+
+msgid "LATERAL_KEYS"
+msgstr "W lewo / w prawo"
+
+msgid "VERTICAL"
+msgstr "W dół / w górę"
+
+msgid "PITCH"
+msgstr "Nos w górę / w dół"
+
+msgid "YAW"
+msgstr "Nos w lewo / w prawo"
+
+msgid "ROLL_KEYS"
+msgstr "Przechył w lewo / w prawo"
+
+msgid "PRECISION"
+msgstr "10% ciągu i momentu po przytrzymaniu"
+
+msgid "VIEW"
+msgstr "KAMERY I LOT"
+
+msgid "HELP_HINT"
+msgstr "Przy odległości 0,60 m przytrzymaj A przez 1 s, potem D przez 1 s."
+
+msgid "HELP_AXIS"
+msgstr "Sterowanie działa w osiach statku w każdej kamerze. Zatrzymaj ruch przeciwnym ciągiem."
+
+msgid "STOP"
+msgstr "Kontakt poza limitem"
+
+msgid "LATCH"
+msgstr "Porty połączone"
+
+msgid "UNDEFINED"
+msgstr "brak rzutu"
+
+msgid "VALUE"
+msgstr "Pomiar"
+
+msgid "LIMIT"
+msgstr "Limit"
+
+msgid "RETURN"
+msgstr "Wróć"
+
+msgid "READY_HINT"
+msgstr "Przy 0,60 m przytrzymaj A przez 1 s, potem D przez 1 s. Wyhamuj dryf przed kontaktem."
+
+msgid "WARN"
+msgstr "Sprawdź odchylenie i prędkość zbliżania."
+
+msgid "FREE"
+msgstr "Statek oddala się. Użyj W, aby rozpocząć podejście."
+
+msgid "CONTACT"
+msgstr "Kontakt po {0} s   ·   Zbliżanie {1} m/s   ·   Odchylenie {2} m"
+
+msgid "DEPART_HINT"
+msgstr "Poczekaj, aż odległość przekroczy 1 m."
