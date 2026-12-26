@@ -148,7 +148,33 @@ public sealed partial class FlightSession
     }
 
     public double AxialPosition => Passage.Local(World.Gate(FarSide, Seconds), Ship.Position).Z;
-    public bool GateOccupied => InTransit && new TransitHull(7, 9, 0, 0).Occupies(AxialPosition);
+    private const double PassageEdge = 188;
+    private Body GateApproach(Berth berth, double time)
+    {
+        if (Profile == null) return Ahead(berth, time, 3300);
+        bool far = berth.StationId == World.Far;
+        var gate = World.Gate(far, time);
+        return gate with
+        {
+            Position = gate.Position + Vec3.Back * (far ? -PassageEdge : PassageEdge),
+            Attitude = AtBerth(berth, time).Attitude
+        };
+    }
+    public bool GateOccupied
+    {
+        get
+        {
+            if (!InTransit) return false;
+            if (Profile == null) return new TransitHull(7, 9, 0, 0).Occupies(AxialPosition);
+            var axis = Ship.Attitude.Inverse.Apply(Vec3.Back);
+            var half = (Profile.Max - Profile.Min) * .5;
+            double extent = half.Dot(new(Math.Abs(axis.X), Math.Abs(axis.Y), Math.Abs(axis.Z)));
+            double center = (Profile.Max + Profile.Min).Dot(axis) * .5;
+            double end = Receiver.Offset.Dot(axis);
+            double z = AxialPosition;
+            return z + Math.Min(center - extent, end) <= TransitHull.HalfDepth && z + Math.Max(center + extent, end) >= -TransitHull.HalfDepth;
+        }
+    }
     private long CrossGate(long requested, Arc arc)
     {
         long count = Math.Min(requested, 1);
@@ -158,7 +184,7 @@ public sealed partial class FlightSession
         double sign = outbound ? 1 : -1;
         double duration = (arc.End - arc.Start) / (double)Rate;
         double u = (Tick - arc.Start) / (double)(arc.End - arc.Start);
-        const double edge = 188;
+        const double edge = PassageEdge;
         double z = sign * edge * (1 - 2 * u * u * (3 - 2 * u));
         double speed = -sign * edge * 12 * u * (1 - u) / duration;
         var gate = World.Gate(FarSide, t);

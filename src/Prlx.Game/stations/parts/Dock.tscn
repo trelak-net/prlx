@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stations/parts/dock.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://stations/models/Collar.glb" id="body"]
+[ext_resource type="PackedScene" path="res://stations/models/Latch.glb" id="claw"]
+
+[node name="Dock" type="Node3D"]
+script = ExtResource("logic")
+
+[node name="Hardware" parent="." instance=ExtResource("body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Mount0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Latch" parent="Mount0" instance=ExtResource("claw")]
+transform = Transform3D(0.615661475, 0, 0.788010754, 0, 1, 0, -0.788010754, 0, 0.615661475, 1.77, 0, -0.19)
+
+[node name="Mount1" type="Node3D" parent="."]
+transform = Transform3D(0.5, -0.866025404, 0, 0.866025404, 0.5, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Latch" parent="Mount1" instance=ExtResource("claw")]
+transform = Transform3D(0.615661475, 0, 0.788010754, 0, 1, 0, -0.788010754, 0, 0.615661475, 1.77, 0, -0.19)
+
+[node name="Mount2" type="Node3D" parent="."]
+transform = Transform3D(-0.5, -0.866025404, 0, 0.866025404, -0.5, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Latch" parent="Mount2" instance=ExtResource("claw")]
+transform = Transform3D(0.615661475, 0, 0.788010754, 0, 1, 0, -0.788010754, 0, 0.615661475, 1.77, 0, -0.19)
+
+[node name="Mount3" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Latch" parent="Mount3" instance=ExtResource("claw")]
+transform = Transform3D(0.615661475, 0, 0.788010754, 0, 1, 0, -0.788010754, 0, 0.615661475, 1.77, 0, -0.19)
+
+[node name="Mount4" type="Node3D" parent="."]
+transform = Transform3D(-0.5, 0.866025404, 0, -0.866025404, -0.5, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Latch" parent="Mount4" instance=ExtResource("claw")]
+transform = Transform3D(0.615661475, 0, 0.788010754, 0, 1, 0, -0.788010754, 0, 0.615661475, 1.77, 0, -0.19)
+
+[node name="Mount5" type="Node3D" parent="."]
+transform = Transform3D(0.5, 0.866025404, 0, -0.866025404, 0.5, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Latch" parent="Mount5" instance=ExtResource("claw")]
+transform = Transform3D(0.615661475, 0, 0.788010754, 0, 1, 0, -0.788010754, 0, 0.615661475, 1.77, 0, -0.19)
+
+[node name="Mate" type="Marker3D" parent="."]
+[node name="Hold20" type="Marker3D" parent="."]
+position = Vector3(0, 0, 20)
+[node name="EVA" type="Marker3D" parent="."]
+position = Vector3(-2.87, 0, -1.01)
+[node name="ID" type="Label3D" parent="."]
+position = Vector3(0, 2.235, -1.009)
+font_size = 100
+pixel_size = 0.0069
+outline_size = 3
+text = "D01"
+modulate = Color(0.90, 0.97, 1, 1)
+double_sided = false
+[node name="LockLight" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.821, -1.065)

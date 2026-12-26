@@ -13,7 +13,14 @@ editor=$(command -v "${GODOT:-godot}") || {
     exit 1
 }
 dotnet build "$game/Prlx.Game.csproj"
-if [[ ! -e "$game/.godot/uid_cache.bin" ]]; then
+# Refresh existing checkouts when a flight asset has not been imported yet.
+if [[ ! -e "$game/.godot/uid_cache.bin" ]] ||
+    ! compgen -G "$game/.godot/imported/kepler.glb-*.scn" >/dev/null ||
+    ! compgen -G "$game/.godot/imported/Hestia.glb-*.scn" >/dev/null; then
     "$editor" --headless --path "$game" --import
+fi
+# Keep the original desktop renderer for the standalone engineering scenes.
+if [[ " $* " == *" res://"* && " $* " != *" res://Session.tscn "* && " $* " != *" --rendering-method "* ]]; then
+    set -- --rendering-method forward_plus "$@"
 fi
 exec "$editor" --path "$game" "$@"

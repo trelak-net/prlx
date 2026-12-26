@@ -11,12 +11,12 @@ On the keyboard, use **Tab** or **Shift+Tab** to move between icons. Use **↑ /
 | Operations | Check the available commands. At the 20 m hold, open this list to see the lateral offset, drift, axis error and roll. |
 | Information | Open **I** for reports, the telescope and the observation log. |
 | Cameras | Select a view with **1–5**. A check mark identifies the current view. |
-| Time | Pause or resume with **Space** and change the flight speed with **Z / X**. Read the elapsed time, system and vehicle ID here. |
+| Time | Pause or resume with **Space** and change the flight speed with **Z / X**. Read the elapsed time, system and ship model here. |
 | Menu | Open **F1** for help or **F10** for the game menu. If you open the menu during a pause, the flight stays paused when you close it. |
 
 ## What changes during flight
 
-Follow the [Atlas to Zenith procedure](../README.md#fly-between-earth-stations). Select **H** before departure. At the [20 m hold](hud-zenith.png), check the gap and closing speed at the lower left. **P** continues docking. During final approach the extra alignment readings appear automatically. An unsafe approach shows the cause and the applicable limit. After capture, the berth replaces the approach readings.
+Follow the [Atlas to Zenith procedure](../README.md#fly-between-earth-stations). Select **H** before departure. At the [20 m hold](m17-zenith.png), check the gap and closing speed at the lower left. **P** continues docking. During final approach the extra alignment readings appear automatically. An unsafe approach shows the cause and the applicable limit. During [capture and release](m17-latches.png) the HUD shows the connected port, latch travel, gap in millimetres and hatch opening. After docking, the occupied berth replaces these readings.
 
 On a [Mars surface walk](../README.md#plan-a-flight-to-mars), follow the distance to the sample. In a spacewalk, follow the distance to the nozzle. **G** appears when the simulation accepts an interaction. After collection or inspection, the objective changes to a return to the ship. Boarding clears the task. Loading a save restores the current task from the same flight state.
 
@@ -26,9 +26,9 @@ On a [Mars surface walk](../README.md#plan-a-flight-to-mars), follow the distanc
 
 ## Before and after
 
-Both captures use a new game at Atlas A / D01, tick 0, camera **3**, paused at 1920 × 1080. Select either image for the full view.
+Both historical captures use a pre-M17 game at Atlas A / D01, tick 0, camera **3**, paused at 1920 × 1080. Select either image for the full view.
 
-| Before (`2fb7728`) | Current HUD |
+| Before (`2fb7728`) | HUD before M17 |
 | --- | --- |
 | [![Previous station view with the header, port labels and command bar](hud-before.png)](hud-before.png) | [![Same station view with the seven icons, berth and pause commands](hud-atlas.png)](hud-atlas.png) |
 

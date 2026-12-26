@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stations/station.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://stations/models/Hestia.glb" id="body"]
+[ext_resource type="PackedScene" path="res://stations/parts/Dock.tscn" id="dock"]
+[ext_resource type="PackedScene" path="res://stations/parts/LargeDock.tscn" id="long"]
+
+[node name="Hestia" type="Node3D"]
+script = ExtResource("logic")
+
+[node name="Hull" parent="." instance=ExtResource("body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="D01" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.1576766, 33, 55.52)
+
+[node name="D02" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 66, 55.52)
+
+[node name="D03" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.1576766, 33, 55.52)
+
+[node name="D04" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.1576766, -33, 55.52)
+
+[node name="D05" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -66, 55.52)
+
+[node name="D06" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.1576766, -33, 55.52)
+
+[node name="D07" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -57.1576766, 33, -55.52)
+
+[node name="D08" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 66, -55.52)
+
+[node name="D09" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 57.1576766, 33, -55.52)
+
+[node name="D10" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 57.1576766, -33, -55.52)
+
+[node name="D11" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -66, -55.52)
+
+[node name="D12" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -57.1576766, -33, -55.52)
+
+[node name="X01" parent="." instance=ExtResource("long")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 47.25)
+
+[node name="X02" parent="." instance=ExtResource("long")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -47.25)

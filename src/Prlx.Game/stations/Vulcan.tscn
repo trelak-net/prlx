@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stations/station.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://stations/models/Vulcan.glb" id="body"]
+[ext_resource type="PackedScene" path="res://stations/parts/Dock.tscn" id="dock"]
+[ext_resource type="PackedScene" path="res://stations/parts/LargeDock.tscn" id="long"]
+[ext_resource type="PackedScene" path="res://stations/parts/Manipulator.tscn" id="arm"]
+
+[node name="Vulcan" type="Node3D"]
+script = ExtResource("logic")
+
+[node name="Hull" parent="." instance=ExtResource("body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="D01" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, 44)
+
+[node name="D02" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 44)
+
+[node name="D03" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 0, -44)
+
+[node name="D04" parent="." instance=ExtResource("dock")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 50, 0, -44)
+
+[node name="X01" parent="." instance=ExtResource("long")]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 32.5, 0)
+
+[node name="X02" parent="." instance=ExtResource("long")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -32.5, 0)
+
+[node name="Robot01" parent="." instance=ExtResource("arm")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18.72, 0, 28.57)
+
+[node name="Robot02" parent="." instance=ExtResource("arm")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.28, 0, 28.57)
+
+[node name="Robot03" parent="." instance=ExtResource("arm")]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, -18.72, 0, -28.57)
+
+[node name="Robot04" parent="." instance=ExtResource("arm")]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 23.28, 0, -28.57)

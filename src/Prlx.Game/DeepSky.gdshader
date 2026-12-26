@@ -79,4 +79,7 @@ void sky() {
         }
     }
     COLOR=c*min(1.0,exposure);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+    COLOR=pow(max(COLOR,vec3(0.0)),vec3(1.0/2.2));
+#endif
 }

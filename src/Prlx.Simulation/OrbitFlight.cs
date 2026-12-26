@@ -35,8 +35,7 @@ public sealed partial class FlightSession
         {
             try
             {
-                var arcs = CatalogTransfer(goal, factor);
-                double dv = Check(arcs, goal, Orbit);
+                var (arcs, dv) = CheckApproachRoute(CatalogTransfer(goal, factor), goal, Orbit);
                 if (Attached is { } departure) _origin = departure;
                 CancelReturn();
                 Attached = null;

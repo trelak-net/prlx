@@ -1,0 +1,116 @@
+{
+  "model": "manta",
+  "channels": {
+    "DockHatch": [
+      "MA_DockHatch"
+    ],
+    "DockLock": [
+      "MA_DockWheel"
+    ],
+    "ThrustVector": [
+      "MA_Motor_Main0",
+      "MA_Motor_Booster0",
+      "MA_Motor_Main1",
+      "MA_Motor_Booster1"
+    ],
+    "LandingGear": [
+      "MA_Hip_1",
+      "MA_Piston_1",
+      "MA_Ankle_1",
+      "MA_Hip_2",
+      "MA_Piston_2",
+      "MA_Ankle_2",
+      "MA_Hip_3",
+      "MA_Piston_3",
+      "MA_Ankle_3",
+      "MA_Hip_4",
+      "MA_Piston_4",
+      "MA_Ankle_4"
+    ],
+    "FootRoll": [
+      "MA_CrossPin_1",
+      "MA_CrossPin_2",
+      "MA_CrossPin_3",
+      "MA_CrossPin_4"
+    ],
+    "FootTilt": [
+      "MA_Pad_1",
+      "MA_Pad_2",
+      "MA_Pad_3",
+      "MA_Pad_4"
+    ],
+    "ScopeLift": [
+      "MA_ScopeElevator"
+    ],
+    "ScopeAzimuth": [
+      "MA_ScopeTurntable"
+    ],
+    "ScopeElevation": [
+      "MA_ScopeTrunnion"
+    ],
+    "Airlock": [
+      "MA_AirlockDoor"
+    ],
+    "Boarding": [
+      "MA_LadderHinge",
+      "MA_LadderSlide_1",
+      "MA_LadderSlide_2"
+    ],
+    "Locker": [
+      "MA_LockerLid"
+    ],
+    "Tray": [
+      "MA_CassetteSlide"
+    ],
+    "ArmYaw": [
+      "MA_ArmBase"
+    ],
+    "Shoulder": [
+      "MA_Shoulder"
+    ],
+    "Elbow": [
+      "MA_Elbow"
+    ],
+    "Wrist": [
+      "MA_Wrist"
+    ],
+    "Roll": [
+      "MA_GripperRoll"
+    ],
+    "Grip": [
+      "MA_GripperR",
+      "MA_GripperL"
+    ]
+  },
+  "references": {
+    "Dock": "MA_REF_Dock",
+    "Main0": "MA_REF_Main0",
+    "Booster0": "MA_REF_Booster0",
+    "Foot_1": "MA_REF_Foot_1",
+    "Lift0": "MA_REF_Lift0",
+    "Foot_2": "MA_REF_Foot_2",
+    "Lift1": "MA_REF_Lift1",
+    "Main1": "MA_REF_Main1",
+    "Booster1": "MA_REF_Booster1",
+    "Foot_3": "MA_REF_Foot_3",
+    "Lift2": "MA_REF_Lift2",
+    "Foot_4": "MA_REF_Foot_4",
+    "Lift3": "MA_REF_Lift3",
+    "PilotEye": "MA_REF_PilotEye",
+    "OpticalAxis": "MA_REF_OpticalAxis",
+    "EVA": "MA_REF_EVA",
+    "ProbeTray": "MA_REF_ProbeTray",
+    "GripCenter": "MA_REF_GripCenter"
+  },
+  "min": [
+    -14.640000343322754,
+    -4.119999885559082,
+    -17.290000915527344
+  ],
+  "max": [
+    14.640000343322754,
+    6.14437198638916,
+    16.765199661254883
+  ],
+  "feet_y": -4.119999885559082
+}

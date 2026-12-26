@@ -155,11 +155,10 @@ public sealed partial class FlightSession
             Add(StationLeg.Rendezvous, 100, t => Ahead(basePort, t, HoldingGap));
         }
         if (tick > World.Duration * (long)Rate - 300 * Rate) return false;
-        try { Check(list.ToArray()); }
+        try { (Route, _) = CheckApproachRoute(list.ToArray()); }
         catch (InvalidDataException) { return false; }
         _origin = Target = basePort;
         _destination = _basis with { StationPort = Socket(basePort) };
-        Route = list.ToArray();
         ArcIndex = 0;
         Attached = null;
         Review = ReviewCapture = StopBeforeDocking = false;

@@ -107,8 +107,8 @@ public sealed partial class FlightSession
             }
             else if (from.StationId == World.Far || to.StationId == World.Far)
             {
-                Add(StationLeg.Rendezvous, 180, t => Ahead(from, t, 3300));
-                Add(StationLeg.Passage, 180, t => Ahead(to, t, 3300));
+                Add(StationLeg.Rendezvous, 180, t => GateApproach(from, t));
+                Add(StationLeg.Passage, 180, t => GateApproach(to, t));
             }
             else
             {
@@ -147,17 +147,66 @@ public sealed partial class FlightSession
         return new(force, torque);
     }
 
+    // A transfer can reach the back of a port. Try a lateral approach to the same
+    // 350 m waypoint before rejecting the route. Keep its time and the 20 m hold fixed.
+    private (Arc[] Arcs, double DeltaV) CheckApproachRoute(Arc[] arcs, CatalogOrbit? goal = null, CatalogOrbit? origin = null)
+    {
+        try { return (arcs, Check(arcs, goal, origin)); }
+        catch (InvalidDataException ex) when (ex.Message == StationConflict && arcs.Length >= 2 &&
+            arcs[^2].Phase == StationLeg.Descend && arcs[^1].Phase == StationLeg.Rendezvous)
+        {
+            var approach = arcs[^2];
+            long tick = approach.End - 80L * Rate;
+            if (tick <= approach.Start) throw;
+            double seconds = tick / (double)Rate;
+            var pose = PortAt(Target, seconds);
+            var point = Ahead(Target, seconds, 350);
+            foreach (var axis in new[] { pose.Right, -pose.Right, pose.Up, -pose.Up })
+            {
+                var offset = axis * 1200;
+                var waypoint = point with { Position = point.Position + offset, Velocity = point.Velocity + pose.Spin.Cross(offset) };
+                Arc[] candidate = [..arcs[..^2], approach with { End=tick,To=waypoint },
+                    approach with { Start=tick,From=waypoint },arcs[^1]];
+                try { return (candidate, Check(candidate, goal, origin)); }
+                catch (InvalidDataException) { /* Check the next side with the same limits. */ }
+            }
+            throw;
+        }
+    }
+
+    private const string StationConflict = "Trajectory intersects a station.";
+
     private double Check(Arc[] arcs, CatalogOrbit? goal = null, CatalogOrbit? origin = null)
     {
         double dv = 0; bool far = FarSide;
         foreach (var arc in arcs)
         {
             if (arc.Phase == StationLeg.Passage) { dv += 5; far = !far; continue; }
+            // The final 20 m runs at the fixed contact step. Sweep the approach and
+            // departure arcs here so time acceleration cannot skip a station structure.
+            string? station = Profile == null ? null : arc.Phase switch
+            {
+                StationLeg.Depart => Attached?.StationId,
+                StationLeg.Rendezvous when arc == arcs[^1] => Target.StationId,
+                StationLeg.Rendezvous => Attached?.StationId,
+                StationLeg.Descend => Target.StationId,
+                _ => null
+            };
+            Body previous = arc.From;
+            Body previousStation = station == null ? default : World.Station(station, arc.Start / (double)Rate);
             int steps = 256;
             for (int i = 0; i <= steps; i++)
             {
                 long t = arc.Start + (arc.End - arc.Start) * i / steps;
                 var command = DriveCommand(arc, t, out var state, far);
+                if (station != null)
+                {
+                    var currentStation = World.Station(station, t / (double)Rate);
+                    if (Fleet.Obstructed(station, Profile!, previousStation, currentStation, previous, state))
+                        throw new InvalidDataException(StationConflict);
+                    previous = state;
+                    previousStation = currentStation;
+                }
                 void Clearance(CatalogOrbit? orbit)
                 {
                     if (orbit != null && (state.Position - orbit.Body.Center(t / (double)Rate).Position).Length <= orbit.Body.Radius)
@@ -176,9 +225,7 @@ public sealed partial class FlightSession
         dv = 0;
         try
         {
-            var arcs = Build(from, Target, initial);
-            dv = Check(arcs);
-            Route = arcs;
+            (Route, dv) = CheckApproachRoute(Build(from, Target, initial));
             ArcIndex = 0;
             return true;
         }
@@ -190,8 +237,7 @@ public sealed partial class FlightSession
         if (!Review) return false;
         try
         {
-            var arcs = Build(_origin, Target, Ship, true);
-            Check(arcs);
+            var (arcs, _) = CheckApproachRoute(Build(_origin, Target, Ship, true));
             Route = arcs;
             ArcIndex = 0;
             Review = false;

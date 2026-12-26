@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stations/parts/walker.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://stations/models/Walker.glb" id="body"]
+
+[node name="Manipulator" type="Node3D"]
+script = ExtResource("logic")
+
+[node name="Arm" parent="." instance=ExtResource("body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

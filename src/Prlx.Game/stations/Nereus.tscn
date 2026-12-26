@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stations/station.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://stations/models/Nereus.glb" id="body"]
+[ext_resource type="PackedScene" path="res://stations/parts/Dock.tscn" id="dock"]
+[ext_resource type="PackedScene" path="res://stations/parts/LargeDock.tscn" id="long"]
+
+[node name="Nereus" type="Node3D"]
+script = ExtResource("logic")
+
+[node name="Hull" parent="." instance=ExtResource("body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="D01" parent="." instance=ExtResource("dock")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50, 0, 0)
+
+[node name="D02" parent="." instance=ExtResource("dock")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50, 0, 0)
+
+[node name="X01" parent="." instance=ExtResource("long")]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 13.7, 0)
+
+[node name="X02" parent="." instance=ExtResource("long")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -13.7, 0)

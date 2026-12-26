@@ -1946,3 +1946,39 @@ msgstr "Predicted offset"
 
 msgid "SESSION_SPIN"
 msgstr "Angular speed"
+
+msgid "SESSION_HANGAR"
+msgstr "Select spacecraft"
+
+msgid "SESSION_KEPLER"
+msgstr "01    Kepler"
+
+msgid "SESSION_POLARIS"
+msgstr "02    Polaris"
+
+msgid "SESSION_MANTA"
+msgstr "03    Manta"
+
+msgid "SESSION_GEMINI"
+msgstr "04    Gemini"
+
+msgid "SESSION_TOP_DOCK"
+msgstr "Dorsal docking port"
+
+msgid "SESSION_NOSE_DOCK"
+msgstr "Forward docking port"
+
+msgid "SESSION_LOCKING"
+msgstr "Securing spacecraft"
+
+msgid "SESSION_UNLOCKING"
+msgstr "Releasing spacecraft"
+
+msgid "SESSION_LATCHES"
+msgstr "Latches"
+
+msgid "SESSION_BOARD_SHIP"
+msgstr "Board"
+
+msgid "SESSION_COMPUTING"
+msgstr "Checking the route…"

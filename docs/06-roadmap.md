@@ -1,8 +1,8 @@
 # Roadmap
 
-The [main game](../README.md#fly-between-earth-stations) now includes playable routes for M10 through M14. Start at station A, use **F4** for every flight and continue from the current berth. The [flight guide](../README.md#plan-a-flight-to-mars) includes the Mars orbit review and landing. See [STATUS](../STATUS.md) for verified paths and remaining acceptance checks.
+The [main game](../README.md#fly-between-earth-stations) now includes playable routes for M10 through M14 and [M17 flight hardware](../tasks/M17.md#flight-hardware). Choose a ship and start at station A, use **F4** for every flight and continue from the current berth. The [flight guide](../README.md#plan-a-flight-to-mars) includes the Mars orbit review and landing. See [STATUS](../STATUS.md) for verified paths and remaining acceptance checks.
 
-**Next engineering work.** Continue the [M10 editor and replay checks](../tasks/M10.md#acceptance). The [field science proposal](#field-science-and-exploration) adds eight future milestones to the same game. Its first experiment needs only Atlas and the ship. The [playtest fixes](#playtest-fixes), [M15–M17 design reviews](#milestones-from-playtesting) and [engineering checks](#acceptance-work) remain separate.
+**Next engineering work.** Continue the [M10 editor and replay checks](../tasks/M10.md#acceptance). The [field science proposal](#field-science-and-exploration) adds eight future milestones to the same game. Its first experiment needs only Atlas and the ship. The [playtest fixes](#playtest-fixes), [landing, EVA and hardware reviews](#milestones-from-playtesting) and [engineering checks](#acceptance-work) remain separate.
 
 ## Playtest fixes
 
@@ -30,7 +30,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 
 ## Milestones from playtesting
 
-These three milestones were requested on 2026-12-26. The numbers identify the work. The implementation order is open. Review the M17 scale study early enough to guide M15 cameras and M16 clearances.
+These three milestones were requested on 2026-12-26. The numbers identify the work. The implementation order is open. Use the M17 models to review M15 cameras and M16 clearances.
 
 ### M15 — Continuous landing sequence
 
@@ -50,14 +50,15 @@ Design the full procedure for leaving the ship in a powered suit, working outsid
 
 ### M17 — Spacecraft and orbital station design
 
-The suited pilot looks too large beside the ship. Develop futuristic, physically credible designs for the ships and orbital stations. Use the suited pilot as the scale reference. Make the player ship and stations substantially larger. Select final dimensions after reviewing them together.
+New games use the four supplied spacecraft and four station classes. The 1.90 m suited pilot serves as the scale reference. See the [integration record](../STATUS.md#2026-12-26--fleet-and-docking).
 
 - [x] Inspect [Kepler, Polaris, Manta and Gemini](../tasks/M17.md#spacecraft) in the local hangar. Check the motion and return of the landing gear, access equipment, deployable instruments, arm, docking hardware and engines.
 - [x] Inspect [Hestia, Vulcan, Argus and Nereus](../tasks/M17.md#stations) in the local docking viewer. Check direct and extended ports, capture, draw-in, hatch opening and release. See the [limits of these checks](../tasks/M17.md#preview-checks).
 - [x] Maintain at least **30 frames per second** in the [local previews](../tasks/M17.md#frame-rate). Check the full models and moving parts in close-up. The [54 views tested](../STATUS.md#2026-12-26--m17-model-review) met the target at 1280 × 800.
-- [ ] Repeat the 30 FPS check in flight with the integrated models. Use simpler meshes for distant objects. Preserve silhouettes, visible moving parts and readable port numbers on approach. Keep collision geometry, docking points and simulation time independent of the displayed level of detail.
-- [ ] Agree on ship dimensions, port layouts and the mapping to existing stations. Resolve the [Atlas and Hestia port differences](../tasks/M17.md#decisions-before-flight-integration) before changing any route or save.
-- [ ] Specify mechanism travel, rate limits, interlocks and interruptions on the simulation clock. Check intermediate poses after pause, save, reload, time acceleration and replay.
+- [x] Run the [30 FPS flight check](../tasks/M17.md#flight-benchmark) with the integrated models. Use imported mesh levels and hide distant latches independently of simulation time and collision checks.
+- [x] Select a ship at the start of a game. Map the [station layouts](../tasks/M17.md#flight-hardware) to existing destinations. Keep the original hardware when loading earlier saves.
+- [x] Fly to a direct or extended port through the same planner. Check moving port axes and swept hull clearance. Route around the station when the path to the approach corridor is blocked.
+- [x] Simulate [capture and release](../tasks/M17.md#docking-and-release) on the flight clock. Interlock the hatches and latches. Resume from a saved intermediate pose and compare the next ticks with an uninterrupted flight.
 - [ ] Compare the pilot, hatch, ship, docking port and station at the same scale. Check clearance for the suit and for a ship approaching a port with adjacent berths occupied.
 - [ ] Review the designs from the cockpit, docking camera and suit. Match the visible geometry to the docking points, airlocks, thrusters and collision volumes. Keep port numbers legible on approach.
 - [ ] Include the science rack, docking ring, deployed hardware and exhaust clearance in the scale study. Recognize the long-range ship by silhouette, name, radiators, optics, antennas, thrusters, lights and service fittings.

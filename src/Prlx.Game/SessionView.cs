@@ -7,6 +7,7 @@ namespace Prlx.Game;
 internal sealed class SessionView
 {
     private readonly SurveyView _view;
+    private readonly FleetView _fleet;
     private readonly Node _owner;
     private SurveyView? _other;
     private SubViewport? _window;
@@ -39,6 +40,8 @@ internal sealed class SessionView
     {
         _owner = owner;
         _view = new(owner, planetInFront: true);
+        _fleet = new(_view);
+        _view.UseLocalShadows();
         _terminal = Models.Add(_view.Root);
         _outpost = Models.Add(_view.Root);
         _ship = Models.Add(_view.Root);
@@ -60,7 +63,7 @@ internal sealed class SessionView
     private static Vec3 LunarEye(string station, double time, Vec3 moon)
     {
         Vec3 center = World.Station(station, time).Position;
-        double radius = station == EarthStations.A ? 260 : 40;
+        double radius = station == EarthStations.A ? 260 : 160;
         return center + (moon - center).Unit() * radius;
     }
 
@@ -93,18 +96,21 @@ internal sealed class SessionView
     private void Geometry(FlightSession f)
     {
         foreach (var port in _ports.Values) port.Visible = false;
-        foreach (var id in f.AvailableStations.Append(f.Attached?.StationId).Distinct())
+        if (f.Profile == null)
         {
-            if (id == null || (id == World.Far) != f.FarSide) continue;
-            var body = World.Station(id, f.Seconds);
-            if ((body.Position - _view.Eye).Length >= 100000) continue;
-            if (!_ports.TryGetValue(id, out var model))
+            foreach (var id in f.AvailableStations.Append(f.Attached?.StationId).Distinct())
             {
-                _ports[id] = model = Models.Add(_view.Root);
-                Models.Station(model, 8);
-                Models.BerthSign(model, new(id, 1), new(0, -2.95f, 7.45f), .33f);
+                if (id == null || (id == World.Far) != f.FarSide) continue;
+                var body = World.Station(id, f.Seconds);
+                if ((body.Position - _view.Eye).Length >= 100000) continue;
+                if (!_ports.TryGetValue(id, out var model))
+                {
+                    _ports[id] = model = Models.Add(_view.Root);
+                    Models.Station(model, 8);
+                    Models.BerthSign(model, new(id, 1), new(0, -2.95f, 7.45f), .33f);
+                }
+                PlaceNear(_view, model, body);
             }
-            PlaceNear(_view, model, body);
         }
         if (f.Identified) PlaceNear(_view, _gate, World.Gate(f.FarSide, f.Seconds));
         else _gate.Visible = false;
@@ -208,24 +214,56 @@ internal sealed class SessionView
         else { MoonClearAt = null; _forecast = null; }
     }
 
+    internal void Showcase(HullType hull, double time)
+    {
+        _fleet.Hide(hull);
+        foreach (var model in _ports.Values) model.Visible = false;
+        _ship.Visible = _gate.Visible = _suit.Body.Visible = false;
+        var station = EarthStations.At(EarthStations.A, 0);
+        var body = station with
+        {
+            Position = station.Position + station.Attitude.Apply(Vec3.Back * 900),
+            Attitude = station.Attitude * Rotation.FromRadians(Vec3.Up * (.125 * time))
+        };
+        var eye = body.Position + station.Attitude.Apply(new Vec3(-38, 17, -37) * (hull == HullType.Polaris ? 1.34 : 1.1));
+        var pose = Frames.Look(body.Position - eye, station.Attitude.Apply(Vec3.Up));
+        _view.Aim(eye, Frames.Look(body.Position - eye + pose.Apply(-Vec3.Up * 4 - Vec3.Right * (hull == HullType.Polaris ? 17 : 13)), station.Attitude.Apply(Vec3.Up)), 46);
+        _view.Root.GetViewport().MeshLodThreshold = 1;
+        _fleet.Inspect(hull, body, time);
+        Illuminate(_view, 0, false, null);
+    }
+
     internal void Render(FlightSession flight, int camera, string? instrument = null)
     {
         var a = EarthStations.At(EarthStations.A, flight.Seconds);
         var ship = flight.Ship;
         var moon = World.Center(World.Sites[1], flight.Seconds).Position;
-        var target = flight.Target.At(flight.Seconds);
+        var target = flight.PortAt(flight.Target, flight.Seconds);
+        bool modern = flight.Profile != null;
+        if (!modern)
+        {
+            _fleet.Hide();
+            _view.Root.GetViewport().MeshLodThreshold = 1;
+        }
         var up = ship.Attitude.Apply(Vec3.Up);
         ViewedStation = null;
         Vec3 eye;
         switch (camera)
         {
             case 0:
-                eye = a.Position + a.Attitude.Apply(new(-190, 120, 420));
+                eye = a.Position + a.Attitude.Apply(new(-235, 155, 530));
                 var aim = a.Position + a.Attitude.Apply(new(-130, 0, 0));
                 _view.Aim(eye, Frames.Look(aim - eye, a.Attitude.Apply(Vec3.Up)), 45);
                 break;
             case 1:
             case 2:
+                if (flight.Profile is { } profile)
+                {
+                    var receiver = flight.Receiver.At(ship);
+                    eye = camera == 1 ? ship.Position + ship.Attitude.Apply(profile.Eye) : receiver.Point - receiver.Normal * .32;
+                    _view.Aim(eye, camera == 1 ? ship.Attitude : Frames.Look(receiver.Normal, receiver.Up), camera == 1 ? 70 : 50);
+                    break;
+                }
                 eye = ship.Position + ship.Attitude.Apply(new(0, 0, camera == 1 ? -.75 : -3.82));
                 _view.Aim(eye, ship.Attitude, camera == 1 ? 70 : 50);
                 break;
@@ -235,7 +273,7 @@ internal sealed class SessionView
                     var center = BodyCatalog.Get(flight.Orbit!.BodyId).Center(flight.Seconds);
                     var radial = (ship.Position - center.Position).Unit();
                     var along = (ship.Velocity - center.Velocity).Unit();
-                    eye = ship.Position + radial * 12 - along * 22;
+                    eye = ship.Position + (radial * 12 - along * 22) * (modern ? 3 : 1);
                     _view.Aim(eye, Frames.Look(ship.Position - eye, radial), 55);
                     break;
                 }
@@ -247,13 +285,34 @@ internal sealed class SessionView
                     _view.Aim(eye, Frames.Look(center + Vec3.Back * (flight.Cargo != null ? 850 * z : 0) - eye, Vec3.Up), 55);
                     break;
                 }
-                ViewedStation = flight.Attached?.StationId ?? flight.AvailableStations
+                ViewedStation = flight.Connected?.StationId ?? flight.AvailableStations
                     .Where(id => (id == World.Far) == flight.FarSide).MinBy(id => (World.Station(id, flight.Seconds).Position - ship.Position).Length);
                 var station = World.Station(ViewedStation ?? flight.Target.StationId, flight.Seconds);
-                eye = station.Position + station.Attitude.Apply(ViewedStation == EarthStations.A ? new(-155, 110, 385) : new Vec3(-25, 16, 54));
+                if (modern)
+                {
+                    var near = flight.Connected ?? (flight.Origin.StationId == ViewedStation && flight.Target.StationId != ViewedStation ? flight.Origin : flight.Target);
+                    var socket = flight.Socket(near.StationId == ViewedStation ? near : new(ViewedStation!, 1));
+                    double distance = ViewedStation == EarthStations.A ? 515 : 266;
+                    eye = station.Position + station.Attitude.Apply((socket.Normal + socket.Up * .34 + socket.Normal.Cross(socket.Up) * .42).Unit() * distance);
+                }
+                else eye = station.Position + station.Attitude.Apply(ViewedStation == EarthStations.A ? new(-155, 110, 385) : new Vec3(-25, 16, 54));
                 _view.Aim(eye, Frames.Look(station.Position - eye, station.Attitude.Apply(Vec3.Up)), 50);
                 break;
             case 4:
+                if (modern && flight.Cycling && flight.Connected is { } paired)
+                {
+                    var port = flight.PortAt(paired, flight.Seconds);
+                    eye = port.Point + port.Right * 5.7 + port.Up * 2.35 + port.Normal * 1.35;
+                    _view.Aim(eye, Frames.Look(port.Point - eye, port.Up), 47);
+                    break;
+                }
+                if (modern)
+                {
+                    var port = flight.Receiver.At(ship);
+                    eye = ship.Position - port.Normal * 53 + port.Right * 36 + port.Up * 20;
+                    _view.Aim(eye, Frames.Look(ship.Position - eye, port.Up), 50);
+                    break;
+                }
                 eye = ship.Position + ship.Attitude.Apply(new(4, 5, 15));
                 _view.Aim(eye, Frames.Look(ship.Position - eye, up), 50);
                 break;
@@ -278,7 +337,7 @@ internal sealed class SessionView
             }
             if (camera is 3 or 4)
             {
-                eye = ship.Position + flight.SurfaceFrame.Apply(new(14, 7, 18));
+                eye = ship.Position + flight.SurfaceFrame.Apply(modern ? new(-42, 21, 49) : new(14, 7, 18));
                 _view.Aim(eye, Frames.Look(ship.Position + flight.SurfaceFrame.Apply(Vec3.Right * 4) - eye, flight.SurfaceFrame.Apply(Vec3.Up)), 52);
             }
             _ground.Visible = true;
@@ -294,7 +353,8 @@ internal sealed class SessionView
                 ship.Position + pose.Apply(flight.Pilot.Position);
             if (camera != 6)
             {
-                eye = point + pose.Apply(walking ? new(2, 3, 7) : new Vec3(6, 3, 5));
+                eye = point + pose.Apply(modern ? walking ? new Vec3(-3, 4, 7) : flight.Hull == HullType.Polaris ?
+                    new Vec3(-6, -4, 4) : new Vec3(-6, 3, 6) : walking ? new(2, 3, 7) : new Vec3(6, 3, 5));
                 _view.Aim(eye, Frames.Look(point - eye, pose.Apply(Vec3.Up)), 56);
             }
             _view.Place(_suit.Body, point, pose * flight.Pilot.Attitude);
@@ -302,8 +362,10 @@ internal sealed class SessionView
         }
         Geometry(flight);
         _view.Place(_ship, ship.Position, ship.Attitude);
-        _ship.Visible = (camera is 3 or 4 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
-        _jets.Show(flight.LastCommand, flight.Powered ? flight.Craft with { ForceLimit = new(480000, 480000, 480000) } : null);
+        bool visible = (camera is 3 or 4 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
+        _ship.Visible = !modern && visible;
+        if (modern) _fleet.Render(flight, visible);
+        else _jets.Show(flight.LastCommand, flight.Powered ? flight.Craft with { ForceLimit = new(480000, 480000, 480000) } : null);
         Sky(flight, eye, moon, camera, instrument);
         Marker = (flight.Target.StationId == World.Far) == flight.FarSide ? _view.Project(target.Point - eye) : null;
     }

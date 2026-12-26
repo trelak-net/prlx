@@ -10,17 +10,23 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-Choose **New game**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B / D01**, about 10 km away.
+Choose **New game**. Use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** to board the selected ship. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B / D01**, about 10 km away.
 
-![Station camera at Atlas A, with the ship at D01 and the clock paused](docs/hud-atlas.png)
+![Station camera at Atlas A, with the ship at D01 and the clock paused](docs/m17-atlas.png)
 
-1. Press **F4** to open Navigation. Click a port or use **← / →** to switch stations and **↑ / ↓** to select a tower on A. The ship stays attached to its current port.
+1. Press **F4** to open Navigation. Click a port or use **← / →** to switch stations and **↑ / ↓** to select a port. Atlas D01–D06 and D07–D12 face opposite directions. Each station also has two extended ports, X01 and X02. The ship stays attached to its current port.
 2. Press **Enter** to preview the route. Read the elapsed time for each phase and the total Δv. To stop 20 m from the port, press **H**. The last line of the preview now shows the hold.
-3. Press **Enter** again to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. With automatic docking selected, the first flight takes about 12 min 46 s of simulation time. It starts at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
+3. Press **Enter** again to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. Kepler takes about 12 min 56 s of simulation time for the direct trip. After the six-second release, the clock runs at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **P** to start final approach.
 5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
 
-![Docking telemetry while holding 20 metres from Zenith D01](docs/hud-zenith.png)
+![Docking camera 20 metres from Zenith D01](docs/m17-zenith.png)
+
+**Camera 4** shows the ship during flight and the coupling during capture and release. **Camera 2** looks along the adapter axis. On Polaris this axis points up through the roof. The other ships dock nose first. At a gap of 120 mm the station checks the approach, closes six latches and pulls the ship into its seat. The hatches open after seating. Release reverses these steps. Use **Space** to pause or **F10** to save during either sequence.
+
+![Six latches on the X01 coupling during capture](docs/m17-latches.png)
+
+[Ship dimensions, station classes and docking limits](tasks/M17.md#flight-hardware) apply to new games. Loading an earlier save keeps its original ship and port layout. Choose **New game** to use the new hardware.
 
 For a scheduled return to the departure port, press **Y** in Navigation before you approve an Earth trip. The ship docks, waits ten minutes of simulation time and checks the route again. The countdown shows the remaining time. Press **Y** during the flight or stop to cancel the return. To try a closure, open Navigation, select a target and press **C**. Use **C** again to reopen the port.
 
@@ -32,7 +38,7 @@ For a scheduled return to the departure port, press **Y** in Navigation before y
 4. On the surface press **G** to walk. Wait for the suit to reach the marker. Press **G** to take a sample, then **G** at the ship to board. Press **L** to lift off and dock in orbit.
 5. Press **F4** and select **Phobos**. At the survey station press **I**, select **Phobos**, press **Enter** to aim and **Enter** to record. Return to Navigation to plan the next flight.
 
-![Mars flight plan from station A with a review after orbit insertion](docs/earth-route.png)
+![Mars flight plan from station A with a review after orbit insertion](docs/m17-mars.png)
 
 Use the same procedure to land on the Moon. At the lunar station, select **3** and increase time with **X**. The station keeps the same side toward the Moon as the terrain and stars move. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a direct Earth flight, open **F4** and select another Earth port to preview a diversion. The clock stops while the panel is open.
 
@@ -73,7 +79,7 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | V | Show speed relative to the selected port |
 | G | Inspect a site, leave the ship, do the task or board |
 | L | Land or lift off on the Moon or Mars |
-| 1 / 2 / 3 / 4 / 5 | Cockpit / docking / nearest station / chase / Moon |
+| 1 / 2 / 3 / 4 / 5 | Cockpit / docking / nearest station / chase or coupling / Moon |
 | Space / Z / X | Pause or resume / decrease or increase the time scale |
 | P | Take control or resume local guidance. Continue from a review or hold. Pause a powered leg. Toggle suit assistance |
 | U | Undock under manual control on a direct Earth route |
@@ -106,7 +112,7 @@ Build and launch the game with
 tools/play.sh
 ```
 
-The launcher builds `src/Prlx.Game/Prlx.Game.csproj`, runs the first resource import and starts the scene. The build embeds the initial conditions and limits from [m1.json](reference/m1.json). The replay commands stay in the test fixture.
+The launcher builds `src/Prlx.Game/Prlx.Game.csproj`, imports the resources and starts the main scene with OpenGL. The standalone exercises use Forward+ when you specify their scene paths. Run the [flight benchmark](tasks/M17.md#flight-benchmark) to check the frame rate. The build embeds the initial conditions and limits from [m1.json](reference/m1.json). The replay commands stay in the test fixture.
 
 ## First approach
 
@@ -285,7 +291,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
 | Review feedback from playtesting | [Playtest fixes](docs/06-roadmap.md#playtest-fixes) · [Milestones M15–M17](docs/06-roadmap.md#milestones-from-playtesting) |
-| Inspect spacecraft and station mechanisms | [M17 local previews and controls](tasks/M17.md#open-the-previews) · [30 FPS check](tasks/M17.md#frame-rate) · [Flight integration decisions](tasks/M17.md#decisions-before-flight-integration) |
+| Inspect spacecraft and station mechanisms | [M17 local previews and controls](tasks/M17.md#open-the-previews) · [30 FPS check](tasks/M17.md#frame-rate) · [Flight hardware](tasks/M17.md#flight-hardware) |
 | Check the interface fonts and HUD layout | [Oxanium and JetBrains Mono](docs/prlx-typography.md) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |
 | Check the planned coverage of planets, moons and small bodies | [Solar System catalog](docs/06-roadmap.md#solar-system-catalog) |

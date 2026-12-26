@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stations/parts/boom.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://stations/models/Boom.glb" id="body"]
+[ext_resource type="PackedScene" path="res://stations/parts/Dock.tscn" id="dock"]
+
+[node name="LargeDock" type="Node3D"]
+script = ExtResource("logic")
+
+[node name="Mechanism" parent="." instance=ExtResource("body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Dock" parent="." instance=ExtResource("dock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)

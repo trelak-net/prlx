@@ -66,14 +66,14 @@ internal partial class SessionPanel
 
     private void PortMarker()
     {
-        if (Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
+        if (Flight.Cycling || Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
             Scene.Camera == 5 || Scene.Camera == 3 && Scene.View.ViewedStation != Flight.Target.StationId ||
             Flight.Distance <= 5 || Scene.View.Marker is not { X: > 26 and < 1254, Y: > 22 and < 590 } p) return;
         if (p.X < 400 && p.Y < (_open == null ? 68 : 500) || p.X < 56 && p.Y < 286) return;
 
         DrawCircle(p, 14, Shadow, false, 4, true);
         DrawCircle(p, 14, Accent, false, 1.5f, true);
-        var pose = Flight.Target.At(Flight.Seconds);
+        var pose = Flight.PortAt(Flight.Target, Flight.Seconds);
         // Keep the model's own berth number legible at close range.
         if (Scene.View.Project(pose.Point + pose.Up) is { } up && up.DistanceTo(p) > 5) return;
         Mono(p.X - Width(Flight.Target.Code, Digits) / 2, p.Y + 33, Flight.Target.Code, Accent);
@@ -94,6 +94,16 @@ internal partial class SessionPanel
 
     private void FlightReadings()
     {
+        if (Flight.Cycling && Flight.Connected is { } dock)
+        {
+            var pose = Flight.Mechanism;
+            Caption(Margin, Bottom - Step, Leg(Flight.Leg), Accent);
+            Port(dock, Bottom);
+            Metric(350, "LATCHES", Math.Min(1, pose.Grip / .76) * 100, "%", 0);
+            Metric(466, "GAP", pose.Gap * 1000, "mm", 0);
+            Metric(584, "HATCH", pose.Hatch * 100, "%", 0);
+            return;
+        }
         if (HasTask)
         {
             string target = Flight.Returning ? "HATCH" : Flight.Control == Activity.Walk ? "SAMPLE" : "THRUSTER";
@@ -155,7 +165,7 @@ internal partial class SessionPanel
         }
         if (Scene.Relative && Flight.Orbit == null && !HasTask && Flight.Attached == null && !Flight.Landed && !Flight.Review)
         {
-            double speed = (Flight.InTargetFrame.Velocity - Flight.Target.At(Flight.Seconds).Velocity).Length;
+            double speed = (Flight.InTargetFrame.Velocity - Flight.PortAt(Flight.Target, Flight.Seconds).Velocity).Length;
             Metric(690, "SPEED", speed, "m/s", 2, 90);
         }
     }
@@ -239,7 +249,7 @@ internal partial class SessionPanel
             Mono(RightEdge, y, "×" + Scene.Speed, Accent, true);
             y -= Step;
         }
-        if (!Flight.Failed && !Flight.Review && Flight.Attached == null && Flight.Orbit == null &&
+        if (!Flight.Cycling && !Flight.Failed && !Flight.Review && Flight.Attached == null && Flight.Orbit == null &&
             !Flight.Powered && !Flight.Landed && !HasTask)
             Status(T(!Flight.Automatic ? "MANUAL" : Flight.Leg == StationLeg.Hold ? "HOLDING" : "AUTO"), Muted);
         if (Scene.Camera == 5 && !HasTask && Scene.View.MoonHidden && !Flight.FarSide)
@@ -266,7 +276,7 @@ internal partial class SessionPanel
         var crossing = r;
         if (!Flight.Failed && r.Closing > 0)
         {
-            double seconds = r.Gap / r.Closing;
+            double seconds = (r.Gap - Flight.ContactGap) / r.Closing;
             crossing = r with { X = r.X + r.Vx * seconds, Y = r.Y + r.Vy * seconds };
         }
 

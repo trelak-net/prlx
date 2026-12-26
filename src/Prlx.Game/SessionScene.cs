@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Flight, Navigation, Help, Menu, Settings, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog }
+internal enum Screen { Title, Hangar, Flight, Navigation, Help, Menu, Settings, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog }
 
 public partial class SessionScene : Node3D
 {
@@ -17,6 +17,8 @@ public partial class SessionScene : Node3D
     private SessionPanel _panel = null!;
     private Screen _previous;
     private double _budget;
+    private double _inspection;
+    internal HullType Selection => (HullType)(Math.Clamp(Choice, 0, 3) + 1);
     private int _scale;
     private bool _waitNeutral;
     private bool _playing;
@@ -68,14 +70,20 @@ public partial class SessionScene : Node3D
     internal SessionView View { get; private set; } = null!;
     internal Screen Page { get; private set; }
     internal bool Paused { get; private set; }
-    internal int Speed => Flight.Control != Activity.Cabin ? 1 : Math.Min(Scales[_scale], Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
+    internal int Speed => Flight.Cycling || Flight.Control != Activity.Cabin ? 1 : Math.Min(Scales[_scale], Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
         (Flight.Leg == StationLeg.Transfer ? 1000000 : Flight.Leg is StationLeg.Depart or StationLeg.Rendezvous ? 100 : 1000)
         : Flight.Attached != null ? 10000 : 100);
     internal int Camera { get; private set; }
     internal int Choice { get; private set; }
     internal bool RoundTrip { get; private set; }
     internal bool Hold { get; private set; }
-    internal StationPreview? Plan { get; private set; }
+    private Task<(StationPreview? Plan, RouteIssue Issue)>? _pending;
+    private StationPreview? _plan;
+    internal StationPreview? Plan
+    {
+        get => _plan;
+        private set { _pending = null; _plan = value; if (Notice == "COMPUTING") Notice = null; }
+    }
     internal int Entry { get; private set; }
     internal int LogPage { get; private set; }
     internal int Bulletin { get; private set; }
@@ -185,8 +193,8 @@ public partial class SessionScene : Node3D
         else DraftOrbit = new(body.Id, body.OrbitKinds[0]);
     }
 
-    private string RouteFailure => Flight.EndOfData ? "ROUTE_TIMELIMIT" : Flight.Issue == RouteIssue.None ?
-        "NO_ROUTE" : "ROUTE_" + Flight.Issue.ToString().ToUpperInvariant();
+    private string RouteFailure(RouteIssue issue) => Flight.EndOfData ? "ROUTE_TIMELIMIT" : issue == RouteIssue.None ?
+        "NO_ROUTE" : "ROUTE_" + issue.ToString().ToUpperInvariant();
 
     internal CabinAudio Sound { get; private set; } = null!;
     internal Berth? Diversion { get; private set; }
@@ -196,6 +204,7 @@ public partial class SessionScene : Node3D
     internal string[] Options => Page switch
     {
         Screen.Title => ["CONTINUE", "NEW", "LOAD", "SETTINGS", "QUIT"],
+        Screen.Hangar => ["KEPLER", "POLARIS", "MANTA", "GEMINI"],
         Screen.Menu => ["RESUME", "SAVE", "LOAD", "SETTINGS", "RETURN", "QUIT"],
         Screen.Confirm => Unsaved ? ["CANCEL", "SAVE_QUIT", "DISCARD"] : ["CANCEL", "QUIT_NOW"],
         Screen.Overwrite => ["KEEP_SLOT", "REPLACE"],
@@ -206,9 +215,11 @@ public partial class SessionScene : Node3D
     public override void _Ready()
     {
         Main.BindControls(pilotOnly: true);
+        if (Engine.MaxFps == 0) Engine.MaxFps = 60;
+        RenderingServer.DirectionalShadowAtlasSetSize(2048, true);
         if (_display.Load(DisplayPath) == Error.Ok && _display.GetValue("video", "fullscreen", false).AsBool())
             GetWindow().Mode = Window.ModeEnum.Fullscreen;
-        Flight = new(_basis);
+        Flight = new(_basis, HullType.Kepler);
         Sound = new(this, _display);
         GetTree().AutoAcceptQuit = false;
         _slots = new(ProjectSettings.GlobalizePath("user://"), _basis);
@@ -313,7 +324,11 @@ public partial class SessionScene : Node3D
         switch (action)
         {
             case "NEW":
-                Start(new(_basis, Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1));
+                Open(Screen.Hangar);
+                _inspection = 0;
+                break;
+            case "KEPLER" or "POLARIS" or "MANTA" or "GEMINI" when Page == Screen.Hangar:
+                Start(new(_basis, Enum.Parse<HullType>(action, true), Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1));
                 Store(_checkpoint);
                 break;
             case "CONTINUE":
@@ -340,7 +355,7 @@ public partial class SessionScene : Node3D
             case "RETURN":
                 if (!Flight.Failed && !Store(_checkpoint)) break;
                 _playing = false;
-                Flight = new(_basis);
+                Flight = new(_basis, HullType.Kepler);
                 Open(Screen.Title);
                 break;
             case "QUIT": AskQuit(); break;
@@ -376,9 +391,10 @@ public partial class SessionScene : Node3D
     private void Preview()
     {
         if (DraftOrbit == null && Flight.Target == Flight.Attached) return;
-        Plan = DraftOrbit is { } orbit ? Flight.PreviewOrbit(orbit) :
-            Diversion is { } b ? Flight.Diversion(b, Hold) : Flight.Preview(Flight.Target, Hold);
-        Notice = Plan == null ? RouteFailure : null;
+        if (_pending != null) return;
+        Plan = null;
+        Notice = "COMPUTING";
+        _pending = Flight.PreviewAsync(Diversion, DraftOrbit, Hold);
     }
 
     private void Navigate(Key key)
@@ -419,9 +435,9 @@ public partial class SessionScene : Node3D
                 break;
             case Key.Up:
             case Key.Down:
-                if (Flight.FarSide) break;
-                int index = target.StationId == EarthStations.A ? target.Number - 1 : key == Key.Up ? 0 : -1;
-                Choose(EarthStations.Berths[(index + (key == Key.Up ? -1 : 1) + EarthStations.Towers) % EarthStations.Towers]);
+                var ports = Flight.Berths(target.StationId);
+                int index = Array.IndexOf(ports, target);
+                Choose(ports[(index + (key == Key.Up ? -1 : 1) + ports.Length) % ports.Length]);
                 break;
             case Key.Y:
                 if (Flight.ReturnPort != null) Flight.CancelReturn();
@@ -443,7 +459,7 @@ public partial class SessionScene : Node3D
                 break;
             case Key.H:
                 Hold = !Hold;
-                if (Plan != null) Preview();
+                if (Plan != null || _pending != null) { Plan = null; Preview(); }
                 break;
             case Key.Escape: Plan = null; break;
             case Key.B: Preview(); break;
@@ -460,7 +476,7 @@ public partial class SessionScene : Node3D
                     _budget = 0;
                     Open(Screen.Flight);
                 }
-                else { Plan = null; Notice = RouteFailure; }
+                else { Plan = null; Notice = RouteFailure(Flight.Issue); }
                 break;
         }
     }
@@ -595,6 +611,12 @@ public partial class SessionScene : Node3D
         if (Page != Screen.Flight)
         {
             string[] options = Options;
+            if (Page == Screen.Hangar)
+            {
+                if (key is >= Key.Key1 and <= Key.Key4) Choice = (int)key - (int)Key.Key1;
+                if (key is Key.Left or Key.Right) key = key == Key.Left ? Key.Up : Key.Down;
+                if (key is not Key.Enter) _inspection = 0;
+            }
             if (key == Key.Escape && Page != Screen.Title) Activate(Page == Screen.Menu ? "RESUME" : "BACK");
             if (key is Key.Left or Key.Right && CabinAudio.Channels.Contains(options[Choice]))
                 Adjust(options[Choice], key == Key.Left ? -10 : 10);
@@ -682,7 +704,7 @@ public partial class SessionScene : Node3D
                 if (Flight.Release()) { Paused = false; _scale = 0; Camera = 4; }
                 break;
             case Key.P:
-                if (Flight.Orbiting) break;
+                if (Flight.Cycling || Flight.Orbiting) break;
                 if (Flight.Control != Activity.Cabin) { Flight.ToggleAssist(); break; }
                 if (Flight.Powered) { Paused = !Paused; break; }
                 if (Flight.Leg == StationLeg.Hold || !Flight.Automatic) Flight.ResumeGuidance();
@@ -709,6 +731,13 @@ public partial class SessionScene : Node3D
             long advanced = Flight.Advance((long)_budget, pilot);
             if (Flight.Leg != leg || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
             _budget -= advanced;
+            if (Flight.Cycling && Flight.Leg != leg)
+            {
+                Camera = 4;
+                _budget = 0;
+                if (Flight.Leg == StationLeg.Locking) _scale = 0;
+                break;
+            }
             if (leg != Flight.Leg && Flight.InTransit) Camera = 3;
             bool cleared = movingCargo && Flight.Cargo == null;
             bool docked = leg != StationLeg.Docked && Flight.Attached != null;
@@ -758,12 +787,31 @@ public partial class SessionScene : Node3D
 
     public override void _Process(double delta)
     {
+        if (Page == Screen.Navigation && _pending is { IsCompleted: true } result)
+        {
+            if (result.IsCompletedSuccessfully)
+            {
+                Plan = result.Result.Plan;
+                Notice = Plan == null ? RouteFailure(result.Result.Issue) : null;
+            }
+            else
+            {
+                GD.PushWarning(result.Exception?.Message ?? "Preview cancelled.");
+                Plan = null;
+                Notice = "NO_ROUTE";
+            }
+        }
         if (Page == Screen.Flight && !Paused && !Flight.Failed)
         {
             Flight.AddPlayTime(delta);
             Advance(delta);
         }
-        View.Render(Flight, _playing ? Page == Screen.Telescope ? 6 : Camera : 0, Page == Screen.Telescope ? Article : null);
+        if (Page == Screen.Hangar)
+        {
+            _inspection += delta;
+            View.Showcase(Selection, _inspection);
+        }
+        else View.Render(Flight, _playing ? Page == Screen.Telescope ? 6 : Camera : 0, Page == Screen.Telescope ? Article : null);
         Sound.Update(Flight, _playing, Page == Screen.Flight && !Paused && !Flight.Failed, delta);
         _panel.QueueRedraw();
     }

@@ -18,7 +18,7 @@ void vertex() {
     float flux=pow(10.0,-0.4*mag)*exposure;
     strength=0.90*pow(flux*180.0,0.76);
     vec4 clip=PROJECTION_MATRIX*vec4(v*90000.0,1.0);
-    clip.z=clip.w*0.0000001;
+    clip.z=clip.w*(CLIP_SPACE_FAR+0.0000001);
     float radius=clamp(2.8+1.9*log(1.0+flux*24.0),2.6,13.0);
     clip.xy+=UV*radius*clip.w*2.0/VIEWPORT_SIZE*max(1.0,VIEWPORT_SIZE.y/720.0);
     if (dot(d,planet.xyz)>planet.w || dot(d,satellite.xyz)>satellite.w || v.z>=0.0) {

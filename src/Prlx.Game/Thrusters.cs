@@ -15,25 +15,31 @@ internal sealed class Thrusters(Node3D ship, Craft craft)
 
     // The maneuvering pods use the signs of their lever arms to select opposing pairs.
     // The simulation still limits each body force and torque axis independently.
-    public void Add(Vector3 mouth, Vector3 exhaust, float radius, float length, Vector3 lever = default)
+    public void Add(Vector3 mouth, Vector3 exhaust, float radius, float length, Vector3 lever = default, Node3D? nozzle = null)
     {
+        var direction = nozzle == null ? exhaust : Vector3.Forward;
         var mesh = new MeshInstance3D
         {
             Mesh = new CylinderMesh { Height = 1, BottomRadius = radius, TopRadius = 0.01f, RadialSegments = 16 },
             MaterialOverride = _exhaust,
-            Quaternion = new Quaternion(Vector3.Up, exhaust),
+            Quaternion = new Quaternion(Vector3.Up, direction),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             Visible = false
         };
-        ship.AddChild(mesh);
-        _jets.Add(new(mesh, mouth, exhaust, length, -exhaust, lever.Cross(-exhaust)));
+        (nozzle ?? ship).AddChild(mesh);
+        _jets.Add(new(mesh, mouth, direction, length, -exhaust, lever.Cross(-exhaust)));
+    }
+
+    public void Hide()
+    {
+        foreach (var jet in _jets) jet.Mesh.Visible = false;
     }
 
     public void Show(Command command, Craft? drive)
     {
         static Vector3 Render(Vec3 v) => new((float)v.X, (float)v.Y, (float)v.Z);
         Vector3 force = Render(command.Force / (drive ?? craft).ForceLimit);
-        Vector3 torque = Render(command.Torque / craft.TorqueLimit);
+        Vector3 torque = Render(command.Torque / (drive ?? craft).TorqueLimit);
         foreach (var jet in _jets)
         {
             float level = Math.Min(1, jet.Force.Dot(force) + jet.Torque.Dot(torque));

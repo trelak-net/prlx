@@ -27,6 +27,7 @@ public sealed partial class FlightSession
     public Craft Craft => _basis.Craft;
     public Berth? Attached { get; private set; }
     public Berth Target { get; private set; }
+    public Berth Origin => _origin;
     public StationLeg Leg { get; private set; }
     public bool Automatic { get; private set; }
     public bool StopBeforeDocking { get; private set; }
@@ -111,6 +112,18 @@ public sealed partial class FlightSession
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
         return true;
+    }
+
+    /// <summary>Freeze the request on the simulation thread. Preview work only replaces shared route and log arrays.</summary>
+    public Task<(StationPreview? Plan, RouteIssue Issue)> PreviewAsync(Berth? diversion, CatalogOrbit? goal, bool hold)
+    {
+        var copy = (FlightSession)MemberwiseClone();
+        return Task.Run(() =>
+        {
+            StationPreview? plan = goal != null ? copy.PreviewOrbit(goal) :
+                diversion is { } port ? copy.Diversion(port, hold) : copy.Preview(copy.Target, hold);
+            return (plan, copy.Issue);
+        });
     }
 
     /// <summary>Fly a private copy to contact. All control and contact checks run at flight resolution.</summary>

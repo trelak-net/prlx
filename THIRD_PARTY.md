@@ -8,6 +8,12 @@ For future builds include the project [MIT notice](LICENSE), the [Godot license]
 
 Source links in [the astronomy plan](docs/04-sky-and-gates.md) and [terrain trial](tasks/T1.md) are candidates for later imports. Record each source, author, version, original URL, license or usage terms, attribution, modifications and whether redistribution is permitted before including it. External works retain their own terms.
 
+## Flight models
+
+The project owner supplied `prlx-m17-fleet.zip` and `PRLX-Stations.zip`. The [ships](src/Prlx.Game/ships) and [stations](src/Prlx.Game/stations) retain the MIT notices of the 2026 prlx contributors. The ship GLBs include lettering made with Space Grotesk Bold. The font and its SIL Open Font License stay with the authoring package. The game uses the lettering embedded in the meshes.
+
+The client uses the GLBs, channel lists, station scenes and rigid joint scripts from the packages. The station script adds distance-dependent visibility. The C# client drives the poses, places the labels and checks the physical markers. The build copies the [ship license](src/Prlx.Game/ships/LICENSE) and [station license](src/Prlx.Game/stations/LICENSE) to their respective output directories.
+
 ## Interface fonts
 
 The client embeds six unmodified static TrueType files. Each family retains its own SIL Open Font License 1.1. The build and publish directories include both notices under `licenses/`.

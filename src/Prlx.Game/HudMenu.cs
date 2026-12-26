@@ -260,7 +260,7 @@ internal partial class SessionPanel
         {
             float y = titleY + 26 * (Math.Max(1, actions.Length) + 1);
             Mono(CaptionX, y, "T+ " + Clock(Flight.Seconds), Muted);
-            LabelAt(CaptionX, y + 24, T(Flight.FarSide ? "CENTAURI" : "SOL") + " / " + FlightSession.VehicleId.ToUpperInvariant(), Muted);
+            LabelAt(CaptionX, y + 24, T(Flight.FarSide ? "CENTAURI" : "SOL") + " / " + (Flight.Profile == null ? FlightSession.VehicleId : Flight.Hull.ToString()).ToUpperInvariant(), Muted);
         }
 
         float right = CaptionX + Math.Max(212, actions.Select(a => Width(T(a.Label)) + Width(Shortcut(a.Key), Digits) + 52).DefaultIfEmpty().Max());

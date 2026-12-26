@@ -8,12 +8,12 @@ internal readonly record struct HudAction(Key Key, string Label, bool Primary = 
 
 public partial class SessionScene
 {
-    internal bool CanOpenNavigation => Flight.Cargo == null && Flight.Control == Activity.Cabin && !Flight.Landed;
+    internal bool CanOpenNavigation => !Flight.Cycling && Flight.Cargo == null && Flight.Control == Activity.Cabin && !Flight.Landed;
 
     // Both the quick actions and the operations list dispatch the same keys as the pilot.
     internal IEnumerable<HudAction> Operations()
     {
-        if (Flight.Failed || Flight.EndOfData) yield break;
+        if (Flight.Cycling || Flight.Failed || Flight.EndOfData) yield break;
         if (Flight.Control != Activity.Cabin)
         {
             if (Flight.ReadyForTask)

@@ -1,8 +1,8 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) have playable paths in one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Start **New game → F4 → Mars → O → Enter → Enter**. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **P** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → F4 → Mars → O → Enter**. Read the timeline and press **Enter** to fly. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **P** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
-**Playtest, 2026-12-26** — The first round of feedback covers [21 items](docs/06-roadmap.md#playtest-fixes) and [three proposed milestones](docs/06-roadmap.md#milestones-from-playtesting) for landing, extravehicular activity and vehicle design. The [typography specification](docs/prlx-typography.md) defines the text styles and visual checks for FIX-018. Twenty fixes are complete. FIX-011 and M15–M17 remain open for design review.
+**Playtest, 2026-12-26** — The first round of feedback covers [21 items](docs/06-roadmap.md#playtest-fixes) and [three proposed milestones](docs/06-roadmap.md#milestones-from-playtesting) for landing, extravehicular activity and vehicle design. The [typography specification](docs/prlx-typography.md) defines the text styles and visual checks for FIX-018. Twenty fixes are complete. FIX-011, M15 and M16 remain open for design review. M17 hardware is in flight.
 
 A window test in Xvfb opened F10 during pause, saved to slots 30 and 1, loaded slot 30 and saved to slot 2 on exit. The test used isolated user data. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~SessionTests` to check slot isolation and damaged files. The first full run passed 126 tests with the optional Atlas case skipped.
 
@@ -19,6 +19,43 @@ The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interfac
 **Gameplay review** — The [flight review](docs/gameplay-review.md) covers build `c73027c`. An isolated Xvfb flight started at Atlas D01, held 20 m from Zenith, docked, entered a 1.24 km orbit around Deimos and continued to Mars. The two reviews showed 520 km and 545 km. The first process ended after the second review. Loading the checkpoint at tick 67,887,503 restored the review. The ship landed, returned to the Mars station and deployed the suit. This run used the dummy audio driver. The review questions are proposals for discussion.
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
+
+## 2026-12-26 — Fleet and docking
+
+**Playable path.** Choose **New game** and a ship with **1–4**, then press **Enter**. In **F4** use **← / →** for the station and **↑ / ↓** for a port. Use **H** for an optional stop at 20 m. Press **Enter**, wait for the route timeline and press **Enter** again. At the hold use **2** to inspect the port and **P** to continue. Camera **4** shows the six latches and the 120 mm draw. **F10** can save either sequence. See [flight hardware](tasks/M17.md#flight-hardware) for model assignments and limits.
+
+**Simulation.** The new profile changes mass, moments, dimensions, pilot view, receiver and contact limits. The client checks the assembled markers against the simulation. Version 5 includes the hull, contact roll and coupling epoch. A version 4 checkpoint loaded with the original Atlas geometry. Earlier saves retain their old layout. A scheduled return releases from the occupied port even after the planner selects the next destination.
+
+**Regression checks.** `tools/check.sh --atlas` passed all 160 tests, the independent M1 trace comparison and seven headless Godot scene checks. The new cases include a scheduled return, an orbital transfer via Deimos, a Mars landing and return to D02, a passage from an offset port and arrival at Jupiter X01 and Ceres X02. Forced termination with `--quit-after` produced a warning for 24 Ogg playback objects. A separate exit through the flight menu released the audio without a warning.
+
+A headless flight restored Polaris from slot 1 during capture at Zenith X01. The boom stayed reserved. The six latches resumed at the saved position (43% closed) and both hatches opened after capture.
+
+**Route checks.** A local test flew 132 routes from Atlas D01. The four ships reached the other 13 ports at Atlas, all six at Zenith and Phobos, and all four at the Moon and Mars. The test saved and reloaded each departure and capture. A second check of powered clearance first blocked Jupiter X01 and Ceres X02. The planner now tries a lateral waypoint and checks the full candidate. The repeat produced 248 valid previews from the same origin at tick zero, four ships × 62 ports outside Earth orbit, before discovery. These samples cover one departure epoch.
+
+**Graphics.** The first Forward+ run dropped below 30 FPS. The main game uses OpenGL, a 60 FPS default cap, a single local shadow map, imported mesh detail levels and distance-dependent visibility of the latches. An inactive desktop window delivered one frame per second. The repeat used an isolated Gamescope display with real GPU rendering. The [benchmark](tools/measure_fleet.gd) runs the flight scene and sends keyboard input. It verifies the 20 m marker, final receiver position, open hatches and automatic checkpoint at Zenith D01. The last two runs reached minima of 55 and 58 FPS across 13 views. The table gives the lower result for each group. The final run closed through the flight menu.
+
+| Godot 4.8 .NET, Intel Iris Xe, 1280 × 800 | Lowest rolling one-second count |
+| --- | ---: |
+| Hangar, all four ships | 59 |
+| Atlas and Kepler | 57 |
+| Release, departure and transfer | 58 |
+| Hold, final metre and capture | 55 |
+| Zenith | 59 |
+
+A separate camera run covered all four station classes, a reverse-side Atlas berth, a Polaris capture at Vulcan X01, the pilot eye, docking camera, suit and a legacy checkpoint. The seven measured views had a minimum of 57 FPS. The checks use dummy audio. They measure steady rendering after setup. They exclude loading, monitor presentation, full-screen high resolutions and inactive windows.
+
+Run the [ordinary window check](tasks/M17.md#flight-benchmark) or repeat the isolated Linux run after building the game with `tools/check.sh --game`.
+
+```bash
+export PRLX_BENCH_DATA="$(mktemp -d)"
+engine="${GODOT:-$PWD/local-data/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64}"
+XDG_DATA_HOME="$PRLX_BENCH_DATA" gamescope --backend headless \
+  -W 1280 -H 800 -w 1280 -h 800 -r 120 -- "$engine" \
+  --display-driver x11 --disable-vsync --path src/Prlx.Game \
+  --audio-driver Dummy --resolution 1280x800 --script "$PWD/tools/measure_fleet.gd"
+```
+
+**Next checks.** Review the enlarged EVA and landing clearances with M16 and M15. The swept bounds approximate stowed hulls and station structures. The model tests used occupied envelopes. Moving traffic, individual joint loads, cabin pressure and instrument handling need their own checks. The M10 maneuver editor and replay checks remain open.
 
 ## 2026-12-26 — M17 model review
 
@@ -46,7 +83,7 @@ Window checks used Xvfb and software OpenGL. Both desktop entries opened their o
 
 All 54 views met the target in the measurement windows. The lowest count occurred at the Kepler arm and the longest interval at the Manta drive. The test excluded startup and view changes. It covers the standalone previews at the tested resolution.
 
-**Next M17 decision.** Review [dimensions and port layouts](tasks/M17.md#decisions-before-flight-integration) before assigning models to flight destinations. The preview checks cover the models. Flight dynamics and old save compatibility remain untested for these models.
+The [flight integration](#2026-12-26--fleet-and-docking) follows this independent model review.
 
 ## 2026-12-26 — Catalog orbit diagram
 
@@ -70,7 +107,7 @@ Separate checks used saves made by the simulation for manual approach, a closing
 
 **Planning only.** The [field science design](docs/10-field-science.md) and [M18–M25 proposal](docs/06-roadmap.md#field-science-and-exploration) extend the same flight. The first proposed experiment is a [timed request to Atlas](tasks/M18.md) during a Mars transfer. M19 compares the returned image with a ship exposure. The [future playtest questions](docs/gameplay-review.md#field-science-playtest) are separate from the results for `c73027c`.
 
-The [decision record](#decision-record) identifies the author's direction. Review [open choices](docs/10-field-science.md#decisions-for-review) before fixing the instrument model, archive policy or save format. The 730-day data window and moving receiver geometry limit future schedules. FIX-011 and M15–M17 remain open for design review. The M10 engineering priority is unchanged.
+The [decision record](#decision-record) identifies the author's direction. Review [open choices](docs/10-field-science.md#decisions-for-review) before fixing the instrument model, archive policy or save format. The 730-day data window and moving receiver geometry limit future schedules. FIX-011, M15 and M16 remain open for design review. M17 hardware is in flight. The M10 engineering priority is unchanged.
 
 **Documentation checks.** Checked Markdown tables, local links, heading anchors, milestone dependencies and the existing fix states. Recalculated the [signal times](docs/10-field-science.md#light-time-checks), projected baseline example and parallax estimate independently. The game, save format and tests are unchanged. All new acceptance cases are pending.
 

@@ -1,0 +1,123 @@
+{
+  "model": "gemini",
+  "channels": {
+    "ThrustVector": [
+      "GE_Motor_Main0",
+      "GE_Motor_Main1",
+      "GE_Motor_Main2",
+      "GE_Motor_Main3"
+    ],
+    "LandingGear": [
+      "GE_Hip_1",
+      "GE_Piston_1",
+      "GE_Ankle_1",
+      "GE_Hip_2",
+      "GE_Piston_2",
+      "GE_Ankle_2",
+      "GE_Hip_3",
+      "GE_Piston_3",
+      "GE_Ankle_3",
+      "GE_Hip_4",
+      "GE_Piston_4",
+      "GE_Ankle_4"
+    ],
+    "FootRoll": [
+      "GE_CrossPin_1",
+      "GE_CrossPin_2",
+      "GE_CrossPin_3",
+      "GE_CrossPin_4"
+    ],
+    "FootTilt": [
+      "GE_Pad_1",
+      "GE_Pad_2",
+      "GE_Pad_3",
+      "GE_Pad_4"
+    ],
+    "Radiators": [
+      "GE_Radiator-1",
+      "GE_Radiator1"
+    ],
+    "DockHatch": [
+      "GE_DockHatch"
+    ],
+    "DockLock": [
+      "GE_DockWheel"
+    ],
+    "Gantry": [
+      "GE_GantryCradle"
+    ],
+    "ArmYaw": [
+      "GE_ArmBase"
+    ],
+    "Shoulder": [
+      "GE_Shoulder"
+    ],
+    "Elbow": [
+      "GE_Elbow"
+    ],
+    "Wrist": [
+      "GE_Wrist"
+    ],
+    "Roll": [
+      "GE_GripperRoll"
+    ],
+    "Grip": [
+      "GE_GripperR",
+      "GE_GripperL"
+    ],
+    "ScopeLift": [
+      "GE_ScopeElevator"
+    ],
+    "ScopeAzimuth": [
+      "GE_ScopeTurntable"
+    ],
+    "ScopeElevation": [
+      "GE_ScopeTrunnion"
+    ],
+    "Airlock": [
+      "GE_AirlockDoor"
+    ],
+    "Boarding": [
+      "GE_LadderHinge",
+      "GE_LadderSlide_1",
+      "GE_LadderSlide_2"
+    ],
+    "Locker": [
+      "GE_LockerLid"
+    ],
+    "Tray": [
+      "GE_CassetteSlide"
+    ]
+  },
+  "references": {
+    "Main0": "GE_REF_Main0",
+    "Main1": "GE_REF_Main1",
+    "Foot_1": "GE_REF_Foot_1",
+    "Lift0": "GE_REF_Lift0",
+    "Foot_2": "GE_REF_Foot_2",
+    "Lift1": "GE_REF_Lift1",
+    "Main2": "GE_REF_Main2",
+    "Main3": "GE_REF_Main3",
+    "Foot_3": "GE_REF_Foot_3",
+    "Lift2": "GE_REF_Lift2",
+    "Foot_4": "GE_REF_Foot_4",
+    "Lift3": "GE_REF_Lift3",
+    "Dock": "GE_REF_Dock",
+    "PilotEye": "GE_REF_PilotEye",
+    "GripCenter": "GE_REF_GripCenter",
+    "OpticalAxis": "GE_REF_OpticalAxis",
+    "EVA": "GE_REF_EVA",
+    "ProbeTray": "GE_REF_ProbeTray"
+  },
+  "min": [
+    -16.41131019592285,
+    -6.550000190734863,
+    -18.969999313354492
+  ],
+  "max": [
+    13.639299392700195,
+    7.588600158691406,
+    19.20199966430664
+  ],
+  "feet_y": -6.550000190734863
+}

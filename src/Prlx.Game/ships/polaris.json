@@ -1,0 +1,117 @@
+{
+  "model": "polaris",
+  "channels": {
+    "DockHatch": [
+      "PO_DockHatch"
+    ],
+    "DockLock": [
+      "PO_DockWheel"
+    ],
+    "ThrustVector": [
+      "PO_Motor_Main0",
+      "PO_Motor_Main1",
+      "PO_Motor_Main2",
+      "PO_Motor_Main3"
+    ],
+    "LandingGear": [
+      "PO_Hip_1",
+      "PO_Piston_1",
+      "PO_Ankle_1",
+      "PO_Hip_2",
+      "PO_Piston_2",
+      "PO_Ankle_2",
+      "PO_Hip_3",
+      "PO_Piston_3",
+      "PO_Ankle_3",
+      "PO_Hip_4",
+      "PO_Piston_4",
+      "PO_Ankle_4"
+    ],
+    "FootRoll": [
+      "PO_CrossPin_1",
+      "PO_CrossPin_2",
+      "PO_CrossPin_3",
+      "PO_CrossPin_4"
+    ],
+    "FootTilt": [
+      "PO_Pad_1",
+      "PO_Pad_2",
+      "PO_Pad_3",
+      "PO_Pad_4"
+    ],
+    "Airlock": [
+      "PO_AirlockDoor"
+    ],
+    "Lift": [
+      "PO_SurfaceLift"
+    ],
+    "LiftGate": [
+      "PO_LiftGate"
+    ],
+    "Locker": [
+      "PO_LockerLid"
+    ],
+    "Tray": [
+      "PO_CassetteSlide"
+    ],
+    "ScopeLift": [
+      "PO_ScopeElevator"
+    ],
+    "ScopeAzimuth": [
+      "PO_ScopeTurntable"
+    ],
+    "ScopeElevation": [
+      "PO_ScopeTrunnion"
+    ],
+    "ArmYaw": [
+      "PO_ArmBase"
+    ],
+    "Shoulder": [
+      "PO_Shoulder"
+    ],
+    "Elbow": [
+      "PO_Elbow"
+    ],
+    "Wrist": [
+      "PO_Wrist"
+    ],
+    "Roll": [
+      "PO_GripperRoll"
+    ],
+    "Grip": [
+      "PO_GripperR",
+      "PO_GripperL"
+    ],
+    "Radiators": [
+      "PO_CoolingWing-1",
+      "PO_CoolingWing1"
+    ]
+  },
+  "references": {
+    "Dock": "PO_REF_Dock",
+    "PilotEye": "PO_REF_PilotEye",
+    "Main0": "PO_REF_Main0",
+    "Foot_1": "PO_REF_Foot_1",
+    "Main1": "PO_REF_Main1",
+    "Foot_2": "PO_REF_Foot_2",
+    "Main2": "PO_REF_Main2",
+    "Foot_3": "PO_REF_Foot_3",
+    "Main3": "PO_REF_Main3",
+    "Foot_4": "PO_REF_Foot_4",
+    "EVA": "PO_REF_EVA",
+    "ProbeTray": "PO_REF_ProbeTray",
+    "OpticalAxis": "PO_REF_OpticalAxis",
+    "GripCenter": "PO_REF_GripCenter"
+  },
+  "min": [
+    -12.504999160766602,
+    -13.600000381469727,
+    -11.558493614196777
+  ],
+  "max": [
+    10.691500663757324,
+    15.039999008178711,
+    10.711000442504883
+  ],
+  "feet_y": -13.600000381469727
+}

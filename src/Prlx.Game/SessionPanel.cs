@@ -149,11 +149,21 @@ internal partial class SessionPanel : PilotPanel
         if (Scene.Notice is { } notice) Text(81, 596, T(notice), 16, notice == "SAVED" ? Aqua : Warn, true, 325);
         Line(82, 604, 404, 604, Frame);
         Text(82, 640, T("MENU_KEYS"), 15, Soft, false, 325);
+        if (Scene.Page == Screen.Hangar)
+        {
+            var hull = HullProfile.For(Scene.Selection);
+            Vec3 size = hull.Max - hull.Min;
+            Panel(581, 570, 648, 102);
+            Styled(605, 605, Scene.Selection.ToString().ToUpperInvariant(), TextRole.PanelTitle, White, 270);
+            Text(605, 644, $"{Number(size.X, 1)} × {Number(size.Y, 1)} × {Number(size.Z, 1)} m   /   {hull.Mass / 1000} t", 17, Aqua);
+            Text(898, 605, T(Scene.Selection == HullType.Polaris ? "TOP_DOCK" : "NOSE_DOCK"), 17, Soft, true, 300, HorizontalAlignment.Right);
+            Text(998, 644, "Enter   /   " + T("BOARD_SHIP"), 17, White, true, 200, HorizontalAlignment.Right);
+        }
         if (Scene.Page == Screen.Title)
         {
             Panel(929, 598, 300, 74);
             Text(951, 629, T("A"), 19, White, true);
-            Text(951, 654, "LEO-01    /    400 km    /    D01 – D12", 14, Aqua);
+            Text(951, 654, "HESTIA    /    400 km    /    12 D + 2 X", 14, Aqua);
         }
     }
 
@@ -385,15 +395,19 @@ internal partial class SessionPanel : PilotPanel
             ButtonAt(x, y, 230, Station(station), () => Scene.Choose(new(station, 1)), orbital == null && Scene.Draft.StationId == station, 33);
             row++;
         }
-        if (!Flight.FarSide)
+        if (orbital == null)
         {
-            Text(76, 500, T("A") + "     /     D01 – D12", 16, Soft, true);
-            foreach (var berth in EarthStations.Berths.Take(EarthStations.Towers))
+            string id = Scene.Draft.StationId;
+            var ports = Flight.Berths(id);
+            Text(76, 500, Station(id) + (Flight.Profile == null ? "" : "    /    " + Fleet.Layout(id)), 16, Soft, true, 474);
+            int columns = ports.Length > 12 ? 7 : 6;
+            for (int i = 0; i < ports.Length; i++)
             {
-                int i = berth.Number - 1;
-                float x = 76 + i % 6 * 79, y = 512 + i / 6 * 45;
-                ButtonAt(x, y, 73, berth.Code, () => Scene.Choose(berth), orbital == null && berth == Scene.Draft);
-                if (berth == Flight.Attached) Line(x, y + 40, x + 73, y + 40, Warn, 4);
+                var berth = ports[i];
+                float width = 474f / columns;
+                float x = 76 + i % columns * width, y = 512 + i / columns * 45;
+                ButtonAt(x, y, width - 6, berth.Code, () => Scene.Choose(berth), berth == Scene.Draft);
+                if (berth == Flight.Attached) Line(x, y + 40, x + width - 6, y + 40, Warn, 4);
             }
         }
         Text(80, 637, T(!Flight.CanPlan && !Flight.CanDivert ? "LOCKED" : "NAV_KEYS"), 16, Soft, false, 462, HorizontalAlignment.Center);
@@ -449,7 +463,7 @@ internal partial class SessionPanel : PilotPanel
             ButtonAt(1020, 472, 178, "T   " + Flight.DurationPercent + " %", () => Scene.Press(Key.T));
             if (BodyCatalog.Get(orbital.BodyId).Destination is { } dock)
                 ButtonAt(620, 527, 578, "R   " + Station(dock), () => Scene.Press(Key.R));
-            ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
+            ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Notice == "COMPUTING" ? "COMPUTING" : Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
             return;
         }
         if (Flight.LongRoute(Scene.Draft) && Scene.Draft.StationId is not (World.Far or World.Relay))
@@ -466,7 +480,7 @@ internal partial class SessionPanel : PilotPanel
         if (Flight.LocalTrip)
             ButtonAt(909, 527, 289, "Y     /     " + T(Flight.ReturnPort != null ? "CANCEL_TRIP" : Scene.RoundTrip ? "STOP_OVER" : "SINGLE_TRIP"), () => Scene.Press(Key.Y), Scene.RoundTrip);
         if (Scene.Draft != Flight.Attached && Scene.Draft != Flight.Closed)
-            ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
+            ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Notice == "COMPUTING" ? "COMPUTING" : Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
     }
 
     private void Help()

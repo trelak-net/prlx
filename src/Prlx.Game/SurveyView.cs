@@ -104,6 +104,14 @@ internal sealed class SurveyView
         return new(d.X, d.Y, d.Z, (float)Math.Sqrt(1 - ratio * ratio));
     }
 
+    // A single shadow map covers the local vehicle and its docking apparatus.
+    internal void UseLocalShadows()
+    {
+        _sun.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal;
+        _sun.DirectionalShadowMaxDistance = 88;
+        _sun.ShadowBias = .045f;
+    }
+
     public void Aim(Vec3 eye, Rotation pose, double fov = 55)
     {
         Eye = eye;

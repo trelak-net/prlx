@@ -1946,3 +1946,39 @@ msgstr "Przewidywana odchyłka"
 
 msgid "SESSION_SPIN"
 msgstr "Prędkość kątowa"
+
+msgid "SESSION_HANGAR"
+msgstr "Wybierz statek"
+
+msgid "SESSION_KEPLER"
+msgstr "01    Kepler"
+
+msgid "SESSION_POLARIS"
+msgstr "02    Polaris"
+
+msgid "SESSION_MANTA"
+msgstr "03    Manta"
+
+msgid "SESSION_GEMINI"
+msgstr "04    Gemini"
+
+msgid "SESSION_TOP_DOCK"
+msgstr "Port na grzbiecie"
+
+msgid "SESSION_NOSE_DOCK"
+msgstr "Port na dziobie"
+
+msgid "SESSION_LOCKING"
+msgstr "Blokowanie statku"
+
+msgid "SESSION_UNLOCKING"
+msgstr "Odłączanie statku"
+
+msgid "SESSION_LATCHES"
+msgstr "Zatrzaski"
+
+msgid "SESSION_BOARD_SHIP"
+msgstr "Na pokład"
+
+msgid "SESSION_COMPUTING"
+msgstr "Sprawdzanie trasy…"

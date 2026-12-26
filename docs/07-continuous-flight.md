@@ -1,11 +1,11 @@
 # One continuous flight
 
-**Current implementation.** Start in the station view at A / D01. Open **F4** to select a station, port, optional hold and orbit review. **Y** schedules a return after ten minutes on a local trip. **O** adds the Earth parking orbit or enables a review on the way to a distant station. At the review, change the orbit, continue to the port or start a supported descent. See the [flight guide](../README.md#flight-controls) and [verification record](../STATUS.md). The design below also includes acceptance targets for the editor and map.
+**Current implementation.** Select a [ship](../tasks/M17.md#spacecraft) and start in the station view at A / D01. Open **F4** to select a station, port, optional hold and orbit review. **Y** schedules a return after ten minutes on a local trip. **O** adds the Earth parking orbit or enables a review on the way to a distant station. At the review, change the orbit, continue to the port or start a supported descent. See the [flight guide](../README.md#flight-controls) and [verification record](../STATUS.md). The design below also includes acceptance targets for the editor and map.
 
 ## The first trip
 
-1. Choose **New game**. Start paused in the cockpit of `prlx-01`, docked at **Earth station A / D01**. The station and Earth are visible. The panel identifies the occupied port and offers **Choose destination**.
-2. Open **Navigation**. Select Earth station B from the map or the list. Both select the same object. Inspect the free port, departure time, predicted arrival, closest approach, remaining Δv and braking point.
+1. Choose **New game**, select a ship and press **Enter**. The ship is docked at **Earth station A / D01**. The simulation starts paused.
+2. Open **Navigation**. Select station B and the arrival port. Press **Enter**. The preview shows the phases, elapsed times and total Δv.
 3. Select **Fly route** to authorize departure, transfer, braking and docking at B. The autopilot performs the approved sequence. Watch from any camera. Pause, inspect the route, take control or change the destination during flight.
 4. The ship matches B's velocity in front of the selected port. The autopilot checks clearance and alignment before closing. If you request a stop here, inspect the port instruments and choose to continue automatically or fly the final meters by hand. The ship latches only after a valid physical contact.
 5. The clock and both stations keep moving. The cockpit now identifies B as the occupied station. Select **A / D08**, depart and return to the new berth. Save at any point and resume in the same place.
@@ -83,21 +83,19 @@ Preview the moving reference, required velocity, observing geometry, clearance, 
 
 ### Earth station A
 
-Build a large orbital terminal in a 400 km orbit. Use a central service hub, a 240 m outer frame, radial trusses, a ring of twelve docking towers and solar wings spanning 480 m. Keep the wings and the hub behind the approach face. These dimensions are proposed for the first test. Keep station B visibly smaller.
+Atlas uses the Hestia model in a 400 km orbit. A 400 m habitat wheel turns around a fixed docking axle. The two faces each have six direct ports at a radius of 66 m. The axial booms carry X01 and X02. Zenith uses the smaller Vulcan dry dock. See [flight hardware](../tasks/M17.md#flight-hardware) for the other stations and the earlier layout.
+
+The diagram shows each approach face with local up at the top. Each camera looks toward the station from outside.
 
 ```text
-                   D01
-           D12             D02
-      D11                       D03
-
-    D10          SERVICE          D04
-                   HUB
-      D09                       D05
-           D08             D06
-                   D07
+          D02                         D08
+    D03         D01             D09         D07
+          X01                         X02
+    D04         D06             D10         D12
+          D05                         D11
 ```
 
-The view looks at the station from the approach side. Number the ports clockwise from the top. Put an illuminated **D01** through **D12** sign and a distinct up marker on each tower. Repeat the code next to the capture ring so that the pilot can still read it in the docking camera. Show the selected port and approach axis at long range. Use the same code in both languages.
+The following checks also cover future traffic.
 
 1. Select the station to see the berth diagram. Show **Free**, **Reserved**, **Occupied** or **Closed**, plus a reason for each unavailable port. Offer a specific free port by default and let the pilot select another. Show the full station and port name in the route.
 2. On approval, reserve the chosen berth for arrival. Calculate a safe path to its holding point and check the corridor against the moving station and nearby ships. Keep the departure berth occupied until release and block conflicting approaches until the departing ship clears the corridor.
@@ -108,7 +106,7 @@ The view looks at the station from the approach side. Number the ports clockwise
 
 - Zoom from the system to a body, station and port. Retain the target, planned path and time cursor at every scale. Search the [Solar System catalog](06-roadmap.md#solar-system-catalog) by name or designation and expand a body to see its moons. Use the same identifiers in search results, map markers, the flight display and the log. Filter undiscovered objects before building any of these views.
 - Draw the active path in cyan and the proposal in amber. Label both paths. Scrub the ship and moving target together. Show the instant of closest approach and relative speed there. Report a flyby separately from an arrival that permits braking and capture.
-- Show a station's orbit and port availability before departure. Keep the station range visible when the approach panel adds port gap, signed closing speed, lateral offset, drift, attitude, roll and spin. Label the measured points and units. In the proposed A / D01 berth the station center is 109.18 m from the ship center at zero gap.
+- Show a station's orbit and port availability before departure. Keep the station range visible when the approach panel adds port gap, signed closing speed, lateral offset, drift, attitude, roll and spin. Label the measured points and units. At zero gap the station and ship centers are still separated by their individual offsets from the docking plane.
 - Keep a permanent flight view behind each panel. **Esc** closes the top panel and restores the previous view. Planning and loading leave flight paused. On return to flight, require release of any flight keys held during editing.
 
 | Proposed control | Meaning throughout the game |

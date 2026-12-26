@@ -1,0 +1,120 @@
+{
+  "model": "kepler",
+  "channels": {
+    "DockHatch": [
+      "KE_DockHatch"
+    ],
+    "DockLock": [
+      "KE_DockWheel"
+    ],
+    "ThrustVector": [
+      "KE_Motor_Main0",
+      "KE_Motor_Main1",
+      "KE_Motor_Main2",
+      "KE_Motor_Main3"
+    ],
+    "LandingGear": [
+      "KE_Hip_1",
+      "KE_Piston_1",
+      "KE_Ankle_1",
+      "KE_Hip_2",
+      "KE_Piston_2",
+      "KE_Ankle_2",
+      "KE_Hip_3",
+      "KE_Piston_3",
+      "KE_Ankle_3",
+      "KE_Hip_4",
+      "KE_Piston_4",
+      "KE_Ankle_4"
+    ],
+    "FootRoll": [
+      "KE_CrossPin_1",
+      "KE_CrossPin_2",
+      "KE_CrossPin_3",
+      "KE_CrossPin_4"
+    ],
+    "FootTilt": [
+      "KE_Pad_1",
+      "KE_Pad_2",
+      "KE_Pad_3",
+      "KE_Pad_4"
+    ],
+    "Radiators": [
+      "KE_Radiator-1",
+      "KE_Radiator1"
+    ],
+    "Airlock": [
+      "KE_AirlockDoor"
+    ],
+    "Boarding": [
+      "KE_LadderHinge",
+      "KE_LadderSlide_1",
+      "KE_LadderSlide_2"
+    ],
+    "Locker": [
+      "KE_LockerLid"
+    ],
+    "Tray": [
+      "KE_CassetteSlide"
+    ],
+    "ArmYaw": [
+      "KE_ArmBase"
+    ],
+    "Shoulder": [
+      "KE_Shoulder"
+    ],
+    "Elbow": [
+      "KE_Elbow"
+    ],
+    "Wrist": [
+      "KE_Wrist"
+    ],
+    "Roll": [
+      "KE_GripperRoll"
+    ],
+    "Grip": [
+      "KE_GripperR",
+      "KE_GripperL"
+    ],
+    "ScopeLift": [
+      "KE_ScopeElevator"
+    ],
+    "ScopeAzimuth": [
+      "KE_ScopeTurntable"
+    ],
+    "ScopeElevation": [
+      "KE_ScopeTrunnion"
+    ]
+  },
+  "references": {
+    "Dock": "KE_REF_Dock",
+    "Main0": "KE_REF_Main0",
+    "Main1": "KE_REF_Main1",
+    "Foot_1": "KE_REF_Foot_1",
+    "Lift0": "KE_REF_Lift0",
+    "Foot_2": "KE_REF_Foot_2",
+    "Lift1": "KE_REF_Lift1",
+    "Main2": "KE_REF_Main2",
+    "Main3": "KE_REF_Main3",
+    "Foot_3": "KE_REF_Foot_3",
+    "Lift2": "KE_REF_Lift2",
+    "Foot_4": "KE_REF_Foot_4",
+    "Lift3": "KE_REF_Lift3",
+    "PilotEye": "KE_REF_PilotEye",
+    "EVA": "KE_REF_EVA",
+    "ProbeTray": "KE_REF_ProbeTray",
+    "GripCenter": "KE_REF_GripCenter",
+    "OpticalAxis": "KE_REF_OpticalAxis"
+  },
+  "min": [
+    -9.299525260925293,
+    -6.400000095367432,
+    -18.760000228881836
+  ],
+  "max": [
+    6.001108646392822,
+    8.679174423217773,
+    19.739999771118164
+  ],
+  "feet_y": -6.400000095367432
+}

@@ -106,6 +106,96 @@ public class FleetTests
     }
 
     [Fact]
+    public async Task PreviewFreezesTheRequestAndRoundTripKeepsTheOriginalBerth()
+    {
+        var f = new FlightSession(Basis, HullType.Manta);
+        var pending = f.PreviewAsync(null, null, false);
+        Assert.True(f.Select(new(EarthStations.B, -1)));
+        var (plan, issue) = await pending;
+        Assert.Equal(RouteIssue.None, issue);
+        Assert.Equal(EarthStations.Outpost, plan!.Destination);
+        Assert.Equal(0, f.Tick);
+        Assert.Equal(-1, f.Target.Number);
+        Assert.True(f.StartTrip(false, true));
+        Until(f, StationLeg.Docked);
+        Assert.Equal(new Berth(EarthStations.B, -1), f.Attached);
+        f = Reload(f);
+        f.Advance(FlightSession.StopoverSeconds * f.Rate);
+        Assert.Equal(StationLeg.Unlocking, f.Leg);
+        f = Reload(f);
+        Until(f, StationLeg.Docked);
+        Assert.Equal(EarthStations.Home, f.Attached);
+        Assert.Null(f.DepartureTick);
+    }
+
+    [Fact]
+    public void TransferFromOrbitAndReturnToSelectedPortAfterLanding()
+    {
+        var f = new FlightSession(Basis, HullType.Polaris);
+        Assert.True(f.StartOrbit(new("sat/mars-II", OrbitKind.Low)));
+        f = Reload(f);
+        Until(f, StationLeg.Orbiting);
+        Berth target = new(World.Mars, 2);
+        Assert.True(f.Select(target));
+        Assert.True(f.Release(true));
+        Until(f, StationLeg.Docked);
+        Assert.True(f.SurfaceFlight());
+        Assert.Equal(StationLeg.Unlocking, f.Leg);
+        f = Reload(f);
+        Until(f, StationLeg.Landed);
+        Assert.InRange(f.SurfaceHeight, 13.59, 13.61);
+        Assert.True(f.SurfaceFlight());
+        Until(f, StationLeg.Docked);
+        Assert.Equal(target, Reload(f).Attached);
+    }
+
+    [Fact]
+    public void TransferUsesThePassageAxisFromAnOffsetDock()
+    {
+        var f = new FlightSession(Basis, HullType.Gemini);
+        for (int i = 0; i < 180 && !f.Located; i++)
+        {
+            f.Advance(120 * 60);
+            if (f.Reports == 4) f.Observe("K27");
+        }
+        Assert.True(f.Select(new(World.Relay, 2)));
+        Assert.True(f.Release(true));
+        Until(f, StationLeg.Docked);
+        Assert.True(f.InspectRelay());
+        foreach (var id in new[] { World.Far, World.Relay })
+        {
+            Assert.True(f.Select(new(id, 1)));
+            Assert.True(f.Release(true));
+            Until(f, StationLeg.Passage);
+            var start = f.Ship;
+            f.Step();
+            Assert.InRange((f.Ship.Position - start.Position - start.Velocity / f.Rate).Length, 0, .01);
+            bool occupied = false;
+            while (f.InTransit) { occupied |= f.GateOccupied; f.Step(); }
+            Assert.True(occupied);
+            Assert.InRange((f.Ship.Position - f.Route[f.ArcIndex].From.Position).Length, 0, .005);
+            Until(f, StationLeg.Docked);
+            Assert.Equal(id, Reload(f).Attached!.Value.StationId);
+        }
+    }
+
+    [Theory]
+    [InlineData("ceres", -2)]
+    [InlineData("jupiter", -1)]
+    public void DetourClearsTheBackOfTheStation(string id, int number)
+    {
+        var f = new FlightSession(Basis, HullType.Kepler);
+        var target = new Berth(id, number);
+        var plan = f.Preview(target);
+        Assert.NotNull(plan);
+        Assert.True(f.Select(target));
+        Assert.True(f.Release(true));
+        Until(f, StationLeg.Docked);
+        Assert.Equal(target, f.Attached);
+        Assert.Equal(plan.ArrivalTick, f.Tick);
+    }
+
+    [Fact]
     public void StationLayoutsAndCompatibility()
     {
         var f = new FlightSession(Basis, HullType.Kepler);
