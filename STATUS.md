@@ -20,6 +20,12 @@ The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interfac
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
+## 2026-12-26 — Catalog orbit diagram
+
+[FIX-006](docs/06-roadmap.md#playtest-fixes) now centers the diagram on the parent of the selected object. In **F4 → Tab**, expand the Sun, select [Earth](docs/flight-catalog.png) and expand its branch. The Sun stays at the center until you select the Moon. The diagram then centers on Earth. The Sun is the root of the catalog. The diagram uses schematic positions and distances.
+
+`dotnet test Prlx.slnx --no-restore --filter FullyQualifiedName~CatalogTests` passed. Window checks in Xvfb used Polish at 1280 × 720 and English at 1920 × 1080. In each language, the Earth diagram was pixel identical in the collapsed and expanded tree, the planet filter and the search results. The checks also covered the Moon, Mars, Deimos, Jupiter, Neptune and Pluto. The outer orbit clears the diagram title.
+
 ## 2026-12-26 — Flight HUD
 
 The [flight HUD](docs/flight-hud.md) uses seven icons, a task flag and readings for the current phase. The [comparison at Atlas](docs/flight-hud.md#before-and-after) shows the same station view before and after the change. The work covers the 2D layer in the main game. The simulation, save format, cameras and 3D assets are unchanged.

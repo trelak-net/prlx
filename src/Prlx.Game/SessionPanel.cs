@@ -162,8 +162,8 @@ internal partial class SessionPanel : PilotPanel
     private void Diagram(CatalogNode selected)
     {
         var host = selected.Parent ?? selected;
-        if (selected.Body?.Category is BodyType.Planet or BodyType.Dwarf && selected.Children.Count != 0) host = selected;
-        var center = new Vector2(902, 328);
+        // Keep the outer orbit and its selection ring below the diagram title.
+        var center = new Vector2(902, 337);
         var group = host.Children.Take(8).ToList();
         if (selected != host && !group.Contains(selected)) group.Add(selected);
         DrawRect(new Rect2(611, 232, 586, 190), new Color("0a1e2d"));
@@ -174,13 +174,13 @@ internal partial class SessionPanel : PilotPanel
             DrawCircle(at, radius, color, true, -1, true);
             if (active) DrawCircle(at, radius + 5, Aqua, false, 1.8f, true);
             if (active || node == host || group.Count <= 3)
-                Styled(at.X - 74, at.Y + (at.Y > 368 ? -15 : radius + 19), DisplayName(node), TextRole.ObjectName, color, 148, HorizontalAlignment.Center);
+                Styled(at.X - 74, at.Y + (at.Y > 390 ? -15 : radius + 19), DisplayName(node), TextRole.ObjectName, color, 148, HorizontalAlignment.Center);
         }
         var dots = new List<(CatalogNode, Vector2)>();
         for (int i = 0; i < group.Count; i++)
         {
             float radius = 52 + (i + 1) * 195f / group.Count;
-            Vector2 Point(float angle) => center + new Vector2(Mathf.Cos(angle), .315f * Mathf.Sin(angle)) * radius;
+            Vector2 Point(float angle) => center + new Vector2(Mathf.Cos(angle), .27f * Mathf.Sin(angle)) * radius;
             var orbit = Enumerable.Range(0, 97).Select(n => Point(Mathf.Tau * n / 96)).ToArray();
             DrawPolyline(orbit, group[i] == selected ? Aqua : Frame, 1, true);
             dots.Add((group[i], Point(i * 2.4f + .38f)));
