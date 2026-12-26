@@ -285,6 +285,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
 | Review feedback from playtesting | [Playtest fixes](docs/06-roadmap.md#playtest-fixes) · [Milestones M15–M17](docs/06-roadmap.md#milestones-from-playtesting) |
+| Inspect spacecraft and station mechanisms | [M17 local previews, controls and checks](tasks/M17.md#open-the-previews) · [Flight integration decisions](tasks/M17.md#decisions-before-flight-integration) |
 | Check the interface fonts and HUD layout | [Oxanium and JetBrains Mono](docs/prlx-typography.md) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |
 | Check the planned coverage of planets, moons and small bodies | [Solar System catalog](docs/06-roadmap.md#solar-system-catalog) |

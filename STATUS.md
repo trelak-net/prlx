@@ -20,6 +20,23 @@ The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interfac
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
+## 2026-12-26 — M17 model review
+
+The [local hangar and station viewer](tasks/M17.md#open-the-previews) run separately from the game. Both archives passed integrity checks. The four ship GLBs, the scale model and their JSON files match byte for byte between the packages. The models, source files and desktop entries remain local. The change to the main project covers documentation only.
+
+The [supplied checks](tasks/M17.md#preview-checks) ran with Godot 4.8 .NET. All four passed.
+
+| Check | Result |
+| --- | --- |
+| Hangar | 8,671 assertions across 81 controls, 174 moving nodes, 68 reference points and 16 feet |
+| Capture and release | 402 samples of Polaris at Nereus D01 and X02, including roll retention and hatch interlocks |
+| Adapter alignment | 672 samples across four ships, 28 ports and six phases |
+| Station geometry | 4,317 checks including 240 straight approach sweeps |
+
+Window checks used Xvfb and software OpenGL. Both desktop entries opened their own projects. The generic window close request did not reliably close the hangar in Xvfb. The local hangar now accepts **Esc**. Both viewers closed with **Esc** and the hangar checks passed again. The review covered the ladder, lift, foot, manipulator, four station views and the D01 capture sequence. Additional local checks compared all 174 ship nodes at quarter increments in both directions. The station checks covered the wheel, robot tips, dish, wings, transfer lines and all eight telescoping booms.
+
+**Next M17 decision.** Review [dimensions and port layouts](tasks/M17.md#decisions-before-flight-integration) before assigning models to flight destinations. The preview checks cover the models. Flight dynamics, old save compatibility and the live desktop GPU remain untested for these models.
+
 ## 2026-12-26 — Catalog orbit diagram
 
 [FIX-006](docs/06-roadmap.md#playtest-fixes) now centers the diagram on the parent of the selected object. In **F4 → Tab**, expand the Sun, select [Earth](docs/flight-catalog.png) and expand its branch. The Sun stays at the center until you select the Moon. The diagram then centers on Earth. The Sun is the root of the catalog. The diagram uses schematic positions and distances.

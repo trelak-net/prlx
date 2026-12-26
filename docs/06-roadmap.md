@@ -52,6 +52,10 @@ Design the full procedure for leaving the ship in a powered suit, working outsid
 
 The suited pilot looks too large beside the ship. Develop futuristic, physically credible designs for the ships and orbital stations. Use the suited pilot as the scale reference. Make the player ship and stations substantially larger. Select final dimensions after reviewing them together.
 
+- [x] Inspect [Kepler, Polaris, Manta and Gemini](../tasks/M17.md#spacecraft) in the local hangar. Check the motion and return of the landing gear, access equipment, deployable instruments, arm, docking hardware and engines.
+- [x] Inspect [Hestia, Vulcan, Argus and Nereus](../tasks/M17.md#stations) in the local docking viewer. Check direct and extended ports, capture, draw-in, hatch opening and release. See the [limits of these checks](../tasks/M17.md#preview-checks).
+- [ ] Agree on ship dimensions, port layouts and the mapping to existing stations. Resolve the [Atlas and Hestia port differences](../tasks/M17.md#decisions-before-flight-integration) before changing any route or save.
+- [ ] Specify mechanism travel, rate limits, interlocks and interruptions on the simulation clock. Check intermediate poses after pause, save, reload, time acceleration and replay.
 - [ ] Compare the pilot, hatch, ship, docking port and station at the same scale. Check clearance for the suit and for a ship approaching a port with adjacent berths occupied.
 - [ ] Review the designs from the cockpit, docking camera and suit. Match the visible geometry to the docking points, airlocks, thrusters and collision volumes. Keep port numbers legible on approach.
 - [ ] Include the science rack, docking ring, deployed hardware and exhaust clearance in the scale study. Recognize the long-range ship by silhouette, name, radiators, optics, antennas, thrusters, lights and service fittings.
