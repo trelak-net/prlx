@@ -20,6 +20,12 @@ The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interfac
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
+## 2026-12-26 — End a game from the flight menu
+
+Run `tools/play.sh`. Select **New game**, board a ship and press **F10 → End game**. Confirm to return to the main menu. Use **Quit prlx** there to close the application. To test unsaved progress, press **U** before opening **F10**.
+
+The Polish and English window checks used mouse and keyboard input with isolated saves. They covered cancellation, return with a clean save, discard, slot 1, **Continue** during release and overwrite. Discard left the checkpoint byte for byte unchanged. A headless test blocked slot 1 and retried in slot 2. A separate window close request saved to slot 30 and closed the application. All seven `SessionTests` passed. The [flight benchmark](tasks/M17.md#flight-benchmark) returned from Zenith to the main menu with the arrival checkpoint unchanged. The minimum was 59 FPS on Intel Iris Xe at 1280 × 800. The Godot checks used the dummy audio driver.
+
 ## 2026-12-26 — Fleet and docking
 
 **Playable path.** Choose **New game** and a ship with **1–4**, then press **Enter**. In **F4** use **← / →** for the station and **↑ / ↓** for a port. Use **H** for an optional stop at 20 m. Press **Enter**, wait for the route timeline and press **Enter** again. At the hold use **2** to inspect the port and **P** to continue. Camera **4** shows the six latches and the 120 mm draw. **F10** can save either sequence. See [flight hardware](tasks/M17.md#flight-hardware) for model assignments and limits.

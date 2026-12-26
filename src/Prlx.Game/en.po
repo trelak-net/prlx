@@ -1078,7 +1078,7 @@ msgid "SESSION_SETTINGS"
 msgstr "Settings"
 
 msgid "SESSION_QUIT"
-msgstr "Quit"
+msgstr "Quit prlx"
 
 msgid "SESSION_MENU"
 msgstr "Flight menu"
@@ -1090,7 +1090,7 @@ msgid "SESSION_SAVE"
 msgstr "Save game"
 
 msgid "SESSION_RETURN"
-msgstr "Main menu"
+msgstr "Return to main menu"
 
 msgid "SESSION_MANUAL_SAVE"
 msgstr "Manual save"
@@ -1699,10 +1699,10 @@ msgid "SESSION_OVERWRITE"
 msgstr "Overwrite this save?"
 
 msgid "SESSION_CONFIRM"
-msgstr "Quit the game?"
+msgstr "Quit prlx?"
 
 msgid "SESSION_UNSAVED"
-msgstr "Unsaved progress. Quit?"
+msgstr "Unsaved progress. Quit prlx?"
 
 msgid "SESSION_SAVE_QUIT"
 msgstr "Save and quit"
@@ -1711,7 +1711,7 @@ msgid "SESSION_DISCARD"
 msgstr "Quit without saving"
 
 msgid "SESSION_QUIT_NOW"
-msgstr "Quit game"
+msgstr "Quit prlx"
 
 msgid "SESSION_LUNAR_STATION"
 msgstr "Lunar Orbital Station"
@@ -1982,3 +1982,18 @@ msgstr "Board"
 
 msgid "SESSION_COMPUTING"
 msgstr "Checking the route…"
+
+msgid "SESSION_END_GAME"
+msgstr "End game"
+
+msgid "SESSION_CONFIRM_RETURN"
+msgstr "End this game?"
+
+msgid "SESSION_UNSAVED_RETURN"
+msgstr "Unsaved progress"
+
+msgid "SESSION_SAVE_RETURN"
+msgstr "Save and return to menu"
+
+msgid "SESSION_DISCARD_RETURN"
+msgstr "Return without saving"

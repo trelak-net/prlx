@@ -109,17 +109,24 @@ func run() -> void:
         return
     await measure("capture", 4.8)
     await create_timer(1.0).timeout
-    var data = JSON.parse_string(FileAccess.get_file_as_string(CHECKPOINT))
+    var checkpoint := FileAccess.get_file_as_string(CHECKPOINT)
+    var data = JSON.parse_string(checkpoint)
     if not check(data.Attached.StationId == "leo-02" and data.Attached.Number == 1 and
             target.aperture == 1 and adapter.global_position.distance_to(target.global_position) < 0.001,
             "The vessel and the checkpoint must both be at Zenith D01."):
         return
     await press([KEY_3])
     await measure("Zenith")
-    print("M17 completed Zenith D01, minimum ", worst)
     if not check(worst >= 30, "The frame rate fell below 30 FPS."):
         return
     await press([KEY_F10, KEY_UP, KEY_ENTER, KEY_UP, KEY_ENTER])
+    await process_frame
+    if not check(scene.is_processing() and origin.aperture == 1 and
+            FileAccess.get_file_as_string(CHECKPOINT) == checkpoint,
+            "End game must return to the main menu at Atlas and preserve the Zenith checkpoint."):
+        return
+    print("M17 completed Zenith D01, minimum ", worst)
+    await press([KEY_UP, KEY_ENTER, KEY_UP, KEY_ENTER])
     await create_timer(3.0).timeout
-    push_error("The flight menu did not close the game.")
+    push_error("The main menu did not close the game.")
     quit(1)

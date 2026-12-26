@@ -26,13 +26,18 @@ public partial class SessionScene : Node3D
     internal bool Unsaved => _playing && !Flight.Failed && Flight.HasChanges;
     private Screen _cancelPage;
     private int _cancelChoice;
-    private bool _quitAfterSave;
+    private enum ExitTarget { MainMenu, Desktop }
+    private ExitTarget? _exitTarget;
+    internal bool ReturningToMenu => _exitTarget == ExitTarget.MainMenu;
     private int _slot;
 
     private void RefreshSlots() => Saves = _slots.Read().ToDictionary(x => x.Slot);
-    private void AskQuit()
+    private void AskQuit() => ConfirmExit(ExitTarget.Desktop);
+
+    private void ConfirmExit(ExitTarget target)
     {
-        if (Page == Screen.Confirm || !IsProcessing()) return;
+        if (_exitTarget != null || !IsProcessing()) return;
+        _exitTarget = target;
         _cancelPage = Page;
         _cancelChoice = Choice;
         Open(Screen.Confirm);
@@ -40,9 +45,19 @@ public partial class SessionScene : Node3D
 
     private void CancelQuit()
     {
-        _quitAfterSave = false;
+        _exitTarget = null;
         Open(_cancelPage);
         Choice = _cancelChoice;
+    }
+
+    private void FinishExit()
+    {
+        if (_exitTarget == ExitTarget.Desktop) { Quit(); return; }
+        _exitTarget = null;
+        _playing = false;
+        Plan = null;
+        Flight = new(_basis, HullType.Kepler);
+        Open(Screen.Title);
     }
 
     internal void PickSlot(int slot)
@@ -61,7 +76,7 @@ public partial class SessionScene : Node3D
     private void WriteSlot()
     {
         if (!Store(_slots.FileName(_slot))) return;
-        if (_quitAfterSave) { Quit(); return; }
+        if (_exitTarget != null) { FinishExit(); return; }
         Open(Screen.Menu);
         Notice = "SAVED";
     }
@@ -205,7 +220,8 @@ public partial class SessionScene : Node3D
     {
         Screen.Title => ["CONTINUE", "NEW", "LOAD", "SETTINGS", "QUIT"],
         Screen.Hangar => ["KEPLER", "POLARIS", "MANTA", "GEMINI"],
-        Screen.Menu => ["RESUME", "SAVE", "LOAD", "SETTINGS", "RETURN", "QUIT"],
+        Screen.Menu => ["RESUME", "SAVE", "LOAD", "SETTINGS", "END_GAME"],
+        Screen.Confirm when ReturningToMenu => Unsaved ? ["CANCEL", "SAVE_RETURN", "DISCARD_RETURN"] : ["CANCEL", "RETURN"],
         Screen.Confirm => Unsaved ? ["CANCEL", "SAVE_QUIT", "DISCARD"] : ["CANCEL", "QUIT_NOW"],
         Screen.Overwrite => ["KEEP_SLOT", "REPLACE"],
         Screen.Settings => ["LANGUAGE", "DISPLAY", .. CabinAudio.Channels, "BACK"],
@@ -277,7 +293,7 @@ public partial class SessionScene : Node3D
         Entry = 0;
         _catalogInstrument = null;
         _playing = true;
-        _quitAfterSave = false;
+        _exitTarget = null;
         Paused = true;
         Camera = (flight.Orbiting || flight.Attached != null) && flight.Control == Activity.Cabin ? 3 : 4;
         _budget = _scale = 0;
@@ -337,11 +353,9 @@ public partial class SessionScene : Node3D
             case "KEEP_SLOT": Open(Screen.Save); Choice = _slot - 1; break;
             case "REPLACE": WriteSlot(); break;
             case "CANCEL": CancelQuit(); break;
-            case "QUIT_NOW":
-            case "DISCARD": Quit(); break;
+            case "RETURN" or "DISCARD_RETURN" or "QUIT_NOW" or "DISCARD": FinishExit(); break;
             case "LOAD": Open(Screen.Load); break;
-            case "SAVE_QUIT":
-            case "SAVE": _quitAfterSave = action == "SAVE_QUIT"; Open(Screen.Save); break;
+            case "SAVE" or "SAVE_RETURN" or "SAVE_QUIT": Open(Screen.Save); break;
             case "SETTINGS": Open(Screen.Settings); break;
             case "LANGUAGE": _panel.ToggleLanguage(); break;
             case "DISPLAY":
@@ -352,12 +366,7 @@ public partial class SessionScene : Node3D
                 break;
             case "BACK": Open(_playing ? Screen.Menu : Screen.Title); break;
             case "RESUME": Open(_previous); break;
-            case "RETURN":
-                if (!Flight.Failed && !Store(_checkpoint)) break;
-                _playing = false;
-                Flight = new(_basis, HullType.Kepler);
-                Open(Screen.Title);
-                break;
+            case "END_GAME": ConfirmExit(ExitTarget.MainMenu); break;
             case "QUIT": AskQuit(); break;
         }
     }
@@ -539,7 +548,7 @@ public partial class SessionScene : Node3D
             if (key == Key.Enter) PickSlot(Choice + first);
             if (key is Key.Escape or Key.F10)
             {
-                if (_quitAfterSave) Open(Screen.Confirm);
+                if (_exitTarget != null) Open(Screen.Confirm);
                 else Activate("BACK");
             }
             return;

@@ -29,12 +29,14 @@ Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F
 
 | Where | Menu actions |
 | --- | --- |
-| At startup | Continue, New game, Load game, Settings, Quit |
-| During flight, press **F10** | Resume, Save game, Load game, Settings, Return to main menu |
+| At startup | Continue, New game, Load game, Settings, Quit prlx |
+| During flight, press **F10** | Resume, Save game, Load game, Settings, End game |
 
 Use the same **Settings** screen in both menus. Before starting or loading a game, the player can select **Language** and choose Polish or English. Apply the choice immediately. Under **Audio**, offer master volume, mute and separate levels for [life support, engines and alerts](08-cockpit-audio.md#client-and-acceptance). Under **Display**, offer windowed and full-screen modes. Store these preferences separately from flight saves so that loading an older flight keeps the current settings.
 
 **F10** pauses the simulation and preserves the active panel, including any route draft. Use the arrow keys to navigate, **Enter** to select and **Esc** to go back one level. **Resume** or **Esc** at the top of the flight menu restores the previous view and pause state. A successful load opens the saved flight paused. If loading fails, display the reason and keep the current flight available.
+
+**End game** asks for confirmation and returns to the main menu. With unsaved progress, the player can save to a slot, return without saving or cancel. **Quit prlx** in the main menu and the window close button ask for confirmation before closing the application. If a save fails, the player can retry or cancel.
 
 Leave **F2**, **F5** and **F9** unassigned in the integrated game. Show **F10 Menu** in the flight controls and help in both languages.
 

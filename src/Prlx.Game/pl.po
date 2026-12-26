@@ -1078,7 +1078,7 @@ msgid "SESSION_SETTINGS"
 msgstr "Ustawienia"
 
 msgid "SESSION_QUIT"
-msgstr "Zakończ"
+msgstr "Zamknij prlx"
 
 msgid "SESSION_MENU"
 msgstr "Menu lotu"
@@ -1090,7 +1090,7 @@ msgid "SESSION_SAVE"
 msgstr "Zapisz grę"
 
 msgid "SESSION_RETURN"
-msgstr "Menu główne"
+msgstr "Wróć do menu głównego"
 
 msgid "SESSION_MANUAL_SAVE"
 msgstr "Zapis ręczny"
@@ -1699,10 +1699,10 @@ msgid "SESSION_OVERWRITE"
 msgstr "Nadpisać ten zapis?"
 
 msgid "SESSION_CONFIRM"
-msgstr "Zakończyć grę?"
+msgstr "Zamknąć prlx?"
 
 msgid "SESSION_UNSAVED"
-msgstr "Niezapisane zmiany. Zakończyć grę?"
+msgstr "Niezapisane zmiany. Zamknąć prlx?"
 
 msgid "SESSION_SAVE_QUIT"
 msgstr "Zapisz i zakończ"
@@ -1711,7 +1711,7 @@ msgid "SESSION_DISCARD"
 msgstr "Zakończ bez zapisu"
 
 msgid "SESSION_QUIT_NOW"
-msgstr "Zakończ grę"
+msgstr "Zamknij prlx"
 
 msgid "SESSION_LUNAR_STATION"
 msgstr "Orbitalna stacja księżycowa"
@@ -1982,3 +1982,18 @@ msgstr "Na pokład"
 
 msgid "SESSION_COMPUTING"
 msgstr "Sprawdzanie trasy…"
+
+msgid "SESSION_END_GAME"
+msgstr "Zakończ grę"
+
+msgid "SESSION_CONFIRM_RETURN"
+msgstr "Zakończyć grę?"
+
+msgid "SESSION_UNSAVED_RETURN"
+msgstr "Niezapisane zmiany"
+
+msgid "SESSION_SAVE_RETURN"
+msgstr "Zapisz i wróć do menu"
+
+msgid "SESSION_DISCARD_RETURN"
+msgstr "Wróć do menu bez zapisu"

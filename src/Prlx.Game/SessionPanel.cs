@@ -123,6 +123,7 @@ internal partial class SessionPanel : PilotPanel
         Styled(82, 205, T(Scene.Page switch
         {
             Screen.Title => "EARTH",
+            Screen.Confirm when Scene.ReturningToMenu => Scene.Unsaved ? "UNSAVED_RETURN" : "CONFIRM_RETURN",
             Screen.Confirm when Scene.Unsaved => "UNSAVED",
             _ => Scene.Page.ToString().ToUpperInvariant()
         }), TextRole.PanelTitle, Aqua, 325);
