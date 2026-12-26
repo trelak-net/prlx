@@ -5,6 +5,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 ## Playtest fixes
 
 - [ ] **FIX-001 — Earth and Moon labels in the catalog** (2026-12-26, reported, pending verification). The player asked about both *Earth · Moon* and *Moon · Earth* in the Polish interface. Open **F4 → Tab** and search for Earth. Check whether both labels appear. The first name should identify the selected body and the second its parent. The expected rows are *Earth · Sun* and *Moon · Earth*.
+- [ ] **FIX-002 — Classify catalog entries by body type** (2026-12-26, requested). Remove *Solar System* from the list of object categories. Classify the Sun as *Star*, all eight planets as *Planet* and Earth's Moon as *Moon*. Keep the five dwarf planets in *Dwarf planet*. Check the category labels in Polish and English.
 
 ## Player requests
 
