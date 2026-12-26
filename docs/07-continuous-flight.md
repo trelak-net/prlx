@@ -67,6 +67,20 @@ Navigation    Target    Earth / B / D01                    FREE
 
 The example rounds the initial station-to-station measurements. The live display uses the actual ship state and labels station-center distance separately from port gap.
 
+### Choose the destination first
+
+**Proposed refinement for M10–M13.** Select Mars, then inspect arrival options. Show orbit, docking, landing, flyby or rendezvous where applicable. List prerequisites and intermediate legs. Keep the current berth in Location and the requested port in Destination. A station approach can include orbit reviews. An independent catalog orbit ends in orbit. Show when a further plan is required to reach a station or start a supported descent.
+
+Keep one approval for automatic flight and optional reviews. Indicate who controls the ship, why it is holding at 20 m and what the next command does. Distinguish a manual takeover, a pause and automatic orbit maintenance. Reproduce the [Deimos indication](gameplay-review.md#engineering-work-still-open) before choosing a replacement label. Test the explanations with sound off.
+
+### Science destinations
+
+**Planned for M20–M21.** Filter installed equipment by owned, shared and known third-party devices. Show the last received state, age, forecast position and permitted actions. Plan a deployment at a suitable site. For service or recovery, target the instrument's predicted intercept and verify the actual position and relative velocity on arrival. The instrument may have drifted from the original site.
+
+In the existing **F4** design, offer a *Lagrange points* category. Open a body pair from the tree or search by either partner and point. Show a rotating diagram of [L1–L5](04-sky-and-gates.md#lagrange-regions). Distinguish *Sun–Earth / L2* from *Earth–Moon / L2*. Exclude virtual references from the counts of bodies, stations and discovered objects.
+
+Preview the moving reference, required velocity, observing geometry, clearance, expected drift and station keeping at arrival. Offer a flyby, rendezvous, insertion into a supported trajectory, deployment or recovery as applicable. Show unavailable options with the missing condition.
+
 ### Earth station A
 
 Build a large orbital terminal in a 400 km orbit. Use a central service hub, a 240 m outer frame, radial trusses, a ring of twelve docking towers and solar wings spanning 480 m. Keep the wings and the hub behind the approach face. These dimensions are proposed for the first test. Keep station B visibly smaller.
@@ -229,6 +243,14 @@ For a scale check, take two circular coplanar Mars orbits. Set the first altitud
 4. Save the review tick, its completion state, alternatives and remaining approvals. Loading during review must reopen the decision without repeating a burn. A wait of one orbit advances the world and changes the next encounter.
 
 Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture and orbit changes in M11. Use the same operations at Mars in M13. Mars surface arrival also requires a validated atmospheric entry and landing model. Keep the vacuum landing test on the Moon.
+
+### Observations on the route
+
+**Planned review and science checks.** Compare Mars orbits at 520 km and 545 km. Show the effect on line of sight, next pass, lighting, surface access and projected observing baseline. If the change has no useful effect on this observation, say so. Allow the pilot to keep the first orbit.
+
+For a [joint observation](10-field-science.md#one-flight-to-mars), show the ship and remote observer at their exposure times. Mark the send deadline, visibility window, expected reply and expected completion of a group. Explain a blocked field and show the next useful time. A measurement can add a proposed review. Keep the approved maneuvers until the pilot confirms a revision. Changing the route requires a new forecast for outstanding replies.
+
+Offer **Advance to selected event** for a window, estimated reply or complete data set. Keep normal flight available while waiting. Preserve earlier safety stops, approach slowdowns and pilot decisions. At a forecast time, show what has actually arrived. Use the existing panel actions, [type styles](prlx-typography.md) and language settings. Leave the HUD clear for flight.
 
 ## Simulation and data
 

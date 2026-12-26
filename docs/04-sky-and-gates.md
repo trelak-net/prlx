@@ -59,6 +59,36 @@ For right ascension α, declination δ and distance D, the Sun-relative position
 
 Within a system the naked-eye distant backdrop can be cached. Telescopes need more precise directions. Distinguish diffuse Milky Way light and dust from individual sources to avoid double counting. Earth-orbit checks should recover Cassiopeia, Orion's Belt and Sirius at a fixed camera orientation. Near Alpha Centauri A/B, the Sun appears by Cassiopeia and Sirius appears much closer to Betelgeuse. See the [qualitative comparison](https://www.constellation-guide.com/alpha-centauri/).
 
+## Apparent directions and parallax
+
+**Planned observation model for M18–M19.** Record three epochs. Light leaves the target at `tEmit`. The instrument receives it at `tObs`. The [data packet](02-flight-model.md#radio-propagation) reaches the scientist later. For a point sample solve for the earlier target state in a common inertial frame.
+
+```text
+norm(target(tEmit) − instrument(tObs)) = c (tObs − tEmit)
+```
+
+Normalize this displacement to get the light-time corrected direction. For a finite exposure, store the start, end and observer state. Propose the midpoint as the reference for a short exposure. Integrate over the interval when motion matters. Record whether the model includes stellar aberration and label any approximations. Retain geometric states for flight dynamics. See the [NAIF reception and transmission conventions](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/spkezr_c.html).
+
+Simultaneous exposures can sample different moments of a moving target's history. To observe one emission event, predict the exposure time at each site from a candidate trajectory and its uncertainty. For an unknown source, test each hypothesis against the available evidence.
+
+For observer separation `B` and unit sight line `u`, use `B⊥ = B − (B · u) u`. For a stationary distant source, the first-order angular displacement in radians is `norm(B⊥) / distance`. A long baseline parallel to the sight line gives little parallax. Model target motion between samples before fitting an orbit. Compare with the [New Horizons and Earth observations](https://www.nasa.gov/solar-system/nasas-new-horizons-conducts-the-first-interstellar-parallax-experiment/).
+
+**Optional image check.** Use two registered synthetic fields 16 arcminutes wide with a transverse separation of 1,200,000 km. A catalog source shifts about 163 arcseconds. A second source shifts 42 arcseconds. The stationary small-angle estimate for the second source is about 39.4 au. A short arc can still admit multiple orbits. Keep this example independent of any story object.
+
+### Evidence available to the pilot
+
+Keep published measurements, derived results, [CSOC estimates](#orbit-estimates-in-the-flight-planner), other generated world parameters and the pilot's measurements distinct. Apply the [provenance fields](#data-provenance) and keep the method and version for each value. A parameter used to simulate motion may still be unknown to the observer. Use only accessible evidence in a fit, an explanation or a proposed rendezvous. Apply discovery permissions before populating search, filters, route errors, achievements, save labels, help and bulletins.
+
+## Lagrange regions
+
+**Planned for M21.** Identify a reference by primary, secondary and point. Use a frame centered at the pair's barycenter. Set +X from primary to secondary, +Z along their relative orbital angular momentum and +Y to complete the right-handed frame. Show L1–L5 in that rotating frame. Transform position and velocity to the flight frame at the arrival epoch.
+
+For the first trial assess Sun–Earth and Earth–Moon. Then assess Sun–Mars, Mars–Phobos, Jupiter–Europa, Saturn–Titan and other suitable catalog pairs. Check masses, separation, orbital data, model validity, clearance and date coverage. Explain which condition prevents a visit. Keep the mathematical reference, a flight trajectory near it and a device's propagated state distinct in [Navigation](07-continuous-flight.md#science-destinations).
+
+In the circular restricted three-body model L1, L2 and L3 are unstable. Evaluate halo or Lissajous trajectories near L1 and L2 with explicit correction maneuvers. Check the mass ratio for L4 and L5 and assess perturbations before assuming stability. Label idealized trajectories and show the corrections needed for maintained ones. See [NASA on Lagrange points](https://science.nasa.gov/resource/what-is-a-lagrange-point/) and [ESA on orbit families](https://www.esa.int/articles/about-us/directorates/space-transportation/types-of-orbits).
+
+**Reference check.** Use a circular Sun–Earth separation of 1 au. L4 leads Earth by 60° and L5 trails by 60°. Both lie 1 au from Earth. Their separation is `√3 au`, about 259.1 million km. Compare equal-distance targets along and perpendicular to this baseline. Check the [projected separation](#apparent-directions-and-parallax) for both fields.
+
 ## Gate operation
 
 One gate per connected system. Equal mass is a construction property. The relative velocity rule separately explains why the ship emerges near the destination orbit. Keep the mass configurable. The first demonstration can neglect the structure's own gravity.

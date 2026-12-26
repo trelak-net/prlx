@@ -39,6 +39,26 @@ Try Forward+ for desktop first. Profile the actual GPU, driver, CPU time, draw c
 
 Version the save format. Preserve epoch, tick, frame and object IDs, positions and velocities in full precision, orientations, angular rates, active vehicle, connection state, assistance mode, maneuvers and data versions. Later include generator seeds, catalog versions, observations and transit state with a single persistent ship identity. Compare save → reload → 600 ticks to uninterrupted flight. A failed load must leave the last successful save intact.
 
+## Science events and saves
+
+**Proposed design for M18–M25.** Keep motion, commands, access decisions, measurements and event order in `Prlx.Simulation`. Godot renders the sky, frames and instruments from the same results. Camera, language, display rate and audio settings cannot change a reading. Keep SI units, double precision, explicit frames and the existing 120 Hz contact step.
+
+Schedule the next relevant event for each instrument. During a long coast, process the events in order and solve [moving intersections](02-flight-model.md#radio-propagation) within the interval. An idle telescope requires no per-tick update. Bound advances by flight safety events and reviews. Keep precise physical times and specify the mapping to simulation ticks. The first visible tick must be at or after reception.
+
+**Proposed boundary cases.** Order by physical time before using a stable sequence number to break ties. Process a prerequisite before its consequence. Test a cancellation just before, at and after acquisition starts. For the first trial require arrival strictly before the start. Treat validity and retention intervals as half-open. At expiry, reject a late command or report that a segment has expired. Use packet IDs to suppress duplicate deliveries. Confirm these tie rules before fixing a save schema.
+
+| Future record | Data required for replay and recovery |
+| --- | --- |
+| Instrument | Stable ID, name, owner, permissions, capabilities, calibration, deployment mode, attachment or trajectory, pointing, schedule and storage policy |
+| Command and packet | IDs, sender, recipient, time and position of emission, frame, payload, requested time, validity and links to requests, replies and cancellations |
+| Observation | Device and observer, exposure interval, observer state, frame, field, pointing, calibration, data or reproducible inputs, uncertainty, source and retention status |
+| Investigation | Candidate, linked observations, alternative fits, assumptions, residuals, confidence, predicted tests and revision history |
+| Report | Author, contributors, evidence, access and publication policy, event, publication and receipt times, language resources and superseded claims |
+
+Keep the world state separate from what each participant knows. Run previews on a copy of both. Editing or discarding a preview must preserve live clocks, devices, messages, bookings and claims. Store pending commands, packets in flight, scheduled work, replies, retention deadlines, publication history, delivery IDs and the versions needed to reproduce results. Keep manual slots separate from checkpoints. Specify migration defaults for older saves before changing the format.
+
+The current [world](../src/Prlx.Simulation/World.cs) covers 730 days. Check the entire interval, including target emission, observation, campaign end and final reply. Show the data limit or explicitly identify an approximation. Never wrap dates. Use physical dates only inside verified coverage. Test geometry against independent cases. Sampled routes alone cannot establish continuous clearance or orbital stability.
+
 ## Developer references
 
 - [Godot C# basics](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html) and [external editors](https://docs.godotengine.org/en/stable/tutorials/editor/external_editor.html)

@@ -1,6 +1,6 @@
 # Onboard encyclopedia and news
 
-**In the main game.** Press **I** during flight or from [Navigation](07-continuous-flight.md#one-navigation-panel). Select an article with **↑ / ↓**. The S-17 reports appear at 35, 140 and 320 seconds. Use **← / →** to read the sequence. **Tab** opens the [offline catalog](../THIRD_PARTY.md#solar-system-directory). **Enter** opens the telescope and records a measurement. **PgUp / PgDn** scroll the observation log. The design below includes proposed filters and follow controls.
+**In the main game.** Press **I** during flight or from [Navigation](07-continuous-flight.md#one-navigation-panel). Select an article with **↑ / ↓**. The S-17 reports appear at 35, 140 and 320 seconds. Use **← / →** to read the sequence. **Tab** opens the [offline catalog](../THIRD_PARTY.md#solar-system-directory). In the Solar System, press **Enter** to aim the telescope and **Enter** again to record a visible target. Press **Esc** to return to Information. **PgUp / PgDn** scroll the observation log. The design below includes proposed filters and follow controls.
 
 ## From a bulletin to an observation
 
@@ -24,6 +24,37 @@ These are fictional reports for a test system. The first M10 trial can deliver a
 Include independent reports from other systems between updates. A later report can revise an orbit, rule out a candidate or announce a moon. An observation made aboard the ship belongs to the pilot's log. A report from an observatory has its own source and publication time.
 
 For a real catalog entry, use the [55 Cnc e extract](../src/Prlx.Simulation/55-cnc-e.json) as a test. Keep its solution, revision and uncertainty. Apply the [data labels](04-sky-and-gates.md#data-provenance) to each value. Distinguish published results, calculated quantities and fictional game data. A catalog import date and a discovery date are separate fields.
+
+## Reports and credit
+
+**FIX-011 remains open for review.** It can be completed independently of the research network. Replace the numbered source labels in the three S-17 reports with credible attributions and concise findings in Polish and English. Identify the event or publication date, evidence, confidence and change from the previous report. Preserve the candidate, follow-up and confirmation sequence.
+
+**M23 proposal.** Add collaboration requests, submissions and publication history to followed stories. Record first detection, receipt, submission, independent confirmation, publication and local delivery separately. Cite the contributing observers and instruments. Retain the original finding when a correction arrives. Another team can reach the same conclusion independently.
+
+For example, a preliminary orbit report could credit PRLX-01 and two named observatories, describe two remaining encounter windows and propose an off-plane observation to distinguish them. Publish this only if the measurements and fits support the claim. Show the pilot which evidence each team had when it submitted its result. Leave [credit and disclosure policies](10-field-science.md#decisions-for-review) open.
+
+## Remote instrument status
+
+**Planned for M18.** Show [request timing](10-field-science.md#request-a-measurement), the age of the last received state and any conflicts in Information. Keep forecasts separate from received evidence.
+
+| Status | What the pilot knows |
+| --- | --- |
+| Sent | The ship transmitted this command. |
+| Predicted | The last known trajectory, signal time, queue and setup give an estimated receipt, exposure or return time. |
+| Confirmed | A reply reached the pilot. State exactly what it confirms. Receipt of a request alone cannot confirm a later exposure. |
+| Data available | The measurement reached the ship or an archive the player can access. Apply the return delay to any remote retrieval. |
+
+Label a late request, late cancellation, obstructed field and unsupported direction separately. Offer the next valid window when known. A predicted result cannot trigger a discovery notification. Keep routine arrivals in the [quiet feed](#delivery-and-checks).
+
+## Compare two observations
+
+**Planned for M19.** Align received images on reference stars. Show the observer, exposure epoch, field of view, pointing, angular scale and data age. Offer A/B blinking, an overlay, keyboard selection and optional automatic difference detection. Use the same measured positions and uncertainties in both modes. Keep the comparison in the instrument panel.
+
+1. Select a point. Inspect angular displacement, uncertainty, [projected baseline](04-sky-and-gates.md#apparent-directions-and-parallax) and possible catalog matches. Check for an artifact, target motion or parallax. Allow an inconclusive result.
+2. Compare alternative fits, residuals and assumptions. A short arc may yield a range of distances or a family of orbits. Keep a direction as a search area until a supported rendezvous estimate exists.
+3. Show where the predictions diverge, when the field is visible and which instruments can resolve the difference. Compare a later exposure with a third viewpoint. Include the last safe command time.
+4. Count a non-detection against a prediction only if the instrument covered its expected position and time with sufficient sensitivity. Keep a blocked view, unsupported pointing, an unmeasured field and expired data distinct.
+5. Offer to observe again, add a route review or leave the question open. With M23, ask another team or submit evidence. Record what changed the conclusion. Keep [unavailable information](04-sky-and-gates.md#evidence-available-to-the-pilot) out of every suggestion.
 
 ## The Kuiper belt report
 
@@ -54,3 +85,5 @@ Show a quiet unread count. During fast flight, group arrivals into one summary. 
 | M12 | Open a report, aim the telescope, save an observation and return to the same entry. Verify the observer, time and target against the flight log. |
 | Before M14 | Search a fresh save for undisclosed objects. Check suggestions, news counts and map markers too. Release the Kuiper belt report and verify that the search area narrows with new evidence. Repeat after loading a save and after independent discovery by the pilot. |
 | M14 | Visit another system. Keep earlier reports, observation dates and source records. Resolve the map and sky directions from the new observer. |
+| M18–M19 · planned | Reload with an image in flight. Compare the same pair manually and with assistance after receipt. Verify identical evidence and a single log entry per observation. |
+| M23–M25 · planned | Check that contributors, revisions and local receipt times match the event history. Retain the existing survey route. Test independent discovery, a missed opportunity and a flight with no investigation. |

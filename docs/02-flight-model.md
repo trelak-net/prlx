@@ -57,6 +57,29 @@ From M2 onward, prediction runs on a private copy of state and planned commands.
 
 Add large time multipliers in stages. Propagate safe coasts analytically or use error-controlled integration. Bound the interval by upcoming events and search for closest approach inside it. Resume high resolution before a burn, collision, docking or transit. Multiplying the physics step by 100,000 is unsafe for contact detection.
 
+## Instrument deployment
+
+**Planned for M20.** Resolve the state at release in one inertial frame. Let `r` be the vector from the carrier center of mass to the device center, rotated into that frame. Let `Ω` be the carrier angular velocity in the same frame.
+
+- A mounted instrument follows the moving attachment point and its orientation. For a surface site, use body-fixed coordinates and the body's rotation.
+- A free instrument starts at `p + r` with velocity `v + Ω × r + Δv`. Derive its initial attitude and angular rate from the mount. Record the separation impulse, its direction and the resulting `Δv`. Propagate its own trajectory from release.
+- Check the swept volume during release, unfolding and retrieval against the ship, station, adjacent hardware and exhaust. Reject an unsafe maneuver and explain the limiting clearance.
+- Limit probe thrusters to attitude control, separation, trim and station keeping. Require a carrier for major relocation, including an interplanetary transfer. Check recovery against the device state at interception.
+
+## Radio propagation
+
+**Planned for M18.** Use the flight clock and a reliable spherical wave at `c = 299,792,458 m/s` in vacuum. Range and signal strength do not interrupt delivery. For the first trial assume synchronized clocks, negligible serialization time, no bandwidth limits and radio delivery through intervening bodies. Radio occultation remains open. Check optical visibility separately at exposure.
+
+At emission time `t0`, store the transmitter position. Find the earliest `t1 ≥ t0` that satisfies
+
+```text
+norm(receiver(t1) − sender(t0)) = c (t1 − t0)
+```
+
+Use the same inertial origin and axes at both epochs. When inputs use an Earth-centered frame, account for the motion of the origin between epochs. A maneuver by the sender leaves the emitted wave centered at the original position. Recompute pending intersections when a receiver changes course. The planner uses forecast motion. Actual reception depends on the flown trajectory.
+
+Solve each acknowledgment, cancellation and data return separately. Start a reply at the remote transmitter's position and time when the reply leaves. Check [fixed and moving cases](10-field-science.md#light-time-checks) independently. Keep [target light time](04-sky-and-gates.md#apparent-directions-and-parallax) separate from the radio path. The ordinary model applies within one system. Communication across a connection remains open.
+
 ## Later astronomical dynamics
 
 Sample geometric states of gravitating bodies at a common epoch and orientation using local ephemerides. In barycentric inertial coordinates sum `μ_i (p_i − p)/|p_i − p|³`. If using a translating origin, subtract its acceleration. Count either separate masses or their appropriate aggregate. Counting both Earth and Moon plus their barycenter double-counts mass. Do not integrate ephemeris-driven bodies a second time.

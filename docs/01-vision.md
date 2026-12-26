@@ -22,6 +22,20 @@ On another flight you set out to photograph an eclipse. A star disappears twice 
 | Gates | One gate per connected planetary system. Equal gate masses. Contact the local gate, establish a destination and physically fly through. A slow crossing gives an orbit close to the destination gate's orbit. |
 | Discovery | Humanity must find the Solar System gate. A fresh save does not disclose its coordinates. Gate Zero remains an open question. |
 
+## The pilot as a scientist
+
+The author wants the pilot to work among other scientists. Fly an instrument to a place it cannot reach on its own. Months later a measurement from that site may give you a reason to change course. An ordinary trip to Mars should still be worth making if you decline the investigation.
+
+The [field science plan](10-field-science.md) brings five experiences into the same save.
+
+- **Piloting.** Choose an orbit, anticipate braking and match a moving port. Use the autopilot or take control where the flight permits it.
+- **Exploration.** Photograph an eclipse, land or stay in orbit for the view.
+- **Research.** Choose where and when to measure. Compare explanations and design a test that can separate them.
+- **Presence.** Recognize your ship and berth, hear the fans after engine shutdown and return to equipment you left behind.
+- **Mystery.** Learn how the instruments behave in ordinary conditions. Notice a discrepancy yourself.
+
+Progress means a wider choice of observing sites, better evidence, trusted partners and credit for useful work. Keep free flight complete without compulsory contracts, discoveries, combat, repetitive work or a resource economy.
+
 ## A flight worth playing
 
 Choose a destination or event. Inspect a predicted trajectory and the target's future position. Fly a maneuver and advance to the next decision. Switch cameras, observe, record or dock. Change your mind halfway through if something catches your eye.
@@ -34,6 +48,6 @@ The pilot should understand a failure from instruments. “Lateral offset 0.51 m
 
 Single player first, with keyboard and mouse controls and a choice of Polish or English in the cockpit. Later support for two sticks, throttle controls, VR and a physical cockpit can build on input actions and read-only telemetry. No hardware purchase is required.
 
-Open exploration stays enjoyable without following the story. Record observations in a flight log. Discovery should reward curiosity. There is no current requirement for combat, grinding, compulsory missions or a multiplayer service.
+Keep observations in the flight log. Simulate other researchers in the single-player session.
 
 Numbers in M1 are reproducible training parameters. They can evolve in a new scenario. Ideas in [the writer's notebook](05-story.md) are possibilities, even when they sound like complete explanations. Record decisions separately in [STATUS.md](../STATUS.md).

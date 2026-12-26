@@ -2,6 +2,8 @@
 
 The [main game](../README.md#fly-between-earth-stations) now includes playable routes for M10 through M14. Start at station A, use **F4** for every flight and continue from the current berth. The [flight guide](../README.md#plan-a-flight-to-mars) includes the Mars orbit review and landing. See [STATUS](../STATUS.md) for verified paths and remaining acceptance checks.
 
+**Next engineering work.** Continue the [M10 editor and replay checks](../tasks/M10.md#acceptance). The [field science proposal](#field-science-and-exploration) adds eight future milestones to the same game. Its first experiment needs only Atlas and the ship. The [playtest fixes](#playtest-fixes), [M15–M17 design reviews](#milestones-from-playtesting) and [engineering checks](#acceptance-work) remain separate.
+
 ## Playtest fixes
 
 - [x] **FIX-001 — Earth and Moon labels in the catalog** (2026-12-26, verified in the revised catalog). The player asked about both *Earth · Moon* and *Moon · Earth* in the Polish interface. Open **F4 → Tab** and search for Earth. Check whether both labels appear. The first name should identify the selected body and the second its parent. The expected rows are *Earth · Sun* and *Moon · Earth*.
@@ -14,7 +16,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-008 — Make the menu accessible during pause** (2026-12-26, requested). Show how to open the menu while the flight is paused. Check that **Space → F10** opens the menu and that closing it leaves the flight paused.
 - [x] **FIX-009 — Remove the large next-flight prompt** (2026-12-26, requested). Remove the large *F4 Plan the next flight* message from the docked view. Keep **F4** available for flight planning.
 - [x] **FIX-010 — Plan an orbit around any catalog body** (2026-12-26, requested). Let the player select orbital insertion as the final step of a flight, with or without a station at the destination. Offer orbit types appropriate for the selected body. Check that a player can plan and enter an orbit around Deimos without selecting a port. If planning fails, show the specific cause. Suggest another port only when the port is the problem. Fill missing parameters with simulation estimates from the Copernicus Space Objects Catalogue (CSOC). Identify the fields supplied by CSOC.
-- [ ] **FIX-011 — Identify the source of each news report** (2026-12-26, requested). Replace numbered *Fictional report* labels with a credible source and a concise finding. For example, *JWST observations confirm the orbital period of S-17 b*. Review the full sequence of reports in both languages.
+- [ ] **FIX-011 — Identify the source of each news report** (2026-12-26, requested). Replace numbered *Fictional report* labels with a credible source and a concise finding. For example, *JWST observations confirm the orbital period of S-17 b*. Review the full sequence of reports in both languages. Check the [source, evidence and revision](09-onboard-information.md#reports-and-credit) independently of M23.
 - [x] **FIX-012 — Use credible names throughout the simulation** (2026-12-26, requested). Replace *Generated stations* in the catalog and information screens with useful station details where applicable. Give all objects, including generated stations, realistic names. Keep data sources and generation methods in the technical documentation.
 - [x] **FIX-013 — Distinguish stations from celestial bodies** (2026-12-26, requested). Use *Lunar Orbital Station* for the facility and *Moon* for the body. Apply this distinction in both languages across the catalog, flight planner, HUD and log. Keep the port number separate from the station name.
 - [x] **FIX-014 — Keep time running after docking** (2026-12-26, requested). Save the docking checkpoint and continue the simulation after a successful docking. Check that the station moves, the player can still pause manually and a scheduled return departs on time.
@@ -28,7 +30,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 
 ## Milestones from playtesting
 
-These three milestones were requested on 2026-12-26. The numbers identify the work. The implementation order is open.
+These three milestones were requested on 2026-12-26. The numbers identify the work. The implementation order is open. Review the M17 scale study early enough to guide M15 cameras and M16 clearances.
 
 ### M15 — Continuous landing sequence
 
@@ -36,6 +38,7 @@ The player sees abrupt jumps during landing. Review a complete descent on the Mo
 
 - [ ] Follow the same ship from the deorbit maneuver through braking, final descent and surface contact. Keep altitude, motion and the visible terrain consistent throughout.
 - [ ] Review both landings at normal speed and through changes in time acceleration. Check for sudden changes in viewpoint, apparent size or position.
+- [ ] Follow one terrain feature from orbit. Keep the horizon, crater or ridge, rocks and ship shadow consistent as detail increases. Show assistance and any handover. Hear the drive stop and the [cabin fans continue](08-cockpit-audio.md#station-traffic-and-field-work).
 
 ### M16 — Extravehicular activity
 
@@ -43,6 +46,7 @@ Design the full procedure for leaving the ship in a powered suit, working outsid
 
 - [ ] Make each step clear from the cabin through the airlock to the external task and back. Show who has control, the next action and the way back to the hatch.
 - [ ] Check the camera and relative motion during exit, maneuvering, work and reentry. Test with a moving ship and verify that the pilot can recover after drifting away.
+- [ ] Check assistance and the work position at an instrument mount. With M20, install, commission, service and recover a device. Return to the hatch without requiring a walkable interior.
 
 ### M17 — Spacecraft and orbital station design
 
@@ -50,6 +54,7 @@ The suited pilot looks too large beside the ship. Develop futuristic, physically
 
 - [ ] Compare the pilot, hatch, ship, docking port and station at the same scale. Check clearance for the suit and for a ship approaching a port with adjacent berths occupied.
 - [ ] Review the designs from the cockpit, docking camera and suit. Match the visible geometry to the docking points, airlocks, thrusters and collision volumes. Keep port numbers legible on approach.
+- [ ] Include the science rack, docking ring, deployed hardware and exhaust clearance in the scale study. Recognize the long-range ship by silhouette, name, radiators, optics, antennas, thrusters, lights and service fittings.
 
 ## Player requests
 
@@ -70,6 +75,10 @@ All items below belong to the same game. The stage in each row identifies the fi
 | M13 | [Arrive at Mars](07-continuous-flight.md#orbits-and-correction-points), check the first orbit, transfer to a second orbit and choose station docking or landing. |
 | Before M14 | Receive a [report about an unidentified object](09-onboard-information.md#the-kuiper-belt-report) on a provisional orbit around the Sun in the Kuiper belt. Follow later reports, narrow the search and investigate. Keep its identity open. |
 | M14 | Take very large objects through the [Solar System gate](04-sky-and-gates.md#solar-system-gate-geometry). The gate has a 2 km outer diameter, a square 100 × 100 m rim section and a 1.8 km clear opening. Use a diameter of 1.6 km for a medium-sized example. Check clearance along the full length of each object. |
+| M18–M19 · planned | [Request an exposure](10-field-science.md#one-flight-to-mars) from a moving station. Allow for signal travel in both directions. Compare it with the ship's view and use parallax to choose a follow-up or continue the flight. |
+| M20–M22 · planned | Carry compact instruments. Deploy probes with at most small maneuvering thrusters. Select [Lagrange regions by body pair](07-continuous-flight.md#science-destinations), revisit equipment and retrieve archived evidence. |
+| M23–M24 · planned | Choose an [affiliation or independent research](10-field-science.md#affiliation-and-other-researchers) at the start. Meet other scientists, share public results or investigate a private prospecting claim. |
+| M25 · planned | Investigate an optional lead using the same evidence and flight tools. Keep free exploration available. |
 
 ## Solar System catalog
 
@@ -98,6 +107,21 @@ The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains th
 | Before M14 • Outer Solar System | Follow the Kuiper belt story from the first report to an observation. Verify the orbit and data coverage before planning a survey. |
 | M14 • Connected systems | Discover a passage, cross, dock at a remote station and return with the log and earlier bulletins. Test a [large object in transit](04-sky-and-gates.md#large-object-transit), including a stop and reversal. |
 
+### Field science and exploration
+
+**Proposed sequence · 26 December 2026.** All checks below are pending. M18 and M19 can use an existing station and the ship while landing, EVA and vehicle design remain under review. The [design](10-field-science.md) separates author direction from examples and [open decisions](10-field-science.md#decisions-for-review).
+
+| Milestone and playable step | Depends on | Acceptance evidence to collect |
+| --- | --- | --- |
+| [M18 · Request a measurement from Atlas](../tasks/M18.md) during a flight. | Shared clock, motion, log and saves | Match the [timing examples](10-field-science.md#light-time-checks). Keep an exposure after a late cancellation. Compare event histories after a maneuver, reload and time acceleration. |
+| M19 · Compare [Atlas and ship frames](09-onboard-information.md#compare-two-observations) en route to Mars. | M18, telescope and route reviews | Separate a match from a candidate. Manual and assisted results agree. Explain what another view would test. Continue to Mars with or without a follow-up. |
+| M20 · Deploy and recover a [named instrument](10-field-science.md#equipment-in-the-field). | M18, M16 and M17 for handling, M15 for the surface check | Verify release motion and clearance. Leave a camera to record ascent. Recover it after a long flight and reload with its identity and records intact. |
+| M21 · Visit a [Lagrange region](04-sky-and-gates.md#lagrange-regions), deploy a probe and return to it. | M20 and planning for moving targets | Distinguish both L2 systems in F4. Verify geometry, drift, corrections and recovery. Compare the projected Sun–Earth L4/L5 baseline in two directions. |
+| M22 · Run an [unattended survey](10-field-science.md#campaigns-and-archives) and request a recording. | M18–M20 | Reproduce the same transient at different time scales. Preserve one segment before expiry and verify an overwritten result for another. |
+| M23 · Choose an affiliation and work with another researcher. | M19, M22 and the [FIX-011 report format](09-onboard-information.md#reports-and-credit) | Test independent play, sharing, refusal and independent confirmation. Verify contributors and receipt after publication and signal travel. |
+| M24 · Test a [prospecting claim](10-field-science.md#private-prospecting) and recognize traffic. | M15–M17, M20 and M23 | Disprove one lead with a sample and keep a second for further study. Exchange data with a third party. Match vessels to radio calls, captions and reports. |
+| M25 · Extend the optional outer-system investigation. | M19, M21–M23 and the existing M14 passage | Preserve the current survey route. Test alternative hypotheses, recovery after a missed event, early independent discovery and a fresh save without spoilers. |
+
 ## Acceptance work
 
 - **M10**. Compare the per-maneuver flight trace with the approved plan. Extend the editor to individual burns, turns and arbitrary multi-stop itineraries. Test additional occupied ports and recovery after a rejected approach.
@@ -106,7 +130,14 @@ The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains th
 - **M13**. Validate the atmospheric model and heating limits with independent entry cases. Check higher precision satellite ephemerides against the two-body catalog estimates.
 - **M14**. Extend obstruction checks to moving exit traffic and additional hull shapes. Compare the two views during ship rotation and reversal. Keep the identity and origin of the object open.
 
-Keep the [existing exercises](#existing-exercises-and-reference-cases) as development and regression fixtures. In the game, provide optional training instructions for the current flight.
+### Additional flight checks
+
+- **M10–M11.** From Atlas, [choose Mars first](07-continuous-flight.md#choose-the-destination-first) and plan two orbit reviews without a key sequence from the tester. Check the current berth, destination port, intermediate legs and prerequisites. Compare a station approach with an independent orbit.
+- **M10–M13.** Compare [520 km and 545 km orbits](07-continuous-flight.md#observations-on-the-route). Explain whether visibility, lighting, surface access or the next useful observation justifies an altitude change.
+- **M10–M14.** Preserve automatic flight after one approval, optional reviews and supported takeover. With sound off, explain the 20 m hold, control at Deimos and the next available action in both languages.
+- **M12–M14 with M18 and M20.** Leave a telescope running on a moving station and a camera at the surface. After departure, reload and revisit both. Compare device IDs, scheduled actions, ascent footage, retained records and pending replies.
+
+Use the [future playtest questions](gameplay-review.md#field-science-playtest) to review these proposals. Keep the [existing exercises](#existing-exercises-and-reference-cases) as development and regression fixtures. In the game, provide optional training instructions for the current flight.
 
 ## Existing exercises and reference cases
 

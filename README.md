@@ -272,6 +272,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | I want to… | Start here |
 | --- | --- |
 | Review the game and decide what to change | [Playtest route and open decisions](docs/gameplay-review.md) |
+| Review planned field science and exploration | [Atlas to Mars experiment](docs/10-field-science.md#one-flight-to-mars) · [M18–M25 roadmap](docs/06-roadmap.md#field-science-and-exploration) · [First task for M18](tasks/M18.md) |
 | Understand what the player will experience | [Design brief](docs/01-vision.md) |
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |

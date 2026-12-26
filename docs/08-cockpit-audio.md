@@ -34,6 +34,14 @@ Start a valve sound once per firing. Hold the sustained part while thrust contin
 - Escalate immediately for a predicted hull impact or insufficient stopping clearance, including at an unselected station. Give danger priority over approach cautions, then reviews and routine notices. Keep the text of simultaneous events. Acknowledge silences the current reminder. A more severe hazard sounds immediately.
 - Play a caution on entry. Repeat after 5 s of real time only while the risk persists and the pilot has yet to acknowledge it. Clear the repeat on recovery, retreat or contact. Re-arm after 1 s of safe flight or a new attempt. During pause, finish the current signal and suspend reminders. Resume with the current condition.
 
+## Station traffic and field work
+
+**Planned listening checks for M15, M18 and M24.** On the Moon and Mars, follow the drive through final descent. At shutdown the cabin becomes quiet enough to hear the fans, pumps and life support. Preserve the listening position across camera changes. Check the transition again on a surface camera recording without adding exterior engine sound through vacuum.
+
+At Atlas, let one berth load cargo while a freighter departs another and a science vessel requests clearance. Generate short calls from the actual traffic and its callsigns. Deliver a matching localized caption when each message reaches the pilot. As inhabited sites grow farther apart, reduce traffic and routine chatter. Keep the onboard systems audible. Future discoveries or a new observatory may change where teams travel.
+
+Announce a [remote result](09-onboard-information.md#remote-instrument-status) only on receipt. Group routine messages at high time acceleration and defer them during flight warnings. Repeat the flight muted. Verify that captions, the log, visible warnings and the next action convey the same information.
+
 ## Client and acceptance
 
 Keep the event tick and measurements in the simulation. Mix audio in the client at normal playback speed at every time scale. Provide master mute and separate levels for life support, propulsion and alerts. Mirror each alert on the flight display and in the log in the selected language. Acknowledgment affects sound only.

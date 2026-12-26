@@ -94,3 +94,19 @@ Twenty of the 21 [playtest fixes](06-roadmap.md#playtest-fixes) are implemented.
 **One issue to reproduce.** After insertion at Deimos, the HUD reads “Manual” and “In orbit”. The ship follows the orbit automatically and **P** has no effect. Would “Maintaining orbit” explain this state better alongside the existing **F4** button?
 
 **Record each finding** with the flight step, expected result, observed result and priority. The [roadmap](06-roadmap.md#acceptance-work) and [test record](../STATUS.md) give the technical details.
+
+## Field science playtest
+
+**Proposed on 26 December 2026 for a future build.** The review of `c73027c` ends above. Use the [Atlas to Mars experiment](10-field-science.md#one-flight-to-mars) when the corresponding stages are available.
+
+| At this point | Ask the pilot |
+| --- | --- |
+| Before departure | Can you plan two Mars orbit reviews without a list of keys? Which berth are you leaving? What could change between 520 and 545 km? |
+| After the request | What has Atlas confirmed? Which times are predictions? Can you still cancel the exposure? |
+| During the coast | Why is one image missing? Can you keep flying or advance to its expected arrival without missing a safety stop? |
+| After comparison | Which point matches the catalog? Does the assisted comparison give the same evidence? Which observation would change your conclusion? |
+| At a review | Would you repeat now, wait for a better angle or continue to Mars? What did you approve? |
+| On a later visit | Can you find the actual instrument, recognize its readings and explain a gap in its archive after reloading? |
+| After a report | Who observed the event, who confirmed it and when did you learn about it? Could you decline to share and still explore? |
+
+Try a second flight without research. Check that the pilot can complete the original itinerary and explain the guidance state with sound off.
