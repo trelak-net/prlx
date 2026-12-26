@@ -42,17 +42,20 @@ internal partial class SessionPanel : PilotPanel
     {
         base._Ready();
         HideLanguageButtons();
+        LoadHudIcons();
     }
 
-    internal void Click(Vector2 point)
+    internal bool Click(Vector2 point)
     {
+        if (Scene.Page == Screen.Flight) return ClickHud(point);
         foreach (var button in _buttons)
             if (button.Area.HasPoint(point))
             {
                 button.Select();
                 _buttons.Clear();
-                return;
+                return true;
             }
+        return false;
     }
 
     public override void _Draw()
@@ -464,182 +467,6 @@ internal partial class SessionPanel : PilotPanel
             ButtonAt(909, 527, 289, "Y     /     " + T(Flight.ReturnPort != null ? "CANCEL_TRIP" : Scene.RoundTrip ? "STOP_OVER" : "SINGLE_TRIP"), () => Scene.Press(Key.Y), Scene.RoundTrip);
         if (Scene.Draft != Flight.Attached && Scene.Draft != Flight.Closed)
             ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
-    }
-
-    private void StationLabels()
-    {
-        foreach (var berth in EarthStations.Berths)
-        {
-            if (berth.StationId != Scene.View.ViewedStation ||
-                Scene.View.Project(berth.At(Flight.Seconds).Point) is not { } p) continue;
-            bool selected = Flight.Attached == null && berth == Flight.Target, attached = berth == Flight.Attached;
-            Color color = attached ? Warn : selected ? Aqua : White;
-            float y = p.Y - 38;
-            Line(p.X, y + 11, p.X, p.Y - 7, color);
-            DrawRect(new(p.X - 23, y - 11, 46, 22), attached || selected ? color : Ink);
-            Text(p.X - 23, y + 5, berth.Code, 14, attached || selected ? Ink : color, true, 46, HorizontalAlignment.Center);
-        }
-    }
-
-    private void Hud()
-    {
-        if (Scene.Camera == 1) Canopy();
-        if (Scene.Camera <= 2) Reticle();
-        if (Scene.Camera == 3) StationLabels();
-        if (Flight.Orbit == null && Flight.Attached == null && !Flight.Landed && Scene.Camera is not (3 or 5) && Flight.Distance > 5 && Scene.View.Marker is { X: > 32 and < 1248, Y: > 106 and < 540 } p)
-        {
-            DrawCircle(p, 14, Ink, false, 5, true);
-            DrawCircle(p, 14, Aqua, false, 2, true);
-            DrawRect(new(p.X - 40, p.Y + 19, 80, 24), Ink);
-            Styled(p.X - 40, p.Y + 36, Flight.Target.Code, TextRole.ObjectName, Aqua, 80, HorizontalAlignment.Center);
-        }
-        DrawRect(new(0, 0, 1280, 75), Ink);
-        Identity(T(Flight.FarSide ? "CENTAURI" : "SOL"), "PRLX-01");
-        Styled(385, 34, Leg(Flight.Leg), TextRole.HudLabel, White, 290);
-        Styled(385, 56, Flight.Attached is { } berth ? Id(berth) : T(Flight.Automatic ? "AUTO" : "MANUAL"), TextRole.ObjectName, Aqua, 298);
-        if (Flight.Orbit is { } orbit)
-        {
-            Styled(704, 34, T(Flight.Orbiting ? "ORBIT_KEY" : "TARGET"), TextRole.HudLabel, Soft, 90);
-            Styled(798, 34, NameOf(orbit.BodyId), TextRole.ObjectName, White, 207);
-            if (Flight.Orbiting) Styled(704, 56, T("ALT"), TextRole.HudLabel, Soft, 90);
-            ReadoutField(798, 56, 156, Flight.Orbiting ? FormatRange(orbit.Altitude) : OrbitRange(orbit), Aqua);
-        }
-        else if (Flight.Attached == null && !Flight.Landed)
-        {
-            Styled(704, 34, T("TARGET"), TextRole.HudLabel, Soft, 60);
-            Styled(769, 34, Id(Flight.Target), TextRole.ObjectName, White, 236);
-            ReadoutField(704, 56, 156, Range, Aqua);
-        }
-        else if (Flight.Landed) Text(704, 34, NameOf(Flight.Target.StationId), 18, White, true, 299);
-        Styled(1022, 34, "T+ " + Clock(Flight.Seconds), TextRole.Telemetry, White, 232);
-        Styled(1022, 56, "×" + Scene.Speed, TextRole.Telemetry, Scene.Paused ? Warn : Aqua);
-        if (Scene.Paused) Styled(1110, 56, T("PAUSED"), TextRole.Warning, Warn, 147);
-
-        if (Flight.Orbit == null && !Flight.Powered && Flight.Attached == null && Scene.Camera <= 2)
-        {
-            var r = Flight.Approach;
-            Panel(22, 234, 200, 222);
-            (string, string)[] data = [("GAP", Number(r.Gap) + " m"), ("CLOSING", Number(r.Closing) + " m/s"),
-                ("LATERAL", Number(r.Lateral) + " m"), ("DRIFT", Number(r.Drift) + " m/s"),
-                ("AXIS", Number(r.Axis) + "°"), ("ROLL", Number(r.Roll) + "°")];
-            for (int i = 0; i < data.Length; i++)
-            {
-                Styled(34, 266 + i * 34, T(data[i].Item1), TextRole.HudLabel, Soft, 78);
-                ReadoutField(114, 266 + i * 34, 96, data[i].Item2, White);
-            }
-            Thrusters(Flight.Craft, Flight.LastCommand);
-        }
-        if (Scene.Camera == 5)
-        {
-            string key = Flight.FarSide ? "CENTAURI" : Scene.View.MoonHidden ? "HIDDEN" : "MOON";
-            string source = Flight.Attached is { } at ? Station(at.StationId) : "PRLX-01";
-            Panel(386, 97, 508, Scene.View.MoonClearAt.HasValue ? 80 : 46);
-            Centered(127, source + "    /    " + T(key), 18, White, true, 490);
-            if (Scene.View.MoonClearAt is { } time)
-                Centered(156, T("CLEAR") + "   " + Clock(Math.Ceiling(time - Flight.Seconds)), 16, Aqua);
-        }
-        ButtonAt(20, 93, 196, "I   " + T("INFO") + "   " + Flight.Reports, () => Scene.Press(Key.I));
-        if (Flight.Control != Activity.Cabin)
-        {
-            Panel(314, 506, 652, 113);
-            Centered(541, T(Flight.Returning ? "BOARD" : Flight.Control == Activity.Walk ? "SAMPLE" : "NOZZLE") + "     " + Number(Flight.TaskDistance) + " m", 19, White, true);
-            ButtonAt(336, 561, 280, "P   " + T(Flight.Assist ? "MANUAL" : "AUTO"), () => Scene.Press(Key.P));
-            ButtonAt(637, 561, 304, "G   " + T(Flight.Returning ? "BOARD" : "ACT"), () => Scene.Press(Key.G), Flight.ReadyForTask);
-        }
-        else if (Flight.Cargo is { } cargo)
-        {
-            Panel(22, 145, 220, 130);
-            Styled(37, 171, T("CARGO"), TextRole.HudLabel, Soft, 86);
-            Reading(125, 171, 108, Number(100 * cargo.Fraction, 1), "%", White);
-            ButtonAt(31, 180, 202, "J   " + T(cargo.Direction == 0 ? "RESUME" : "BRAKE"), () => Scene.Press(Key.J));
-            ButtonAt(31, 226, 202, "K   " + T("REVERSE"), () => Scene.Press(Key.K));
-        }
-        else if (Flight.Landed || Flight.Attached != null)
-        {
-            ButtonAt(20, 143, 196, "G   " + T(Flight.Landed ? "WALK" : Flight.Attached?.StationId == World.Relay && !Flight.Identified ? "SCAN" : "SUIT"), () => Scene.Press(Key.G));
-            if (Flight.AtGate) ButtonAt(20, 193, 196, "J   " + T("CARGO"), () => Scene.Press(Key.J));
-            if (Flight.Landed || Flight.Attached?.StationId is World.Moon or World.Mars)
-                ButtonAt(20, 193, 196, "L   " + T(Flight.Landed ? "ASCENT" : "LANDING"), () => Scene.Press(Key.L));
-        }
-        if (Flight.ApproachAlarm != ContactResult.Captured)
-        {
-            var r = Flight.LastContact?.Readings ?? Flight.Approach;
-            var l = Flight.Limits;
-            Panel(245, 99, 790, 78);
-            Centered(129, T("CAUTION") + "    " + T("CLOSING") + " " + Number(r.Closing) + " / " + Number(l.Closing) + " m/s    " + T("LATERAL") + " " + Number(r.Lateral) + " / " + Number(l.Lateral) + " m", 16, Fault, true, 750);
-            Centered(158, T("DRIFT") + " " + Number(r.Drift) + " / " + Number(l.Drift) + " m/s     " + T("AXIS") + " " + Number(r.Axis) + " / " + Number(l.Axis) + "°     " + T("ROLL") + " " + Number(r.Roll) + " / " + Number(l.Roll) + "°", 15, White, false, 750);
-        }
-        else if (Flight.Orbit == null && Flight.Closed == Flight.Target || Scene.Sound.Alert != null && Scene.Camera != 5)
-        {
-            Panel(420, 95, 440, 48);
-            Styled(429, 126, T(Flight.Closed == Flight.Target ? "CLOSED" : Scene.Sound.Alert!), TextRole.Warning, Warn, 422, HorizontalAlignment.Center);
-        }
-        if (Flight.Orbit == null && Scene.Relative && Flight.Attached == null && !Flight.Landed)
-        {
-            Panel(939, 94, 320, 58);
-            Styled(957, 129, T("SPEED"), TextRole.HudLabel, Soft, 118);
-            Reading(1080, 129, 165, Number((Flight.InTargetFrame.Velocity - Flight.Target.At(Flight.Seconds).Velocity).Length, 2), "m/s", Aqua);
-        }
-        if (Flight.OnSite && Scene.Camera >= 3)
-        {
-            Panel(938, 169, 321, 73);
-            Styled(952, 198, T("ALT"), TextRole.HudLabel, Soft, 112);
-            Reading(1068, 198, 172, Number(Flight.SurfaceHeight, 1), "m", White);
-            Styled(952, 226, "q", TextRole.Body, Soft);
-            Reading(1068, 226, 172, Number(Flight.DynamicPressure, 1), "Pa", Aqua);
-        }
-        if (Flight.Review)
-        {
-            Panel(291, 402, 698, 234);
-            if (Flight.Target.StationId is World.Moon or World.Mars)
-                ButtonAt(505, 578, 239, "L   " + T("LANDING"), () => Scene.Press(Key.L));
-            Styled(420, 445, T("REVIEW"), TextRole.PanelTitle, Aqua, 235);
-            Reading(660, 445, 178, Number(Flight.OrbitHeight / 1000, 1), "km", Aqua);
-            Styled(420, 487, T("HEIGHT"), TextRole.HudLabel, Soft, 235);
-            Reading(660, 487, 178, "+" + Flight.OrbitOffsetKm, "km", White);
-            ButtonAt(315, 524, 85, "PgDn", () => Scene.Press(Key.Pagedown));
-            ButtonAt(409, 524, 86, "PgUp", () => Scene.Press(Key.Pageup));
-            ButtonAt(505, 524, 239, "Enter   " + T("CORRECTION"), () => Scene.Press(Key.Enter), true);
-            ButtonAt(753, 524, 212, "P   " + T("RESUME"), () => Scene.Press(Key.P));
-            if (Scene.Notice != null) Centered(505, T(Scene.Notice), 16, Warn);
-        }
-        else if (Flight.EndOfData) Centered(508, T("END"), 20, Warn, true);
-        else if (Flight.DepartureTick is { } depart)
-        {
-            Panel(328, 554, 628, 70);
-            Text(347, 597, Id(Flight.Target) + "    −" + Clock((depart - Flight.Tick) / (double)Flight.Rate), 18, Aqua, true, 311);
-            ButtonAt(671, 569, 265, "Y   " + T("CANCEL_TRIP"), () => Scene.Press(Key.Y));
-        }
-        else if (Flight.Powered && !Scene.Paused)
-        {
-            Panel(389, 572, 502, 54);
-            Styled(408, 606, Leg(Flight.Leg), TextRole.HudLabel, Aqua, 272);
-            Styled(685, 606, "−" + Clock(Flight.UntilEvent / (double)Flight.Rate), TextRole.Telemetry, Aqua, 180, HorizontalAlignment.Right);
-        }
-        else if (Flight.Cargo == null && Flight.Control == Activity.Cabin && !Flight.Landed && (Scene.Notice != null || Flight.Failed || Flight.Leg == StationLeg.Hold ||
-            (Scene.Camera != 5 && Scene.Paused && Flight.Attached == null)))
-        {
-            float top = Scene.Camera == 3 ? 574 : 491;
-            Panel(382, top, 516, 56);
-            string prompt = Scene.Notice ?? (Flight.Failed ? "RETRY" :
-                Scene.Paused ? "UNPAUSE" : "PROCEED");
-            Centered(top + 35, T(prompt), 20, Flight.Failed ? Fault : White, true, 483);
-        }
-        DrawRect(new(0, 644, 1280, 76), Ink);
-        if (Flight.Cargo == null && !Flight.Landed && Flight.Control == Activity.Cabin) ButtonAt(20, 662, 199, "F4   " + T("NAV"), () => Scene.Press(Key.F4), Flight.Attached != null);
-        ButtonAt(234, 662, 189, "1–5   " + T(Flight.Orbiting && Scene.Camera == 3 ? "ORBIT_CAM" : "CAM" + Scene.Camera), () => Scene.Press((Key)((int)Key.Key1 + Scene.Camera % 5)));
-        ButtonAt(438, 662, 186, T("SPACE") + "   " + T(Scene.Paused ? "RESUME" : "PAUSE"), () => Scene.Press(Key.Space));
-        ButtonAt(638, 662, 66, "Z   −", () => Scene.Press(Key.Z));
-        ButtonAt(714, 662, 66, "X   +", () => Scene.Press(Key.X));
-        if (!Flight.Orbiting && !Flight.Failed && !Flight.Powered && !Flight.Landed && Flight.Control == Activity.Cabin)
-        {
-            bool docked = Flight.Attached != null;
-            if (!docked || !Flight.LongRoute(Flight.Target))
-                ButtonAt(795, 662, 171, docked ? "U   " + T("RELEASE") : "P   " + T(Flight.Leg == StationLeg.Hold ? "FINAL" : Flight.Automatic ? "MANUAL" : "AUTO"),
-                    () => Scene.Press(docked ? Key.U : Key.P));
-        }
-        ButtonAt(981, 662, 126, "F1   " + T("HELP"), () => Scene.Press(Key.F1));
-        ButtonAt(1122, 662, 138, "F10   Menu", () => Scene.Press(Key.F10), Scene.Paused);
     }
 
     private void Help()

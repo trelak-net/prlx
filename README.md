@@ -10,9 +10,9 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-Choose **New game**. The station camera shows your ship at **A / D01**. The clock is paused. The amber label marks your berth. Navigation initially selects **B / D01**, about 10 km away.
+Choose **New game**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B / D01**, about 10 km away.
 
-![Station A with twelve numbered docking ports and the ship at D01](docs/earth-station.png)
+![Station camera at Atlas A, with the ship at D01 and the clock paused](docs/hud-atlas.png)
 
 1. Press **F4** to open Navigation. Click a port or use **← / →** to switch stations and **↑ / ↓** to select a tower on A. The ship stays attached to its current port.
 2. Press **Enter** to preview the route. Read the elapsed time for each phase and the total Δv. To stop 20 m from the port, press **H**. The last line of the preview now shows the hold.
@@ -20,7 +20,7 @@ Choose **New game**. The station camera shows your ship at **A / D01**. The cloc
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **P** to start final approach.
 5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
 
-![Docking telemetry while holding 20 metres from Zenith D01](docs/flight-hud.png)
+![Docking telemetry while holding 20 metres from Zenith D01](docs/hud-zenith.png)
 
 For a scheduled return to the departure port, press **Y** in Navigation before you approve an Earth trip. The ship docks, waits ten minutes of simulation time and checks the route again. The countdown shows the remaining time. Press **Y** during the flight or stop to cancel the return. To try a closure, open Navigation, select a target and press **C**. Use **C** again to reopen the port.
 
@@ -55,6 +55,10 @@ If the body has a station, **F4** in the catalog selects that station and **Shif
 Open **I** to see news and recent observations. Reports follow simulation time. Select S-17 and use **← / →** to read earlier reports. Use **PgUp / PgDn** to browse the log. For a first observation, advance the clock with **Space** and **X**. Choose a report, press **Enter** to aim and **Enter** again to log the observation. If a body blocks the line of sight, close the panel and let the ship move. A second observation can require a different position. The report gives the minimum interval and distance. **B** selects a visit when a route is available.
 
 ## Flight controls
+
+Use the [seven icons on the left](docs/flight-hud.md) with the mouse or press **Tab** to focus the first icon. Use **↑ / ↓** to move and **Enter** to select. **Esc** closes the list. Press **Esc** again to return the arrow keys to flight control. In Navigation and Information, **Tab** opens the catalog.
+
+Open **Operations** at the 20 m hold to check alignment. During a spacewalk or surface walk, the flag shows the current task. Select it for details. The distance appears at the lower left. **G** appears when you can interact with the target.
 
 | Control | Action in the main game |
 | --- | --- |

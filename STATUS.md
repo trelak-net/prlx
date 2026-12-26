@@ -20,6 +20,18 @@ The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interfac
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
+## 2026-12-26 — Flight HUD
+
+The [flight HUD](docs/flight-hud.md) uses seven icons, a task flag and readings for the current phase. The [comparison at Atlas](docs/flight-hud.md#before-and-after) shows the same station view before and after the change. The work covers the 2D layer in the main game. The simulation, save format, cameras and 3D assets are unchanged.
+
+**Automated checks.** `tools/check.sh --atlas` passed 146 tests with zero skips, the M1 reference comparison and seven headless Godot scene checks. Both `dotnet format Prlx.slnx --no-restore --verify-no-changes` and `dotnet format src/Prlx.Game/Prlx.Game.csproj --no-restore --verify-no-changes` passed. Both translation files passed `msgfmt --check-format` and have the same 647 message IDs.
+
+**Window checks.** Godot 4.8 .NET ran in Xvfb with llvmpipe, dummy audio and isolated user data. Keyboard and mouse input covered both languages at 1280 × 720, 1920 × 1080 and 3840 × 2160. Checks included camera selection, focus after Esc, switching lists, closing a list over a shortcut, F10 during pause, time acceleration and entry into a spacewalk. The [Earth flight](README.md#fly-between-earth-stations) reached the hold and wrote a checkpoint at Zenith B / D01 at tick 92,904. Loading that checkpoint showed the new berth.
+
+Separate checks used saves made by the simulation for manual approach, a closing speed alarm, a 1.24 km orbit around Deimos, a Mars orbit review, descent, touchdown, surface work and a spacewalk. Early **G** inputs left the task unchanged. A valid sample changed the objective to boarding. Boarding cleared it. A temporary English translation at 720p checked truncation and expansion on bright terrain.
+
+**Limits.** The simulation supplies one active suit or surface task. It has no separate mission selection or stage count. The HUD omits those fields. The window checks did not reproduce an overpressure warning or cover a hardware GPU. The controller can reject a proposed descent step before it supplies an excessive pressure reading to the HUD.
+
 ## 2026-12-26 — Field science and exploration
 
 **Planning only.** The [field science design](docs/10-field-science.md) and [M18–M25 proposal](docs/06-roadmap.md#field-science-and-exploration) extend the same flight. The first proposed experiment is a [timed request to Atlas](tasks/M18.md) during a Mars transfer. M19 compares the returned image with a ship exposure. The [future playtest questions](docs/gameplay-review.md#field-science-playtest) are separate from the results for `c73027c`.

@@ -8,7 +8,7 @@ This specification covers [FIX-018 in the playtest list](06-roadmap.md#playtest-
 
 Run `tools/check.sh --game` for the headless checks. Run `tools/play.sh --resolution 1920x1080 res://TypographyCheck.tscn` for the visual samples. The last line cycles through the five test readings. Compare its unit and decimal separator with the rows above it.
 
-[Main menu](flight-menu.png) · [Flight instruments](flight-hud.png) · [Station labels](earth-station.png)
+[Main menu](flight-menu.png) · [Docking readings](hud-zenith.png) · [Station camera](hud-atlas.png) · [Task on sunlit terrain](hud-mission.png)
 
 ## 1. Review the existing code
 

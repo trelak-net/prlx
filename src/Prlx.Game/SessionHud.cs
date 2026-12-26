@@ -1,0 +1,293 @@
+// SPDX-License-Identifier: MIT
+using Godot;
+using Prlx.Simulation;
+
+namespace Prlx.Game;
+
+internal partial class SessionPanel
+{
+    private static readonly Color Snow = new("f4faff"), Muted = new("d2e3f0"), Accent = new("68fbe6"),
+        Amber = new("ffca79"), Shadow = new("031019e0");
+    private const float Margin = 32, RightEdge = 1280 - Margin, Bottom = 694, Step = 21;
+    private static Font Digits => Typography.For(TextRole.Telemetry).Font;
+    private static Font Labels => Typography.For(TextRole.HudLabel).Font;
+
+    private static float Width(string text, Font? font = null, int size = 14) =>
+        (font ?? Typography.SemiBold).GetStringSize(text, fontSize: size).X;
+
+    private static string Fit(string text, float width, Font? font = null, int size = 14)
+    {
+        if (Width(text, font, size) <= width) return text;
+        int n = text.Length;
+        while (n > 0 && Width(text[..n] + "…", font, size) > width) n--;
+        return text[..n] + "…";
+    }
+
+    private float Glyphs(float x, float y, string text, Font font, int size, Color ink, bool rightAlign = false)
+    {
+        float width = Width(text, font, size);
+        Vector2 start = new(rightAlign ? x - width : x, y);
+        DrawStringOutline(font, start, text, fontSize: size, size: 2, modulate: Shadow);
+        DrawString(font, start, text, fontSize: size, modulate: ink);
+        return start.X + width;
+    }
+
+    private float LabelAt(float x, float y, string text, Color ink, bool rightAlign = false) =>
+        Glyphs(x, y, text, Typography.SemiBold, 14, ink, rightAlign);
+
+    private float Mono(float x, float y, string text, Color ink, bool rightAlign = false) =>
+        Glyphs(x, y, text, Digits, 14, ink, rightAlign);
+
+    private float Caption(float x, float y, string text, Color ink, float width = 720) =>
+        Glyphs(x, y, Fit(text.ToUpper(Culture), width, Labels, 12), Labels, 12, ink);
+
+    private float Value(float right, float y, string value, string unit)
+    {
+        Mono(right, y, value, Snow, true);
+        return Glyphs(right + (unit == "°" ? 1 : 5), y, unit, Digits, 12, Muted);
+    }
+
+    private void Metric(float x, string label, double number, string unit, int digits = 2, float field = 58)
+    {
+        Caption(x, Bottom - Step, T(label), Muted);
+        Value(x + field, Bottom, double.IsFinite(number) ? Number(number, digits) : "—", unit);
+    }
+
+    private void Hud()
+    {
+        _hints.Clear();
+        _rows.Clear();
+        if (Scene.Camera <= 2 && !HasTask) Reticle();
+        PortMarker();
+        FlightReadings();
+        FlightHints();
+        HudMenu();
+    }
+
+    private void PortMarker()
+    {
+        if (Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
+            Scene.Camera == 5 || Scene.Camera == 3 && Scene.View.ViewedStation != Flight.Target.StationId ||
+            Flight.Distance <= 5 || Scene.View.Marker is not { X: > 26 and < 1254, Y: > 22 and < 590 } p) return;
+        if (p.X < 400 && p.Y < (_open == null ? 68 : 500) || p.X < 56 && p.Y < 286) return;
+
+        DrawCircle(p, 14, Shadow, false, 4, true);
+        DrawCircle(p, 14, Accent, false, 1.5f, true);
+        var pose = Flight.Target.At(Flight.Seconds);
+        // Keep the model's own berth number legible at close range.
+        if (Scene.View.Project(pose.Point + pose.Up) is { } up && up.DistanceTo(p) > 5) return;
+        Mono(p.X - Width(Flight.Target.Code, Digits) / 2, p.Y + 33, Flight.Target.Code, Accent);
+    }
+
+    private string Location(Berth berth) => berth.StationId switch
+    {
+        EarthStations.A => "Atlas A",
+        EarthStations.B => "Zenith B",
+        _ => Station(berth.StationId)
+    };
+
+    private void Port(Berth berth, float y)
+    {
+        float end = LabelAt(Margin, y, Location(berth), Snow);
+        Mono(end + 9, y, "/ " + berth.Code, Muted);
+    }
+
+    private void FlightReadings()
+    {
+        if (HasTask)
+        {
+            string target = Flight.Returning ? "HATCH" : Flight.Control == Activity.Walk ? "SAMPLE" : "THRUSTER";
+            Caption(Margin, Bottom - Step, T(Flight.Assist ? "ASSIST" : "MANUAL"), Flight.Assist ? Accent : Muted);
+            float end = LabelAt(Margin, Bottom, T(target), Snow);
+            float unit = Value(end + 68, Bottom, Number(Flight.TaskDistance), "m");
+            if (!Flight.Assist)
+                Metric(unit + 28, "DRIFT", Flight.Pilot.Velocity.Length, "m/s");
+        }
+        else if (Flight.Cargo is { } cargo)
+        {
+            float end = LabelAt(Margin, Bottom, T("CARGO"), Snow);
+            Value(end + 66, Bottom, Number(cargo.Fraction * 100, 1), "%");
+        }
+        else if (Flight.Attached is { } berth)
+        {
+            Port(berth, Bottom);
+            if (Flight.DepartureTick is { } due)
+            {
+                float end = LabelAt(Margin, Bottom - Step, Id(Flight.Target), Muted);
+                Mono(end + 10, Bottom - Step, "−" + Clock((due - Flight.Tick) / (double)Flight.Rate), Accent);
+            }
+        }
+        else if (Flight.Landed)
+            LabelAt(Margin, Bottom, NameOf(Flight.Target.StationId), Snow);
+        else if (Flight.Review)
+            OrbitReview();
+        else if (Flight.Orbiting)
+        {
+            var orbit = Flight.Orbit!;
+            Caption(Margin, Bottom - Step, T("MAINTAIN_ORBIT"), Accent);
+            float end = LabelAt(Margin, Bottom, NameOf(orbit.BodyId), Snow);
+            string[] parts = FormatRange(orbit.Altitude).Split(' ');
+            Value(end + 12 + Width(parts[0], Digits), Bottom, parts[0], parts[1]);
+        }
+        else if (Flight.OnSite && (Flight.Landing || Flight.Leg == StationLeg.Ascent))
+        {
+            var center = World.Center(World.Host(Flight.Target.StationId), Flight.Seconds);
+            Vec3 up = (Flight.Ship.Position - center.Position).Unit();
+            double vertical = (Flight.Ship.Velocity - center.Velocity).Dot(up);
+            LabelAt(Margin, Bottom - 2 * Step, NameOf(Flight.Target.StationId) + " / " + Leg(Flight.Leg), Snow);
+            Metric(Margin, "ALT", Flight.SurfaceHeight, "m", 1, 100);
+            Metric(180, "VERTICAL", vertical, "m/s", 2, 91);
+            if (Flight.Target.StationId == World.Mars && Flight.DynamicPressure > 0)
+                Metric(337, "PRESSURE", Flight.DynamicPressure, "Pa", 1, 75);
+        }
+        else if (Flight.Orbit == null && !Flight.Powered &&
+            (!Flight.Automatic || Flight.Leg is StationLeg.Approach or StationLeg.Hold || Flight.Failed || Flight.ApproachAlarm != ContactResult.Captured))
+            DockingReadings();
+        else
+        {
+            if (Flight.Orbit is { } target) LabelAt(Margin, Bottom, NameOf(target.BodyId), Snow);
+            else Port(Flight.Target, Bottom);
+            float end = Caption(Margin, Bottom - Step, Leg(Flight.Leg), Accent);
+            if (Flight.Powered) Mono(end + 12, Bottom - Step, "−" + Clock(Flight.UntilEvent / (double)Flight.Rate), Snow);
+            string[] range = (Flight.Orbit == null ? Range : OrbitRange(Flight.Orbit)).Split(' ');
+            Caption(455, Bottom - Step, T("RANGE"), Muted);
+            Value(545, Bottom, range[0], range[1]);
+        }
+        if (Scene.Relative && Flight.Orbit == null && !HasTask && Flight.Attached == null && !Flight.Landed && !Flight.Review)
+        {
+            double speed = (Flight.InTargetFrame.Velocity - Flight.Target.At(Flight.Seconds).Velocity).Length;
+            Metric(690, "SPEED", speed, "m/s", 2, 90);
+        }
+    }
+
+    private void OrbitReview()
+    {
+        var end = LabelAt(Margin, Bottom - 2 * Step, T("REVIEW") + " / " + NameOf(Flight.Target.StationId), Accent);
+        Value(end + 85, Bottom - 2 * Step, Number(Flight.OrbitHeight / 1000, 1), "km");
+        end = Caption(Margin, Bottom - Step, T("HEIGHT"), Muted);
+        Value(end + 60, Bottom - Step, "+" + Flight.OrbitOffsetKm, "km");
+        float x = Margin;
+        foreach (var action in Scene.Operations())
+            if (action.Key is Key.Pageup or Key.Pagedown or Key.Enter)
+                x = Hint(x, Bottom, action) + 24;
+    }
+
+    private void DockingReadings()
+    {
+        var r = Flight.LastContact?.Readings ?? Flight.Approach;
+        Port(Flight.Target, Bottom - 2 * Step);
+        Metric(Margin, "GAP", r.Gap, "m", field: 78);
+        Metric(144, "CLOSING", r.Closing, "m/s", field: 75);
+        // A stationary hold has zero closing speed. Check alignment against the same
+        // contact limits without asking the simulation to accept a stationary capture.
+        if (Flight.Leg == StationLeg.Hold && Flight.Automatic && _open != Group.Operations &&
+            Flight.ApproachAlarm == ContactResult.Captured && Math.Abs(r.Closing) <= Flight.Limits.Closing &&
+            Flight.Limits.Check(r with { Closing = Flight.Limits.Closing }) == ContactResult.Captured) return;
+        Metric(263, "LATERAL", r.Lateral, "m", field: 78);
+        Metric(380, "DRIFT", r.Drift, "m/s", field: 67);
+        Metric(494, "AXIS", r.Axis, "°");
+        Metric(584, "ROLL", r.Roll, "°");
+    }
+
+    private IEnumerable<HudAction> PrimaryActions()
+    {
+        if (Flight.Failed || Flight.EndOfData)
+            yield return new(Key.F10, "GAME_MENU");
+        else if (Scene.Paused && !Flight.Review)
+        {
+            yield return new(Key.Space, "RESUME");
+            yield return new(Key.F10, "HUD_MENU");
+        }
+        else
+        {
+            foreach (var action in Scene.Operations().Where(action => action.Primary).Take(2)) yield return action;
+        }
+    }
+
+    private float HintWidth(HudAction action) => Width(Shortcut(action.Key), Digits) + 9 + Width(T(action.Label));
+
+    private float Hint(float x, float y, HudAction action)
+    {
+        float last = Mono(x, y, Shortcut(action.Key), Accent);
+        Rect2 area = new(x - 5, y - 17, HintWidth(action) + 10, 23);
+        _hints.Add((area, action));
+        last = LabelAt(last + 9, y, T(action.Label), !_keyboard && _open == null && area.HasPoint(_pointer) ? Accent : Snow);
+        return last;
+    }
+
+    private void FlightHints()
+    {
+        float x = RightEdge, y = Bottom;
+        foreach (var action in PrimaryActions().Reverse())
+        {
+            float width = HintWidth(action);
+            if (x - width < 870) { x = RightEdge; y -= Step + 4; }
+            Hint(x - width, y, action);
+            x -= width + 24;
+        }
+        if (x < RightEdge) y -= Step;
+        void Status(string text, Color color)
+        {
+            if (RightEdge - Width(text) < 870) y = Math.Min(y, Bottom - 3 * Step);
+            LabelAt(RightEdge, y, text, color, true);
+            y -= Step;
+        }
+
+        if (Scene.Paused && !Flight.Failed && !Flight.EndOfData) Status(T("PAUSED"), Amber);
+        else if (Scene.Speed > 1 && !Flight.Failed && !Flight.EndOfData)
+        {
+            Mono(RightEdge, y, "×" + Scene.Speed, Accent, true);
+            y -= Step;
+        }
+        if (!Flight.Failed && !Flight.Review && Flight.Attached == null && Flight.Orbit == null &&
+            !Flight.Powered && !Flight.Landed && !HasTask)
+            Status(T(!Flight.Automatic ? "MANUAL" : Flight.Leg == StationLeg.Hold ? "HOLDING" : "AUTO"), Muted);
+        if (Scene.Camera == 5 && !HasTask && Scene.View.MoonHidden && !Flight.FarSide)
+        {
+            Status(T("HIDDEN"), Snow);
+            if (Scene.View.MoonClearAt is { } time)
+                Status(T("CLEAR") + "  " + Clock(Math.Ceiling(time - Flight.Seconds)), Accent);
+        }
+        if (Scene.Notice != null) Status(T(Scene.Notice), Amber);
+        else if (Scene.Sound.Alert == "UPCOMING" && Flight.Powered) Status(T("UPCOMING"), Amber);
+        if (Flight.EndOfData) Status(T("END"), Amber);
+        if (Flight.Failed) Status(Leg(Flight.Leg) + " · " + T("RETRY"), Fault);
+        if (Flight.Orbit == null && Flight.Closed == Flight.Target) Status(T("CLOSED"), Fault);
+        if (Flight.OnSite && !Flight.Landed && Flight.DynamicPressure > Atmosphere.PressureLimit)
+            Status(T("PRESSURE") + "  " + Number(Flight.DynamicPressure, 1) + " / " + Number(Atmosphere.PressureLimit, 1) + " Pa", Fault);
+        if (Flight.ApproachAlarm != ContactResult.Captured) DockingWarnings(y);
+    }
+
+    private void DockingWarnings(float y)
+    {
+        var flags = Flight.ApproachAlarm;
+        var r = Flight.LastContact?.Readings ?? Flight.Approach;
+        var limits = Flight.Limits;
+        var crossing = r;
+        if (!Flight.Failed && r.Closing > 0)
+        {
+            double seconds = r.Gap / r.Closing;
+            crossing = r with { X = r.X + r.Vx * seconds, Y = r.Y + r.Vy * seconds };
+        }
+
+        void WarnIf(ContactResult flag, string message, double value, double limit, string unit)
+        {
+            if ((flags & flag) == 0) return;
+            string reading = (double.IsFinite(value) ? Number(value) : "—") + " / " + Number(limit) + " " + unit;
+            // Do not display two identical rounded values for an actual overshoot.
+            if (value > limit && Number(value) == Number(limit)) reading = "> " + Number(limit) + " " + unit;
+            float left = RightEdge - Width(reading, Digits) - 13;
+            if (left - Width(T(message)) < 870) y = Math.Min(y, Bottom - 3 * Step);
+            Mono(RightEdge, y, reading, Fault, true);
+            LabelAt(left, y, T(message), Fault, true);
+            y -= Step;
+        }
+        WarnIf(ContactResult.NotClosing, "NOT_CLOSING", r.Closing, 0, "m/s");
+        WarnIf(ContactResult.TooFast, "TOO_FAST", r.Closing, limits.Closing, "m/s");
+        WarnIf(ContactResult.Offset, Flight.Failed ? "LATERAL" : "PREDICTED_OFFSET", crossing.Lateral, limits.Lateral, "m");
+        WarnIf(ContactResult.LateralSpeed, "DRIFT", r.Drift, limits.Drift, "m/s");
+        WarnIf(ContactResult.Axis, "AXIS", r.Axis, limits.Axis, "°");
+        WarnIf(ContactResult.Roll, "ROLL", r.Roll, limits.Roll, "°");
+        WarnIf(ContactResult.Spin, "SPIN", r.Spin, limits.Spin, "°/s");
+    }
+}

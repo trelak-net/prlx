@@ -236,6 +236,7 @@ public partial class SessionScene : Node3D
     private void Open(Screen page)
     {
         Notice = null;
+        _panel.ResetHudInput();
         Page = page;
         if (page == Screen.Flight) { Diversion = null; DraftOrbit = null; }
         Choice = 0;
@@ -467,7 +468,13 @@ public partial class SessionScene : Node3D
     public override void _UnhandledInput(InputEvent input)
     {
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
-            _panel.Click(click.Position);
+        {
+            if (_panel.Click(click.Position)) GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (input is InputEventMouseMotion motion && Page == Screen.Flight)
+            _panel.HoverHud(motion.Position);
+        if (input is InputEventKey { Pressed: false } release) _panel.ReleaseHudKey(release.PhysicalKeycode);
         if (input is InputEventKey { Pressed: true, Echo: false } key)
         {
             if (Page == Screen.Catalog && key.PhysicalKeycode == Key.F4 && key.ShiftPressed && Selected is { } body)
@@ -480,7 +487,13 @@ public partial class SessionScene : Node3D
                 if (Query.Length < 50) Filter(Query + (char)key.Unicode);
                 return;
             }
-            Press(key.PhysicalKeycode == Key.KpEnter ? Key.Enter : key.PhysicalKeycode);
+            Key code = key.PhysicalKeycode == Key.KpEnter ? Key.Enter : key.PhysicalKeycode;
+            if (Page == Screen.Flight && _panel.HandleHudKey(code, key.ShiftPressed))
+            {
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            Press(code);
         }
     }
 
@@ -655,7 +668,7 @@ public partial class SessionScene : Node3D
                 break;
             case Key.F4:
             case Key.B:
-                if (Flight.Cargo != null || Flight.Control != Activity.Cabin || Flight.Landed) break;
+                if (!CanOpenNavigation) break;
                 Open(Screen.Navigation);
                 if (Flight.Target == Flight.Attached)
                     Choose(Flight.FarSide ? new(World.Relay, 1) : Flight.Target.StationId == World.Relay && Flight.Identified ? new(World.Far, 1) : Flight.Target.StationId == EarthStations.A ? EarthStations.Outpost : EarthStations.Home);
@@ -681,6 +694,7 @@ public partial class SessionScene : Node3D
     private void Advance(double delta)
     {
         Command pilot = Main.ReadPilot(Flight.Control != Activity.Cabin ? Spacewalk.Pack : Flight.Craft);
+        pilot = _panel.ExcludeHudKeys(pilot);
         if (pilot == default) _waitNeutral = false;
         if (_waitNeutral) pilot = default;
         if (pilot != default && Flight.Attached == null && !Flight.Powered && !Flight.Orbiting) _scale = 0;

@@ -1814,3 +1814,135 @@ msgstr "Oszacowania ·"
 
 msgid "SESSION_ORBIT_SPEED"
 msgstr "Prędkość orbitalna"
+
+msgid "SESSION_EMBARK"
+msgstr "Wejdź na pokład"
+
+msgid "SESSION_COLLECT"
+msgstr "Pobierz próbkę"
+
+msgid "SESSION_INSPECT"
+msgstr "Zbadaj"
+
+msgid "SESSION_ASSIST_OFF"
+msgstr "Wyłącz asystę"
+
+msgid "SESSION_ASSIST_ON"
+msgstr "Włącz asystę"
+
+msgid "SESSION_CONTINUE_DOCK"
+msgstr "Kontynuuj dokowanie"
+
+msgid "SESSION_LOWER"
+msgstr "Obniż orbitę"
+
+msgid "SESSION_RAISE"
+msgstr "Podnieś orbitę"
+
+msgid "SESSION_EXIT"
+msgstr "Wyjdź"
+
+msgid "SESSION_LIFT_OFF"
+msgstr "Wystartuj"
+
+msgid "SESSION_LAND_NOW"
+msgstr "Ląduj"
+
+msgid "SESSION_PAUSE_FLIGHT"
+msgstr "Wstrzymaj lot"
+
+msgid "SESSION_TAKE_OVER"
+msgstr "Przejmij sterowanie"
+
+msgid "SESSION_ENABLE_AUTO"
+msgstr "Włącz autopilota"
+
+msgid "SESSION_HIDE_SPEED"
+msgstr "Ukryj prędkość względną"
+
+msgid "SESSION_SHOW_SPEED"
+msgstr "Pokaż prędkość względną"
+
+msgid "SESSION_HALT"
+msgstr "Wstrzymaj"
+
+msgid "SESSION_SLOWER"
+msgstr "Zwolnij"
+
+msgid "SESSION_FASTER"
+msgstr "Przyspiesz"
+
+msgid "SESSION_GAME_MENU"
+msgstr "Menu gry"
+
+msgid "SESSION_NO_MISSION"
+msgstr "Brak aktywnej misji"
+
+msgid "SESSION_OPERATIONS"
+msgstr "Działania"
+
+msgid "SESSION_VIEWS"
+msgstr "Kamery"
+
+msgid "SESSION_HUD_TIME"
+msgstr "Czas"
+
+msgid "SESSION_HUD_MENU"
+msgstr "Menu"
+
+msgid "SESSION_UNAVAILABLE"
+msgstr "Brak dostępnych działań"
+
+msgid "SESSION_MISSION"
+msgstr "Misja"
+
+msgid "SESSION_SURFACE_TASK"
+msgstr "Spacer po powierzchni"
+
+msgid "SESSION_RETURN_SHIP"
+msgstr "Wróć na pokład"
+
+msgid "SESSION_COLLECT_SAMPLE"
+msgstr "Pobierz próbkę gruntu"
+
+msgid "SESSION_CHECK_NOZZLE"
+msgstr "Sprawdź dyszę silnika"
+
+msgid "SESSION_NEXT"
+msgstr "Następnie"
+
+msgid "SESSION_HATCH"
+msgstr "Właz"
+
+msgid "SESSION_THRUSTER"
+msgstr "Dysza"
+
+msgid "SESSION_ASSIST"
+msgstr "Asysta"
+
+msgid "SESSION_MAINTAIN_ORBIT"
+msgstr "Utrzymywanie orbity"
+
+msgid "SESSION_VERTICAL"
+msgstr "Prędkość pionowa"
+
+msgid "SESSION_PRESSURE"
+msgstr "Ciśnienie dynamiczne"
+
+msgid "SESSION_RANGE"
+msgstr "Odległość"
+
+msgid "SESSION_HOLDING"
+msgstr "Autopilot utrzymuje pozycję"
+
+msgid "SESSION_NOT_CLOSING"
+msgstr "Brak zbliżania"
+
+msgid "SESSION_TOO_FAST"
+msgstr "Za szybkie zbliżanie"
+
+msgid "SESSION_PREDICTED_OFFSET"
+msgstr "Przewidywana odchyłka"
+
+msgid "SESSION_SPIN"
+msgstr "Prędkość kątowa"

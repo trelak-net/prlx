@@ -1,0 +1,42 @@
+# Flight HUD
+
+The left column stays in the same position when you change cameras, leave the ship or board again. Point to an icon to read its name. Click it to open the corresponding panel or list. Click the icon again or click outside the list to close it. The closing click only closes the list.
+
+On the keyboard, use **Tab** or **Shift+Tab** to move between icons. Use **↑ / ↓** to move within a group and **Enter** to select an item. **Esc** returns focus to the icon. Press **Esc** again to release the arrow keys for flight control.
+
+| Icon | What you can do |
+| --- | --- |
+| Mission | Expand the current task. The flag is white when there is no task. |
+| Navigation | Open the flight planner with **F4**. A change of destination leaves the current berth on the display. |
+| Operations | Check the available commands. At the 20 m hold, open this list to see the lateral offset, drift, axis error and roll. |
+| Information | Open **I** for reports, the telescope and the observation log. |
+| Cameras | Select a view with **1–5**. A check mark identifies the current view. |
+| Time | Pause or resume with **Space** and change the flight speed with **Z / X**. Read the elapsed time, system and vehicle ID here. |
+| Menu | Open **F1** for help or **F10** for the game menu. If you open the menu during a pause, the flight stays paused when you close it. |
+
+## What changes during flight
+
+Follow the [Atlas to Zenith procedure](../README.md#fly-between-earth-stations). Select **H** before departure. At the [20 m hold](hud-zenith.png), check the gap and closing speed at the lower left. **P** continues docking. During final approach the extra alignment readings appear automatically. An unsafe approach shows the cause and the applicable limit. After capture, the berth replaces the approach readings.
+
+On a [Mars surface walk](../README.md#plan-a-flight-to-mars), follow the distance to the sample. In a spacewalk, follow the distance to the nozzle. **G** appears when the simulation accepts an interaction. After collection or inspection, the objective changes to a return to the ship. Boarding clears the task. Loading a save restores the current task from the same flight state.
+
+| Camera selection | Task details on Mars |
+| --- | --- |
+| [![Station camera selected in the list](hud-cameras.png)](hud-cameras.png) | [![Surface task, next step and distance to the sample](hud-mission.png)](hud-mission.png) |
+
+## Before and after
+
+Both captures use a new game at Atlas A / D01, tick 0, camera **3**, paused at 1920 × 1080. Select either image for the full view.
+
+| Before (`2fb7728`) | Current HUD |
+| --- | --- |
+| [![Previous station view with the header, port labels and command bar](hud-before.png)](hud-before.png) | [![Same station view with the seven icons, berth and pause commands](hud-atlas.png)](hud-atlas.png) |
+
+The two initial checkpoint files were byte identical. For a second pair of captures, the test hid the HUD canvas layer and saved the viewport again. The two world images were byte identical. Both PNG files had SHA-256 `7a4f2dc0ddfcdfc487870d18e8499ded5a5ea802314f59e701549570a7d4272c`. This check covers the frame above on the same renderer. See [test coverage and limits](../STATUS.md#2026-12-26--flight-hud).
+
+## Client files
+
+- [HudMenu.cs](../src/Prlx.Game/HudMenu.cs) draws the icons, lists and task text. It handles pointer and keyboard focus.
+- [HudActions.cs](../src/Prlx.Game/HudActions.cs) selects commands for the current state. [SessionScene.cs](../src/Prlx.Game/SessionScene.cs) handles the same commands from the keyboard and HUD.
+- [SessionHud.cs](../src/Prlx.Game/SessionHud.cs) draws the target marker, readings, warnings and shortcuts. [SessionPanel.cs](../src/Prlx.Game/SessionPanel.cs) separates HUD input from the other panels.
+- [Prlx.Game.csproj](../src/Prlx.Game/Prlx.Game.csproj) embeds the [seven SVG files](../assets/hud/). [en.po](../src/Prlx.Game/en.po) and [pl.po](../src/Prlx.Game/pl.po) supply the labels.

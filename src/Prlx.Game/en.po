@@ -1814,3 +1814,135 @@ msgstr "Estimates ·"
 
 msgid "SESSION_ORBIT_SPEED"
 msgstr "Orbital speed"
+
+msgid "SESSION_EMBARK"
+msgstr "Board"
+
+msgid "SESSION_COLLECT"
+msgstr "Collect sample"
+
+msgid "SESSION_INSPECT"
+msgstr "Inspect"
+
+msgid "SESSION_ASSIST_OFF"
+msgstr "Disable assist"
+
+msgid "SESSION_ASSIST_ON"
+msgstr "Enable assist"
+
+msgid "SESSION_CONTINUE_DOCK"
+msgstr "Continue docking"
+
+msgid "SESSION_LOWER"
+msgstr "Lower orbit"
+
+msgid "SESSION_RAISE"
+msgstr "Raise orbit"
+
+msgid "SESSION_EXIT"
+msgstr "Go outside"
+
+msgid "SESSION_LIFT_OFF"
+msgstr "Lift off"
+
+msgid "SESSION_LAND_NOW"
+msgstr "Land"
+
+msgid "SESSION_PAUSE_FLIGHT"
+msgstr "Pause flight"
+
+msgid "SESSION_TAKE_OVER"
+msgstr "Take control"
+
+msgid "SESSION_ENABLE_AUTO"
+msgstr "Enable autopilot"
+
+msgid "SESSION_HIDE_SPEED"
+msgstr "Hide relative speed"
+
+msgid "SESSION_SHOW_SPEED"
+msgstr "Show relative speed"
+
+msgid "SESSION_HALT"
+msgstr "Pause"
+
+msgid "SESSION_SLOWER"
+msgstr "Slow down"
+
+msgid "SESSION_FASTER"
+msgstr "Speed up"
+
+msgid "SESSION_GAME_MENU"
+msgstr "Game menu"
+
+msgid "SESSION_NO_MISSION"
+msgstr "No active mission"
+
+msgid "SESSION_OPERATIONS"
+msgstr "Operations"
+
+msgid "SESSION_VIEWS"
+msgstr "Cameras"
+
+msgid "SESSION_HUD_TIME"
+msgstr "Time"
+
+msgid "SESSION_HUD_MENU"
+msgstr "Menu"
+
+msgid "SESSION_UNAVAILABLE"
+msgstr "No actions available"
+
+msgid "SESSION_MISSION"
+msgstr "Mission"
+
+msgid "SESSION_SURFACE_TASK"
+msgstr "Surface walk"
+
+msgid "SESSION_RETURN_SHIP"
+msgstr "Return to the ship"
+
+msgid "SESSION_COLLECT_SAMPLE"
+msgstr "Collect a soil sample"
+
+msgid "SESSION_CHECK_NOZZLE"
+msgstr "Inspect the engine nozzle"
+
+msgid "SESSION_NEXT"
+msgstr "Next"
+
+msgid "SESSION_HATCH"
+msgstr "Hatch"
+
+msgid "SESSION_THRUSTER"
+msgstr "Nozzle"
+
+msgid "SESSION_ASSIST"
+msgstr "Assist"
+
+msgid "SESSION_MAINTAIN_ORBIT"
+msgstr "Maintaining orbit"
+
+msgid "SESSION_VERTICAL"
+msgstr "Vertical speed"
+
+msgid "SESSION_PRESSURE"
+msgstr "Dynamic pressure"
+
+msgid "SESSION_RANGE"
+msgstr "Range"
+
+msgid "SESSION_HOLDING"
+msgstr "Autopilot holding position"
+
+msgid "SESSION_NOT_CLOSING"
+msgstr "No closing speed"
+
+msgid "SESSION_TOO_FAST"
+msgstr "Closing too fast"
+
+msgid "SESSION_PREDICTED_OFFSET"
+msgstr "Predicted offset"
+
+msgid "SESSION_SPIN"
+msgstr "Angular speed"
