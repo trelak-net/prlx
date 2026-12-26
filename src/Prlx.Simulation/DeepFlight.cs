@@ -59,7 +59,8 @@ public sealed partial class FlightSession
     {
         double time = (Tick + 1) / (double)Rate;
         var station = Target.StationAt(time);
-        var origin = new Body(default, default, station.Attitude, default);
+        Body FrameAt(double t) => Target.StationAt(t) with { Position = default, Velocity = default };
+        var origin = FrameAt(Seconds);
         var body = _relative!.Value;
         var sample = new Snapshot(Seconds, origin, body);
         var r = sample.Measure(_destination);
@@ -73,7 +74,7 @@ public sealed partial class FlightSession
             var force = body.Attitude.Inverse.Apply((position - body.Position) * .6 - body.Velocity) * (2 * Craft.Mass);
             LastCommand = LastCommand with { Force = force.Clamp(Craft.ForceLimit) };
         }
-        Snapshot Sample(double f) => new((Tick + f) / Rate, origin, Flight.Step(body, Craft, LastCommand, 0, f / Rate));
+        Snapshot Sample(double f) => new((Tick + f) / Rate, FrameAt((Tick + f) / Rate), Flight.Step(body, Craft, LastCommand, 0, f / Rate));
         var after = Sample(1);
         _relative = after.Ship;
         Ship = World.Add(station, after.Ship);
@@ -92,7 +93,8 @@ public sealed partial class FlightSession
                 if (Leg == StationLeg.Docked)
                 {
                     Attached = Target;
-                    Ship = DockingContact.Joined(_destination, time, station, hit.Ship).Ship;
+                    Ship = Target.StationId == World.Moon ? AtBerth(Target, time) :
+                        DockingContact.Joined(_destination, time, station, hit.Ship).Ship;
                     _relative = null;
                 }
             }

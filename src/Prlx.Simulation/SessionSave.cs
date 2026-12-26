@@ -28,7 +28,7 @@ public sealed partial class FlightSession
         PlaySeconds += seconds;
     }
 
-    private SaveData Capture() => new(2, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
+    private SaveData Capture() => new(3, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
             OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds);
 
@@ -46,7 +46,7 @@ public sealed partial class FlightSession
 
     private static FlightSession Restore(Scenario basis, SaveData data)
     {
-        if (data.Playthrough <= 0 || data.PlaySeconds < 0 || !double.IsFinite(data.PlaySeconds) || data.Format is not (1 or 2) || (data.Format == 2 && data.Journey == null) || data.Vehicle != VehicleId || data.Tick is < 0 or > (120L * World.Duration) ||
+        if (data.Playthrough <= 0 || data.PlaySeconds < 0 || !double.IsFinite(data.PlaySeconds) || data.Format is not (1 or 2 or 3) || (data.Format >= 2 && data.Journey == null) || data.Vehicle != VehicleId || data.Tick is < 0 or > (120L * World.Duration) ||
             !data.Origin.Valid || !data.Target.Valid || !Enum.IsDefined(data.Leg) ||
             data.Leg is StationLeg.Impact or StationLeg.Rejected ||
             data.Attached.HasValue != (data.Leg == StationLeg.Docked) ||
@@ -56,13 +56,21 @@ public sealed partial class FlightSession
             throw new InvalidDataException("Invalid Earth flight.");
 
         double seconds = data.Tick / (double)basis.Rate;
+        var flight = new FlightSession(basis);
         if (data.Attached is { } berth)
         {
-            if (!berth.Valid || data.Automatic || data.LastCommand != default ||
-                data.Ship.Omega != default || data.Ship.Velocity != berth.At(seconds).Velocity ||
-                (basis.ShipPort.At(data.Ship).Point - berth.At(seconds).Point).Length > Math.Max(1e-6, data.Ship.Position.Length * 5e-16))
+            if (!berth.Valid || data.Automatic || data.LastCommand != default)
                 throw new InvalidDataException("Inconsistent berth attachment.");
-            var pose = berth.At(seconds).Measure(basis.ShipPort.At(data.Ship));
+            bool legacy = data.Format < 3 && berth.StationId == World.Moon;
+            var station = berth.StationAt(seconds);
+            if (legacy) station = station with { Attitude = Frames.Look(-TransferPlan.Pole, Vec3.Up), Omega = default };
+            var port = berth.Port.At(station);
+            var shipPort = basis.ShipPort.At(data.Ship);
+            if ((port.Spin - shipPort.Spin).Length > 1e-12 || (shipPort.Velocity - port.Velocity).Length > 1e-9 ||
+                (shipPort.Point - port.Point).Length > Math.Max(1e-6, data.Ship.Position.Length * 5e-16))
+                throw new InvalidDataException("Inconsistent berth attachment.");
+            var pose = port.Measure(shipPort);
+            if (legacy) data = data with { Ship = flight.AtBerth(berth, seconds) };
             if (basis.Limits.CheckAlignment(pose) != ContactResult.Captured)
                 throw new InvalidDataException("Inconsistent berth alignment.");
         }
@@ -70,7 +78,6 @@ public sealed partial class FlightSession
             hit.Seconds > seconds || hit.Result != ContactResult.Captured || basis.Limits.Check(hit.Readings) != hit.Result))
             throw new InvalidDataException("Invalid contact record.");
 
-        var flight = new FlightSession(basis);
         flight.Target = data.Target;
         flight._destination = basis with { StationPort = data.Target.Port };
         if (data.Journey is { } j)

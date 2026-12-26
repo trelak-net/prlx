@@ -253,7 +253,7 @@ public sealed partial class FlightSession
             if (DepartureTick is long due) requested = Math.Min(requested, due - Tick);
             Tick += requested;
             var port = berth.At(Seconds);
-            Ship = Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
+            Ship = berth.StationId == World.Moon ? AtBerth(berth, Seconds) : Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
             LeaveOnTime();
             return requested;
         }

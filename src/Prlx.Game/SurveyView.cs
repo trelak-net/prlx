@@ -126,7 +126,8 @@ internal sealed class SurveyView
     }
 
     public void Light(Vec3 sun, Vector4 planet, Color tint, Vector4 satellite = default, double exposure = 1,
-        double radius = .0047, double visible = 1, Vec3 beta = default, Color? satelliteTint = null)
+        double radius = .0047, double visible = 1, Vec3 beta = default, Color? satelliteTint = null,
+        bool planetAir = true, bool satelliteAir = false)
     {
         if (satellite == default) satellite = new(0, 0, 0, 1);
         if (planet == default) planet = new(0, 0, 0, 1);
@@ -138,6 +139,8 @@ internal sealed class SurveyView
             shader.SetShaderParameter("satellite", satellite);
             shader.SetShaderParameter("exposure", (float)exposure);
         }
+        _sky.SetShaderParameter("planet_air", planetAir);
+        _sky.SetShaderParameter("satellite_air", satelliteAir);
         _sky.SetShaderParameter("tint", new Vector3(tint.R, tint.G, tint.B));
         var color = satelliteTint ?? new Color(.39f, .32f, .25f);
         _sky.SetShaderParameter("moon_tint", new Vector3(color.R, color.G, color.B));

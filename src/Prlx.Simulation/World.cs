@@ -111,6 +111,11 @@ public static class World
         var orbit = id == Phobos
             ? MarsSystem.Orbit(host.GM, PhobosSeed.Position.Length, PhobosSeed.Attitude, .008, t)
             : MarsSystem.Orbit(host.GM, host.Orbit, Plane, .4, t);
+        // The lunar terminal keeps local +Y at zenith and its port along the orbit normal.
+        if (id == Moon) return Add(Center(host, t), orbit) with
+        {
+            Attitude = orbit.Attitude * Rotation.FromRadians(Vec3.Back * (-Math.PI / 2))
+        };
         return Add(Center(host, t), orbit) with { Attitude = Plane, Omega = default };
     }
 

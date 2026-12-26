@@ -2,6 +2,8 @@
 shader_type sky;
 uniform vec4 planet;
 uniform vec4 satellite;
+uniform bool planet_air = true;
+uniform bool satellite_air = false;
 uniform bool planet_in_front = false;
 uniform vec3 tint;
 uniform vec3 moon_tint;
@@ -38,7 +40,7 @@ float clouds(vec3 p) {
     return a;
 }
 
-vec3 disc(vec3 ray,vec4 body,vec3 albedo) {
+vec3 disc(vec3 ray,vec4 body,vec3 albedo,bool air) {
     float c=dot(ray,body.xyz);
     float h=sqrt(max(0.0,c*c-body.w*body.w));
     vec3 n=normalize(ray*(c-h)-body.xyz);
@@ -46,7 +48,7 @@ vec3 disc(vec3 ray,vec4 body,vec3 albedo) {
     float texture_value=clouds(n*12.0);
     float limb=(c-body.w)/max(0.00001,1.0-body.w);
     vec3 base=albedo*(0.43+texture_value)+smoothstep(0.67,1.03,texture_value)*vec3(0.38,0.42,0.46);
-    return base*(0.013+shade*0.75)+albedo*exp(-limb*110.0)*(0.08+shade);
+    return base*(0.013+shade*0.75)+(air ? albedo*exp(-limb*110.0)*(0.08+shade) : vec3(0.0));
 }
 
 void sky() {
@@ -57,9 +59,9 @@ void sky() {
         float m=dot(r,satellite.xyz)-satellite.w;
         float a=length(r-solar);
         if(m>0.0 && !(planet_in_front && e>0.0)) {
-            c=disc(r,satellite,moon_tint);
+            c=disc(r,satellite,moon_tint,satellite_air);
         } else if (e>0.0) {
-            c=disc(r,planet,tint);
+            c=disc(r,planet,tint,planet_air);
         } else {
             float lat=dot(north,r);
             float core=pow(max(0.0,dot(r,center)),4.0);
@@ -72,7 +74,8 @@ void sky() {
                 c+=vec3(12.0,9.0,5.0)*(1.0-smoothstep(0.98,1.01,a/sun_radius));
                 c+=visible*vec3(1.0,0.6,0.26)*(0.1*exp(-a*12.0)+1.4*exp(-a/(sun_radius*1.7)));
             }
-            c+=tint*0.3*exp(130.0*e/max(0.0001,1.0-planet.w));
+            if (planet_air) c+=tint*0.3*exp(130.0*e/max(0.0001,1.0-planet.w));
+            if (satellite_air) c+=moon_tint*0.3*exp(130.0*m/max(0.0001,1.0-satellite.w));
         }
     }
     COLOR=c*min(1.0,exposure);

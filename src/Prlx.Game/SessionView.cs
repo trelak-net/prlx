@@ -183,8 +183,9 @@ internal sealed class SessionView
         var primary = discs[0];
         var secondary = discs.Length == 2 ? discs[1] : default;
         Vec3 sun = far ? new Vec3(-.4, .44, -.87) * World.Au : World.Sun(time).Position - eye;
+        static bool Air(string? id) => id is "earth" or "venus" or "mars" or "jupiter" or "saturn" or "uranus" or "neptune";
         view.Light(sun, SurveyView.Disc(primary.D, primary.R), primary.Color, SurveyView.Disc(secondary.D, secondary.R),
-            radius: 6.96e8 / sun.Length, satelliteTint: secondary.Color);
+            radius: 6.96e8 / sun.Length, satelliteTint: secondary.Color, planetAir: Air(primary.Id), satelliteAir: Air(secondary.Id));
         return bodies.MaxBy(x => x.R / x.D.Length).Id;
     }
 

@@ -6,6 +6,8 @@
 
 A window test in Xvfb opened F10 during pause, saved to slots 30 and 1, loaded slot 30 and saved to slot 2 on exit. The test used isolated user data. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~SessionTests` to check slot isolation and damaged files. The first full run passed 126 tests with the optional Atlas case skipped.
 
+The lunar station keeps its local vertical in version 3 saves. The reader converts earlier docked lunar saves. All 25 WorldTests passed. An Xvfb flight docked at the lunar station and continued at ×1. At ×1000 the horizon stayed level while the stars moved. The lunar limb had no atmospheric rim.
+
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
 ## 2026-12-25 — Shared routes and operations

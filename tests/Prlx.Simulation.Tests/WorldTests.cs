@@ -51,6 +51,34 @@ public class WorldTests
     }
 
     [Fact]
+    public void LunarStationKeepsLocalVerticalAndPortSpinAfterCapture()
+    {
+        var f = Fly(new(Basis), World.Moon);
+        var host = World.Host(World.Moon);
+        var previous = f.Ship.Attitude.Apply(Vec3.Up);
+        foreach (int seconds in new[] { 0, 1700, 1900, 3500 })
+        {
+            f.Advance(seconds * f.Rate);
+            f.Step();
+            var center = World.Center(host, f.Seconds);
+            var station = World.Station(World.Moon, f.Seconds);
+            var radial = station.Position - center.Position;
+            Assert.InRange(Math.Abs(radial.Length - host.Orbit), 0, 1e-5);
+            Assert.InRange((radial.Unit() - station.Attitude.Apply(Vec3.Up)).Length, 0, 1e-10);
+            Assert.InRange(station.Omega.Length, .00088, .00090);
+            var port = f.Target.At(f.Seconds);
+            var shipPort = Basis.ShipPort.At(f.Ship);
+            Assert.InRange((port.Point - shipPort.Point).Length, 0, 1e-6);
+            Assert.InRange((port.Spin - shipPort.Spin).Length, 0, 1e-12);
+            Assert.InRange((port.Velocity - shipPort.Velocity).Length, 0, 1e-9);
+            var up = f.Ship.Attitude.Apply(Vec3.Up);
+            if (seconds > 0) Assert.True(previous.Dot(up) < .1);
+            previous = up;
+            f = Reload(f);
+        }
+    }
+
+    [Fact]
     public void DatedDirectoryAndPointing()
     {
         Assert.Equal(460, BodyCatalog.All.Count(x => x.Kind == "sat"));

@@ -54,7 +54,8 @@ public sealed partial class FlightSession
     {
         PortPose pose = berth.At(seconds);
         Rotation attitude = DockingAutopilot.MatchPorts(_basis.ShipPort, pose);
-        return new(pose.Point - attitude.Apply(_basis.ShipPort.Offset), pose.Velocity, attitude, default);
+        var arm = attitude.Apply(_basis.ShipPort.Offset);
+        return new(pose.Point - arm, pose.Velocity - pose.Spin.Cross(arm), attitude, attitude.Inverse.Apply(pose.Spin));
     }
 
     public bool Select(Berth destination)
@@ -222,7 +223,8 @@ public sealed partial class FlightSession
         }
         bool moored = Attached != null;
         double time = (Tick + 1) / (double)Rate;
-        if (Attached is { } berth)
+        if (Attached is { StationId: World.Moon } lunar) Ship = AtBerth(lunar, time);
+        else if (Attached is { } berth)
         {
             var port = berth.At(time);
             Ship = Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };

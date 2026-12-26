@@ -30,7 +30,7 @@ For a scheduled return to the departure port, press **Y** in Navigation before y
 
 ![Mars flight plan from station A with a review after orbit insertion](docs/earth-route.png)
 
-Use the same procedure to land on the Moon. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a direct Earth flight, open **F4** and select another Earth port to preview a diversion. The clock stops while the panel is open.
+Use the same procedure to land on the Moon. At the lunar station, select **3** and increase time with **X**. The station keeps the same side toward the Moon as the terrain and stars move. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a direct Earth flight, open **F4** and select another Earth port to preview a diversion. The clock stops while the panel is open.
 
 ## Look up a destination
 
