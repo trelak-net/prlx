@@ -67,12 +67,12 @@ public partial class Instruments : DockingPanel
             : _flight.Departing ? Tr("REARM") : string.Format(Tr("MISSION"), Number(Thresholds.Closing));
         Centered(55, objective, 17, White, false, 486);
         Text(1010, 32, Tr("EARTH"), 13, Soft);
-        Text(1010, 56, Number(_frame.Ship.Velocity.Length / 1000, 3) + " km/s", 17, White, true);
+        Reading(1010, 56, 125, Number(_frame.Ship.Velocity.Length / 1000, 3), "km/s", White);
         Line(1136, 20, 1136, 54, Frame);
         long tenths = (long)(_frame.Seconds * 10);
         Text(1160, 32, "T +", 13, Soft);
         string elapsed = string.Create(Culture, $"{tenths / 600:00}:{tenths % 600 / 10.0:00.0}");
-        Text(1160, 56, elapsed, 20, White, true);
+        Styled(1160, 56, elapsed, TextRole.Telemetry, White, 100);
         string? note = _clock.Paused || !_flight.Running ? null : _clock.Slow ? "SLOW" :
             _fine && !_flight.Autopilot ? "FINE" : null;
         if (note != null)

@@ -32,8 +32,8 @@ public partial class TransferPanel : DockingPanel
 
     private void Row(float x, float y, string label, string value, Color? color = null, float width = 255)
     {
-        Text(x, y, label, 15, Soft, false, width * 0.53f);
-        Text(x + width * 0.54f, y, value, 16, color ?? White, true, width * 0.46f, HorizontalAlignment.Right);
+        Styled(x, y, label, TextRole.HudLabel, Soft, width * 0.53f);
+        ReadoutField(x + width * .54f, y, width * .46f, value, color ?? White);
     }
 
     public override void _Draw()
@@ -49,10 +49,10 @@ public partial class TransferPanel : DockingPanel
         Centered(32, Tr("M3_" + Phase.ToString().ToUpperInvariant()), 21, Flight.Finished ? Fault : Aqua, true, 490);
         bool paused = _scene.Clock.Paused || _scene.Help;
         Centered(56, Tr(paused ? "PAUSED" : Flight.Autopilot ? "AUTOPILOT" : "M3_ROUTE"), 14, paused ? Warn : Soft, true);
-        Text(943, 30, Tr("TIME_RATE").ToUpperInvariant(), 13, Soft);
-        Text(943, 56, paused || Flight.Waiting || Flight.Finished ? "×0" : "×" + _scene.Clock.Speed, 20, White, true);
-        Text(1104, 30, "T +", 13, Soft);
-        Text(1104, 56, Timecode(_frame.Seconds), 20, White, true);
+        Styled(943, 30, Tr("TIME_RATE").ToUpperInvariant(), TextRole.HudLabel, Soft);
+        Styled(943, 56, paused || Flight.Waiting || Flight.Finished ? "×0" : "×" + _scene.Clock.Speed, TextRole.Telemetry, White);
+        Styled(1104, 30, "T +", TextRole.HudLabel, Soft);
+        Styled(1104, 56, Timecode(_frame.Seconds), TextRole.Telemetry, White);
         DrawRect(new(0, 640, 1280, 80), Ink);
         Line(0, 640, 1280, 640, Frame);
         if (planning) Planner();

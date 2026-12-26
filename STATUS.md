@@ -12,6 +12,10 @@ The catalog test checks all rows, the Sun, eight planets, the Moon, the five dwa
 
 The version 4 save stores the destination orbit. A Polish Xvfb flight went from Atlas to Deimos, recorded an observation and docked at Mars. A separate local sweep produced a low-orbit preview for each of the 14,370 catalog entries from Atlas D01 at the initial epoch. This checks sampled routes at one departure time. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~OrbitFlightTests` for geometry checks on all bodies, flight and reload checks on 12 representative bodies and a transfer from Deimos to Mars. The catalog and planner identify estimated fields supplied by the Copernicus Space Objects Catalogue (CSOC).
 
+The full `tools/check.sh --atlas` run passed 144 tests with zero skips, the independent M1 comparison and all seven headless scene checks. Both translation files passed `msgfmt --check-format` with matching message IDs.
+
+The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interface-fonts). The [visual fixture](docs/prlx-typography.md#implementation-and-checks) checks the families, weights, Polish glyphs, symbols and alignment. The Xvfb check used llvmpipe at 1280 × 720, 1920 × 1080 and 3840 × 2160. It covered a menu click, station labels, accelerated readings, the 20 m hold and the flight menu. The English [menu](docs/flight-menu.png) and [HUD](docs/flight-hud.png) are in the repository. The Release assembly from `dotnet publish src/Prlx.Game/Prlx.Game.csproj -c Release` loaded in Godot from `/tmp` with isolated game resources. Both license copies matched. A standalone engine export, hardware GPU and a bright sunlit surface still need visual checks.
+
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
 ## 2026-12-25 — Shared routes and operations

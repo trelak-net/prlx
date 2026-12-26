@@ -2,6 +2,14 @@
 
 This specification covers [FIX-018 in the playtest list](06-roadmap.md#playtest-fixes). Use **Oxanium** for the interface and visual identity. Use **JetBrains Mono** for measurements and diagnostics. Keep the simulation behavior, message language, number formats and calculation precision unchanged.
 
+## Implementation and checks
+
+[Typography.cs](../src/Prlx.Game/Typography.cs) defines the roles. [PilotPanel.cs](../src/Prlx.Game/PilotPanel.cs) draws text and aligns the value and unit fields. The 1280 × 720 canvas scales to the display. Small roles use a 12-pixel minimum before width fitting. Godot rounds the extra space between letters to whole pixels. JetBrains Mono supplies symbols missing in Oxanium. See [font versions and license files](../THIRD_PARTY.md#interface-fonts).
+
+Run `tools/check.sh --game` for the headless checks. Run `tools/play.sh --resolution 1920x1080 res://TypographyCheck.tscn` for the visual samples. The last line cycles through the five test readings. Compare its unit and decimal separator with the rows above it.
+
+[Main menu](flight-menu.png) · [Flight instruments](flight-hud.png) · [Station labels](earth-station.png)
+
 ## 1. Review the existing code
 
 Read the applicable repository instructions. Locate the resource loader, theme configuration, UI scaling and all code that draws text. Check the menus, HUD, object labels in the world view and diagnostic overlay separately. They can use different rendering methods.

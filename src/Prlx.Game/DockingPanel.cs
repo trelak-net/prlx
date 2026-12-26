@@ -22,17 +22,19 @@ public abstract partial class DockingPanel : PilotPanel
     protected void Motion()
     {
         Panel(24, 168, 232, 382);
-        Text(41, 195, Tr("PORT"), 14, Aqua, true, 200);
+        Styled(41, 195, Tr("PORT"), TextRole.PanelTitle, Aqua, 200);
         Line(41, 210, 239, 210, Frame);
-        Text(41, 238, Tr("GAP"), 16, Soft);
-        Text(41, 280, Number(Readout.Gap) + " m", 36, White, true, 201);
+        Styled(41, 238, Tr("GAP"), TextRole.HudLabel, Soft);
+        Reading(41, 280, 198, Number(Readout.Gap), "m", White);
         Row(41, 314, Tr("CLOSING"), Number(Readout.Closing, 3, true) + " m/s",
             "0 < v ≤ " + Number(Thresholds.Closing) + " m/s", ContactResult.NotClosing | ContactResult.TooFast);
         Line(41, 365, 239, 365, Frame);
         Row(41, 394, Tr("DRIFT"), Number(Readout.Drift, 3) + " m/s", "≤ " + Number(Thresholds.Drift) + " m/s",
             ContactResult.LateralSpeed);
-        Text(41, 452, "X   " + Number(Readout.Vx, 3, true) + " m/s", 15, White, false, 198);
-        Text(41, 477, "Y   " + Number(Readout.Vy, 3, true) + " m/s", 15, White, false, 198);
+        Styled(41, 452, "X", TextRole.HudLabel, Soft);
+        Styled(41, 477, "Y", TextRole.HudLabel, Soft);
+        Reading(133, 452, 106, Number(Readout.Vx, 3, true), "m/s", White);
+        Reading(133, 477, 106, Number(Readout.Vy, 3, true), "m/s", White);
         bool inRange = Violations == ContactResult.Captured;
         bool docked = Connected;
         Color color = inRange || docked ? Aqua : Warn;
@@ -44,15 +46,15 @@ public abstract partial class DockingPanel : PilotPanel
     private void Row(float x, float y, string label, string value, string limit, ContactResult mask)
     {
         bool bad = (Violations & mask) != 0 && !Connected;
-        Text(x, y, label, 16, Soft, false, 90);
-        Text(x + 92, y, value, 17, bad ? Warn : White, true, 106, HorizontalAlignment.Right);
-        Text(x, y + 23, (bad ? "!   " : "") + limit, 14, bad ? Warn : Soft, false, 198, HorizontalAlignment.Right);
+        Styled(x, y, label, TextRole.HudLabel, Soft, 90);
+        ReadoutField(x + 92, y, 106, value, bad ? Warn : White);
+        Styled(x, y + 23, (bad ? "!   " : "") + limit, TextRole.Diagnostics, bad ? Warn : Soft, 198, HorizontalAlignment.Right);
     }
 
     protected void Alignment()
     {
         Panel(1024, 139, 232, 438);
-        Text(1041, 166, Tr("POSITION"), 14, Aqua, true, 198);
+        Styled(1041, 166, Tr("POSITION"), TextRole.PanelTitle, Aqua, 198);
         Vector2 origin = new(1140, 241);
         Line(1052, 241, 1228, 241, Frame);
         Line(1140, 187, 1140, 295, Frame);
@@ -69,8 +71,8 @@ public abstract partial class DockingPanel : PilotPanel
             DrawCircle(tip, 2, Warn);
         }
         DrawCircle(marker, 5, Readout.Lateral > Thresholds.Lateral ? Warn : Aqua);
-        Text(1041, 321, "X  " + Number(Readout.X, 2, true) + " m", 15, White, true, 96);
-        Text(1132, 321, "Y  " + Number(Readout.Y, 2, true) + " m", 15, White, true, 107, HorizontalAlignment.Right);
+        Styled(1041, 321, "X  " + Number(Readout.X, 2, true) + " m", TextRole.Coordinates, White, 96);
+        Styled(1132, 321, "Y  " + Number(Readout.Y, 2, true) + " m", TextRole.Coordinates, White, 107, HorizontalAlignment.Right);
         Line(1041, 337, 1239, 337, Frame);
         foreach (var (flag, label, actual, limit, unit, y) in Metrics().Skip(2))
             Row(1041, y, Tr(label), actual + unit, "≤ " + Number(limit) + unit, flag);
@@ -98,10 +100,10 @@ public abstract partial class DockingPanel : PilotPanel
         {
             y += 32;
             Text(409, y + 68, Tr(row.Label), 17, White);
-            Text(591, y + 68, row.Actual + row.Unit, 17, Warn, true, 146);
+            Reading(591, y + 68, 146, row.Actual, row.Unit.Trim(), Warn);
             string limit = Violations.HasFlag(ContactResult.NotClosing) && row.Label == "CLOSING"
                 ? "> 0" : "≤ " + Number(row.Limit);
-            Text(747, y + 68, limit + row.Unit, 17, White);
+            Reading(747, y + 68, 146, limit, row.Unit.Trim(), White);
         }
     }
 }

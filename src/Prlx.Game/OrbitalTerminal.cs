@@ -14,6 +14,7 @@ internal static partial class Models
             Text = berth.Code,
             Position = position + new Vector3(0, 0, .13f * scale),
             PixelSize = .032f * scale,
+            Font = Typography.SemiBold,
             FontSize = 84,
             OutlineSize = 0,
             Modulate = new Color("d7fffa"),

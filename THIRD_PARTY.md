@@ -1,12 +1,21 @@
 # Third-party notices and data sources
 
-This handoff includes original project documents, a standard-library Python checker and numerical training fixtures. It does not redistribute Godot, .NET, images, fonts, star catalogs, ephemeris kernels or terrain archives.
+The repository includes original code, test fixtures and the assets and data subsets listed below. The editor, SDK, original kernels and terrain archives are separate downloads.
 
 The practice scenario uses Earth GM from [JPL Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html) and equatorial radius from [JPL Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html). The orbit, spacecraft and thresholds are synthetic.
 
 For future builds include the project [MIT notice](LICENSE), the [Godot license](https://godotengine.org/license/) and the applicable third-party notices for the exact engine build. Follow [Godot's distribution guidance](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html). Check the runtime, dependencies and asset terms for the actual distribution.
 
 Source links in [the astronomy plan](docs/04-sky-and-gates.md) and [terrain trial](tasks/T1.md) are candidates for later imports. Record each source, author, version, original URL, license or usage terms, attribution, modifications and whether redistribution is permitted before including it. External works retain their own terms.
+
+## Interface fonts
+
+The client embeds six unmodified static TrueType files. Each family retains its own SIL Open Font License 1.1. The build and publish directories include both notices under `licenses/`.
+
+| Source | Files and license | Copyright |
+| --- | --- | --- |
+| [Oxanium 2.000, revision a8f39e0](https://github.com/sevmeyer/oxanium/tree/a8f39e0c71186190027a093e9001459410192d1e) | [Regular, Medium, SemiBold, Bold](assets/fonts/Oxanium) and [OFL](assets/fonts/Oxanium/OFL.txt) | 2019 The Oxanium Project Authors |
+| [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304) | [Regular and Medium](assets/fonts/JetBrainsMono) and [OFL](assets/fonts/JetBrainsMono/OFL.txt) | 2020 The JetBrains Mono Project Authors |
 
 ## Test dependencies
 

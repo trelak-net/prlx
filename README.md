@@ -18,11 +18,13 @@ Choose **New game**. The station camera shows your ship at **A / D01**. The cloc
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **P** to start final approach.
 5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
 
+![Docking telemetry while holding 20 metres from Zenith D01](docs/flight-hud.png)
+
 For a scheduled return to the departure port, press **Y** in Navigation before you approve an Earth trip. The ship docks, waits ten minutes of simulation time and checks the route again. The countdown shows the remaining time. Press **Y** during the flight or stop to cancel the return. To try a closure, open Navigation, select a target and press **C**. Use **C** again to reopen the port.
 
 ## Plan a flight to Mars
 
-1. From a new game, press **F4** and click **Mars**. You can also press **→** twice from the default target B. The destination list includes the Moon, Phobos, the planets, Pluto, Ceres, Pallas, Vesta and Hygiea.
+1. From a new game, press **F4** and click **Orbital Station Mars**. You can also press **→** twice from the default target B. The destination list includes the Moon, Phobos, the planets, Pluto, Ceres, Pallas, Vesta and Hygiea.
 2. Press **O** for an orbit review. The default first orbit is 120 km above the station orbit. Use **PgUp** or **PgDn** to change the offset and **T** to adjust the transfer duration. Press **Enter** to preview and **Enter** again to start.
 3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stops for a second review. Press **P** to dock or **L** to land. You can also land directly from the first review.
 4. On the surface press **G** to walk. Wait for the suit to reach the marker. Press **G** to take a sample, then **G** at the ship to board. Press **L** to lift off and dock in orbit.
@@ -251,7 +253,7 @@ Run the simulation, tests, standalone example and external comparison without Go
 tools/check.sh
 ```
 
-To build the game and start the Earth flight menu, docking exercise, free flight, lunar transfer and expedition menu headless from a different directory, run `tools/check.sh --game`. To inspect the two display sizes, run `tools/play.sh --resolution 1280x720` and `tools/play.sh --resolution 1920x1080`. In New game, try all five cameras while paused. Check that the clock, attachment and target stay fixed. For a rejection in the standalone docking exercise, run `tools/play.sh res://Main.tscn`, press Enter and coast without a correction.
+To build the game and start the Earth flight menu, docking exercise, free flight, lunar transfer and expedition menu headless from a different directory, run `tools/check.sh --game`. The client embeds [Oxanium and JetBrains Mono](THIRD_PARTY.md#interface-fonts). Use `tools/play.sh --resolution 1920x1080 res://TypographyCheck.tscn` to check Polish characters, signs and fixed unit columns. Repeat with `1280x720` and `3840x2160`. In New game, try all five cameras while paused. Check that the clock, attachment and target stay fixed. For a rejection in the standalone docking exercise, run `tools/play.sh res://Main.tscn`, press Enter and coast without a correction.
 
 Run the individual checks from the repository root.
 
@@ -273,7 +275,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
 | Review feedback from playtesting | [Playtest fixes](docs/06-roadmap.md#playtest-fixes) · [Milestones M15–M17](docs/06-roadmap.md#milestones-from-playtesting) |
-| Review the proposed interface fonts and HUD layout | [Oxanium and JetBrains Mono](docs/prlx-typography.md) |
+| Check the interface fonts and HUD layout | [Oxanium and JetBrains Mono](docs/prlx-typography.md) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |
 | Check the planned coverage of planets, moons and small bodies | [Solar System catalog](docs/06-roadmap.md#solar-system-catalog) |
 | Inspect Earth station A | [Berth layout D01–D12](docs/07-continuous-flight.md#earth-station-a) · [Geometry and test cases](tasks/M10.md#station-geometry-and-berth-identity) |

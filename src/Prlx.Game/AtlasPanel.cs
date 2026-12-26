@@ -41,7 +41,7 @@ public partial class AtlasPanel : PilotPanel
             Centered(385, "python3 tools/prepare_atlas.py", 18, White);
             return;
         }
-        Centered(55, Number(_latitude, 4) + "° N    ·    " + Number(_longitude, 4) + "° E", 14, Soft);
+        Styled(500, 55, Number(_latitude, 4) + "° N    ·    " + Number(_longitude, 4) + "° E", TextRole.Coordinates, Soft, 280, HorizontalAlignment.Center);
         if (_ridge)
         {
             string source = _mapDistance switch
@@ -54,14 +54,14 @@ public partial class AtlasPanel : PilotPanel
             Text(793, 56, source, 16, White, true, 150);
         }
         Text(959, 30, Tr("ALTITUDE"), 13, Soft);
-        Text(959, 56, _height >= 1000 ? Number(_height / 1000, 1) + " km" : Number(_height, 1) + " m", 18, White, true);
+        ReadoutField(959, 56, 138, _height >= 1000 ? Number(_height / 1000, 1) + " km" : Number(_height, 1) + " m", White);
         Text(1120, 30, Tr("GRID"), 13, Soft);
-        Text(1120, 56, _step + " m", 18, White, true);
+        Reading(1120, 56, 115, _step.ToString(Culture), "m", White);
         Line(0, 640, 1280, 640, Frame, 3);
         Line(0, 640, (float)(_time * 1280 / AtlasTrack.Duration), 640, Aqua, 3);
         Panel(1024, 590, 230, 30);
         Text(1036, 610, "←  →   ±1 s", 14, Soft, true);
-        Text(1132, 610, Number(_time, 1) + " / " + AtlasTrack.Duration + " s", 14, Aqua, true, 110, HorizontalAlignment.Right);
+        Styled(1132, 610, Number(_time, 1) + " / " + AtlasTrack.Duration + " s", TextRole.Diagnostics, Aqua, 110, HorizontalAlignment.Right);
         if (_height < AtlasMesh.RockVisibility)
         {
             Panel(26, 590, 258, 30);

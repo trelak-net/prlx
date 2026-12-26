@@ -18,13 +18,13 @@ public partial class FieldPanel : PilotPanel
     public void Card(float x, float y, float width, string label, params (string Name, string Value)[] rows)
     {
         Panel(x, y, width, 58 + rows.Length * 28);
-        Text(x + 16, y + 29, Tr(label).ToUpperInvariant(), 15, Aqua, true, width - 32);
+        Styled(x + 16, y + 29, Tr(label), TextRole.PanelTitle, Aqua, width - 32);
         Line(x + 16, y + 41, x + width - 16, y + 41, Frame);
         foreach (var row in rows)
         {
             y += 28;
-            Text(x + 16, y + 38, Tr(row.Name), 15, Soft, false, (width - 32) * .51f);
-            Text(x + 16 + (width - 32) * .51f, y + 38, row.Value, 16, White, true, (width - 32) * .49f, HorizontalAlignment.Right);
+            Styled(x + 16, y + 38, Tr(row.Name), TextRole.HudLabel, Soft, (width - 32) * .51f);
+            ReadoutField(x + 16 + (width - 32) * .51f, y + 38, (width - 32) * .49f, row.Value, White);
         }
     }
     public void Label(float x, float y, string value, Color color, int size = 15, float width = 300) =>
@@ -36,7 +36,7 @@ public partial class FieldPanel : PilotPanel
         var pos = p.Clamp(new Vector2(30, 97), new Vector2(1240, 582));
         Color color = active ? Warn : Aqua;
         DrawArc(pos, 12, 0, Mathf.Tau, 32, color, 1.5f, true);
-        Text(pos.X > 1010 ? pos.X - 190 : pos.X + 18, pos.Y + 5, label, 14, color, true, 170, pos.X > 1010 ? HorizontalAlignment.Right : HorizontalAlignment.Left);
+        Styled(pos.X > 1010 ? pos.X - 190 : pos.X + 18, pos.Y + 5, label, TextRole.ObjectName, color, 170, pos.X > 1010 ? HorizontalAlignment.Right : HorizontalAlignment.Left);
     }
     public void Guide(string action, string controls)
     {
@@ -71,7 +71,7 @@ public partial class FieldPanel : PilotPanel
         }
         var t = (long)mission.Seconds;
         Text(943, 44, _help || mission.Paused ? Tr("PAUSED") : "×" + mission.Speed, 17, Warn, true, 130);
-        Text(1080, 44, $"T + {t / 3600:00}:{t / 60 % 60:00}:{t % 60:00}", 17, White, true, 185);
+        Styled(1080, 44, $"T + {t / 3600:00}:{t / 60 % 60:00}:{t % 60:00}", TextRole.Telemetry, White, 185);
         Keycap(25, 659, 40, "F1"); Text(74, 678, Tr("HELP"), 14, Soft, true, 80);
         Keycap(1134, 659, 47, "Esc"); Text(1188, 678, Tr("RETURN"), 14, Soft, true, 84);
         mission.Draw(this);

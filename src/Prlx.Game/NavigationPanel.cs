@@ -24,8 +24,12 @@ public partial class NavigationPanel : PilotPanel
         return $"{t / 3600:00}:{t / 60 % 60:00}:{t % 60:00}";
     }
 
-    private void Right(float x, float y, string text, Color color, float width, int size = 16) =>
-        Text(x - width, y, text, size, color, true, width, HorizontalAlignment.Right);
+    private void Right(float x, float y, string text, Color color, float width, int size = 16)
+    {
+        if (text.Length > 0 && (char.IsDigit(text[0]) || text[0] is '-' or '+'))
+            ReadoutField(x - width, y, width, text, color);
+        else Text(x - width, y, text, size, color, true, width, HorizontalAlignment.Right);
+    }
 
     public override void _Draw()
     {
@@ -42,10 +46,10 @@ public partial class NavigationPanel : PilotPanel
         bool paused = clock.Paused || _scene.Help;
         string status = paused ? "PAUSED" : clock.Slow ? "SLOW" : "IN_FLIGHT";
         Centered(56, Tr(status), 14, paused || clock.Slow ? Warn : Soft, true);
-        Text(967, 30, Tr("TIME_RATE").ToUpperInvariant(), 13, Soft);
-        Text(967, 56, "×" + clock.Speed, 20, White, true);
-        Text(1116, 30, "T +", 13, Soft);
-        Text(1116, 56, Timecode(_frame.Seconds), 20, White, true);
+        Styled(967, 30, Tr("TIME_RATE").ToUpperInvariant(), TextRole.HudLabel, Soft);
+        Styled(967, 56, "×" + clock.Speed, TextRole.Telemetry, White);
+        Styled(1116, 30, "T +", TextRole.HudLabel, Soft);
+        Styled(1116, 56, Timecode(_frame.Seconds), TextRole.Telemetry, White);
         DrawRect(new(0, 640, 1280, 80), Ink);
         Line(0, 640, 1280, 640, Frame);
         if (_scene.Plan is { } plan) Planner(plan);
@@ -113,10 +117,10 @@ public partial class NavigationPanel : PilotPanel
         Line(1006, 176, 1240, 176, Frame);
         Text(1006, 202, Tr(earth ? "STATION_RANGE" : "EARTH_HEIGHT"), 14, Soft);
         double range = station.Position.Length;
-        Text(1006, 239, Distance(earth ? range : altitude), 27, White, true, 232);
+        ReadoutField(1006, 239, 232, Distance(earth ? range : altitude), White);
         Text(1006, 270, Tr("STATION_CLOSING"), 14, Soft, false, 232);
         double closing = range == 0 ? 0 : -station.Velocity.Dot(station.Position) / range;
-        Text(1006, 297, Number(closing, 3, true) + " m/s", 18, range <= FreeFlight.ProtectedRadius ? Warn : White, true);
+        Reading(1006, 297, 232, Number(closing, 3, true), "m/s", range <= FreeFlight.ProtectedRadius ? Warn : White);
         Panel(990, 338, 266, 165);
         Text(1006, 368, Tr("QUEUE"), 14, Aqua, true, 196);
         Right(1240, 368, flight.Burns.Count.ToString(Culture), White, 37);

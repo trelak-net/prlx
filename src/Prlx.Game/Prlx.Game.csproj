@@ -5,6 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../assets/fonts/*/*.ttf" LogicalName="%(Filename)%(Extension)" />
+    <None Include="../../assets/fonts/**/OFL.txt" Link="licenses/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="../Audio/*.ogg" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="../Prlx.Simulation/Prlx.Simulation.csproj" />
     <EmbeddedResource Include="$(IntermediateOutputPath)m1.json" LogicalName="m1.json" />

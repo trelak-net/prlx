@@ -15,13 +15,10 @@ public abstract partial class PilotPanel : Control
     protected CultureInfo Culture { get; private set; } = null!;
     private Button _polish = null!;
     private Button _english = null!;
-    private Font _font = null!;
-    private Font _bold = null!;
 
     public override void _Ready()
     {
-        _font = ThemeDB.FallbackFont;
-        _bold = new FontVariation { BaseFont = _font, VariationEmbolden = 0.65f };
+        Typography.Prepare();
         _polish = LanguageButton(300, "pl");
         _english = LanguageButton(342, "en");
         Error error = _settings.Load(SettingsPath);
@@ -41,7 +38,7 @@ public abstract partial class PilotPanel : Control
             FocusMode = FocusModeEnum.None,
             MouseDefaultCursorShape = CursorShape.PointingHand
         };
-        button.AddThemeFontOverride("font", _bold);
+        button.AddThemeFontOverride("font", Typography.SemiBold);
         button.AddThemeFontSizeOverride("font_size", 14);
         button.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new("192d3e") });
         var highlight = new StyleBoxFlat { BgColor = Frame };
@@ -81,9 +78,53 @@ public abstract partial class PilotPanel : Control
     protected void Text(float x, float y, string text, int size, Color color,
         bool bold = false, float width = -1, HorizontalAlignment align = HorizontalAlignment.Left)
     {
-        Font font = bold ? _bold : _font;
-        while (width > 0 && size > 11 && font.GetStringSize(text, fontSize: size).X > width) size--;
-        DrawString(font, new(x, y), text, align, width, size, color);
+        var font = color == Fault || color == Warn && bold ? Typography.Bold :
+            bold ? Typography.SemiBold : Typography.Regular;
+        Paint(x, y, text, font, size, color, width, align);
+    }
+
+    private protected void Styled(float x, float y, string text, TextRole role, Color color,
+        float width = -1, HorizontalAlignment align = HorizontalAlignment.Left)
+    {
+        var style = Typography.For(role);
+        // Godot scales the 1280 × 720 canvas. Keep small roles readable at the minimum window size.
+        float scale = 720f / 1080;
+        if (role != TextRole.Logo)
+        {
+            float zoom = GetViewport().GetFinalTransform().Scale.X;
+            scale = Math.Max(scale, 12 / (style.Pixels * Math.Max(1, zoom)));
+        }
+        Paint(x, y, style.Uppercase ? text.ToUpper(Culture) : text, style.Font, style.Pixels, color, width, align, scale);
+    }
+
+    private void Paint(float x, float y, string text, Font font, int size, Color color, float width,
+        HorizontalAlignment align, float scale = 1)
+    {
+        if (width > 0)
+        {
+            float measured = font.GetStringSize(text, fontSize: size).X;
+            if (measured * scale > width) scale = width / measured;
+        }
+        DrawSetTransform(new(x, y), 0, Vector2.One * scale);
+        DrawString(font, Vector2.Zero, text, align, width > 0 ? width / scale : -1, size, color);
+        DrawSetTransformMatrix(Transform2D.Identity);
+    }
+
+    // The value and unit share a baseline. The unit origin depends only on the field width.
+    protected void Reading(float x, float y, float width, string number, string unit, Color color)
+    {
+        float unitX = Typography.UnitX(x, width);
+        Styled(x, y, number, TextRole.Telemetry, color, unit.Length == 0 ? width : unitX - x - 5, HorizontalAlignment.Right);
+        if (unit.Length != 0) Styled(unitX, y, unit, TextRole.Coordinates, color.Lerp(Soft, .65f), 32);
+    }
+
+    protected void ReadoutField(float x, float y, float width, string value, Color color)
+    {
+        int split = value.IndexOfAny([' ', '°', '%']);
+        if (split > 0 && (char.IsDigit(value[0]) || value[0] is '+' or '-' or '−'))
+            Reading(x, y, width, value[..split], value[split..].TrimStart(), color);
+        else Styled(x, y, value, value.Length > 0 && char.IsDigit(value[0]) ? TextRole.Telemetry : TextRole.Body,
+            color, width, HorizontalAlignment.Right);
     }
 
     protected void Centered(float y, string text, int size, Color color, bool bold = false, float width = 680) =>
@@ -173,7 +214,7 @@ public abstract partial class PilotPanel : Control
     {
         for (int i = 0; i < 3; i++)
             Line(28 + i * 8, 48, 40 + i * 8, 24, i == 2 ? White : Aqua, 4);
-        Text(68, 47, "prlx", 31, White, true);
+        Styled(66, 45, "PRLX", TextRole.Logo, White, 80);
         Line(152, 20, 152, 54, Frame);
         Text(172, 34, milestone, 16, Aqua, true);
         Text(172, 55, scenario, 13, Soft);
