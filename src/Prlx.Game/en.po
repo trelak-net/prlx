@@ -1126,7 +1126,7 @@ msgid "SESSION_SAVED"
 msgstr "Game saved."
 
 msgid "SESSION_NO_ROUTE"
-msgstr "No safe route. Select another port."
+msgstr "This maneuver is unavailable in the current flight state."
 
 msgid "SESSION_MENU_KEYS"
 msgstr "↑ ↓   Select     Enter   Confirm     Esc   Back"
@@ -1180,7 +1180,7 @@ msgid "SESSION_CLOSE"
 msgstr "Close"
 
 msgid "SESSION_LOCKED"
-msgstr "Port selection is available when docked."
+msgstr "Plan from a station or after orbital insertion."
 
 msgid "SESSION_NAV_KEYS"
 msgstr "← →   Station     ↑ ↓   Port     Esc   Back"
@@ -1745,3 +1745,72 @@ msgstr "Automatic pointing · Enter saves the reading · Esc returns · I opens 
 
 msgid "SESSION_BROWSE_TREE"
 msgstr "→   Show in tree"
+
+msgid "SESSION_ORBITING"
+msgstr "In orbit"
+
+msgid "SESSION_ORBIT_GOAL"
+msgstr "Enter orbit"
+
+msgid "SESSION_ORBIT_LOW"
+msgstr "Low circular orbit"
+
+msgid "SESSION_ORBIT_HIGH"
+msgstr "High circular orbit"
+
+msgid "SESSION_ORBIT_POLAR"
+msgstr "Polar orbit"
+
+msgid "SESSION_ORBIT_RETROGRADE"
+msgstr "Retrograde orbit"
+
+msgid "SESSION_ORBIT_PERIOD"
+msgstr "Orbital period"
+
+msgid "SESSION_ORBIT_ELEMENTS"
+msgstr "Approximate orbit from JPL elements"
+
+msgid "SESSION_ORBIT_TIP"
+msgstr "O changes orbit type · T changes transfer time"
+
+msgid "SESSION_ROUTE_DEPARTURE"
+msgstr "Plan a new flight from a station or a completed orbit."
+
+msgid "SESSION_ROUTE_CLOSED"
+msgstr "This port is closed. Reopen it or choose another."
+
+msgid "SESSION_ROUTE_TIMELIMIT"
+msgstr "Flight exceeds the available ephemeris interval."
+
+msgid "SESSION_ROUTE_CLEARANCE"
+msgstr "The trajectory intersects a body. Change the transfer time."
+
+msgid "SESSION_ROUTE_DRIVE"
+msgstr "Drive or speed limit exceeded. Increase transfer time."
+
+msgid "SESSION_ROUTE_APPROACH"
+msgstr "Approach failed the docking checks. Review the plan."
+
+msgid "SESSION_ORBIT_KEY"
+msgstr "Orbit"
+
+msgid "SESSION_ORBIT_CAM"
+msgstr "Orbital view"
+
+msgid "SESSION_CSOC"
+msgstr "Copernicus Space Objects Catalogue"
+
+msgid "SESSION_EST_TRAJECTORY"
+msgstr "trajectory"
+
+msgid "SESSION_EST_SIZE"
+msgstr "diameter"
+
+msgid "SESSION_EST_MASS"
+msgstr "mass"
+
+msgid "SESSION_ESTIMATED"
+msgstr "Estimates ·"
+
+msgid "SESSION_ORBIT_SPEED"
+msgstr "Orbital speed"

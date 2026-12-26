@@ -5,7 +5,7 @@ using System.IO.Compression;
 namespace Prlx.Simulation;
 
 /// <summary>JPL mean and osculating elements for the dated flight directory.</summary>
-public sealed class CatalogBody
+public sealed partial class CatalogBody
 {
     private readonly string[] _data;
     public string Kind => _data[0];
@@ -35,11 +35,12 @@ public sealed class CatalogBody
         _ => null
     };
     public bool Dwarf => Id is "primary/pluto" or "minor/20000001" or "minor/20136108" or "minor/20136199" or "minor/20136472";
-    public double? DiameterKm => Satellite ? Destination == World.Phobos ? MarsSystem.PhobosRadius / 500 : null : Value(5);
+    public double? DiameterKm => Satellite ? Kind == "sat" ? Value(9) * 2 : null : Value(5);
     public double? DiameterSigma => Kind is "minor" or "comet" ? Value(6) : null;
     public string DiameterBounds => Kind is "minor" or "comet" && DiameterSigma == null ? _data[6] : "";
     public double? AxisAu => Kind is "minor" or "comet" ? Value(8) : null;
-    public bool CanPoint => Kind == "primary" || Destination == World.Phobos || AxisAu > 0 && Value(9) is >= 0 and < 1 && _data.Skip(7).All(v => v.Length > 0);
+    public bool CanPoint => Kind == "primary" || Kind == "sat" && Value(6) > 0 && Value(7) > 0 || Elliptic;
+    private bool Elliptic => AxisAu > 0 && Value(9) is >= 0 and < 1 && _data.Skip(7).All(v => v.Length > 0);
     public string Instrument => Kind == "primary" ? _data[1] : Destination ?? Id;
     internal CatalogBody(string[] data) => _data = data;
     private double? Value(int i) => double.TryParse(_data[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : null;
@@ -50,7 +51,7 @@ public sealed class CatalogBody
     // Elliptic two-body estimate in heliocentric J2000 equatorial coordinates.
     public Body Heliocentric(double seconds)
     {
-        if (!CanPoint || AxisAu is not double major) throw new InvalidOperationException("No elliptic solution.");
+        if (!Elliptic || AxisAu is not double major) throw new InvalidOperationException("No elliptic solution.");
         const double degree = Frames.Degrees;
         double Element(int index) => Value(index)!.Value;
         double elapsed = (2451545 - Element(7)) + (852033600 + seconds) / 86400;
@@ -90,7 +91,7 @@ public static class BodyCatalog
         while (input.ReadLine() is { } line)
         {
             var fields = line.Split('\t');
-            if (fields.Length != (fields[0] is "sat" or "binary" ? 8 : 15)) throw new InvalidDataException("Malformed catalog row.");
+            if (fields.Length != (fields[0] == "sat" ? 19 : fields[0] == "binary" ? 8 : 15)) throw new InvalidDataException("Malformed catalog row.");
             yield return new(fields);
         }
     }

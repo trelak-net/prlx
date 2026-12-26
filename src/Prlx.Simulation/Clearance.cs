@@ -4,14 +4,14 @@ namespace Prlx.Simulation;
 public sealed partial class FlightSession
 {
     public Berth? Closed { get; private set; }
-    public Berth? Reserved => Attached == null && !Landed && !Failed && Closed != Target ? Target : null;
+    public Berth? Reserved => Orbit == null && Attached == null && !Landed && !Failed && Closed != Target ? Target : null;
     public Limits Limits => _basis.Limits;
     public ContactResult ApproachAlarm
     {
         get
         {
             if (Failed) return LastContact?.Result ?? ContactResult.Captured;
-            if (Powered || Attached != null || Landed) return ContactResult.Captured;
+            if (Orbit != null || Powered || Attached != null || Landed) return ContactResult.Captured;
             var r = Approach;
             if (r.Closing <= 0 || r.Gap <= 0 || r.Gap / r.Closing > 10 || r.Lateral > 3) return ContactResult.Captured;
             double time = r.Gap / r.Closing;
@@ -21,7 +21,7 @@ public sealed partial class FlightSession
 
     public bool ChangeClearance()
     {
-        if (Failed || Landed || InTransit || Target == Attached || Control != Activity.Cabin) return false;
+        if (Orbit != null || Failed || Landed || InTransit || Target == Attached || Control != Activity.Cabin) return false;
         if (Closed == Target) { Closed = null; return true; }
         Closed = Target;
         if (Leg == StationLeg.Approach)
@@ -32,7 +32,7 @@ public sealed partial class FlightSession
         return true;
     }
 
-    public bool CanDivert => !Powered && !Failed && !Landed && Attached == null && IsEarth(Target) &&
+    public bool CanDivert => Orbit == null && !Powered && !Failed && !Landed && Attached == null && IsEarth(Target) &&
         _relative == null && !EndOfData;
     private bool Redirect(Berth b)
     {

@@ -38,6 +38,14 @@ Press **Tab** from **F4** or **I**. Expand the Sun with **→** or click **+**. 
 
 For a first observation, press **I**, choose a visible target and press **Enter** to aim automatically. Press **Enter** again to record. Press **Esc** to read the log. From a catalog observation, return to flight and press **I** to see the log. If another body blocks the target, return to flight, resume with **Space** if paused and press **X** to advance time. See [catalog sources and accuracy](THIRD_PARTY.md#solar-system-directory).
 
+### Fly to Deimos
+
+1. While docked or in a completed orbit, press **F4 → Tab**, type `Deimos` and press **F4**. The planner shows the altitude, speed and period of the proposed orbit.
+2. Use **O** to cycle through the orbit types for the selected body. **T** changes the requested flight time. Press **Enter** to preview and **Enter** again to depart.
+3. On arrival, the simulation enters a continuous orbit and writes a checkpoint. Camera **3** follows the ship. Use **F4** for a station or **F4 → Tab** for another orbit.
+
+If the body has a station, **F4** in the catalog selects that station and **Shift+F4** selects an orbit. You can also click either action. **R** in an orbit plan selects the associated station. The **Copernicus Space Objects Catalogue (CSOC)** supplies estimates where data are missing. Check the source line for the affected fields. Flight eligibility still depends on time coverage, clearance and drive limits.
+
 ![Jupiter and its satellites in the searchable offline directory](docs/flight-catalog.png)
 
 Open **I** to see news and recent observations. Reports follow simulation time. Select S-17 and use **← / →** to read earlier reports. Use **PgUp / PgDn** to browse the log. For a first observation, advance the clock with **Space** and **X**. Choose a report, press **Enter** to aim and **Enter** again to log the observation. If a body blocks the line of sight, close the panel and let the ship move. A second observation can require a different position. The report gives the minimum interval and distance. **B** selects a visit when a route is available.

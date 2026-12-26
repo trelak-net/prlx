@@ -34,6 +34,14 @@ The [2026-12-25 index](../THIRD_PARTY.md#solar-system-directory) contains 14,359
 | Comets | 4,099 entries. The source supplies 105 diameters, all below 100 km. The remaining 3,994 sizes need separate review. |
 | Telescope | 9,300 minor planets and 1,811 comets have the elliptic elements used by the pointing model. Period and semimajor axis alone permit a directory entry. Accurate pointing needs a complete state or a suitable set of elements. |
 
+### Orbit estimates in the flight planner
+
+The catalog and planner label generated values with **CSOC**, the in-game Copernicus Space Objects Catalogue. The simulation keeps those values separate from the JPL fields. A missing diameter remains missing in the source record. The CSOC model uses nominal radii of 0.3 km for small-body companions, 1.5 km for other satellites, 50 km for minor planets and 2 km for comets. Where GM is unavailable, the model uses a spherical body with a density of 550 kg/m³ for comets or 1,800 kg/m³ for other bodies.
+
+The model uses circular motion for planetary satellites with a mean period and semimajor axis. It uses the available epoch, angles and Laplace pole. Equatorial elements use the J2000 equator as an approximation. Phobos retains the survey model. Incomplete and non-elliptic heliocentric records use a repeatable CSOC orbit for gameplay. Small-body companions use their parent when available, otherwise a shared CSOC trajectory for the parent designation. Telescope pointing requires a supported direction. The planner can use CSOC data even when pointing is unavailable.
+
+The ship follows a circular orbit relative to its host after insertion. Inclination and sense of motion refer to the ecliptic. This approximation omits perturbations by nearby bodies. The planner samples each candidate trajectory for clearance and drive limits. The selected transfer duration can increase if the first candidate fails these checks.
+
 For each [planned catalog release](06-roadmap.md#solar-system-catalog), record the source revisions and extraction date. Compare the imported bodies with the source lists by stable ID. Keep the report with the release.
 
 - Use the [NASA planet list](https://science.nasa.gov/solar-system/planets/) for planets and dwarf planets. Include Earth's Moon explicitly. Combine the JPL lists of [planetary satellites and Pluto's moons](https://ssd.jpl.nasa.gov/sats/discovery.html) and [small-body satellites](https://ssd.jpl.nasa.gov/sb/sats.html). Preserve confirmation status and link each satellite to its parent.

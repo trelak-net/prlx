@@ -88,7 +88,7 @@ public sealed partial class FlightSession
         var p = id switch
         {
             "sun" => World.Sun(Seconds).Position,
-            _ when id.Contains('/') => World.Sun(Seconds).Position + BodyCatalog.Get(id).Heliocentric(Seconds).Position,
+            _ when id.Contains('/') => BodyCatalog.Get(id).Center(Seconds).Position,
             World.Phobos => World.PhobosAt(Seconds).Position,
             _ => World.Center(World.Host(id), Seconds).Position
         };

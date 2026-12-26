@@ -5,6 +5,7 @@ import argparse
 import gzip
 import json
 import re
+from datetime import date
 from hashlib import sha256
 from html import unescape
 from pathlib import Path
@@ -17,6 +18,7 @@ FIELDS = "spkid,pdes,name,class,diameter,diameter_sigma,epoch,a,e,i,om,w,ma,n"
 API = "https://ssd-api.jpl.nasa.gov/"
 TABLES = {
     "discovery.html": "https://ssd.jpl.nasa.gov/sats/discovery.html",
+    "phys.html": "https://ssd.jpl.nasa.gov/sats/phys_par/",
     "elements.html": "https://ssd.jpl.nasa.gov/sats/elem/",
     "binary.json": API + "sb_sat.api?fullname=1&class=1&orb=1&confirmed=all",
     "expanded.json": API
@@ -50,6 +52,11 @@ def satellite_key(group, name):
 
 
 def collect(source):
+    physical = {
+        row[2]: (row[3].split()[0], row[4].split()[0])
+        for row in rows(source["phys.html"])
+        if len(row) == 6
+    }
     elements = {}
     for row in rows(source["elements.html"]):
         if len(row) != 20:
@@ -72,6 +79,19 @@ def collect(source):
         elem = elements.get(satellite_key(group, name)) or elements.get(
             satellite_key(group, r[2])
         )
+        extra = [None] * 11
+        if elem:
+            day, fraction = elem[6].split(".")
+            epoch = (date.fromisoformat(day) - date(2027, 1, 1)).days + float(
+                "0." + fraction
+            )
+            extra = [
+                *physical.get(elem[3], (None, None)),
+                elem[5],
+                epoch,
+                *elem[8:13],
+                *elem[16:18],
+            ]
         moons += 1
         yield [
             "sat",
@@ -82,6 +102,7 @@ def collect(source):
             r[3],
             elem[7] if elem else None,
             elem[13] if elem else None,
+            *extra,
         ]
     if moons != int(
         re.search(r"total of (\d+) planetary satellites", source["discovery.html"])[1]

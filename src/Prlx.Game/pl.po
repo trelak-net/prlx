@@ -1126,7 +1126,7 @@ msgid "SESSION_SAVED"
 msgstr "Gra zapisana."
 
 msgid "SESSION_NO_ROUTE"
-msgstr "Brak bezpiecznej trasy. Wybierz inny port."
+msgstr "Ten manewr jest niedostępny w obecnym stanie lotu."
 
 msgid "SESSION_MENU_KEYS"
 msgstr "↑ ↓   Wybór     Enter   Zatwierdź     Esc   Wróć"
@@ -1180,7 +1180,7 @@ msgid "SESSION_CLOSE"
 msgstr "Zamknij"
 
 msgid "SESSION_LOCKED"
-msgstr "Wybór portu jest dostępny po zadokowaniu."
+msgstr "Planuj ze stacji lub po wejściu na orbitę."
 
 msgid "SESSION_NAV_KEYS"
 msgstr "← →   Stacja     ↑ ↓   Port     Esc   Wróć"
@@ -1745,3 +1745,72 @@ msgstr "Automatyczne celowanie · Enter zapisuje pomiar · Esc wraca · I otwier
 
 msgid "SESSION_BROWSE_TREE"
 msgstr "→   Pokaż w drzewie"
+
+msgid "SESSION_ORBITING"
+msgstr "Na orbicie"
+
+msgid "SESSION_ORBIT_GOAL"
+msgstr "Wejdź na orbitę"
+
+msgid "SESSION_ORBIT_LOW"
+msgstr "Niska orbita kołowa"
+
+msgid "SESSION_ORBIT_HIGH"
+msgstr "Wysoka orbita kołowa"
+
+msgid "SESSION_ORBIT_POLAR"
+msgstr "Orbita biegunowa"
+
+msgid "SESSION_ORBIT_RETROGRADE"
+msgstr "Orbita wsteczna"
+
+msgid "SESSION_ORBIT_PERIOD"
+msgstr "Okres obiegu"
+
+msgid "SESSION_ORBIT_ELEMENTS"
+msgstr "Orbita przybliżona na podstawie danych JPL"
+
+msgid "SESSION_ORBIT_TIP"
+msgstr "O zmienia rodzaj orbity · T zmienia czas przelotu"
+
+msgid "SESSION_ROUTE_DEPARTURE"
+msgstr "Zaplanuj lot ze stacji lub po wejściu na orbitę."
+
+msgid "SESSION_ROUTE_CLOSED"
+msgstr "Port zamknięty. Otwórz go lub wybierz inny."
+
+msgid "SESSION_ROUTE_TIMELIMIT"
+msgstr "Lot wykracza poza dostępny zakres efemeryd."
+
+msgid "SESSION_ROUTE_CLEARANCE"
+msgstr "Trasa przecina ciało niebieskie. Zmień czas przelotu."
+
+msgid "SESSION_ROUTE_DRIVE"
+msgstr "Przekroczono limit napędu lub prędkości. Wydłuż lot."
+
+msgid "SESSION_ROUTE_APPROACH"
+msgstr "Podejście nie spełnia warunków dokowania. Sprawdź plan."
+
+msgid "SESSION_ORBIT_KEY"
+msgstr "Orbita"
+
+msgid "SESSION_ORBIT_CAM"
+msgstr "Widok orbitalny"
+
+msgid "SESSION_CSOC"
+msgstr "Katalog obiektów kosmicznych Copernicus"
+
+msgid "SESSION_EST_TRAJECTORY"
+msgstr "trajektoria"
+
+msgid "SESSION_EST_SIZE"
+msgstr "średnica"
+
+msgid "SESSION_EST_MASS"
+msgstr "masa"
+
+msgid "SESSION_ESTIMATED"
+msgstr "Oszacowania ·"
+
+msgid "SESSION_ORBIT_SPEED"
+msgstr "Prędkość orbitalna"

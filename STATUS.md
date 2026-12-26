@@ -10,6 +10,8 @@ The lunar station keeps its local vertical in version 3 saves. The reader conver
 
 The catalog test checks all rows, the Sun, eight planets, the Moon, the five dwarf planets and satellite parents. The Polish window test showed Earth and its Moon, the planet filter, the Mars system with Deimos selected, a blocked telescope view and the return to Information.
 
+The version 4 save stores the destination orbit. A Polish Xvfb flight went from Atlas to Deimos, recorded an observation and docked at Mars. A separate local sweep produced a low-orbit preview for each of the 14,370 catalog entries from Atlas D01 at the initial epoch. This checks sampled routes at one departure time. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~OrbitFlightTests` for geometry checks on all bodies, flight and reload checks on 12 representative bodies and a transfer from Deimos to Mars. The catalog and planner identify estimated fields supplied by the Copernicus Space Objects Catalogue (CSOC).
+
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
 ## 2026-12-25 — Shared routes and operations

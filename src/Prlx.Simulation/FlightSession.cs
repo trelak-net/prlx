@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 namespace Prlx.Simulation;
 
-public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed }
+public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed, Orbiting }
 
 public readonly record struct RouteEvent(StationLeg Leg, long Tick);
 public sealed record StationPreview(Berth Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
 {
+    public CatalogOrbit? Orbit { get; init; }
     public long ArrivalTick => Events[^1].Tick;
 }
 
@@ -60,7 +61,7 @@ public sealed partial class FlightSession
 
     public bool Select(Berth destination)
     {
-        if (Cargo != null || Control != Activity.Cabin || Attached == null || !CanVisit(destination)) return false;
+        if (!CanPlan || !CanVisit(destination)) return false;
         if (ReturnPort != destination) CancelReturn();
         Target = destination;
         _destination = _basis with { StationPort = Target.Port };
@@ -69,6 +70,7 @@ public sealed partial class FlightSession
 
     public bool Release(bool automatic = false, bool stopBeforeDocking = false)
     {
+        if (Orbiting) return automatic && BeginCatalogTransfer(null, stopBeforeDocking);
         if (Cargo != null || Closed == Target || Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
         var released = Ship with { Velocity = Ship.Velocity + berth.At(Seconds).Normal * _basis.Limits.Release };
         Route = [];
@@ -93,7 +95,7 @@ public sealed partial class FlightSession
 
     public bool ResumeGuidance()
     {
-        if (Failed || Landed || Attached != null) return false;
+        if (Failed || Landed || Orbiting || Attached != null) return false;
         if (Review) { Review = false; Leg = Route[ArcIndex].Phase; return true; }
         if (Leg == StationLeg.Hold && Target == Closed) return false;
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
@@ -105,9 +107,12 @@ public sealed partial class FlightSession
     public StationPreview? Preview(Berth destination, bool stopBeforeDocking = false)
     {
         var copy = (FlightSession)MemberwiseClone();
-        if (!copy.Select(destination) || !copy.Release(true, stopBeforeDocking)) return null;
-        if (copy.Powered) return copy.LongPreview();
-        return copy.LocalPreview();
+        Issue = destination == Closed ? RouteIssue.Closed : RouteIssue.Departure;
+        copy.Issue = Issue;
+        if (!copy.Select(destination) || !copy.Release(true, stopBeforeDocking)) { Issue = copy.Issue; return null; }
+        var preview = copy.Powered ? copy.LongPreview() : copy.LocalPreview();
+        Issue = preview == null ? RouteIssue.Approach : RouteIssue.None;
+        return preview;
     }
 
     private StationPreview? LocalPreview()
@@ -210,6 +215,7 @@ public sealed partial class FlightSession
     public void Step(Command pilot = default)
     {
         if (Failed || EndOfData || Review) return;
+        if (Orbiting) { Advance(1); return; }
         if (Powered) { Follow(1); return; }
         if (Cargo != null) StepCargo();
         if (Control != Activity.Cabin) StepPilot(pilot);

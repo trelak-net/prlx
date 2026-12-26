@@ -12,7 +12,19 @@ internal partial class SessionPanel : PilotPanel
     private string T(string key) => Tr("SESSION_" + key);
     private string Leg(StationLeg leg) => T(leg.ToString().ToUpperInvariant());
     internal string Translated(string id) => T(id == "earth" ? "TERRA" : id.ToUpperInvariant());
-    private string NameOf(string id) => id.Contains('/') ? BodyCatalog.Find(id)?.Name ?? id : Translated(id);
+    private string NameOf(string id) => id.Contains('/') ? BodyCatalog.Find(id) is { } b ?
+        b.Kind == "primary" ? Translated(b.Instrument) : b.Name : id : Translated(id);
+    private string OrbitLabel(CatalogOrbit orbit) => T("ORBIT_" + orbit.Kind.ToString().ToUpperInvariant());
+    private string OrbitData(CatalogBody b)
+    {
+        if (!b.UsesCsoc) return T("ORBIT_ELEMENTS");
+        var fields = new List<string>();
+        if (b.GeneratedPath) fields.Add(T("EST_TRAJECTORY"));
+        if (b.EstimatedRadius) fields.Add(T("EST_SIZE"));
+        if (b.EstimatedMass) fields.Add(T("EST_MASS"));
+        return "CSOC · " + T("ESTIMATED") + " " + string.Join(", ", fields);
+    }
+    private string OrbitRange(CatalogOrbit orbit) => FormatRange((BodyCatalog.Get(orbit.BodyId).Center(Flight.Seconds).Position - Flight.Ship.Position).Length);
     private string Station(string id) => id switch
     {
         EarthStations.A or EarthStations.B or World.Relay => NameOf(id),
@@ -71,7 +83,7 @@ internal partial class SessionPanel : PilotPanel
 
     private string SaveLabel(FlightSession game)
     {
-        string location = game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
+        string location = game.Orbit is { } orbit ? T(game.Orbiting ? "ORBIT_KEY" : "EN_ROUTE") + " " + NameOf(orbit.BodyId) : game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
             T("EN_ROUTE") + " " + Station(game.Target.StationId);
         return $"{T("PLAYTHROUGH")} {game.Playthrough} - {location} - {Clock(game.PlaySeconds)}";
     }
@@ -179,7 +191,8 @@ internal partial class SessionPanel : PilotPanel
     {
         Panel(40, 35, 1200, 650);
         Text(74, 89, T("CATALOG"), 31, White, true, 300);
-        Text(385, 85, "NASA / JPL     ·     2026-12-25", 17, Soft);
+        Text(385, 76, "NASA / JPL     ·     2026-12-25", 16, Soft);
+        if (Scene.Selected?.UsesCsoc == true) Text(385, 100, "CSOC    /    " + T("CSOC"), 16, Aqua, false, 620);
         ButtonAt(1034, 60, 162, "Esc   " + T("BACK"), () => Scene.Press(Key.Escape));
         Line(74, 115, 1196, 115, Frame);
         DrawRect(new Rect2(75, 131, 472, 40), new Color("142d41"));
@@ -232,7 +245,7 @@ internal partial class SessionPanel : PilotPanel
         }
         else
         {
-            var size = obj.DiameterKm is double diameter ? Number(diameter, 2) + (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) : obj.DiameterBounds.Length > 0 ? " " + obj.DiameterBounds : "") + " km" : T("UNKNOWN");
+            var size = obj.DiameterKm is double diameter ? Number(diameter, 2) + (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) : obj.DiameterBounds.Length > 0 ? " " + obj.DiameterBounds : "") + " km" : "≈ " + Number(obj.Radius / 500, 2) + " km · CSOC";
             Text(611, 451, T("DIAMETER") + "    " + size + (obj.AxisAu is double a ? "      a  " + Number(a, 4) + " au" : ""), 16, White, false, 585);
             Text(611, 477, T(obj.Kind == "primary" ? "SOURCE" : obj.CanPoint ? "ELEMENTS" : "ELEMENTS_ONLY"), 15, Soft, false, 585);
         }
@@ -240,9 +253,17 @@ internal partial class SessionPanel : PilotPanel
             ButtonAt(611, 493, 285, "Enter    /    " + T("OBSERVE"), () => Scene.Press(Key.Enter));
         else Text(611, 520, T("NO_POINTING"), 15, Soft, false, 285);
         if (Scene.Searching) ButtonAt(910, 493, 285, T("BROWSE_TREE"), () => Scene.Press(Key.Right));
-        if (obj.Destination != null && Flight.Attached != null && !Flight.FarSide && Flight.Control == Activity.Cabin && Flight.Cargo == null)
-            ButtonAt(611, 547, 584, "F4    /    " + T("PLAN") + "   ·   " + Station(obj.Destination), () => Scene.Press(Key.F4), true);
-        Text(611, 609, Scene.Notice != null ? T(Scene.Notice) : obj.Destination == null ? T("OBS_ONLY") : "", 16, Warn, true, 576);
+        bool available = Flight.CanPlan && !Flight.FarSide;
+        if (available)
+        {
+            if (obj.Destination is { } site)
+                ButtonAt(611, 547, 285, "F4   " + Station(site), () => Scene.PlanCatalog(obj, false), true);
+            bool both = obj.Destination != null;
+            ButtonAt(both ? 910 : 611, 547, both ? 285 : 584, (both ? "Shift+F4   " : "F4   ") + T("ORBIT_GOAL"),
+                () => Scene.PlanCatalog(obj, true), !both);
+        }
+        Text(611, 609, Scene.Notice != null ? T(Scene.Notice) : !available ? T("ROUTE_DEPARTURE") : OrbitData(obj), 16,
+            obj.GeneratedPath || Scene.Notice != null ? Warn : Soft, true, 576);
         foreach (var (label, key, i) in new[] { ("Home", Key.Home, 0), ("PgUp", Key.Pageup, 1), ("PgDn", Key.Pagedown, 2), ("End", Key.End, 3) })
             ButtonAt(611 + 149 * i, 624, 137, label, () => Scene.Press(key));
     }
@@ -343,7 +364,9 @@ internal partial class SessionPanel : PilotPanel
         ButtonAt(327, 95, 220, "Tab   " + T("CATALOG"), () => Scene.Press(Key.Tab));
         Text(75, 123, T(Flight.FarSide ? "CENTAURI" : "SOL"), 15, Aqua, true);
         Text(620, 86, Flight.Attached is { } port ? T("DOCKED") + "    " + Id(port) : Leg(Flight.Leg), 20, Warn, true, 416);
-        Text(620, 122, T("TARGET") + "    " + Id(Scene.Draft) + "     /     " + Range, 19, Aqua, true, 582);
+        var orbital = Scene.DraftOrbit ?? (Flight.Orbiting ? null : Flight.Orbit);
+        Text(620, 122, T("TARGET") + "    " + (orbital != null ? NameOf(orbital.BodyId) + "    /    " + OrbitRange(orbital) :
+            Id(Scene.Draft) + "     /     " + Range), 19, Aqua, true, 582);
         ButtonAt(1060, 66, 142, "F4   " + T("CLOSE"), () => Scene.Press(Key.F4));
         Line(75, 148, 1205, 148, Frame);
         Line(585, 174, 585, 640, Frame);
@@ -351,7 +374,7 @@ internal partial class SessionPanel : PilotPanel
         foreach (string station in Flight.AvailableStations)
         {
             float x = 76 + 240 * (row % 2), y = 154 + 37 * (row / 2);
-            ButtonAt(x, y, 230, Station(station), () => Scene.Choose(new(station, 1)), Scene.Draft.StationId == station, 33);
+            ButtonAt(x, y, 230, Station(station), () => Scene.Choose(new(station, 1)), orbital == null && Scene.Draft.StationId == station, 33);
             row++;
         }
         if (!Flight.FarSide)
@@ -361,18 +384,18 @@ internal partial class SessionPanel : PilotPanel
             {
                 int i = berth.Number - 1;
                 float x = 76 + i % 6 * 79, y = 512 + i / 6 * 45;
-                ButtonAt(x, y, 73, berth.Code, () => Scene.Choose(berth), berth == Scene.Draft);
+                ButtonAt(x, y, 73, berth.Code, () => Scene.Choose(berth), orbital == null && berth == Scene.Draft);
                 if (berth == Flight.Attached) Line(x, y + 40, x + 73, y + 40, Warn, 4);
             }
         }
-        Text(80, 637, T(Flight.Attached == null && !Flight.CanDivert ? "LOCKED" : "NAV_KEYS"), 16, Soft, false, 462, HorizontalAlignment.Center);
-        if (!Flight.Failed && !Flight.InTransit && Flight.Target != Flight.Attached && Scene.Diversion == null)
+        Text(80, 637, T(!Flight.CanPlan && !Flight.CanDivert ? "LOCKED" : "NAV_KEYS"), 16, Soft, false, 462, HorizontalAlignment.Center);
+        if (orbital == null && !Flight.Failed && !Flight.InTransit && Flight.Target != Flight.Attached && Scene.Diversion == null)
             ButtonAt(969, 154, 229, "C   " + T(Flight.Target == Flight.Closed ? "REOPEN" : "CLOSE_PORT"), () => Scene.Press(Key.C));
-        if (Flight.Attached == null && Scene.Diversion == null)
+        if (!Flight.CanPlan && Scene.Diversion == null)
         {
             Text(620, 230, Leg(Flight.Leg), 29, White, true);
             Text(620, 276, T(Flight.Automatic ? "AUTO" : "MANUAL"), 20, Aqua);
-            Text(620, 323, T(Flight.Closed == Flight.Target ? "CLOSED" : "RESERVED"), 17, Warn);
+            Text(620, 323, orbital == null ? T(Flight.Closed == Flight.Target ? "CLOSED" : "RESERVED") : OrbitLabel(orbital), 17, Warn);
             Text(620, 370, T(Flight.CanDivert ? "DIVERT" : "CLOSE_NAV"), 17, Soft);
             return;
         }
@@ -390,11 +413,32 @@ internal partial class SessionPanel : PilotPanel
                 Text(1056, y, "+" + Clock((step.Tick - plan.DepartureTick) / (double)Flight.Rate), 17, Soft);
             }
         }
+        else if (orbital != null)
+        {
+            var body = BodyCatalog.Get(orbital.BodyId);
+            Text(620, 252, NameOf(body.Id) + "     /     " + OrbitLabel(orbital), 25, White, true, 576);
+            Text(620, 297, T("ALT") + "    " + FormatRange(orbital.Altitude) + "       " + T("ORBIT_SPEED") + "   " +
+                Number(orbital.Speed, 2) + " m/s", 17, Aqua, false, 578);
+            Text(620, 332, T("ORBIT_PERIOD") + "    " + Clock(orbital.Period), 17, White, true);
+            Text(620, 367, OrbitData(body), 16, body.UsesCsoc ? Warn : Soft, false, 575);
+            if (body.UsesCsoc) Text(620, 391, T("CSOC"), 15, Soft, false, 575);
+            Text(620, 418, Scene.Notice == null ? T("ORBIT_TIP") : T(Scene.Notice), 17, Scene.Notice == null ? Soft : Fault, false, 578);
+        }
         else
         {
-            Text(620, 265, Id(Flight.Attached ?? Flight.Target) + "     →     " + Id(Scene.Draft), 33, White, true, 578);
+            string from = Flight.Orbiting ? T("ORBIT_KEY") + " " + NameOf(Flight.Orbit!.BodyId) : Id(Flight.Attached ?? Flight.Target);
+            Text(620, 265, from + "     →     " + Id(Scene.Draft), 33, White, true, 578);
             Text(620, 322, T(Scene.Notice ?? (Scene.Draft == Flight.Closed ? "CLOSED" : Scene.Draft == Flight.Attached ? "SAME" : "EXPLAIN")), 18,
                 Scene.Notice == null ? Soft : Warn, false, 580);
+        }
+        if (orbital != null)
+        {
+            ButtonAt(620, 472, 390, "O   " + OrbitLabel(orbital), () => Scene.Press(Key.O));
+            ButtonAt(1020, 472, 178, "T   " + Flight.DurationPercent + " %", () => Scene.Press(Key.T));
+            if (BodyCatalog.Get(orbital.BodyId).Destination is { } dock)
+                ButtonAt(620, 527, 578, "R   " + Station(dock), () => Scene.Press(Key.R));
+            ButtonAt(620, 590, 578, "Enter     /     " + T(Scene.Plan == null ? "PREVIEW" : "FLY"), () => Scene.Press(Key.Enter), true);
+            return;
         }
         if (Flight.LongRoute(Scene.Draft) && Scene.Draft.StationId is not (World.Far or World.Relay))
         {
@@ -433,7 +477,7 @@ internal partial class SessionPanel : PilotPanel
         if (Scene.Camera == 1) Canopy();
         if (Scene.Camera <= 2) Reticle();
         if (Scene.Camera == 3) StationLabels();
-        if (Flight.Attached == null && !Flight.Landed && Scene.Camera is not (3 or 5) && Flight.Distance > 5 && Scene.View.Marker is { X: > 32 and < 1248, Y: > 106 and < 540 } p)
+        if (Flight.Orbit == null && Flight.Attached == null && !Flight.Landed && Scene.Camera is not (3 or 5) && Flight.Distance > 5 && Scene.View.Marker is { X: > 32 and < 1248, Y: > 106 and < 540 } p)
         {
             DrawCircle(p, 14, Ink, false, 5, true);
             DrawCircle(p, 14, Aqua, false, 2, true);
@@ -444,7 +488,12 @@ internal partial class SessionPanel : PilotPanel
         Identity(T(Flight.FarSide ? "CENTAURI" : "SOL"), "PRLX-01");
         Text(385, 34, Leg(Flight.Leg), 19, White, true, 290);
         Text(385, 56, Flight.Attached is { } berth ? Id(berth) : T(Flight.Automatic ? "AUTO" : "MANUAL"), 15, Aqua, true, 298);
-        if (Flight.Attached == null && !Flight.Landed)
+        if (Flight.Orbit is { } orbit)
+        {
+            Text(704, 34, (Flight.Orbiting ? T("ORBIT_KEY") : T("TARGET")) + "   " + NameOf(orbit.BodyId), 18, White, true, 299);
+            Text(704, 56, Flight.Orbiting ? T("ALT") + "  " + FormatRange(orbit.Altitude) : OrbitRange(orbit), 16, Aqua);
+        }
+        else if (Flight.Attached == null && !Flight.Landed)
         {
             Text(704, 34, T("TARGET") + "   " + Id(Flight.Target), 18, White, true, 299);
             Text(704, 56, Range, 16, Aqua);
@@ -453,7 +502,7 @@ internal partial class SessionPanel : PilotPanel
         Text(1022, 34, "T+ " + Clock(Flight.Seconds), 19, White, true);
         Text(1022, 56, (Scene.Paused ? T("PAUSED") + "    " : "") + "×" + Scene.Speed, 16, Scene.Paused ? Warn : Aqua, true);
 
-        if (!Flight.Powered && Flight.Attached == null && Scene.Camera <= 2)
+        if (Flight.Orbit == null && !Flight.Powered && Flight.Attached == null && Scene.Camera <= 2)
         {
             var r = Flight.Approach;
             Panel(22, 234, 200, 222);
@@ -506,12 +555,12 @@ internal partial class SessionPanel : PilotPanel
             Centered(129, T("CAUTION") + "    " + T("CLOSING") + " " + Number(r.Closing) + " / " + Number(l.Closing) + " m/s    " + T("LATERAL") + " " + Number(r.Lateral) + " / " + Number(l.Lateral) + " m", 16, Fault, true, 750);
             Centered(158, T("DRIFT") + " " + Number(r.Drift) + " / " + Number(l.Drift) + " m/s     " + T("AXIS") + " " + Number(r.Axis) + " / " + Number(l.Axis) + "°     " + T("ROLL") + " " + Number(r.Roll) + " / " + Number(l.Roll) + "°", 15, White, false, 750);
         }
-        else if (Flight.Closed == Flight.Target || Scene.Sound.Alert != null && Scene.Camera != 5)
+        else if (Flight.Orbit == null && Flight.Closed == Flight.Target || Scene.Sound.Alert != null && Scene.Camera != 5)
         {
             Panel(420, 95, 440, 48);
             Centered(126, T(Flight.Closed == Flight.Target ? "CLOSED" : Scene.Sound.Alert!), 17, Warn, true, 422);
         }
-        if (Scene.Relative && Flight.Attached == null && !Flight.Landed)
+        if (Flight.Orbit == null && Scene.Relative && Flight.Attached == null && !Flight.Landed)
         {
             Panel(939, 94, 320, 58);
             Text(957, 129, T("SPEED") + "    " + Number((Flight.InTargetFrame.Velocity - Flight.Target.At(Flight.Seconds).Velocity).Length, 2) + " m/s", 17, Aqua, true, 288);
@@ -558,11 +607,11 @@ internal partial class SessionPanel : PilotPanel
         }
         DrawRect(new(0, 644, 1280, 76), Ink);
         if (Flight.Cargo == null && !Flight.Landed && Flight.Control == Activity.Cabin) ButtonAt(20, 662, 199, "F4   " + T("NAV"), () => Scene.Press(Key.F4), Flight.Attached != null);
-        ButtonAt(234, 662, 189, "1–5   " + T("CAM" + Scene.Camera), () => Scene.Press((Key)((int)Key.Key1 + Scene.Camera % 5)));
+        ButtonAt(234, 662, 189, "1–5   " + T(Flight.Orbiting && Scene.Camera == 3 ? "ORBIT_CAM" : "CAM" + Scene.Camera), () => Scene.Press((Key)((int)Key.Key1 + Scene.Camera % 5)));
         ButtonAt(438, 662, 186, T("SPACE") + "   " + T(Scene.Paused ? "RESUME" : "PAUSE"), () => Scene.Press(Key.Space));
         ButtonAt(638, 662, 66, "Z   −", () => Scene.Press(Key.Z));
         ButtonAt(714, 662, 66, "X   +", () => Scene.Press(Key.X));
-        if (!Flight.Failed && !Flight.Powered && !Flight.Landed && Flight.Control == Activity.Cabin)
+        if (!Flight.Orbiting && !Flight.Failed && !Flight.Powered && !Flight.Landed && Flight.Control == Activity.Cabin)
         {
             bool docked = Flight.Attached != null;
             if (!docked || !Flight.LongRoute(Flight.Target))

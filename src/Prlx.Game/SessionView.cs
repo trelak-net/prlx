@@ -158,7 +158,7 @@ internal sealed class SessionView
         }
     }
 
-    private static string Illuminate(SurveyView view, double time, bool far, string? instrument)
+    private static string Illuminate(SurveyView view, double time, bool far, string? instrument, CatalogOrbit? orbit = null)
     {
         Vec3 eye = view.Eye;
         view.SetSystem(far ? RemoteOffset : default);
@@ -170,14 +170,16 @@ internal sealed class SessionView
         }
         if (!far)
             bodies.Add((World.Phobos, World.PhobosAt(time).Position - eye, MarsSystem.PhobosRadius, new Color("827975")));
+        string? extra = instrument != null && instrument.Contains('/') ? instrument : orbit?.BodyId;
+        if (!far && extra != null && BodyCatalog.Find(extra) is { } extraBody &&
+            extraBody.Kind != "primary" && extraBody.Destination == null)
+        {
+            var position = extraBody.Center(time).Position;
+            bodies.Add((extra, position - eye, extraBody.Radius, new Color("afa79e")));
+        }
         var discs = bodies.OrderByDescending(x => x.Id == instrument).ThenByDescending(x => x.R / x.D.Length).Take(2).OrderBy(x => x.D.Length).ToArray();
         var lights = bodies.Where(x => !discs.Contains(x) || x.R / x.D.Length < .0004)
             .Select(x => (x.D.Unit(), x.Id == instrument ? -1.0 : 1.8, .45)).ToList();
-        if (instrument != null && instrument.Contains('/'))
-        {
-            var objectPosition = World.Sun(time).Position + BodyCatalog.Get(instrument).Heliocentric(time).Position;
-            lights.Add(((objectPosition - eye).Unit(), 1.4, .51));
-        }
         if (instrument == "S17") lights.Add((Frames.Equatorial(137.22, -11.63), 2, .35));
         view.WanderingLights(lights);
         var primary = discs[0];
@@ -191,7 +193,7 @@ internal sealed class SessionView
 
     private void Sky(FlightSession f, Vec3 eye, Vec3 moon, int camera, string? instrument)
     {
-        Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument);
+        Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument, f.Orbit);
         PassageWindow(f);
         MoonHidden = camera == 5 && !f.FarSide && EarthCoversMoon(eye, moon);
         if (MoonHidden && f.Attached is { } port)
@@ -228,6 +230,15 @@ internal sealed class SessionView
                 _view.Aim(eye, ship.Attitude, camera == 1 ? 70 : 50);
                 break;
             case 3:
+                if (flight.Orbiting)
+                {
+                    var center = BodyCatalog.Get(flight.Orbit!.BodyId).Center(flight.Seconds);
+                    var radial = (ship.Position - center.Position).Unit();
+                    var along = (ship.Velocity - center.Velocity).Unit();
+                    eye = ship.Position + radial * 12 - along * 22;
+                    _view.Aim(eye, Frames.Look(ship.Position - eye, radial), 55);
+                    break;
+                }
                 if (flight.AtGate || flight.InTransit)
                 {
                     var center = World.Gate(flight.FarSide, flight.Seconds).Position;

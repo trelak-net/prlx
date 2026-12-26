@@ -37,11 +37,11 @@ public sealed partial class FlightSession
     public bool EndOfData => Tick >= World.Duration * (long)Rate;
     public long UntilEvent => Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
     public double OrbitHeight => (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
-    public bool LongRoute(Berth destination) => Attached is { } at && (ReviewCapture || !IsEarth(at) || !IsEarth(destination));
+    public bool LongRoute(Berth destination) => Orbiting || Attached is { } at && (ReviewCapture || !IsEarth(at) || !IsEarth(destination));
     private static bool IsEarth(Berth b) => b.StationId is EarthStations.A or EarthStations.B;
     public bool Configure(int altitudeKm, int percent, bool review)
     {
-        if (Attached == null && !Review || altitudeKm is < 20 or > 500 || percent is < 80 or > 160) return false;
+        if (Attached == null && !Review && !Orbiting || altitudeKm is < 20 or > 500 || percent is < 80 or > 160) return false;
         OrbitOffsetKm = altitudeKm;
         DurationPercent = percent;
         ReviewCapture = review;
@@ -148,7 +148,7 @@ public sealed partial class FlightSession
         return new(force, torque);
     }
 
-    private double Check(Arc[] arcs)
+    private double Check(Arc[] arcs, CatalogOrbit? goal = null, CatalogOrbit? origin = null)
     {
         double dv = 0; bool far = FarSide;
         foreach (var arc in arcs)
@@ -158,7 +158,14 @@ public sealed partial class FlightSession
             for (int i = 0; i <= steps; i++)
             {
                 long t = arc.Start + (arc.End - arc.Start) * i / steps;
-                var command = DriveCommand(arc, t, out _, far);
+                var command = DriveCommand(arc, t, out var state, far);
+                void Clearance(CatalogOrbit? orbit)
+                {
+                    if (orbit != null && (state.Position - orbit.Body.Center(t / (double)Rate).Position).Length <= orbit.Body.Radius)
+                        throw new InvalidDataException("Trajectory intersects the catalog body.");
+                }
+                Clearance(goal);
+                Clearance(origin);
                 dv += command.Force.Length / Craft.Mass * (i == 0 || i == steps ? .5 : 1) * (arc.End - arc.Start) / (Rate * steps);
             }
         }
@@ -176,7 +183,7 @@ public sealed partial class FlightSession
             ArcIndex = 0;
             return true;
         }
-        catch (InvalidDataException) { return false; }
+        catch (InvalidDataException ex) { Issue = Failure(ex); return false; }
     }
 
     public bool Correct()
@@ -192,7 +199,7 @@ public sealed partial class FlightSession
             Leg = arcs[0].Phase;
             return true;
         }
-        catch (InvalidDataException) { return false; }
+        catch (InvalidDataException ex) { Issue = Failure(ex); return false; }
     }
 
     private long Follow(long requested)
@@ -221,6 +228,13 @@ public sealed partial class FlightSession
     private void NextArc(Arc arc)
     {
         ArcIndex++;
+        if (!Powered && Orbit != null)
+        {
+            Leg = StationLeg.Orbiting;
+            Automatic = false;
+            LastCommand = default;
+            return;
+        }
         Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach;
         if (arc.Phase is StationLeg.Capture or StationLeg.Correction && ReviewCapture)
         {
@@ -247,6 +261,12 @@ public sealed partial class FlightSession
     {
         if (requested <= 0 || EndOfData || Failed || Review) return 0;
         requested = Math.Min(requested, World.Duration * (long)Rate - Tick);
+        if (Orbiting)
+        {
+            Tick += requested;
+            Ship = Orbit!.At(Seconds);
+            return requested;
+        }
         if (Powered && Automatic) return Follow(requested);
         if (Cargo == null && Control == Activity.Cabin && Attached is { } berth && requested > 1)
         {
