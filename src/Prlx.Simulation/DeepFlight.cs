@@ -5,7 +5,7 @@ public sealed partial class FlightSession
 {
     private Body? _relative;
     private double _plannedDeltaV;
-    public bool CanVisit(Berth b) => b.Valid && !EndOfData && (FarSide ? b.StationId is World.Far or World.Relay :
+    public bool CanVisit(Berth b) => ValidBerth(b) && !EndOfData && (FarSide ? b.StationId is World.Far or World.Relay :
         b.StationId switch
         {
             World.Relay => Located,
@@ -17,6 +17,7 @@ public sealed partial class FlightSession
     private StationPreview? LongPreview()
     {
         var events = Route.Select(a => new RouteEvent(a.Phase, a.Start)).ToList();
+        if (Cycling) events.Insert(0, new(StationLeg.Unlocking, Tick));
         if (ReviewCapture && Route.Any(a => a.Phase == StationLeg.Capture))
         {
             var capture = Route.Single(a => a.Phase == StationLeg.Capture);
@@ -30,6 +31,8 @@ public sealed partial class FlightSession
             if (!StopBeforeDocking)
             {
                 Tick = end;
+                _roll = 0;
+                _couplingStart = 0;
                 Ship = Route[^1].To;
                 ArcIndex = Route.Length;
                 Leg = StationLeg.Approach;
@@ -38,13 +41,14 @@ public sealed partial class FlightSession
                 while (Attached == null && !Failed && Tick < end + 200 * Rate)
                 {
                     Step();
+                    if (Leg == StationLeg.Locking && Tick == _couplingStart) events.Add(new(Leg, Tick));
                     _plannedDeltaV += LastCommand.Force.Length / (Craft.Mass * Rate);
                 }
                 if (Attached != Target) return null;
                 events.Add(new(StationLeg.Docked, Tick));
             }
         }
-        return new(Target, Route[0].Start, events.ToArray(), _plannedDeltaV);
+        return new(Target, events[0].Tick, events.ToArray(), _plannedDeltaV);
     }
 
     private void BeginRelative()
@@ -69,9 +73,9 @@ public sealed partial class FlightSession
             new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
         if (Automatic && Leg == StationLeg.Hold)
         {
-            var port = Target.Port.At(origin);
+            var port = Socket(Target).At(origin);
             var position = port.Point + port.Normal * HoldingGap - body.Attitude.Apply(_basis.ShipPort.Offset);
-            var force = body.Attitude.Inverse.Apply((position - body.Position) * .6 - body.Velocity) * (2 * Craft.Mass);
+            var force = body.Attitude.Inverse.Apply((position - body.Position) * .6 + port.Spin.Cross(position - port.Point) + port.Velocity - body.Velocity) * (2 * Craft.Mass);
             LastCommand = LastCommand with { Force = force.Clamp(Craft.ForceLimit) };
         }
         Snapshot Sample(double f) => new((Tick + f) / Rate, FrameAt((Tick + f) / Rate), Flight.Step(body, Craft, LastCommand, 0, f / Rate));
@@ -79,25 +83,16 @@ public sealed partial class FlightSession
         _relative = after.Ship;
         Ship = World.Add(station, after.Ship);
         double gap = after.Measure(_destination).Gap;
-        if (r.Gap > 0 && gap <= 0)
+        if (r.Gap > ContactGap && gap <= ContactGap)
         {
-            var hit = DockingContact.Crossing(_destination, Sample, r.Gap, gap);
-            var measured = hit.Measure(_destination);
-            if (measured.Lateral <= 2.5)
-            {
-                var result = Target == Closed ? ContactResult.Closed : _basis.Limits.Check(measured);
-                LastContact = new(hit.Seconds, measured, result);
-                Leg = result == ContactResult.Captured ? StationLeg.Docked : StationLeg.Rejected;
-                Automatic = false;
-                LastCommand = default;
-                if (Leg == StationLeg.Docked)
-                {
-                    Attached = Target;
-                    Ship = Target.StationId == World.Moon ? AtBerth(Target, time) :
-                        DockingContact.Joined(_destination, time, station, hit.Ship).Ship;
-                    _relative = null;
-                }
-            }
+            var hit = DockingContact.Crossing(_destination, Sample, r.Gap - ContactGap, gap - ContactGap, ContactGap);
+            ContactAt(hit, station, time);
+        }
+        if (Profile != null && !Failed && !Cycling && Fleet.Obstructed(Target.StationId, Profile, origin, after.Station, body, after.Ship))
+        {
+            Leg = StationLeg.Impact;
+            Automatic = false;
+            LastCommand = default;
         }
         Tick++;
     }

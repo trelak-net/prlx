@@ -11,17 +11,17 @@ public sealed partial class FlightSession
         get
         {
             if (Failed) return LastContact?.Result ?? ContactResult.Captured;
-            if (Orbit != null || Powered || Attached != null || Landed) return ContactResult.Captured;
+            if (Cycling || Orbit != null || Powered || Attached != null || Landed) return ContactResult.Captured;
             var r = Approach;
-            if (r.Closing <= 0 || r.Gap <= 0 || r.Gap / r.Closing > 10 || r.Lateral > 3) return ContactResult.Captured;
-            double time = r.Gap / r.Closing;
+            if (r.Closing <= 0 || r.Gap <= ContactGap || (r.Gap - ContactGap) / r.Closing > 10 || r.Lateral > 3) return ContactResult.Captured;
+            double time = (r.Gap - ContactGap) / r.Closing;
             return Limits.Check(r with { X = r.X + r.Vx * time, Y = r.Y + r.Vy * time });
         }
     }
 
     public bool ChangeClearance()
     {
-        if (Orbit != null || Failed || Landed || InTransit || Target == Attached || Control != Activity.Cabin) return false;
+        if (Cycling || Orbit != null || Failed || Landed || InTransit || Target == Attached || Control != Activity.Cabin) return false;
         if (Closed == Target) { Closed = null; return true; }
         Closed = Target;
         if (Leg == StationLeg.Approach)
@@ -32,16 +32,16 @@ public sealed partial class FlightSession
         return true;
     }
 
-    public bool CanDivert => Orbit == null && !Powered && !Failed && !Landed && Attached == null && IsEarth(Target) &&
+    public bool CanDivert => !Cycling && Orbit == null && !Powered && !Failed && !Landed && Attached == null && IsEarth(Target) &&
         _relative == null && !EndOfData;
     private bool Redirect(Berth b)
     {
-        if (!CanDivert || !IsEarth(b) || !b.Valid || b == Closed || b == Target) return false;
+        if (!CanDivert || !IsEarth(b) || !ValidBerth(b) || b == Closed || b == Target) return false;
         CancelReturn();
         var old = Target;
         bool atPort = Leg is StationLeg.Approach or StationLeg.Hold;
         Target = b;
-        _destination = _basis with { StationPort = b.Port };
+        _destination = _basis with { StationPort = Socket(b) };
         if (atPort) _origin = old;
         Leg = atPort || Leg == StationLeg.Depart ? StationLeg.Depart : StationLeg.Climb;
         Automatic = true;

@@ -3,7 +3,7 @@ namespace Prlx.Simulation;
 
 public enum DockingPhase { Manual, Departing, Aligning, Braking, Closing }
 
-/// <summary>Feedback guidance for a port held at a fixed inertial attitude.</summary>
+/// <summary>Feedback guidance relative to a moving port.</summary>
 internal static class DockingAutopilot
 {
     public static DockingPhase Phase(Readings r, Limits limits, bool departing)
@@ -37,9 +37,9 @@ internal static class DockingAutopilot
         };
 
         Vec3 desired = target.Normal * normalSpeed - SpeedForError(lateral, 0.6);
-        Vec3 relative = ship.Velocity - target.Velocity;
+        Vec3 relative = ship.Velocity - target.Velocity - target.Spin.Cross(target.Normal * gap - attitude.Apply(scenario.ShipPort.Offset));
         Vec3 force = ship.Attitude.Inverse.Apply(desired - relative) * (4 * craft.Mass);
-        Vec3 torque = AlignAttitude(ship, craft, attitude);
+        Vec3 torque = AlignAttitude(ship, craft, attitude) + craft.Inertia * ship.Attitude.Inverse.Apply(target.Spin) * 4;
         return new(force.Clamp(craft.ForceLimit), torque.Clamp(craft.TorqueLimit));
     }
 

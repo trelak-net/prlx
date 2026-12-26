@@ -30,7 +30,7 @@ public sealed partial class FlightSession
         if (due >= World.Duration * (long)Rate || destination == Attached) { CancelReturn(); return; }
         DepartureTick = due;
         Target = destination;
-        _destination = _basis with { StationPort = Target.Port };
+        _destination = _basis with { StationPort = Socket(Target) };
         Configure(120, 100, false);
     }
 

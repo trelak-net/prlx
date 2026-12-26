@@ -30,8 +30,12 @@ public sealed partial class FlightSession
     private Rotation SurfacePose(double t) => Rotation.FromRadians(TransferPlan.Pole * ((t - _siteTime) * Spin)) * _site;
     public Vec3 SurfaceOrigin => World.Center(SurfaceBody, Seconds).Position + SurfaceFrame.Apply(Vec3.Up * SurfaceBody.Radius);
     public double SurfaceHeight => (Ship.Position - World.Center(SurfaceBody, Seconds).Position).Length - SurfaceBody.Radius;
-    public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? new(4, 0, 0) : LunarLanding.SamplePoint :
-        Returning ? Spacewalk.Hatch : Spacewalk.Nozzle;
+    private Vec3 Exit => Profile == null ? Spacewalk.Hatch : Profile.Hatch with { X = Profile.Min.X - 2 };
+    private Vec3 Service => Profile == null ? Spacewalk.Nozzle : Hull == HullType.Polaris ?
+        Profile.Nozzle with { Y = Profile.Min.Y - 2 } : Profile.Nozzle with { Z = Profile.Max.Z + 2 };
+    private Vec3 Ramp => Profile == null ? new(4, 0, 0) : new(Profile.Min.X - 2, 0, Profile.Hatch.Z);
+    public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? Ramp : Profile == null ? LunarLanding.SamplePoint : Ramp - Vec3.Right * 8 :
+        Returning ? Exit : Service;
     public double TaskDistance => (TaskPoint - Pilot.Position).Length;
     public bool ReadyForTask => TaskDistance < .42 && Pilot.Velocity.Length < .18;
 
@@ -41,7 +45,7 @@ public sealed partial class FlightSession
         if (Control == Activity.Cabin)
         {
             Control = Landed ? Activity.Walk : Activity.Suit;
-            Pilot = new(Landed ? new(4, 0, 0) : Spacewalk.Hatch, default, Rotation.Identity, default);
+            Pilot = new(Landed ? Ramp : Exit, default, Rotation.Identity, default);
             Assist = true;
             Returning = false;
             return true;
@@ -70,7 +74,14 @@ public sealed partial class FlightSession
         Vec3 p = Pilot.Position;
         bool walk = Control == Activity.Walk;
         var goal = TaskPoint;
-        if (!walk && (Returning ? p.X < Spacewalk.Hatch.X - .05 : p.Z < Spacewalk.Nozzle.Z - .08))
+        if (!walk && Profile != null)
+        {
+            // Clear the hull before traversing the engine plane.
+            var corner = Service with { X = Exit.X };
+            bool clear = Hull == HullType.Polaris ? p.Y <= Service.Y + .25 : p.Z >= Service.Z - .25;
+            if (Returning ? p.X > Exit.X + .25 : !clear) goal = corner;
+        }
+        else if (!walk && (Returning ? p.X < Spacewalk.Hatch.X - .05 : p.Z < Spacewalk.Nozzle.Z - .08))
             goal = new(Spacewalk.Hatch.X, 0, Spacewalk.Nozzle.Z);
         Vec3 to = goal - p;
         Vec3 input = command.Force / Spacewalk.Pack.ForceLimit;
@@ -81,7 +92,7 @@ public sealed partial class FlightSession
             v += (new Vec3(wish.X, 0, wish.Z) - v) * (.05);
             var q = p + v / Rate;
             q = q.Clamp(new(160, 160, 160));
-            if (Math.Abs(q.X) < 3.5 && Math.Abs(q.Z) < 4.5) q = p;
+            if (Profile == null ? Math.Abs(q.X) < 3.5 && Math.Abs(q.Z) < 4.5 : InsideHull(q)) q = p;
             Pilot = Pilot with { Position = q with { Y = LandingSite.Height(q.X, q.Z) }, Velocity = v };
             return;
         }
@@ -91,8 +102,11 @@ public sealed partial class FlightSession
         var next = Flight.Step(Pilot, pack, PackCommand, 0, 1.0 / Rate);
         var pos = next.Position;
         bool inside = Math.Abs(pos.X) < 3.12 && Math.Abs(pos.Y) < 2.29 && Math.Abs(pos.Z + .18) < 4.32;
-        Pilot = inside || pos.Length > 100 || pos.Z < -3.4 ? next with { Position = p, Velocity = default } : next;
+        Pilot = pos.Length > 100 || (Profile == null ? inside || pos.Z < -3.4 : InsideHull(pos)) ? next with { Position = p, Velocity = default } : next;
     }
+
+    private bool InsideHull(Vec3 p) => Profile is { } hull && p.X > hull.Min.X - .5 && p.X < hull.Max.X + .5 &&
+        p.Y > hull.Min.Y - 1 && p.Y < hull.Max.Y + 1 && p.Z > hull.Min.Z - .5 && p.Z < hull.Max.Z + .5;
 
     private Body Pad(double t, double height)
     {
@@ -102,14 +116,16 @@ public sealed partial class FlightSession
     }
 
     // Pick a site below the projected ground track. Its attitude then follows the local spin.
-    public bool SurfaceFlight()
+    private double GroundHeight => Profile == null ? 3.1 : -Profile.Min.Y;
+    public bool SurfaceFlight() => AfterRelease(PlanSurface);
+    private bool PlanSurface()
     {
         if (Seconds + 12000 > World.Duration || Control != Activity.Cabin || (!Landed && !Review && Attached == null) || (Attached?.StationId ?? Target.StationId) is not (World.Moon or World.Mars)) return false;
-        var basePort = new Berth(SurfaceBody.Id, 1);
+        var basePort = Profile == null ? new Berth(SurfaceBody.Id, 1) : Attached ?? Target;
         bool mars = basePort.StationId == World.Mars;
         var list = new List<Arc>();
         long tick = Tick;
-        Body from = Ship;
+        Body from = Profile != null && Attached != null ? Ship with { Velocity = Ship.Velocity + PortAt(basePort, Seconds).Normal * Limits.Release } : Ship;
         void Add(StationLeg leg, int dt, Func<double, Body> goal)
         {
             long end = tick + (long)dt * Rate;
@@ -127,7 +143,7 @@ public sealed partial class FlightSession
             var pass = basePort.StationAt(Seconds + exitTime + (mars ? 315 : 200)).Position - World.Center(SurfaceBody, Seconds + exitTime + (mars ? 315 : 200)).Position;
             _site = Frames.Look(-TransferPlan.Pole, pass);
             Add(StationLeg.Landing, descent, t => Pad(t, 400));
-            Add(StationLeg.Landing, 60, t => Pad(t, 3.1));
+            Add(StationLeg.Landing, 60, t => Pad(t, GroundHeight));
         }
         else
         {
@@ -142,7 +158,7 @@ public sealed partial class FlightSession
         try { Check(list.ToArray()); }
         catch (InvalidDataException) { return false; }
         _origin = Target = basePort;
-        _destination = _basis with { StationPort = basePort.Port };
+        _destination = _basis with { StationPort = Socket(basePort) };
         Route = list.ToArray();
         ArcIndex = 0;
         Attached = null;

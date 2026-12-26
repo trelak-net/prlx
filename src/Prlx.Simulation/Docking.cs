@@ -87,14 +87,14 @@ internal static class DockingContact
         return new(time, station, new(position, port.Velocity, ship.Attitude, default));
     }
 
-    internal static Snapshot Crossing(Scenario scenario, Func<double, Snapshot> sample, double before, double after)
+    internal static Snapshot Crossing(Scenario scenario, Func<double, Snapshot> sample, double before, double after, double captureGap = 0)
     {
         // Evaluate partial steps from the same initial pose. A rotating port follows an arc.
         double low = 0, high = 1, fraction = before / (before - after);
         for (int i = 0; i < 45; i++)
         {
             Snapshot point = sample(fraction);
-            double gap = point.Measure(scenario).Gap;
+            double gap = point.Measure(scenario).Gap - captureGap;
             if (Math.Abs(gap) < 1e-12) return point;
             if (gap > 0) low = fraction;
             else high = fraction;

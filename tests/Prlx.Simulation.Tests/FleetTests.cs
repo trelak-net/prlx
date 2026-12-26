@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: MIT
+using System.Text.Json;
+using Xunit;
+
+namespace Prlx.Simulation.Tests;
+
+public class FleetTests
+{
+    private static readonly Scenario Basis = Scenario.Read(JsonSerializer.Deserialize<JsonElement>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "m1.json"))));
+
+    private static FlightSession Reload(FlightSession f)
+    {
+        string file = Path.GetTempFileName();
+        try
+        {
+            f.Save(file);
+            var copy = FlightSession.Load(Basis, file);
+            Assert.Equal(f.Current, copy.Current);
+            Assert.Equal(f.Hull, copy.Hull);
+            Assert.Equal(f.Leg, copy.Leg);
+            Assert.Equal(f.Mechanism, copy.Mechanism);
+            Assert.Equal(f.Connected, copy.Connected);
+            return copy;
+        }
+        finally { File.Delete(file); }
+    }
+
+    private static void Until(FlightSession f, StationLeg leg)
+    {
+        for (int i = 0; i < 220000 && !f.Failed && f.Leg != leg; i++) f.Advance(f.Cycling ? 1 : 100000000);
+        Assert.Equal(leg, f.Leg);
+    }
+
+    [Theory]
+    [InlineData(HullType.Kepler, EarthStations.A, 7)]
+    [InlineData(HullType.Polaris, EarthStations.B, -2)]
+    [InlineData(HullType.Manta, World.Moon, 2)]
+    [InlineData(HullType.Gemini, World.Mars, -1)]
+    public void FlyThroughHoldAndReloadBothDirections(HullType hull, string id, int number)
+    {
+        var f = new FlightSession(Basis, hull, 2);
+        Berth target = new(id, number);
+        var plan = f.Preview(target, true);
+        Assert.NotNull(plan);
+        Assert.Equal(new RouteEvent(StationLeg.Unlocking, 0), plan.Events[0]);
+        Assert.True(f.Select(target));
+        Assert.True(f.Release(true, true));
+        Assert.False(f.ChangeClearance());
+        Assert.False(f.Airlock());
+        f.Advance(f.Rate);
+        Assert.Equal(.5, f.Mechanism.Hatch, 8);
+        Assert.Equal(1, f.Mechanism.Grip);
+        f = Reload(f);
+        f.Advance(f.Rate * 3 / 2);
+        Assert.Equal(.06, f.Mechanism.Gap, 8);
+        f = Reload(f);
+        Until(f, StationLeg.Hold);
+        Assert.Equal(plan.ArrivalTick, f.Tick);
+        for (int i = 0; i < 720; i++) f.Step();
+        Assert.InRange(f.Approach.Gap, 19.99, 20.01);
+        Assert.True(f.ResumeGuidance());
+        Until(f, StationLeg.Locking);
+        Assert.Equal(.12, f.LastContact!.Value.Readings.Gap, 6);
+        Assert.Null(f.Attached);
+        f.Advance(f.Rate * 7 / 2);
+        Assert.Equal(.06, f.Approach.Gap, 4);
+        Assert.Equal(0, f.Mechanism.Hatch);
+        var copy = Reload(f);
+        for (int i = 0; i < 3 * f.Rate; i++)
+        {
+            f.Step();
+            copy.Step();
+            Assert.Equal(f.Current, copy.Current);
+            Assert.True(f.Mechanism.Grip == 1 || f.Mechanism.Hatch == 0);
+        }
+        Assert.Equal(target, Reload(copy).Attached);
+        Assert.Equal(1, copy.Mechanism.Hatch);
+        Assert.InRange(copy.Distance, 0, .001);
+        Assert.Equal(2, copy.Playthrough);
+    }
+
+    [Theory]
+    [InlineData(HullType.Kepler)]
+    [InlineData(HullType.Polaris)]
+    [InlineData(HullType.Manta)]
+    [InlineData(HullType.Gemini)]
+    public void SuitPathAndHighSpeedRejection(HullType hull)
+    {
+        var f = new FlightSession(Basis, hull);
+        Assert.True(f.Airlock());
+        for (int stage = 0; stage < 2; stage++)
+        {
+            for (int i = 0; i < 12000 && !f.ReadyForTask; i++) f.Step();
+            Assert.True(f.Airlock());
+        }
+        Assert.Equal(Activity.Cabin, f.Control);
+        Assert.True(f.Select(EarthStations.Home));
+        Assert.True(f.Release());
+        Assert.Equal(6 * f.Rate, f.Advance(1000));
+        for (int i = 0; i < 5 * f.Rate; i++) f.Step();
+        for (int i = 0; i < 6 * f.Rate; i++) f.Step(f.Craft.Input(f.Receiver.Normal, default, false));
+        Assert.Equal(StationLeg.Rejected, f.Leg);
+        Assert.True(f.LastContact!.Value.Result.HasFlag(ContactResult.TooFast));
+        Assert.Null(f.Connected);
+    }
+
+    [Fact]
+    public void StationLayoutsAndCompatibility()
+    {
+        var f = new FlightSession(Basis, HullType.Kepler);
+        Assert.Equal(14, f.Berths(EarthStations.A).Length);
+        Assert.Equal(6, f.Berths(EarthStations.B).Length);
+        Assert.Equal(4, f.Berths(World.Mars).Length);
+        Assert.Equal(new Vec3(57.15768, 33, 55.52), f.Socket(EarthStations.Home).Offset);
+        Assert.Equal(-Vec3.Back, f.Socket(new(EarthStations.A, 7)).Normal);
+        Assert.Equal("X02", f.Berths(World.Moon)[^1].Code);
+        Assert.False(f.Select(new(World.Moon, 3)));
+        var legacy = Reload(new(Basis));
+        Assert.Equal(EarthStations.Home.Port, legacy.Socket(EarthStations.Home));
+        Assert.False(legacy.Select(new(World.Moon, -1)));
+    }
+}

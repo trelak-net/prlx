@@ -35,7 +35,7 @@ public sealed partial class FlightSession
     public bool InTransit => Powered && Route[ArcIndex].Phase == StationLeg.Passage;
     public bool FarSide { get; private set; }
     public bool EndOfData => Tick >= World.Duration * (long)Rate;
-    public long UntilEvent => Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
+    public long UntilEvent => Cycling ? CycleTicks + _couplingStart - Tick : Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
     public double OrbitHeight => (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
     public bool LongRoute(Berth destination) => Orbiting || Attached is { } at && (ReviewCapture || !IsEarth(at) || !IsEarth(destination));
     private static bool IsEarth(Berth b) => b.StationId is EarthStations.A or EarthStations.B;
@@ -53,8 +53,7 @@ public sealed partial class FlightSession
 
     private Body Ahead(Berth b, double t, double gap)
     {
-        var port = b.At(t);
-        return AtBerth(b, t) with { Position = AtBerth(b, t).Position + port.Normal * gap };
+        return AtBerth(b, t, gap);
     }
 
     private Body Parking(Berth b, double t, double extra)
@@ -267,13 +266,14 @@ public sealed partial class FlightSession
             Ship = Orbit!.At(Seconds);
             return requested;
         }
+        if (Cycling) return Cycle(requested);
         if (Powered && Automatic) return Follow(requested);
         if (Cargo == null && Control == Activity.Cabin && Attached is { } berth && requested > 1)
         {
             if (DepartureTick is long due) requested = Math.Min(requested, due - Tick);
             Tick += requested;
-            var port = berth.At(Seconds);
-            Ship = berth.StationId == World.Moon ? AtBerth(berth, Seconds) : Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
+            var port = PortAt(berth, Seconds);
+            Ship = Profile != null ? AtBerth(berth, Seconds, 0, _roll) : berth.StationId == World.Moon ? AtBerth(berth, Seconds) : Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
             LeaveOnTime();
             return requested;
         }

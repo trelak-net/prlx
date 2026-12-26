@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 namespace Prlx.Simulation;
 
-public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed, Orbiting }
+public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed, Orbiting, Locking, Unlocking }
 
 public readonly record struct RouteEvent(StationLeg Leg, long Tick);
 public sealed record StationPreview(Berth Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
@@ -39,24 +39,31 @@ public sealed partial class FlightSession
     private Body InFrame(Berth berth) => (berth.StationId == World.Far) == FarSide ? Ship :
         Passage.Map(World.Gate(FarSide, Seconds), World.Gate(!FarSide, Seconds), Ship);
     public Body InTargetFrame => InFrame(Target);
-    public double RangeTo(Berth berth) => (berth.At(Seconds).Point - _basis.ShipPort.At(InFrame(berth)).Point).Length;
+    public double RangeTo(Berth berth) => (PortAt(berth, Seconds).Point - _basis.ShipPort.At(InFrame(berth)).Point).Length;
     public double Distance => RangeTo(Target);
 
-    public FlightSession(Scenario basis)
+    public FlightSession(Scenario basis) : this(basis, HullType.Legacy) { }
+
+    public FlightSession(Scenario basis, HullType hull, int playthrough = 1)
     {
-        _basis = basis;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(playthrough);
+        Playthrough = playthrough;
+        Hull = hull;
+        Profile = hull == HullType.Legacy ? null : HullProfile.For(hull);
+        _basis = Profile?.Fit(basis) ?? basis;
         Attached = _origin = EarthStations.Home;
         Target = EarthStations.Outpost;
-        _destination = basis with { StationPort = Target.Port };
+        _destination = _basis with { StationPort = Socket(Target) };
         Ship = AtBerth(_origin, 0);
     }
 
-    private Body AtBerth(Berth berth, double seconds)
+    private Body AtBerth(Berth berth, double seconds, double gap = 0, double roll = 0, double speed = 0)
     {
-        PortPose pose = berth.At(seconds);
+        PortPose pose = PortAt(berth, seconds);
         Rotation attitude = DockingAutopilot.MatchPorts(_basis.ShipPort, pose);
-        var arm = attitude.Apply(_basis.ShipPort.Offset);
-        return new(pose.Point - arm, pose.Velocity - pose.Spin.Cross(arm), attitude, attitude.Inverse.Apply(pose.Spin));
+        if (roll != 0) attitude = Rotation.FromRadians(pose.Normal * roll) * attitude;
+        var arm = attitude.Apply(_basis.ShipPort.Offset) - pose.Normal * gap;
+        return new(pose.Point - arm, pose.Velocity - pose.Spin.Cross(arm) + pose.Normal * speed, attitude, attitude.Inverse.Apply(pose.Spin));
     }
 
     public bool Select(Berth destination)
@@ -64,15 +71,18 @@ public sealed partial class FlightSession
         if (!CanPlan || !CanVisit(destination)) return false;
         if (ReturnPort != destination) CancelReturn();
         Target = destination;
-        _destination = _basis with { StationPort = Target.Port };
+        _destination = _basis with { StationPort = Socket(Target) };
         return true;
     }
 
-    public bool Release(bool automatic = false, bool stopBeforeDocking = false)
+    public bool Release(bool automatic = false, bool stopBeforeDocking = false) =>
+        AfterRelease(() => ReleaseCore(automatic, stopBeforeDocking));
+
+    private bool ReleaseCore(bool automatic, bool stopBeforeDocking)
     {
         if (Orbiting) return automatic && BeginCatalogTransfer(null, stopBeforeDocking);
         if (Cargo != null || Closed == Target || Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
-        var released = Ship with { Velocity = Ship.Velocity + berth.At(Seconds).Normal * _basis.Limits.Release };
+        var released = Ship with { Velocity = Ship.Velocity + PortAt(berth, Seconds).Normal * _basis.Limits.Release };
         Route = [];
         ArcIndex = 0;
         if (LongRoute(Target))
@@ -91,11 +101,11 @@ public sealed partial class FlightSession
         return true;
     }
 
-    public void TakeControl() { if (!Powered) Automatic = false; }
+    public void TakeControl() { if (!Cycling && !Powered) Automatic = false; }
 
     public bool ResumeGuidance()
     {
-        if (Failed || Landed || Orbiting || Attached != null) return false;
+        if (Cycling || Failed || Landed || Orbiting || Attached != null) return false;
         if (Review) { Review = false; Leg = Route[ArcIndex].Phase; return true; }
         if (Leg == StationLeg.Hold && Target == Closed) return false;
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
@@ -143,11 +153,15 @@ public sealed partial class FlightSession
                 DockingAutopilot.Phase(Approach, _basis.Limits, false));
 
         Berth berth = Leg is StationLeg.Depart or StationLeg.Climb ? _origin : Target;
-        var pose = berth.At(Seconds);
+        var pose = PortAt(berth, Seconds);
         Rotation attitude = DockingAutopilot.MatchPorts(_basis.ShipPort, pose);
         double gap = Leg is StationLeg.Rendezvous or StationLeg.Hold ? HoldingGap : 350;
         double height = Leg is StationLeg.Climb or StationLeg.Transfer ? 650 : 0;
-        Vec3 aim = pose.Point + pose.Normal * gap + TransferPlan.Pole * height
+        // Offset the high crossing to clear the south-facing boom of Vulcan.
+        var climb = TransferPlan.Pole;
+        if (Profile != null && berth.StationId == EarthStations.B && berth.Number == -2)
+            climb += berth.StationAt(Seconds).Attitude.Apply(Vec3.Right);
+        Vec3 aim = pose.Point + pose.Normal * gap + climb * height
             - attitude.Apply(_basis.ShipPort.Offset);
         Vec3 error = aim - Ship.Position;
         double distance = error.Length;
@@ -179,11 +193,11 @@ public sealed partial class FlightSession
     {
         double seconds = Seconds;
         var target = Target.StationAt(time);
-        double after = new Snapshot(time, target, next).Measure(_destination).Gap;
-        if (!_cleared && _origin.At(time).Measure(_basis.ShipPort.At(next)).Gap > 1)
+        double after = new Snapshot(time, target, next).Measure(_destination).Gap - ContactGap;
+        if (!_cleared && PortAt(_origin, time).Measure(_basis.ShipPort.At(next)).Gap > 1)
             _cleared = true;
         if (after > 0 || (!_cleared && Target == _origin)) return;
-        double before = new Snapshot(seconds, Target.StationAt(seconds), previous).Measure(_destination).Gap;
+        double before = new Snapshot(seconds, Target.StationAt(seconds), previous).Measure(_destination).Gap - ContactGap;
         if (before <= 0) return;
 
         Snapshot Sample(double fraction)
@@ -192,34 +206,19 @@ public sealed partial class FlightSession
             return new(at, Target.StationAt(at),
                 Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, fraction / Rate));
         }
-        Snapshot hit = DockingContact.Crossing(_destination, Sample, before, after);
-        Readings reading = hit.Measure(_destination);
-        if (reading.Lateral > 2.5) return; // Outside the finite docking face.
-        ContactResult result = Target == Closed ? ContactResult.Closed : _basis.Limits.Check(reading);
-        LastContact = new(hit.Seconds, reading, result);
-        Automatic = false;
-        LastCommand = default;
-        if (result == ContactResult.Captured)
-        {
-            Attached = Target;
-            Ship = DockingContact.Joined(_destination, time, target, hit.Ship).Ship;
-            Leg = StationLeg.Docked;
-        }
-        else
-        {
-            Ship = hit.Ship;
-            Leg = StationLeg.Rejected;
-        }
+        Snapshot hit = DockingContact.Crossing(_destination, Sample, before, after, ContactGap);
+        ContactAt(hit, target, time);
     }
 
     public void Step(Command pilot = default)
     {
         if (Failed || EndOfData || Review) return;
+        if (Cycling) { Cycle(1); return; }
         if (Orbiting) { Advance(1); return; }
         if (Powered) { Follow(1); return; }
         if (Cargo != null) StepCargo();
         if (Control != Activity.Cabin) StepPilot(pilot);
-        if (Landed) { Tick++; Ship = Pad(Seconds, 3.1); return; }
+        if (Landed) { Tick++; Ship = Pad(Seconds, GroundHeight); return; }
         if (_relative != null)
         {
             if (pilot != default) TakeControl();
@@ -229,10 +228,11 @@ public sealed partial class FlightSession
         }
         bool moored = Attached != null;
         double time = (Tick + 1) / (double)Rate;
-        if (Attached is { StationId: World.Moon } lunar) Ship = AtBerth(lunar, time);
+        if (Profile != null && Attached is { } seated) Ship = AtBerth(seated, time, 0, _roll);
+        else if (Attached is { StationId: World.Moon } lunar) Ship = AtBerth(lunar, time);
         else if (Attached is { } berth)
         {
-            var port = berth.At(time);
+            var port = PortAt(berth, time);
             Ship = Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
         }
         else
@@ -243,9 +243,9 @@ public sealed partial class FlightSession
             Body previous = Ship;
             Ship = Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, _basis.StepSeconds);
             CheckApproach(previous, Ship, time);
-            if (!Failed && Attached == null && (Ship.Position.Length <= LunarSystem.EarthRadius ||
-                EarthStations.Swept(EarthStations.A, Seconds, time, previous.Position, Ship.Position) ||
-                EarthStations.Swept(EarthStations.B, Seconds, time, previous.Position, Ship.Position)))
+            if (!Cycling && !Failed && Attached == null && (Ship.Position.Length <= LunarSystem.EarthRadius ||
+                Swept(EarthStations.A, time, previous, Ship) ||
+                Swept(EarthStations.B, time, previous, Ship)))
             {
                 Leg = StationLeg.Impact;
                 Automatic = false;

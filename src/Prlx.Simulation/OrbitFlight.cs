@@ -18,10 +18,11 @@ public sealed partial class FlightSession
         Issue = RouteIssue.None;
         var events = copy.Route.Select(a => new RouteEvent(a.Phase, a.Start)).Append(
             new(StationLeg.Orbiting, copy.Route[^1].End)).ToArray();
+        if (copy.Cycling) events = [new(StationLeg.Unlocking, Tick), .. events];
         return new(Target, Tick, events, copy._plannedDeltaV) { Orbit = goal };
     }
 
-    public bool StartOrbit(CatalogOrbit goal) => BeginCatalogTransfer(goal, false);
+    public bool StartOrbit(CatalogOrbit goal) => AfterRelease(() => BeginCatalogTransfer(goal, false));
 
     private bool BeginCatalogTransfer(CatalogOrbit? goal, bool hold)
     {
@@ -102,7 +103,7 @@ public sealed partial class FlightSession
         }
         if (Attached is { } start)
         {
-            current = current with { Velocity = current.Velocity + start.At(Seconds).Normal * _basis.Limits.Release };
+            current = current with { Velocity = current.Velocity + PortAt(start, Seconds).Normal * _basis.Limits.Release };
             Add(StationLeg.Depart, 95, t => Ahead(start, t, 350));
             Add(StationLeg.Climb, LiftTime(start), t => Anchor(start, t, direction, face));
         }

@@ -4,7 +4,7 @@ namespace Prlx.Simulation;
 /// <summary>Port numbers are local to the station. Both Earth stations have a D01.</summary>
 public readonly record struct Berth(string StationId, int Number)
 {
-    public string Code => FormattableString.Invariant($"D{Number:00}");
+    public string Code => Number < 0 ? FormattableString.Invariant($"X{-Number:00}") : FormattableString.Invariant($"D{Number:00}");
     public bool Valid => StationId switch
     {
         EarthStations.A => Number is >= 1 and <= EarthStations.Towers,
@@ -60,7 +60,7 @@ public static class EarthStations
     private static readonly Vec3[] TowerCenters = Berths.Take(Towers).Select(x => x.Port.Offset).ToArray();
 
     // Intersect a relative path with a closed slab. Intervals use fractions of a tick.
-    private static bool Clip(double start, double slope, double lo, double hi, ref double first, ref double last)
+    internal static bool Clip(double start, double slope, double lo, double hi, ref double first, ref double last)
     {
         if (Math.Abs(slope) < 1e-14) return start >= lo && start <= hi;
         double a = (lo - start) / slope, b = (hi - start) / slope;
