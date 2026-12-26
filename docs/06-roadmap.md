@@ -6,6 +6,50 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 
 - [ ] **FIX-001 — Earth and Moon labels in the catalog** (2026-12-26, reported, pending verification). The player asked about both *Earth · Moon* and *Moon · Earth* in the Polish interface. Open **F4 → Tab** and search for Earth. Check whether both labels appear. The first name should identify the selected body and the second its parent. The expected rows are *Earth · Sun* and *Moon · Earth*.
 - [ ] **FIX-002 — Classify catalog entries by body type** (2026-12-26, requested). Remove *Solar System* from the list of object categories. Classify the Sun as *Star*, all eight planets as *Planet* and Earth's Moon as *Moon*. Keep the five dwarf planets in *Dwarf planet*. Check the category labels in Polish and English.
+- [ ] **FIX-003 — Filter the catalog by category** (2026-12-26, requested). Let the player select a body type from the categories in FIX-002 and clear the filter to show all categories.
+- [ ] **FIX-004 — Show the catalog as a tree** (2026-12-26, requested). Use the Sun as the root of the Solar System tree. Group each satellite under its parent body. Show the Moon under Earth and Phobos and Deimos under Mars. Start with all branches collapsed. Mark each collapsed branch with **+**.
+- [ ] **FIX-005 — Navigate the catalog tree with the keyboard** (2026-12-26, requested). Use **↑ / ↓** to move between visible rows, **PgUp / PgDown** to move by one page and **← / →** to collapse or expand a branch. Use **Home** in place of **Del** and add **End**.
+- [ ] **FIX-006 — Show the selected body in its planetary system** (2026-12-26, requested). Draw a schematic view of the system on the right side of the catalog. Highlight the selected body. Reduce the description text size if the diagram needs more space.
+- [ ] **FIX-007 — Explain how to fly to a catalog object** (2026-12-26, reported). The player could find Deimos in the catalog but could not plan a flight to it. Navigation currently offers Mars and Phobos in the Mars system. Show how to select an orbit or a station from the catalog. Use Deimos as a test case for FIX-010.
+- [ ] **FIX-008 — Make the menu accessible during pause** (2026-12-26, requested). Show how to open the menu while the flight is paused. Check that **Space → F10** opens the menu and that closing it leaves the flight paused.
+- [ ] **FIX-009 — Remove the large next-flight prompt** (2026-12-26, requested). Remove the large *F4 Plan the next flight* message from the docked view. Keep **F4** available for flight planning.
+- [ ] **FIX-010 — Plan an orbit around any catalog body** (2026-12-26, requested). Let the player select orbital insertion as the final step of a flight, with or without a station at the destination. Offer orbit types appropriate for the selected body. Check that a player can plan and enter an orbit around Deimos without selecting a port. If planning fails, show the specific cause. Suggest another port only when the port is the problem.
+- [ ] **FIX-011 — Identify the source of each news report** (2026-12-26, requested). Replace numbered *Fictional report* labels with a credible source and a concise finding. For example, *JWST observations confirm the orbital period of S-17 b*. Review the full sequence of reports in both languages.
+- [ ] **FIX-012 — Use credible names throughout the simulation** (2026-12-26, requested). Replace *Generated stations* in the catalog and information screens with useful station details where applicable. Give all objects, including generated stations, realistic names. Keep data sources and generation methods in the technical documentation.
+- [ ] **FIX-013 — Distinguish stations from celestial bodies** (2026-12-26, requested). Use *Lunar Orbital Station* for the facility and *Moon* for the body. Apply this distinction in both languages across the catalog, flight planner, HUD and log. Keep the port number separate from the station name.
+- [ ] **FIX-014 — Keep time running after docking** (2026-12-26, requested). Save the docking checkpoint and continue the simulation after a successful docking. Check that the station moves, the player can still pause manually and a scheduled return departs on time.
+- [ ] **FIX-015 — Keep the lunar station aligned with the local horizon** (2026-12-26, reported). The station orbits 100 km above the Moon. Its current attitude stays fixed relative to the stars. Keep the same side facing the Moon throughout each orbit. Apply the corresponding angular velocity to the ports and docked ship. In the station camera, check that the lunar horizon stays steady, terrain passes below and stars move across the view. Preserve the Moon's orbit around Earth.
+- [ ] **FIX-016 — Remove the atmospheric glow around the Moon** (2026-12-26, reported). Check the shared sky shader for light added on both sides of the lunar limb. Show a sharp boundary against space when the Moon fills the view and when it appears beside Earth. Preserve Earth's atmospheric glow.
+- [ ] **FIX-017 — Explain how to use the telescope** (2026-12-26, reported). Guide the player from Information or the catalog to a first observation. Explain automatic pointing, target visibility, how to record a measurement and where to find it in the log. When the target is hidden, explain how to advance time and try again. Distinguish an unavailable pointing direction from an obstructed view.
+- [ ] **FIX-018 — Apply Oxanium and JetBrains Mono throughout the interface** (2026-12-26, requested). Follow the [typography specification](prlx-typography.md). Use shared text styles for menus, panels, the HUD, object labels and diagnostics. Use Oxanium (400–700) for the wordmark, headings, labels, descriptions and warnings. Use JetBrains Mono (400 and 500) without ligatures for telemetry, units, coordinates and diagnostics. Bundle static fonts and both OFL licenses for offline use. Check Polish glyphs, fixed unit positions, click targets and readability at 720p, 1080p and 2160p on bright and dark backgrounds.
+- [ ] **FIX-019 — Clear the active target on arrival** (2026-12-26, requested). Remove the completed target, range and guidance marker from the HUD. Keep the current location and flight history available. Show the next target only when another leg becomes active.
+- [ ] **FIX-020 — Confirm before quitting** (2026-12-26, requested). Ask for confirmation when the player selects Quit or closes the game window. If there is unsaved progress, warn the player and offer *Save and quit*, *Quit without saving* and *Cancel*. Keep the session open if the player cancels or the save fails.
+- [ ] **FIX-021 — Save and load games in multiple slots** (2026-12-26, requested). Let the player choose a slot in the Save and Load menus. Start with 30 manual slots. Name each save automatically using the localized format `Playthrough - Location - Play time`, for example `Playthrough 2 - Lunar Orbital Station - 03:42:18`. Keep the automatic checkpoint separate from the manual slots.
+
+## Milestones from playtesting
+
+These three milestones were requested on 2026-12-26. The numbers identify the work. The implementation order is open.
+
+### M15 — Continuous landing sequence
+
+The player sees abrupt jumps during landing. Review a complete descent on the Moon and on Mars. Trace position, velocity, camera pose, terrain scale and time acceleration across each transition from orbit to touchdown. Use the results to choose the landing procedure and camera behavior.
+
+- [ ] Follow the same ship from the deorbit maneuver through braking, final descent and surface contact. Keep altitude, motion and the visible terrain consistent throughout.
+- [ ] Review both landings at normal speed and through changes in time acceleration. Check for sudden changes in viewpoint, apparent size or position.
+
+### M16 — Extravehicular activity
+
+Design the full procedure for leaving the ship in a powered suit, working outside and returning through the airlock. Coordinate the hatch dimensions and working distances with M17.
+
+- [ ] Make each step clear from the cabin through the airlock to the external task and back. Show who has control, the next action and the way back to the hatch.
+- [ ] Check the camera and relative motion during exit, maneuvering, work and reentry. Test with a moving ship and verify that the pilot can recover after drifting away.
+
+### M17 — Spacecraft and orbital station design
+
+The suited pilot looks too large beside the ship. Develop futuristic, physically credible designs for the ships and orbital stations. Use the suited pilot as the scale reference. Make the player ship and stations substantially larger. Select final dimensions after reviewing them together.
+
+- [ ] Compare the pilot, hatch, ship, docking port and station at the same scale. Check clearance for the suit and for a ship approaching a port with adjacent berths occupied.
+- [ ] Review the designs from the cockpit, docking camera and suit. Match the visible geometry to the docking points, airlocks, thrusters and collision volumes. Keep port numbers legible on approach.
 
 ## Player requests
 
