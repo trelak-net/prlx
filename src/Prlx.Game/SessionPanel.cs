@@ -14,7 +14,14 @@ internal partial class SessionPanel : PilotPanel
     internal string Translated(string id) => T(id == "earth" ? "TERRA" : id.ToUpperInvariant());
     private string GroupOf(CatalogBody body) => body.Kind is "primary" or "sat" && body.Group != "" ? NameOf(body.Group.ToLowerInvariant()) : body.Group;
     private string NameOf(string id) => id.Contains('/') ? BodyCatalog.Find(id)?.Name ?? id : Translated(id);
-    private string Id(Berth berth) => (berth.StationId switch { EarthStations.A => "A", EarthStations.B => "B", _ => NameOf(berth.StationId) }) + " / " + berth.Code;
+    private string Station(string id) => id switch
+    {
+        EarthStations.A or EarthStations.B or World.Relay => NameOf(id),
+        World.Moon => T("LUNAR_STATION"),
+        World.Far => T("FAR_STATION"),
+        _ => T("STATION_PREFIX") + " " + NameOf(id)
+    };
+    private string Id(Berth berth) => Station(berth.StationId) + " / " + berth.Code;
     private string Range => FormatRange(Flight.RangeTo(Scene.Page == Screen.Navigation ? Scene.Draft : Flight.Target));
     private string FormatRange(double distance) => distance > 1e10 ? Number(distance / World.Au, 3) + " au" : distance > 1e7 ? Number(distance / 1000, 0) + " km" : distance < 1000 ? Number(distance) + " m" : Number(distance * .001) + " km";
     private static string Clock(double seconds) =>
@@ -42,6 +49,8 @@ internal partial class SessionPanel : PilotPanel
         _buttons.Clear();
         switch (Scene.Page)
         {
+            case Screen.Save:
+            case Screen.Load: Slots(); break;
             case Screen.Flight: Hud(); break;
             case Screen.Information: Information(); break;
             case Screen.Catalog: Directory(); break;
@@ -61,18 +70,53 @@ internal partial class SessionPanel : PilotPanel
         _buttons.Add((area, click));
     }
 
+    private string SaveLabel(FlightSession game)
+    {
+        string location = game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
+            T("EN_ROUTE") + " " + Station(game.Target.StationId);
+        return $"{T("PLAYTHROUGH")} {game.Playthrough} - {location} - {Clock(game.PlaySeconds)}";
+    }
+
+    private void Slots()
+    {
+        Panel(150, 43, 980, 634);
+        bool save = Scene.Page == Screen.Save;
+        int offset = Scene.Choice / 10 * 10;
+        Text(190, 100, T(save ? "SAVE" : "LOAD"), 30, White, true);
+        ButtonAt(880, 67, 210, "Esc   " + T("BACK"), () => Scene.Press(Key.Escape));
+        int first = save ? 1 : 0;
+        for (int i = 0; i < 10 && offset + i + first <= SaveSlots.Count; i++)
+        {
+            int slot = first + offset + i;
+            string label = !Scene.Saves.TryGetValue(slot, out var item) ? T("FREE_SLOT") :
+                item.Game is { } game ? SaveLabel(game) : T("BAD_SAVE");
+            float y = 131 + i * 44;
+            Text(190, y + 26, slot == 0 ? T("CHECKPOINT") : $"{slot:00}", 16, Soft, true, 146);
+            ButtonAt(345, y, 745, label, () => Scene.PickSlot(slot), offset + i == Scene.Choice, 39);
+        }
+        ButtonAt(190, 596, 132, "PgUp", () => Scene.Press(Key.Pageup));
+        ButtonAt(333, 596, 132, "PgDn", () => Scene.Press(Key.Pagedown));
+        Text(485, 623, $"{1 + offset / 10} / {(SaveSlots.Count - first) / 10 + 1}", 18, Aqua);
+        Text(565, 622, T(Scene.Notice ?? "MENU_KEYS"), 16, Scene.Notice == null ? Soft : Fault, false, 525);
+    }
+
     private void Menu()
     {
         Panel(48, 48, 391, 624);
         for (int i = 0; i < 3; i++)
             Line(81 + i * 14, 146, 104 + i * 14, 100, i == 2 ? White : Aqua, 8);
         Text(156, 145, "prlx", 69, White, true);
-        Text(82, 205, T(Scene.Page == Screen.Title ? "EARTH" : Scene.Page.ToString().ToUpperInvariant()), 19, Aqua, true);
+        Text(82, 205, T(Scene.Page switch
+        {
+            Screen.Title => "EARTH",
+            Screen.Confirm when Scene.Unsaved => "UNSAVED",
+            _ => Scene.Page.ToString().ToUpperInvariant()
+        }), 19, Aqua, true, 325);
         Line(82, 224, 404, 224, Frame);
         int index = 0;
         foreach (string action in Scene.Options)
         {
-            var y = Scene.Page == Screen.Settings ? 235 + index * 51 : 257 + index * 60;
+            var y = Scene.Page == Screen.Settings ? 235 + index * 51 : 240 + index * 55;
             bool available = Scene.Available(action);
             bool focus = Scene.Choice == index;
             Rect2 area = new(80, y, 326, 50);
@@ -88,7 +132,7 @@ internal partial class SessionPanel : PilotPanel
             if (available) _buttons.Add((area, () => Scene.Activate(action)));
             index++;
         }
-        if (Scene.Notice is { } notice) Text(81, 581, T(notice), 16, notice == "SAVED" ? Aqua : Warn, true, 325);
+        if (Scene.Notice is { } notice) Text(81, 596, T(notice), 16, notice == "SAVED" ? Aqua : Warn, true, 325);
         Line(82, 604, 404, 604, Frame);
         Text(82, 640, T("MENU_KEYS"), 15, Soft, false, 325);
         if (Scene.Page == Screen.Title)
@@ -256,7 +300,7 @@ internal partial class SessionPanel : PilotPanel
         foreach (string station in Flight.AvailableStations)
         {
             float x = 76 + 240 * (row % 2), y = 154 + 37 * (row / 2);
-            ButtonAt(x, y, 230, NameOf(station), () => Scene.Choose(new(station, 1)), Scene.Draft.StationId == station, 33);
+            ButtonAt(x, y, 230, Station(station), () => Scene.Choose(new(station, 1)), Scene.Draft.StationId == station, 33);
             row++;
         }
         if (!Flight.FarSide)
@@ -324,7 +368,7 @@ internal partial class SessionPanel : PilotPanel
         {
             if (berth.StationId != Scene.View.ViewedStation ||
                 Scene.View.Project(berth.At(Flight.Seconds).Point) is not { } p) continue;
-            bool selected = berth == Flight.Target, attached = berth == Flight.Attached;
+            bool selected = Flight.Attached == null && berth == Flight.Target, attached = berth == Flight.Attached;
             Color color = attached ? Warn : selected ? Aqua : White;
             float y = p.Y - 38;
             Line(p.X, y + 11, p.X, p.Y - 7, color);
@@ -338,7 +382,7 @@ internal partial class SessionPanel : PilotPanel
         if (Scene.Camera == 1) Canopy();
         if (Scene.Camera <= 2) Reticle();
         if (Scene.Camera == 3) StationLabels();
-        if (Scene.Camera is not (3 or 5) && Flight.Distance > 5 && Scene.View.Marker is { X: > 32 and < 1248, Y: > 106 and < 540 } p)
+        if (Flight.Attached == null && !Flight.Landed && Scene.Camera is not (3 or 5) && Flight.Distance > 5 && Scene.View.Marker is { X: > 32 and < 1248, Y: > 106 and < 540 } p)
         {
             DrawCircle(p, 14, Ink, false, 5, true);
             DrawCircle(p, 14, Aqua, false, 2, true);
@@ -349,8 +393,12 @@ internal partial class SessionPanel : PilotPanel
         Identity(T(Flight.FarSide ? "CENTAURI" : "SOL"), "PRLX-01");
         Text(385, 34, Leg(Flight.Leg), 19, White, true, 290);
         Text(385, 56, Flight.Attached is { } berth ? Id(berth) : T(Flight.Automatic ? "AUTO" : "MANUAL"), 15, Aqua, true, 298);
-        Text(704, 34, T("TARGET") + "   " + Id(Flight.Target), 18, White, true, 235);
-        Text(704, 56, Range, 16, Aqua);
+        if (Flight.Attached == null && !Flight.Landed)
+        {
+            Text(704, 34, T("TARGET") + "   " + Id(Flight.Target), 18, White, true, 299);
+            Text(704, 56, Range, 16, Aqua);
+        }
+        else if (Flight.Landed) Text(704, 34, NameOf(Flight.Target.StationId), 18, White, true, 299);
         Text(1022, 34, "T+ " + Clock(Flight.Seconds), 19, White, true);
         Text(1022, 56, (Scene.Paused ? T("PAUSED") + "    " : "") + "×" + Scene.Speed, 16, Scene.Paused ? Warn : Aqua, true);
 
@@ -371,7 +419,7 @@ internal partial class SessionPanel : PilotPanel
         if (Scene.Camera == 5)
         {
             string key = Flight.FarSide ? "CENTAURI" : Scene.View.MoonHidden ? "HIDDEN" : "MOON";
-            string source = Flight.Attached is { } at ? NameOf(at.StationId) : "PRLX-01";
+            string source = Flight.Attached is { } at ? Station(at.StationId) : "PRLX-01";
             Panel(386, 97, 508, Scene.View.MoonClearAt.HasValue ? 80 : 46);
             Centered(127, source + "    /    " + T(key), 18, White, true, 490);
             if (Scene.View.MoonClearAt is { } time)
@@ -412,7 +460,7 @@ internal partial class SessionPanel : PilotPanel
             Panel(420, 95, 440, 48);
             Centered(126, T(Flight.Closed == Flight.Target ? "CLOSED" : Scene.Sound.Alert!), 17, Warn, true, 422);
         }
-        if (Scene.Relative)
+        if (Scene.Relative && Flight.Attached == null && !Flight.Landed)
         {
             Panel(939, 94, 320, 58);
             Text(957, 129, T("SPEED") + "    " + Number((Flight.InTargetFrame.Velocity - Flight.Target.At(Flight.Seconds).Velocity).Length, 2) + " m/s", 17, Aqua, true, 288);
@@ -449,11 +497,11 @@ internal partial class SessionPanel : PilotPanel
             Centered(606, Leg(Flight.Leg) + "     −" + Clock(Flight.UntilEvent / (double)Flight.Rate), 18, Aqua, true);
         }
         else if (Flight.Cargo == null && Flight.Control == Activity.Cabin && !Flight.Landed && (Scene.Notice != null || Flight.Failed || Flight.Leg == StationLeg.Hold ||
-            (Scene.Camera != 5 && (Flight.Attached != null || Scene.Paused))))
+            (Scene.Camera != 5 && Scene.Paused && Flight.Attached == null)))
         {
             float top = Scene.Camera == 3 ? 574 : 491;
             Panel(382, top, 516, 56);
-            string prompt = Scene.Notice ?? (Flight.Failed ? "RETRY" : Flight.Attached != null ? "NEXT" :
+            string prompt = Scene.Notice ?? (Flight.Failed ? "RETRY" :
                 Scene.Paused ? "UNPAUSE" : "PROCEED");
             Centered(top + 35, T(prompt), 20, Flight.Failed ? Fault : White, true, 483);
         }
@@ -471,7 +519,7 @@ internal partial class SessionPanel : PilotPanel
                     () => Scene.Press(docked ? Key.U : Key.P));
         }
         ButtonAt(981, 662, 126, "F1   " + T("HELP"), () => Scene.Press(Key.F1));
-        ButtonAt(1122, 662, 138, "F10   Menu", () => Scene.Press(Key.F10));
+        ButtonAt(1122, 662, 138, "F10   Menu", () => Scene.Press(Key.F10), Scene.Paused);
     }
 
     private void Help()

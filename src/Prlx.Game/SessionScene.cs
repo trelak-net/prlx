@@ -4,14 +4,14 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Flight, Navigation, Help, Menu, Settings, Load, Information, Telescope, Catalog }
+internal enum Screen { Title, Flight, Navigation, Help, Menu, Settings, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog }
 
 public partial class SessionScene : Node3D
 {
     private readonly Scenario _basis = Main.LoadScenario();
     private readonly ConfigFile _display = new();
     private const string DisplayPath = "user://display.cfg";
-    private readonly string _manual = ProjectSettings.GlobalizePath("user://earth.json");
+    private SaveSlots _slots = null!;
     private readonly string _checkpoint = ProjectSettings.GlobalizePath("user://earth-checkpoint.json");
     private static readonly int[] Scales = [1, 10, 100, 1000, 10000, 100000, 1000000];
     private SessionPanel _panel = null!;
@@ -20,7 +20,49 @@ public partial class SessionScene : Node3D
     private int _scale;
     private bool _waitNeutral;
     private bool _playing;
-    private bool _manualExists, _checkpointExists;
+    internal Dictionary<int, SaveSlots.Entry> Saves { get; private set; } = [];
+    internal bool Unsaved => _playing && !Flight.Failed && Flight.HasChanges;
+    private Screen _cancelPage;
+    private int _cancelChoice;
+    private bool _quitAfterSave;
+    private int _slot;
+
+    private void RefreshSlots() => Saves = _slots.Read().ToDictionary(x => x.Slot);
+    private void AskQuit()
+    {
+        if (Page == Screen.Confirm || !IsProcessing()) return;
+        _cancelPage = Page;
+        _cancelChoice = Choice;
+        Open(Screen.Confirm);
+    }
+
+    private void CancelQuit()
+    {
+        _quitAfterSave = false;
+        Open(_cancelPage);
+        Choice = _cancelChoice;
+    }
+
+    internal void PickSlot(int slot)
+    {
+        if (Page == Screen.Load)
+        {
+            if (Saves.ContainsKey(slot)) Restore(_slots.FileName(slot));
+            return;
+        }
+        Choice = slot - 1;
+        _slot = slot;
+        if (Saves.ContainsKey(slot)) Open(Screen.Overwrite);
+        else WriteSlot();
+    }
+
+    private void WriteSlot()
+    {
+        if (!Store(_slots.FileName(_slot))) return;
+        if (_quitAfterSave) { Quit(); return; }
+        Open(Screen.Menu);
+        Notice = "SAVED";
+    }
 
     internal FlightSession Flight { get; private set; } = null!;
     internal SessionView View { get; private set; } = null!;
@@ -109,8 +151,9 @@ public partial class SessionScene : Node3D
     internal string[] Options => Page switch
     {
         Screen.Title => ["CONTINUE", "NEW", "LOAD", "SETTINGS", "QUIT"],
-        Screen.Menu => ["RESUME", "SAVE", "LOAD", "SETTINGS", "RETURN"],
-        Screen.Load => ["MANUAL_SAVE", "CHECKPOINT", "BACK"],
+        Screen.Menu => ["RESUME", "SAVE", "LOAD", "SETTINGS", "RETURN", "QUIT"],
+        Screen.Confirm => Unsaved ? ["CANCEL", "SAVE_QUIT", "DISCARD"] : ["CANCEL", "QUIT_NOW"],
+        Screen.Overwrite => ["KEEP_SLOT", "REPLACE"],
         Screen.Settings => ["LANGUAGE", "DISPLAY", .. CabinAudio.Channels, "BACK"],
         _ => []
     };
@@ -123,7 +166,8 @@ public partial class SessionScene : Node3D
         Flight = new(_basis);
         Sound = new(this, _display);
         GetTree().AutoAcceptQuit = false;
-        GetWindow().CloseRequested += Quit;
+        _slots = new(ProjectSettings.GlobalizePath("user://"), _basis);
+        GetWindow().CloseRequested += AskQuit;
         View = new(this, _basis);
         var layer = new CanvasLayer();
         AddChild(layer);
@@ -151,19 +195,21 @@ public partial class SessionScene : Node3D
         if (page == Screen.Flight) Diversion = null;
         Choice = 0;
         _waitNeutral = true;
-        if (page is Screen.Menu or Screen.Load or Screen.Title)
+        if (page is Screen.Menu or Screen.Load or Screen.Save or Screen.Title)
         {
-            _manualExists = File.Exists(_manual);
-            _checkpointExists = File.Exists(_checkpoint);
-            if (page is Screen.Load or Screen.Title && !Available(Options[0])) Choice = 1;
+            RefreshSlots();
+            if (page == Screen.Title && !Available("CONTINUE")) Choice = 1;
+            if (page == Screen.Load) Choice = Newest?.Slot ?? 0;
+            if (page == Screen.Save)
+                Choice = Enumerable.Range(1, SaveSlots.Count).FirstOrDefault(n => !Saves.ContainsKey(n), 1) - 1;
         }
     }
 
+    private SaveSlots.Entry? Newest => Saves.Values.Where(x => x.Game != null).MaxBy(x => x.Modified);
     internal bool Available(string action) => action switch
     {
-        "CONTINUE" or "LOAD" => _manualExists || _checkpointExists,
-        "CHECKPOINT" => _checkpointExists,
-        "MANUAL_SAVE" => _manualExists,
+        "CONTINUE" => Newest != null,
+        "LOAD" => Saves.Count > 0,
         "SAVE" => !Flight.Failed,
         _ => true
     };
@@ -174,6 +220,7 @@ public partial class SessionScene : Node3D
         Entry = 0;
         _catalogInstrument = null;
         _playing = true;
+        _quitAfterSave = false;
         Paused = true;
         Camera = flight.Attached != null && flight.Control == Activity.Cabin ? 3 : 4;
         _budget = _scale = 0;
@@ -188,8 +235,6 @@ public partial class SessionScene : Node3D
         try
         {
             Flight.Save(path);
-            _manualExists = File.Exists(_manual);
-            _checkpointExists = File.Exists(_checkpoint);
             return true;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException)
@@ -222,17 +267,20 @@ public partial class SessionScene : Node3D
         switch (action)
         {
             case "NEW":
-                Start(new(_basis));
+                Start(new(_basis, Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1));
                 Store(_checkpoint);
                 break;
             case "CONTINUE":
-                foreach (string path in new[] { _manual, _checkpoint }.Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc))
-                    if (Restore(path)) break;
+                if (Newest is { } entry) Restore(_slots.FileName(entry.Slot));
                 break;
-            case "MANUAL_SAVE": Restore(_manual); break;
-            case "CHECKPOINT": Restore(_checkpoint); break;
+            case "KEEP_SLOT": Open(Screen.Save); Choice = _slot - 1; break;
+            case "REPLACE": WriteSlot(); break;
+            case "CANCEL": CancelQuit(); break;
+            case "QUIT_NOW":
+            case "DISCARD": Quit(); break;
             case "LOAD": Open(Screen.Load); break;
-            case "SAVE": if (Store(_manual)) Notice = "SAVED"; break;
+            case "SAVE_QUIT":
+            case "SAVE": _quitAfterSave = action == "SAVE_QUIT"; Open(Screen.Save); break;
             case "SETTINGS": Open(Screen.Settings); break;
             case "LANGUAGE": _panel.ToggleLanguage(); break;
             case "DISPLAY":
@@ -249,7 +297,7 @@ public partial class SessionScene : Node3D
                 Flight = new(_basis);
                 Open(Screen.Title);
                 break;
-            case "QUIT": Quit(); break;
+            case "QUIT": AskQuit(); break;
         }
     }
 
@@ -368,6 +416,33 @@ public partial class SessionScene : Node3D
 
     internal void Press(Key key)
     {
+        if (Page is Screen.Load or Screen.Save)
+        {
+            int first = Page == Screen.Load ? 0 : 1;
+            int move = key switch
+            {
+                Key.Down => 1,
+                Key.Up => -1,
+                Key.Pageup => -10,
+                Key.Pagedown => 10,
+                Key.Home => -31,
+                Key.End => 31,
+                _ => 0
+            };
+            Choice = Math.Clamp(Choice + move, 0, SaveSlots.Count - first);
+            if (key == Key.Enter) PickSlot(Choice + first);
+            if (key is Key.Escape or Key.F10)
+            {
+                if (_quitAfterSave) Open(Screen.Confirm);
+                else Activate("BACK");
+            }
+            return;
+        }
+        if (Page is Screen.Confirm or Screen.Overwrite && key is Key.Escape or Key.F10)
+        {
+            Activate(Options[0]);
+            return;
+        }
         if (key == Key.F10 && _playing)
         {
             if (Page is Screen.Menu or Screen.Load or Screen.Settings) Open(_previous);
@@ -544,9 +619,9 @@ public partial class SessionScene : Node3D
             bool docked = leg != StationLeg.Docked && Flight.Attached != null;
             bool landed = leg != StationLeg.Landed && Flight.Landed;
             if (docked) { Flight.Configure(120, 100, false); Hold = false; }
-            if (docked && Flight.DepartureTick != null)
+            if (docked && !Flight.EndOfData)
             {
-                _scale = 2;
+                _scale = Flight.DepartureTick != null ? 2 : 0;
                 _budget = 0;
                 if (!Store(_checkpoint)) Paused = true;
                 break;
@@ -580,7 +655,11 @@ public partial class SessionScene : Node3D
 
     public override void _Process(double delta)
     {
-        if (Page == Screen.Flight && !Paused && !Flight.Failed) Advance(delta);
+        if (Page == Screen.Flight && !Paused && !Flight.Failed)
+        {
+            Flight.AddPlayTime(delta);
+            Advance(delta);
+        }
         View.Render(Flight, _playing ? Page == Screen.Telescope ? 6 : Camera : 0, Page == Screen.Telescope ? Article : null);
         Sound.Update(Flight, _playing, Page == Screen.Flight && !Paused && !Flight.Failed, delta);
         _panel.QueueRedraw();

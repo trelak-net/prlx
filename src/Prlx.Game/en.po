@@ -1135,10 +1135,10 @@ msgid "SESSION_EARTH"
 msgstr "Earth orbit"
 
 msgid "SESSION_A"
-msgstr "Station A"
+msgstr "Atlas Station A"
 
 msgid "SESSION_B"
-msgstr "Station B"
+msgstr "Zenith Station B"
 
 msgid "SESSION_NAV"
 msgstr "Navigation"
@@ -1248,9 +1248,6 @@ msgstr "Moon"
 msgid "SESSION_RETRY"
 msgstr "F10   Load a saved flight"
 
-msgid "SESSION_NEXT"
-msgstr "F4   Plan your next flight"
-
 msgid "SESSION_UNPAUSE"
 msgstr "Space   Resume flight"
 
@@ -1321,10 +1318,10 @@ msgid "SESSION_SOL"
 msgstr "Solar System"
 
 msgid "SESSION_LEO-01"
-msgstr "Earth · Station A"
+msgstr "Earth · Atlas Station A"
 
 msgid "SESSION_LEO-02"
-msgstr "Earth · Station B"
+msgstr "Earth · Zenith Station B"
 
 msgid "SESSION_LUNA"
 msgstr "Moon"
@@ -1456,7 +1453,7 @@ msgid "SESSION_FOUND_NOTE"
 msgstr "2 km outer diameter · 1.8 km opening · 100 m depth · Select Alpha Centauri from K-27."
 
 msgid "SESSION_SOURCE"
-msgstr "Offline ephemeris · DE440s / J2000 · Generated orbital stations"
+msgstr "Local ephemeris · DE440s / J2000"
 
 msgid "SESSION_RADIUS"
 msgstr "Radius"
@@ -1679,3 +1676,48 @@ msgstr "Cancel return"
 
 msgid "SESSION_VIA_ORBIT"
 msgstr "Via 420 km orbit"
+
+msgid "SESSION_PLAYTHROUGH"
+msgstr "Playthrough"
+
+msgid "SESSION_EN_ROUTE"
+msgstr "In flight →"
+
+msgid "SESSION_FREE_SLOT"
+msgstr "Empty slot"
+
+msgid "SESSION_CANCEL"
+msgstr "Cancel"
+
+msgid "SESSION_KEEP_SLOT"
+msgstr "Cancel"
+
+msgid "SESSION_REPLACE"
+msgstr "Overwrite save"
+
+msgid "SESSION_OVERWRITE"
+msgstr "Overwrite this save?"
+
+msgid "SESSION_CONFIRM"
+msgstr "Quit the game?"
+
+msgid "SESSION_UNSAVED"
+msgstr "Unsaved progress. Quit?"
+
+msgid "SESSION_SAVE_QUIT"
+msgstr "Save and quit"
+
+msgid "SESSION_DISCARD"
+msgstr "Quit without saving"
+
+msgid "SESSION_QUIT_NOW"
+msgstr "Quit game"
+
+msgid "SESSION_LUNAR_STATION"
+msgstr "Lunar Orbital Station"
+
+msgid "SESSION_FAR_STATION"
+msgstr "Centauri Outpost"
+
+msgid "SESSION_STATION_PREFIX"
+msgstr "Orbital Station"

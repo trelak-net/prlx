@@ -8,16 +8,37 @@ public sealed partial class FlightSession
         int Altitude, int Duration, bool FarSide, LogEntry[] Log);
     private sealed record SaveData(int Format, string Vehicle, long Tick, Body Ship, Berth? Attached,
         Berth Origin, Berth Target, bool Cleared, StationLeg Leg, bool Automatic, bool StopBeforeDocking,
-        Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null);
+        Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null,
+        int Playthrough = 1, double PlaySeconds = 0);
+
+    private SaveData? _saved;
+    public bool HasChanges => _saved != Capture();
+    public int Playthrough { get; private set; } = 1;
+    public double PlaySeconds { get; private set; }
+
+    public FlightSession(Scenario basis, int playthrough) : this(basis)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(playthrough);
+        Playthrough = playthrough;
+    }
+
+    public void AddPlayTime(double seconds)
+    {
+        if (seconds < 0 || !double.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
+        PlaySeconds += seconds;
+    }
+
+    private SaveData Capture() => new(2, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
+            Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
+            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds);
 
     public void Save(string path)
     {
         if (Failed) throw new InvalidOperationException("Cannot save a failed flight.");
-        var data = new SaveData(2, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
-            Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
-            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo, ReturnPort, DepartureTick);
+        var data = Capture();
         Restore(_basis, data);
         FlightFile.Write(path, data);
+        _saved = data;
     }
 
     public static FlightSession Load(Scenario basis, string path) =>
@@ -25,7 +46,7 @@ public sealed partial class FlightSession
 
     private static FlightSession Restore(Scenario basis, SaveData data)
     {
-        if (data.Format is not (1 or 2) || (data.Format == 2 && data.Journey == null) || data.Vehicle != VehicleId || data.Tick is < 0 or > (120L * World.Duration) ||
+        if (data.Playthrough <= 0 || data.PlaySeconds < 0 || !double.IsFinite(data.PlaySeconds) || data.Format is not (1 or 2) || (data.Format == 2 && data.Journey == null) || data.Vehicle != VehicleId || data.Tick is < 0 or > (120L * World.Duration) ||
             !data.Origin.Valid || !data.Target.Valid || !Enum.IsDefined(data.Leg) ||
             data.Leg is StationLeg.Impact or StationLeg.Rejected ||
             data.Attached.HasValue != (data.Leg == StationLeg.Docked) ||
@@ -124,6 +145,9 @@ public sealed partial class FlightSession
             flight.DepartureTick = data.DepartureTick;
         }
         else if (data.DepartureTick.HasValue) throw new InvalidDataException("Missing return berth.");
+        flight.Playthrough = data.Playthrough;
+        flight.PlaySeconds = data.PlaySeconds;
+        flight._saved = flight.Capture();
         return flight;
     }
 }

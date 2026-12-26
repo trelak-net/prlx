@@ -1135,10 +1135,10 @@ msgid "SESSION_EARTH"
 msgstr "Orbita Ziemi"
 
 msgid "SESSION_A"
-msgstr "Stacja A"
+msgstr "Stacja Atlas A"
 
 msgid "SESSION_B"
-msgstr "Stacja B"
+msgstr "Stacja Zenith B"
 
 msgid "SESSION_NAV"
 msgstr "Nawigacja"
@@ -1248,9 +1248,6 @@ msgstr "Księżyc"
 msgid "SESSION_RETRY"
 msgstr "F10   Wczytaj zapisany lot"
 
-msgid "SESSION_NEXT"
-msgstr "F4   Zaplanuj następny lot"
-
 msgid "SESSION_UNPAUSE"
 msgstr "Spacja   Wznów lot"
 
@@ -1321,10 +1318,10 @@ msgid "SESSION_SOL"
 msgstr "Układ Słoneczny"
 
 msgid "SESSION_LEO-01"
-msgstr "Ziemia · Stacja A"
+msgstr "Ziemia · Stacja Atlas A"
 
 msgid "SESSION_LEO-02"
-msgstr "Ziemia · Stacja B"
+msgstr "Ziemia · Stacja Zenith B"
 
 msgid "SESSION_LUNA"
 msgstr "Księżyc"
@@ -1456,7 +1453,7 @@ msgid "SESSION_FOUND_NOTE"
 msgstr "Średnica 2 km · otwór 1,8 km · głębokość 100 m · W K-27 wybierz Alfę Centauri."
 
 msgid "SESSION_SOURCE"
-msgstr "Efemerydy lokalne · DE440s / J2000 · Stacje generowane"
+msgstr "Efemerydy lokalne · DE440s / J2000"
 
 msgid "SESSION_RADIUS"
 msgstr "Promień"
@@ -1679,3 +1676,48 @@ msgstr "Anuluj powrót"
 
 msgid "SESSION_VIA_ORBIT"
 msgstr "Przez orbitę 420 km"
+
+msgid "SESSION_PLAYTHROUGH"
+msgstr "Rozgrywka"
+
+msgid "SESSION_EN_ROUTE"
+msgstr "W locie →"
+
+msgid "SESSION_FREE_SLOT"
+msgstr "Wolny slot"
+
+msgid "SESSION_CANCEL"
+msgstr "Anuluj"
+
+msgid "SESSION_KEEP_SLOT"
+msgstr "Anuluj"
+
+msgid "SESSION_REPLACE"
+msgstr "Nadpisz zapis"
+
+msgid "SESSION_OVERWRITE"
+msgstr "Nadpisać ten zapis?"
+
+msgid "SESSION_CONFIRM"
+msgstr "Zakończyć grę?"
+
+msgid "SESSION_UNSAVED"
+msgstr "Niezapisane zmiany. Zakończyć grę?"
+
+msgid "SESSION_SAVE_QUIT"
+msgstr "Zapisz i zakończ"
+
+msgid "SESSION_DISCARD"
+msgstr "Zakończ bez zapisu"
+
+msgid "SESSION_QUIT_NOW"
+msgstr "Zakończ grę"
+
+msgid "SESSION_LUNAR_STATION"
+msgstr "Orbitalna stacja księżycowa"
+
+msgid "SESSION_FAR_STATION"
+msgstr "Placówka Centauri"
+
+msgid "SESSION_STATION_PREFIX"
+msgstr "Stacja orbitalna"

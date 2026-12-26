@@ -9,6 +9,43 @@ public class SessionTests
     private static readonly Scenario Basis = Scenario.Read(JsonSerializer.Deserialize<JsonElement>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "m1.json"))));
 
+    [Fact]
+    public void ThirtySlotsAndCheckpointAreIndependent()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var slots = new SaveSlots(folder.FullName, Basis);
+            Assert.EndsWith("earth.json", slots.FileName(1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => slots.FileName(31));
+            var f = new FlightSession(Basis, 7);
+            Assert.True(f.HasChanges);
+            for (int i = 0; i <= 30; i++)
+            {
+                f.AddPlayTime(1.5);
+                f.Advance(12000);
+                Assert.True(f.HasChanges);
+                f.Save(slots.FileName(i));
+                Assert.False(f.HasChanges);
+            }
+            Assert.Equal(31, slots.Read().Count());
+            foreach (var item in slots.Read())
+            {
+                var game = Assert.IsType<FlightSession>(item.Game);
+                Assert.Equal(7, game.Playthrough);
+                Assert.Equal((item.Slot + 1) * 1.5, game.PlaySeconds);
+                Assert.Equal((item.Slot + 1) * 12000, game.Tick);
+                Assert.False(game.HasChanges);
+                Assert.True(game.Select(new(World.Mars, 1)));
+                Assert.True(game.HasChanges);
+            }
+            File.WriteAllText(slots.FileName(2), "{");
+            Assert.Null(slots.Read().Single(x => x.Slot == 2).Game);
+            Assert.Equal(30, slots.Read().Count(x => x.Game != null));
+        }
+        finally { folder.Delete(true); }
+    }
+
     private static FlightSession Reload(FlightSession flight)
     {
         string path = Path.GetTempFileName();

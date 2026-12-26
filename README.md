@@ -8,7 +8,7 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-Choose **New game**. The station camera shows your ship at **A / D01**. The clock is paused. The amber label marks your berth. The target is **B / D01**, about 10 km away.
+Choose **New game**. The station camera shows your ship at **A / D01**. The clock is paused. The amber label marks your berth. Navigation initially selects **B / D01**, about 10 km away.
 
 ![Station A with twelve numbered docking ports and the ship at D01](docs/earth-station.png)
 
@@ -16,7 +16,7 @@ Choose **New game**. The station camera shows your ship at **A / D01**. The cloc
 2. Press **Enter** to preview the route. Read the elapsed time for each phase and the total Δv. To stop 20 m from the port, press **H**. The last line of the preview now shows the hold.
 3. Press **Enter** again to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. With automatic docking selected, the first flight takes about 12 min 46 s of simulation time. It starts at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **P** to start final approach.
-5. The game pauses and saves after docking. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
+5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
 
 For a scheduled return to the departure port, press **Y** in Navigation before you approve an Earth trip. The ship docks, waits ten minutes of simulation time and checks the route again. The countdown shows the remaining time. Press **Y** during the flight or stop to cancel the return. To try a closure, open Navigation, select a target and press **C**. Use **C** again to reopen the port.
 
@@ -59,11 +59,11 @@ Open **I** to see news and recent observations. Reports follow simulation time. 
 | U | Undock under manual control on a direct Earth route |
 | W S / A D / R F | Forward and back / left and right / up and down |
 | Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
-| F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and Main menu |
+| F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings, Main menu and Quit |
 
 Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **Space** and **X** twice to watch at ×100.
 
-The flight menu stops the clock. **Resume** returns to the previous panel and pause state. **Save game** writes `user://earth.json`. A new game, docking, orbit reviews, touchdown, boarding and return to the main menu write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lets you select either file. **Continue** opens the newest valid save. Both commands start paused at ×1. Language, display and sound settings persist across loads. In **Settings** use **← / →** to adjust master, ventilation, engine and alert levels. The fan continues during a pause. The different drive, braking, maneuvering, suit and landing sounds follow their commands. The instruments show flight events and unsafe approach readings when sound is off.
+The flight menu stops the clock. **Resume** returns to the previous panel and pause state. Press **F10** even when paused. **Save game** offers 30 slots. Use **↑ / ↓**, **PgUp / PgDn**, **Home / End** and **Enter**. Occupied slots require confirmation. Slot 1 uses the original `user://earth.json`. Each label shows the playthrough, location and elapsed play time at normal clock speed, excluding pauses and menus. The quit dialog offers to save unsaved progress before closing the window. A new game, docking, orbit reviews, touchdown, boarding and return to the main menu write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lists the checkpoint and manual slots. **Continue** opens the newest valid save. Both commands start paused at ×1. Language, display and sound settings persist across loads. In **Settings** use **← / →** to adjust master, ventilation, engine and alert levels. The fan continues during a pause. The different drive, braking, maneuvering, suit and landing sounds follow their commands. The instruments show flight events and unsafe approach readings when sound is off.
 
 The shared flight uses a fictional high-thrust engine. Flight times and Δv differ from the separate reference exercises. The clock covers 730 days from 2027-01-01 TDB. See [current limits and test results](STATUS.md).
 

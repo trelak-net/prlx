@@ -2,7 +2,9 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) have playable paths in one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Start **New game → F4 → Mars → O → Enter → Enter**. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **P** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
-**Playtest, 2026-12-26** — The first round of feedback covers [21 open items](docs/06-roadmap.md#playtest-fixes) and [three proposed milestones](docs/06-roadmap.md#milestones-from-playtesting) for landing, extravehicular activity and vehicle design. The [typography specification](docs/prlx-typography.md) defines the text styles and visual checks for FIX-018. Implementation is pending.
+**Playtest, 2026-12-26** — The first round of feedback covers [21 items](docs/06-roadmap.md#playtest-fixes) and [three proposed milestones](docs/06-roadmap.md#milestones-from-playtesting) for landing, extravehicular activity and vehicle design. The [typography specification](docs/prlx-typography.md) defines the text styles and visual checks for FIX-018. The first group covers the menu, saves, station names and flight display.
+
+A window test in Xvfb opened F10 during pause, saved to slots 30 and 1, loaded slot 30 and saved to slot 2 on exit. The test used isolated user data. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~SessionTests` to check slot isolation and damaged files. The first full run passed 126 tests with the optional Atlas case skipped.
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
