@@ -2,6 +2,10 @@
 
 The [main game](../README.md#fly-between-earth-stations) now includes playable routes for M10 through M14. Start at station A, use **F4** for every flight and continue from the current berth. The [flight guide](../README.md#plan-a-flight-to-mars) includes the Mars orbit review and landing. See [STATUS](../STATUS.md) for verified paths and remaining acceptance checks.
 
+## Playtest fixes
+
+- [ ] **FIX-001 — Earth and Moon labels in the catalog** (2026-12-26, reported, pending verification). The player asked about both *Earth · Moon* and *Moon · Earth* in the Polish interface. Open **F4 → Tab** and search for Earth. Check whether both labels appear. The first name should identify the selected body and the second its parent. The expected rows are *Earth · Sun* and *Moon · Earth*.
+
 ## Player requests
 
 All items below belong to the same game. The stage in each row identifies the first playable check. Later stages extend the flight already in progress.
