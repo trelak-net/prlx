@@ -13,6 +13,16 @@ public sealed class CatalogBody
     public string Name => _data[2];
     public string Group => _data[3];
     public string Designation => _data[4];
+    public BodyType Category => Dwarf ? BodyType.Dwarf : Kind switch
+    {
+        "primary" when Instrument == "sun" => BodyType.Star,
+        "primary" when Instrument == World.Moon => BodyType.Moon,
+        "primary" => BodyType.Planet,
+        "sat" => BodyType.Moon,
+        "minor" => BodyType.Minor,
+        "binary" => BodyType.Binary,
+        _ => BodyType.Comet
+    };
     public bool Satellite => Kind is "sat" or "binary";
     public string DiscoveryYear => Satellite ? _data[5] : "";
     public string SatelliteAxis => Satellite ? _data[6] : "";

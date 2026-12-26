@@ -1465,7 +1465,7 @@ msgid "SESSION_CLEAR_SKY"
 msgstr "Target above the limb"
 
 msgid "SESSION_BLOCKED"
-msgstr "Line of sight blocked. Advance the clock and check again."
+msgstr "Hidden. Return to flight, resume with Space if paused, then press X."
 
 msgid "SESSION_LOG"
 msgstr "Observation and flight log"
@@ -1474,7 +1474,7 @@ msgid "SESSION_EMPTY"
 msgstr "No entries yet"
 
 msgid "SESSION_INFO_KEYS"
-msgstr "↑ ↓   Entry     Enter   Telescope     B   Plan visit     Esc   Return"
+msgstr "↑ ↓ Select    Enter Aim, then Enter Record    Esc Back    PgUp / PgDn Log"
 
 msgid "SESSION_OBSERVE"
 msgstr "Telescope"
@@ -1603,7 +1603,7 @@ msgid "SESSION_CATALOG"
 msgstr "Catalog"
 
 msgid "SESSION_SEARCH"
-msgstr "Type a name, designation or parent body"
+msgstr "Type a name, designation or parent"
 
 msgid "SESSION_PRIMARY"
 msgstr "Solar System"
@@ -1639,7 +1639,7 @@ msgid "SESSION_DISCOVERED"
 msgstr "Discovered"
 
 msgid "SESSION_CATALOG_KEYS"
-msgstr "↑ ↓   Select     PgUp / PgDn   Page     Backspace   Delete"
+msgstr "↑ ↓ Select    ← → Branch    PgUp / PgDn Page"
 
 msgid "SESSION_NO_RESULTS"
 msgstr "No matching objects"
@@ -1654,7 +1654,7 @@ msgid "SESSION_CATALOG_DAY"
 msgstr "days"
 
 msgid "SESSION_CATALOG_HINT"
-msgstr "Type the name of a planet to list its moons."
+msgstr "Home Reset    End Last    Backspace Delete letter"
 
 msgid "SESSION_TERRA"
 msgstr "Earth"
@@ -1721,3 +1721,27 @@ msgstr "Centauri Outpost"
 
 msgid "SESSION_STATION_PREFIX"
 msgstr "Orbital Station"
+
+msgid "SESSION_STAR"
+msgstr "Star"
+
+msgid "SESSION_PLANET"
+msgstr "Planet"
+
+msgid "SESSION_ALL"
+msgstr "All categories"
+
+msgid "SESSION_SCHEMATIC"
+msgstr "Orbit diagram · not to scale"
+
+msgid "SESSION_NO_POINTING"
+msgstr "No pointing direction available"
+
+msgid "SESSION_LOG_FULL"
+msgstr "Observation log full"
+
+msgid "SESSION_TELESCOPE_TIP"
+msgstr "Automatic pointing · Enter saves the reading · Esc returns · I opens the log in flight"
+
+msgid "SESSION_BROWSE_TREE"
+msgstr "→   Show in tree"

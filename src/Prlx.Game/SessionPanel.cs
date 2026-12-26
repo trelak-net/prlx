@@ -12,7 +12,6 @@ internal partial class SessionPanel : PilotPanel
     private string T(string key) => Tr("SESSION_" + key);
     private string Leg(StationLeg leg) => T(leg.ToString().ToUpperInvariant());
     internal string Translated(string id) => T(id == "earth" ? "TERRA" : id.ToUpperInvariant());
-    private string GroupOf(CatalogBody body) => body.Kind is "primary" or "sat" && body.Group != "" ? NameOf(body.Group.ToLowerInvariant()) : body.Group;
     private string NameOf(string id) => id.Contains('/') ? BodyCatalog.Find(id)?.Name ?? id : Translated(id);
     private string Station(string id) => id switch
     {
@@ -143,6 +142,39 @@ internal partial class SessionPanel : PilotPanel
         }
     }
 
+    private string DisplayName(CatalogNode node) => node.Body is { Kind: "primary" } b ? NameOf(b.Instrument) : node.Name;
+
+    private void Diagram(CatalogNode selected)
+    {
+        var host = selected.Parent ?? selected;
+        if (selected.Body?.Category is BodyType.Planet or BodyType.Dwarf && selected.Children.Count != 0) host = selected;
+        var center = new Vector2(902, 328);
+        var group = host.Children.Take(8).ToList();
+        if (selected != host && !group.Contains(selected)) group.Add(selected);
+        DrawRect(new Rect2(611, 232, 586, 190), new Color("0a1e2d"));
+        void Dot(CatalogNode node, Vector2 at, float radius)
+        {
+            bool active = node == selected;
+            Color color = node.Body?.Category == BodyType.Star ? Warn : active ? Aqua : White;
+            DrawCircle(at, radius, color, true, -1, true);
+            if (active) DrawCircle(at, radius + 5, Aqua, false, 1.8f, true);
+            if (active || node == host || group.Count <= 3)
+                Text(at.X - 74, at.Y + (at.Y > 368 ? -15 : radius + 19), DisplayName(node), 14, color, active, 148, HorizontalAlignment.Center);
+        }
+        var dots = new List<(CatalogNode, Vector2)>();
+        for (int i = 0; i < group.Count; i++)
+        {
+            float radius = 52 + (i + 1) * 195f / group.Count;
+            Vector2 Point(float angle) => center + new Vector2(Mathf.Cos(angle), .315f * Mathf.Sin(angle)) * radius;
+            var orbit = Enumerable.Range(0, 97).Select(n => Point(Mathf.Tau * n / 96)).ToArray();
+            DrawPolyline(orbit, group[i] == selected ? Aqua : Frame, 1, true);
+            dots.Add((group[i], Point(i * 2.4f + .38f)));
+        }
+        Dot(host, center, 11);
+        foreach (var (node, point) in dots) Dot(node, point, node == selected ? 6 : 4);
+        Text(624, 252, T("SCHEMATIC"), 13, Soft);
+    }
+
     private void Directory()
     {
         Panel(40, 35, 1200, 650);
@@ -150,52 +182,69 @@ internal partial class SessionPanel : PilotPanel
         Text(385, 85, "NASA / JPL     ·     2026-12-25", 17, Soft);
         ButtonAt(1034, 60, 162, "Esc   " + T("BACK"), () => Scene.Press(Key.Escape));
         Line(74, 115, 1196, 115, Frame);
-        DrawRect(new Rect2(75, 135, 472, 44), new Color("142d41"));
-        Text(89, 164, Scene.Query.Length == 0 ? T("SEARCH") : Scene.Query + "_", 17, Scene.Query.Length == 0 ? Soft : Aqua, true, 446);
+        DrawRect(new Rect2(75, 131, 472, 40), new Color("142d41"));
+        Text(89, 157, Scene.Query.Length == 0 ? T("SEARCH") : Scene.Query + "_", 17, Scene.Query.Length == 0 ? Soft : Aqua, true, 446);
+        ButtonAt(75, 179, 48, "‹", () => Scene.CycleType(-1));
+        ButtonAt(129, 179, 364, "F3    " + T(Scene.FilterType.ToString().ToUpperInvariant()), () => Scene.CycleType(1), Scene.FilterType != BodyType.All);
+        ButtonAt(499, 179, 48, "›", () => Scene.CycleType(1));
         var results = Scene.Results;
         int offset = Scene.Index / SessionScene.PageSize * SessionScene.PageSize;
         for (int i = offset; i < Math.Min(offset + SessionScene.PageSize, results.Length); i++)
         {
             int k = i;
-            var body = results[i];
-            string name = body.Kind == "primary" ? NameOf(body.Instrument) : body.Name;
-            string suffix = GroupOf(body);
-            ButtonAt(75, 193 + (i - offset) * 37, 472, name + (suffix.Length == 0 ? "" : "   ·   " + suffix), () => Scene.Highlight(k), k == Scene.Index, 33);
+            var node = results[i];
+            bool focus = i == Scene.Index, expanded = Scene.Tree.Expanded(node);
+            bool branch = !Scene.Searching && node.Children.Count > 0;
+            float y = 229 + (i - offset) * 36;
+            float x = 81 + (Scene.Searching ? 0 : node.Depth * 24);
+            var area = new Rect2(75, y, 472, 32);
+            DrawRect(area, focus ? Aqua : new Color("12293b"));
+            if (branch)
+            {
+                Text(x, y + 22, expanded ? "−" : "+", 20, focus ? Ink : Aqua, true, 24, HorizontalAlignment.Center);
+                _buttons.Add((new(x, y, 27, 32), () => Scene.Branch(k, !expanded)));
+            }
+            string label = DisplayName(node);
+            if (Scene.Searching && node.Parent != null) label += "   ·   " + DisplayName(node.Parent);
+            Text(x + 29, y + 22, label, 17, focus ? Ink : White, focus, 427 - (x - 81));
+            _buttons.Add((area, () => Scene.Highlight(k)));
         }
-        Text(75, 630, T("CATALOG_KEYS"), 15, Soft, false, 475);
-        Text(75, 658, T("CATALOG_HINT"), 15, Aqua, false, 475);
+        Text(75, 618, T("CATALOG_KEYS"), 15, Soft, false, 475);
+        Text(75, 648, T("CATALOG_HINT"), 15, Aqua, false, 475);
         Line(576, 145, 576, 650, Frame);
-        if (Scene.Selected is not { } obj)
+        if (Scene.SelectedNode is not { } current)
         {
             Text(611, 173, T("NO_RESULTS"), 21, White, true);
             return;
         }
-        Text(611, 166, T(obj.Dwarf ? "DWARF" : obj.Kind.ToUpperInvariant()), 19, Aqua, true, 360);
-        Text(1000, 166, (Scene.Index + 1) + " / " + results.Length, 16, Soft, true, 198, HorizontalAlignment.Right);
-        Text(611, 218, obj.Kind == "primary" ? NameOf(obj.Instrument) : obj.Name, 32, White, true, 586);
-        Text(611, 255, obj.Designation + "     " + GroupOf(obj), 18, Soft, false, 576);
+        Text(1000, 155, (Scene.Index + 1) + " / " + results.Length, 16, Soft, true, 198, HorizontalAlignment.Right);
+        Text(611, 196, DisplayName(current), 28, White, true, 586);
+        Diagram(current);
+        if (current.Body is not { } obj) return;
+        Text(611, 155, T(obj.Category.ToString().ToUpperInvariant()), 19, Aqua, true, 360);
+        Text(611, 219, (obj.Designation + "    " + (current.Parent == null ? "" : DisplayName(current.Parent))).Trim(), 15, Soft, false, 576);
         if (obj.Satellite)
         {
-            Text(611, 306, T("DISCOVERED") + "   " + obj.DiscoveryYear, 19, White, true);
-            Text(611, 346, "a    " + (obj.SatelliteAxis.Length > 0 ? obj.SatelliteAxis + " km" : "—"), 18, White);
-            Text(611, 386, "P    " + (obj.SatellitePeriod.Length > 0 ? obj.SatellitePeriod + (obj.Kind == "sat" ? " " + T("CATALOG_DAY") : " h") : "—"), 18, White);
-            Text(611, 431, T("CATALOG_SOURCE"), 17, Soft);
+            var axis = obj.SatelliteAxis.Length > 0 ? obj.SatelliteAxis + " km" : "—";
+            var period = obj.SatellitePeriod.Length > 0 ? obj.SatellitePeriod + (obj.Kind == "sat" ? " " + T("CATALOG_DAY") : " h") : "—";
+            Text(611, 451, $"{T("DISCOVERED")}  {obj.DiscoveryYear}      a  {axis}      P  {period}", 16, White, false, 585);
+            Text(611, 477, T("CATALOG_SOURCE"), 15, Soft);
         }
         else
         {
             var size = obj.DiameterKm is double diameter ? Number(diameter, 2) + (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) : obj.DiameterBounds.Length > 0 ? " " + obj.DiameterBounds : "") + " km" : T("UNKNOWN");
-            Text(611, 306, T("DIAMETER") + "    " + size, 18, White, true, 585);
-            if (obj.AxisAu is double a) Text(611, 346, "a    " + Number(a, 4) + " au", 18, White);
-            Text(611, 402, T(obj.Kind == "primary" ? "SOURCE" : obj.CanPoint ? "ELEMENTS" : "ELEMENTS_ONLY"), 16, Soft, false, 585);
+            Text(611, 451, T("DIAMETER") + "    " + size + (obj.AxisAu is double a ? "      a  " + Number(a, 4) + " au" : ""), 16, White, false, 585);
+            Text(611, 477, T(obj.Kind == "primary" ? "SOURCE" : obj.CanPoint ? "ELEMENTS" : "ELEMENTS_ONLY"), 15, Soft, false, 585);
         }
         if (obj.CanPoint && !Flight.FarSide)
-            ButtonAt(611, 470, 584, "Enter    /    " + T("OBSERVE"), () => Scene.Press(Key.Enter));
+            ButtonAt(611, 493, 285, "Enter    /    " + T("OBSERVE"), () => Scene.Press(Key.Enter));
+        else Text(611, 520, T("NO_POINTING"), 15, Soft, false, 285);
+        if (Scene.Searching) ButtonAt(910, 493, 285, T("BROWSE_TREE"), () => Scene.Press(Key.Right));
         if (obj.Destination != null && Flight.Attached != null && !Flight.FarSide && Flight.Control == Activity.Cabin && Flight.Cargo == null)
-            ButtonAt(611, 527, 584, "F4    /    " + T("PLAN"), () => Scene.Press(Key.F4), true);
-        Text(611, 610, Scene.Notice != null ? T(Scene.Notice) : obj.Destination == null ? T("OBS_ONLY") : "", 18, Warn, true, 576);
-        ButtonAt(611, 626, 94, "PgUp", () => Scene.Press(Key.Pageup));
-        ButtonAt(717, 626, 94, "PgDn", () => Scene.Press(Key.Pagedown));
-        ButtonAt(823, 626, 94, "Del", () => Scene.Press(Key.Delete));
+            ButtonAt(611, 547, 584, "F4    /    " + T("PLAN") + "   ·   " + Station(obj.Destination), () => Scene.Press(Key.F4), true);
+        Text(611, 609, Scene.Notice != null ? T(Scene.Notice) : obj.Destination == null ? T("OBS_ONLY") : "", 16, Warn, true, 576);
+        foreach (var (label, key, i) in new[] { ("Home", Key.Home, 0), ("PgUp", Key.Pageup, 1), ("PgDn", Key.Pagedown, 2), ("End", Key.End, 3) })
+            ButtonAt(611 + 149 * i, 624, 137, label, () => Scene.Press(key));
     }
 
     private void Information()
@@ -274,6 +323,8 @@ internal partial class SessionPanel : PilotPanel
         Text(735, 56, Clock(Flight.Seconds) + "   TDB    /    12°", 18, White);
         ButtonAt(1060, 28, 173, "Esc   " + T("CLOSE"), () => Scene.Press(Key.Escape));
         Reticle();
+        Panel(154, 569, 972, 38);
+        Centered(594, T("TELESCOPE_TIP"), 16, Soft, false, 945);
         Panel(18, 621, 1244, 78);
         ButtonAt(40, 640, 287, "Enter   " + T("RECORD"), () => Scene.Press(Key.Enter), true);
         Text(371, 666, T(Scene.Notice ?? (Flight.Visible(Scene.Article) ? "CLEAR_SKY" : "BLOCKED")), 19, White, true, 820);

@@ -1465,7 +1465,7 @@ msgid "SESSION_CLEAR_SKY"
 msgstr "Cel nad horyzontem"
 
 msgid "SESSION_BLOCKED"
-msgstr "Widok zasłonięty. Przyspiesz czas i sprawdź ponownie."
+msgstr "Cel zasłonięty. Wróć do lotu, wznów spacją i przyspiesz klawiszem X."
 
 msgid "SESSION_LOG"
 msgstr "Dziennik obserwacji i lotów"
@@ -1474,7 +1474,7 @@ msgid "SESSION_EMPTY"
 msgstr "Brak wpisów"
 
 msgid "SESSION_INFO_KEYS"
-msgstr "↑ ↓   Wpis     Enter   Teleskop     B   Zaplanuj lot     Esc   Wróć"
+msgstr "↑ ↓ Wybierz    Enter Celuj, ponownie Enter Zapisz    Esc Wróć    PgUp / PgDn Dziennik"
 
 msgid "SESSION_OBSERVE"
 msgstr "Teleskop"
@@ -1639,7 +1639,7 @@ msgid "SESSION_DISCOVERED"
 msgstr "Rok odkrycia"
 
 msgid "SESSION_CATALOG_KEYS"
-msgstr "↑ ↓   Wybierz     PgUp / PgDn   Strona     Backspace   Usuń znak"
+msgstr "↑ ↓ Wybierz    ← → Gałąź    PgUp / PgDn Strona"
 
 msgid "SESSION_NO_RESULTS"
 msgstr "Brak wyników"
@@ -1654,7 +1654,7 @@ msgid "SESSION_CATALOG_DAY"
 msgstr "dni"
 
 msgid "SESSION_CATALOG_HINT"
-msgstr "Wpisz nazwę planety, aby wyświetlić jej księżyce."
+msgstr "Home Wyczyść    End Koniec    Backspace Usuń znak"
 
 msgid "SESSION_TERRA"
 msgstr "Ziemia"
@@ -1721,3 +1721,27 @@ msgstr "Placówka Centauri"
 
 msgid "SESSION_STATION_PREFIX"
 msgstr "Stacja orbitalna"
+
+msgid "SESSION_STAR"
+msgstr "Gwiazda"
+
+msgid "SESSION_PLANET"
+msgstr "Planeta"
+
+msgid "SESSION_ALL"
+msgstr "Wszystkie kategorie"
+
+msgid "SESSION_SCHEMATIC"
+msgstr "Schemat orbit · bez zachowania skali"
+
+msgid "SESSION_NO_POINTING"
+msgstr "Brak danych do skierowania teleskopu"
+
+msgid "SESSION_LOG_FULL"
+msgstr "Dziennik obserwacji jest pełny"
+
+msgid "SESSION_TELESCOPE_TIP"
+msgstr "Automatyczne celowanie · Enter zapisuje pomiar · Esc wraca · I otwiera dziennik w locie"
+
+msgid "SESSION_BROWSE_TREE"
+msgstr "→   Pokaż w drzewie"

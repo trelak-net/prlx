@@ -8,6 +8,8 @@ A window test in Xvfb opened F10 during pause, saved to slots 30 and 1, loaded s
 
 The lunar station keeps its local vertical in version 3 saves. The reader converts earlier docked lunar saves. All 25 WorldTests passed. An Xvfb flight docked at the lunar station and continued at ×1. At ×1000 the horizon stayed level while the stars moved. The lunar limb had no atmospheric rim.
 
+The catalog test checks all rows, the Sun, eight planets, the Moon, the five dwarf planets and satellite parents. The Polish window test showed Earth and its Moon, the planet filter, the Mars system with Deimos selected, a blocked telescope view and the return to Information.
+
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
 ## 2026-12-25 — Shared routes and operations

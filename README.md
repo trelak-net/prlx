@@ -34,7 +34,9 @@ Use the same procedure to land on the Moon. At the lunar station, select **3** a
 
 ## Look up a destination
 
-Press **Tab** from **F4** or **I**. Type a name, designation or parent body. For example, enter `Jupiter` to list its moons. Use **↑ / ↓** or **PgUp / PgDn** to select a result. Press **Del** to clear the search. Use **Enter** to aim the telescope when a direction is available. If the object has a station, press **F4** to select it in Navigation. Check the [catalog sources and accuracy](THIRD_PARTY.md#solar-system-directory).
+Press **Tab** from **F4** or **I**. Expand the Sun with **→** or click **+**. Use **←** to collapse a branch or move to the parent. Select a row with **↑ / ↓** or **PgUp / PgDn**. **F3** cycles through body types. Type a name, designation or parent body to search. **→** reveals a result in the tree. **Home** clears both filters and returns to the Sun. **End** selects the last visible row. The diagram shows the selected body and its system at a schematic scale.
+
+For a first observation, press **I**, choose a visible target and press **Enter** to aim automatically. Press **Enter** again to record. Press **Esc** to read the log. From a catalog observation, return to flight and press **I** to see the log. If another body blocks the target, return to flight, resume with **Space** if paused and press **X** to advance time. See [catalog sources and accuracy](THIRD_PARTY.md#solar-system-directory).
 
 ![Jupiter and its satellites in the searchable offline directory](docs/flight-catalog.png)
 

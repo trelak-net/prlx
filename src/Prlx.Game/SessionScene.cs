@@ -86,31 +86,57 @@ public partial class SessionScene : Node3D
     private Screen _catalogParent;
     private string? _catalogInstrument;
     internal string Query { get; private set; } = "";
-    internal CatalogBody[] Results { get; private set; } = [];
+    internal CatalogTree Tree { get; } = new();
+    internal BodyType FilterType { get; private set; }
+    internal bool Searching => FilterType != BodyType.All || Query.Trim().Length != 0;
+    internal CatalogNode[] Results { get; private set; } = [];
     internal int Index { get; private set; }
-    internal CatalogBody? Selected => Results.Length > 0 ? Results[Index] : null;
-    internal const int PageSize = 11;
+    internal CatalogNode? SelectedNode => Results.Length > 0 ? Results[Index] : null;
+    internal CatalogBody? Selected => SelectedNode?.Body;
+    internal const int PageSize = 10;
 
     private void Filter(string query)
     {
         Query = query;
         Index = 0;
         Notice = null;
-        string search = query.Trim();
-        foreach (var site in World.Sites.Where(s => s.Spk > 0))
-        {
-            if (string.Equals(_panel.Translated(site.Id), search, StringComparison.OrdinalIgnoreCase))
-                search = site.Id == World.Moon ? "Moon" : site.Id;
-        }
-        Results = BodyCatalog.All.Where(x => x.Matches(search))
-            .OrderBy(x => x.Name.Equals(search, StringComparison.OrdinalIgnoreCase) || x.Designation == search && search != "" ? 0 :
-                x.Name.StartsWith(search, StringComparison.OrdinalIgnoreCase) ? 1 : 2).ToArray();
+        Results = Tree.Rows(query, FilterType, body => _panel.Translated(body.Instrument)).ToArray();
+    }
+
+    internal void CycleType(int delta)
+    {
+        int count = Enum.GetValues<BodyType>().Length;
+        FilterType = (BodyType)(((int)FilterType + delta + count) % count);
+        Filter(Query);
     }
 
     internal void Highlight(int index)
     {
         Index = Math.Clamp(index, 0, Math.Max(0, Results.Length - 1));
         Notice = null;
+    }
+
+    internal void Branch(int index, bool right)
+    {
+        Highlight(index);
+        if (SelectedNode is not { } node) return;
+        if (Searching)
+        {
+            FilterType = BodyType.All;
+            for (var parent = node.Parent; parent != null; parent = parent.Parent) Tree.Expand(parent, true);
+            Filter("");
+            Highlight(Array.IndexOf(Results, node));
+        }
+        if (!right && !Tree.Expanded(node) && node.Parent != null)
+            Highlight(Array.IndexOf(Results, node.Parent));
+        else if (right && Tree.Expanded(node)) Highlight(Index + 1);
+        else
+        {
+            Tree.Expand(node, right);
+            int position = Index;
+            Filter("");
+            Highlight(position);
+        }
     }
 
     private void DirectoryKey(Key key)
@@ -120,7 +146,11 @@ public partial class SessionScene : Node3D
             case Key.Escape:
             case Key.Tab: Open(_catalogParent); break;
             case Key.Backspace: if (Query.Length > 0) Filter(Query[..^1]); break;
-            case Key.Delete: Filter(""); break;
+            case Key.Home: FilterType = BodyType.All; Filter(""); break;
+            case Key.End: Highlight(Results.Length - 1); break;
+            case Key.F3: CycleType(1); break;
+            case Key.Left:
+            case Key.Right: Branch(Index, key == Key.Right); break;
             case Key.Down: Highlight(Index + 1); break;
             case Key.Up: Highlight(Index - 1); break;
             case Key.Pageup: Highlight(Index - PageSize); break;
@@ -131,6 +161,7 @@ public partial class SessionScene : Node3D
                     _catalogInstrument = body.Instrument;
                     Open(Screen.Telescope);
                 }
+                else Notice = "NO_POINTING";
                 break;
             case Key.F4:
                 if (Selected?.Destination is { } id && Flight.Attached != null && Flight.Cargo == null &&
@@ -414,6 +445,13 @@ public partial class SessionScene : Node3D
         }
     }
 
+    private void RecordObservation()
+    {
+        Notice = !Flight.Visible(Article) ? "BLOCKED" : Flight.Log.Count >= 500 ? "LOG_FULL" :
+            Flight.Observe(Article) ? "RECORDED" : "OBSCURED";
+        LogPage = 0;
+    }
+
     internal void Press(Key key)
     {
         if (Page is Screen.Load or Screen.Save)
@@ -453,6 +491,8 @@ public partial class SessionScene : Node3D
         if (key == Key.Tab && Page is Screen.Information or Screen.Navigation)
         {
             _catalogParent = Page;
+            FilterType = BodyType.All;
+            Tree.CollapseAll();
             Filter("");
             Open(Screen.Catalog);
             return;
@@ -464,7 +504,7 @@ public partial class SessionScene : Node3D
                 _catalogInstrument = null;
                 Open(Screen.Catalog);
             }
-            else if (key == Key.Enter) Notice = Flight.Observe(Article) ? "RECORDED" : "OBSCURED";
+            else if (key == Key.Enter) RecordObservation();
             return;
         }
         if (Page == Screen.Information || Page == Screen.Telescope)
@@ -482,7 +522,7 @@ public partial class SessionScene : Node3D
             if (key == Key.Enter && !Flight.FarSide)
             {
                 if (Page == Screen.Information) Open(Screen.Telescope);
-                else Notice = Flight.Observe(Article) ? "RECORDED" : "OBSCURED";
+                else RecordObservation();
             }
             if (key == Key.B && Flight.Cargo == null && Flight.Attached != null && Flight.Control == Activity.Cabin)
             {
