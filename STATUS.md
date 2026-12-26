@@ -89,9 +89,10 @@ The earlier exercises remain available for development. Run `tools/play.sh res:/
 | Author confirmed | Lowercase `prlx`. Godot 4 .NET with C#. English documentation. MIT open source. Reuse in independent games and simulators is encouraged. |
 | Author confirmed | Realistic orbits and handling, unlimited fuel, time acceleration, familiar constellations, multiple cameras, powered suit, future surface operations, interstellar gates and an undiscovered local gate. |
 | Author confirmed | The Solar System gate has a 2 km outer diameter and a 100 × 100 m square rim section. It must permit very large objects to pass. |
+| Author confirmed | [The story begins in 2070](docs/01-vision.md#the-pilot-as-a-scientist). Humanity knows the Solar System well. Robots and automated systems handle most routine work. Discovery is the player's main purpose. |
 | Author direction · planned | [Fly as a scientist](docs/01-vision.md#the-pilot-as-a-scientist). Choose an affiliation at the start. Work among other researchers in public science or private prospecting. Explore freely. |
 | Author direction · planned | Deploy compact instruments. Limit probes to small maneuvering thrusters. Select Lagrange destinations by body pair. Use parallax and model both directions of an ideal spherical radio link. |
-| Proposed | [M18–M25](docs/06-roadmap.md#field-science-and-exploration) sequence, fictional era, organizations, specialties, equipment dimensions, station keeping, campaign editor, archives, publication rules and example missions. |
+| Proposed | [M18–M25](docs/06-roadmap.md#field-science-and-exploration) sequence, organizations, specialties, equipment dimensions, station keeping, campaign editor, archives, publication rules and example missions. |
 | Open | [Access, retention, credit, disclosure and communication across a connection](docs/10-field-science.md#decisions-for-review). The nature of the Kuiper object and any connection to the gate remain open. |
 | Working defaults | Godot 4.8 .NET, .NET SDK 10, Forward+, single player, keyboard and mouse, Polish on first use with English available, 400 km practice orbit, early terrain trial at Atlas crater. |
 | Open | Final vehicle design and ratings, hardware targets, location of the first gate, network topology, builders and the meaning of Gate Zero. |

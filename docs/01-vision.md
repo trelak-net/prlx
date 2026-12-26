@@ -24,7 +24,9 @@ On another flight you set out to photograph an eclipse. A star disappears twice 
 
 ## The pilot as a scientist
 
-The author wants the pilot to work among other scientists. Fly an instrument to a place it cannot reach on its own. Months later a measurement from that site may give you a reason to change course. An ordinary trip to Mars should still be worth making if you decline the investigation.
+**The story begins in 2070.** Humanity knows the Solar System well. Robots and automated systems do most of the routine work. What remains for us is discovery.
+
+You fly among other scientists. You take a telescope to a place it cannot reach on its own. Months later, on your way to Mars, the telescope sends you two images. It has already marked the one point of light that moved. You decide what might explain the shift, where to look next and whether the answer is worth changing course for. The trip to Mars should still be worth making if you continue as planned.
 
 The [field science plan](10-field-science.md) brings five experiences into the same save.
 

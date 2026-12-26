@@ -109,6 +109,8 @@ The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains th
 
 ### Field science and exploration
 
+**[The story begins in 2070](01-vision.md#the-pilot-as-a-scientist).** Robots and automated systems handle most routine work. In M19, check that the pilot can inspect the evidence behind an automatic match. In M22, let a survey flag a change while the pilot flies elsewhere. The pilot can choose a follow-up or continue the approved flight.
+
 **Proposed sequence · 26 December 2026.** All checks below are pending. M18 and M19 can use an existing station and the ship while landing, EVA and vehicle design remain under review. The [design](10-field-science.md) separates author direction from examples and [open decisions](10-field-science.md#decisions-for-review).
 
 | Milestone and playable step | Depends on | Acceptance evidence to collect |

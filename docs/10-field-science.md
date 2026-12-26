@@ -4,6 +4,8 @@
 
 **Author direction.** Fly as a scientist. Choose an affiliation or work independently among other researchers. Carry compact instruments to observing sites, including Lagrange regions. Give probes at most small maneuvering thrusters. Account for travel time in both directions on an ideal spherical radio link. Use parallax to investigate a source. Support public research and private prospecting. Keep [free exploration](01-vision.md#the-pilot-as-a-scientist) available in the same save.
 
+**Setting.** The [story begins in 2070](01-vision.md#the-pilot-as-a-scientist). In a typical survey, instruments repeat exposures, compare them with earlier observations and flag changes. The scientist decides which changes deserve a closer look and what evidence would settle the question. Keep the story year separate from the [ephemeris window](03-architecture.md#science-events-and-saves).
+
 **Proposed starting point.** Use a telescope on Atlas and the ship's own optics. A useful test ends with the player explaining which observation they want next and why. The equipment designs, organizations, policies, example missions and delivery order are proposals.
 
 ## One flight to Mars
@@ -86,7 +88,7 @@ Propose editable templates for repeated observations and local triggers. Use [st
 
 ## Affiliation and other researchers
 
-At New Game, compare policies, available instruments and starting resources before choosing. Keep the same flight controls, navigation, basic research tools and optional investigation for everyone. Around 2080 is a possible setting. Keep the fiction date separate from the [ephemeris window](03-architecture.md#science-events-and-saves).
+At New Game, compare policies, available instruments and starting resources before choosing. Keep the same flight controls, navigation, basic research tools and optional investigation for everyone.
 
 These are examples of fictional future programs. The roster and specialties are open.
 
@@ -110,7 +112,7 @@ Test a possible gold or platinum deposit. Use spectra to select a candidate, sur
 
 ## Decisions for review
 
-- Which year and organizations should appear first? Which access and publication policies distinguish them?
+- Which organizations should appear first? Which access and publication policies distinguish them?
 - Which [body pairs and trajectory families](04-sky-and-gates.md#lagrange-regions) have sufficient coverage? How much station keeping should the pilot manage?
 - Should bodies block radio transmissions? Which recordings survive automatically, for how long and who can request them?
 - How should detection, confirmation, submission and publication divide credit? Can a player keep a discovery private? What changes after disclosure?

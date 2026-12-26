@@ -2,6 +2,8 @@
 
 **A spaceflight simulator about learning to fly, reading the sky, and finding something that should not be there.**
 
+The [story begins in 2070](docs/01-vision.md#the-pilot-as-a-scientist). Robots and automated systems handle most routine work. You decide what to explore.
+
 Approach a moving port at 20 centimetres per second while travelling around Earth at nearly 7.7 kilometres per second. Turn the ship around without changing its course. Learn the sky well enough to notice when a familiar star is in the wrong place.
 
 ## Fly between Earth stations
@@ -77,7 +79,7 @@ Press **5** for the Moon. When docked, you look from an external camera on the s
 
 The flight menu stops the clock. **Resume** returns to the previous panel and pause state. Press **F10** even when paused. **Save game** offers 30 slots. Use **↑ / ↓**, **PgUp / PgDn**, **Home / End** and **Enter**. Occupied slots require confirmation. Slot 1 uses the original `user://earth.json`. Each label shows the playthrough, location and elapsed play time at normal clock speed, excluding pauses and menus. The quit dialog offers to save unsaved progress before closing the window. A new game, docking, orbit reviews, touchdown, boarding and return to the main menu write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lists the checkpoint and manual slots. **Continue** opens the newest valid save. Both commands start paused at ×1. Language, display and sound settings persist across loads. In **Settings** use **← / →** to adjust master, ventilation, engine and alert levels. The fan continues during a pause. The different drive, braking, maneuvering, suit and landing sounds follow their commands. The instruments show flight events and unsafe approach readings when sound is off.
 
-The shared flight uses a fictional high-thrust engine. Flight times and Δv differ from the separate reference exercises. The clock covers 730 days from 2027-01-01 TDB. See [current limits and test results](STATUS.md).
+The shared flight uses a fictional high-thrust engine. Flight times and Δv differ from the separate reference exercises. The current build uses 730 days of orbital data starting on 2027-01-01 TDB. See [current limits and test results](STATUS.md).
 
 ## Run on Fedora
 
