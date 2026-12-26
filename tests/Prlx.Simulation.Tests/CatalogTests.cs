@@ -24,8 +24,16 @@ public class CatalogTests
         tree.Expand(tree.Root, true);
         Assert.DoesNotContain(moon, tree.Rows("", BodyType.All));
         foreach (var node in tree.Root.Children) tree.Expand(node, true);
-        var all = tree.Rows("", BodyType.All).Where(x => x.Body != null).Select(x => x.Body!.Id);
+        var all = tree.Rows("", BodyType.All).Where(x => x.Body != null)
+            .SelectMany(x => x.Aliases.Prepend(x.Body!)).Select(b => b.Id);
         Assert.Equal(BodyCatalog.All.Select(x => x.Id).Order(), all.Order());
+        var pluto = tree.Node("primary/pluto");
+        Assert.Same(pluto, tree.Node("minor/20134340"));
+        Assert.Equal(5, pluto.Children.Count);
+        Assert.Single(tree.Rows("Pluto", BodyType.All), x => x.Name == "Pluto");
+        Assert.Same(pluto, Assert.Single(tree.Rows("134340", BodyType.Dwarf)));
+        Assert.Same(pluto, Assert.Single(tree.Rows("Charon", BodyType.Moon)).Parent);
+        Assert.Same(tree.Node("sat/pluto-I"), tree.Node("binary/(134340) Pluto I Charon"));
         tree.Expand(earth, false);
         Assert.DoesNotContain(moon, tree.Rows("", BodyType.All));
         Assert.Equal("Eris", tree.Rows("Dysnomia", BodyType.Binary).First().Parent!.Name);

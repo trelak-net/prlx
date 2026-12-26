@@ -44,13 +44,21 @@ public sealed partial class CatalogBody
 
     private World.Site? Site => Kind == "primary" && Instrument != "sun" ? World.Host(Instrument) :
         Kind == "minor" && Destination is { } destination ? World.Host(destination) : null;
-    public double Radius => Site?.Radius ?? (DiameterKm is > 0 ? DiameterKm.Value * 500 :
+    // NASA Science lists approximate equatorial diameters separately from SBDB.
+    public double? NasaDiameterKm => Id switch
+    {
+        "minor/20136108" => 1740,
+        "minor/20136199" => 2326,
+        "minor/20136472" => 1434,
+        _ => null
+    };
+    public double Radius => Site?.Radius ?? ((DiameterKm ?? NasaDiameterKm) is double km && km > 0 ? km * 500 :
         Kind switch { "binary" => 300, "sat" => 1500, "minor" => 50000, _ => 2000 });
     public double GM => Instrument == "sun" ? LunarSystem.SunGM : Site?.GM ??
         (Kind == "sat" && Value(8) is > 0 ? Value(8)!.Value * 1e9 :
         4 * Math.PI / 3 * 6.67430e-11 * (Kind == "comet" ? 550 : 1800) * Math.Pow(Radius, 3));
     public bool EstimatedMass => Site == null && Instrument != "sun" && !(Kind == "sat" && Value(8) is > 0);
-    public bool EstimatedRadius => Site == null && DiameterKm is not > 0;
+    public bool EstimatedRadius => Site == null && (DiameterKm ?? NasaDiameterKm) is not > 0;
     public bool UsesCsoc => EstimatedRadius || EstimatedMass || GeneratedPath;
     public bool GeneratedPath => Kind == "binary" || !CanPoint;
     private static readonly Lazy<Dictionary<string, CatalogBody>> Primaries = new(() =>

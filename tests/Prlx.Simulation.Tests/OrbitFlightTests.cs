@@ -32,7 +32,13 @@ public class OrbitFlightTests
         var deimos = BodyCatalog.Get("sat/mars-II");
         Assert.False(deimos.UsesCsoc);
         Assert.True(BodyCatalog.Get("comet/1000589").GeneratedPath);
-        Assert.True(BodyCatalog.Get("minor/20136199").UsesCsoc);
+        var eris = BodyCatalog.Get("minor/20136199");
+        Assert.True(eris.UsesCsoc && eris.EstimatedMass);
+        Assert.False(eris.EstimatedRadius);
+        Assert.Equal(1163000, eris.Radius);
+        Assert.Equal(870000, BodyCatalog.Get("minor/20136108").Radius);
+        Assert.Equal(717000, BodyCatalog.Get("minor/20136472").Radius);
+        Assert.True(BodyCatalog.Get("binary/(136199) Eris I Dysnomia").EstimatedRadius);
         Assert.Equal(6200, deimos.Radius);
         Assert.Equal(96200, deimos.GM, 2);
         Assert.InRange((deimos.Center(0).Position - World.Center(World.Host(World.Mars), 0).Position).Length, 23456999, 23457001);
@@ -48,6 +54,8 @@ public class OrbitFlightTests
     [InlineData("sat/mars-II")]
     [InlineData("sat/jupiter-II")]
     [InlineData("minor/20136199")]
+    [InlineData("minor/20136108")]
+    [InlineData("minor/20136472")]
     [InlineData("comet/1000036")]
     [InlineData("comet/1000589")]
     [InlineData("binary/(136199) Eris I Dysnomia")]

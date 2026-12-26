@@ -245,7 +245,11 @@ internal partial class SessionPanel : PilotPanel
         }
         else
         {
-            var size = obj.DiameterKm is double diameter ? Number(diameter, 2) + (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) : obj.DiameterBounds.Length > 0 ? " " + obj.DiameterBounds : "") + " km" : "≈ " + Number(obj.Radius / 500, 2) + " km · CSOC";
+            var size = obj.DiameterKm is double diameter ? Number(diameter, 2) +
+                (obj.DiameterSigma is double sigma ? " ± " + Number(sigma, 2) :
+                obj.DiameterBounds.Length > 0 ? " " + obj.DiameterBounds : "") + " km" :
+                obj.NasaDiameterKm is double published ? "≈ " + Number(published, 0) + " km · NASA" :
+                "≈ " + Number(obj.Radius / 500, 2) + " km · CSOC";
             Text(611, 451, T("DIAMETER") + "    " + size + (obj.AxisAu is double a ? "      a  " + Number(a, 4) + " au" : ""), 16, White, false, 585);
             Text(611, 477, T(obj.Kind == "primary" ? "SOURCE" : obj.CanPoint ? "ELEMENTS" : "ELEMENTS_ONLY"), 15, Soft, false, 585);
         }

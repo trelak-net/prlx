@@ -34,7 +34,11 @@ The [2026-12-25 index](../THIRD_PARTY.md#solar-system-directory) contains 14,359
 | Comets | 4,099 entries. The source supplies 105 diameters, all below 100 km. The remaining 3,994 sizes need separate review. |
 | Telescope | 9,300 minor planets and 1,811 comets have the elliptic elements used by the pointing model. Period and semimajor axis alone permit a directory entry. Accurate pointing needs a complete state or a suitable set of elements. |
 
+The game groups the two sets of identifiers for Pluto and its five moons. The catalog tree shows 14,364 selectable entries from 14,370 records. The Pluto system uses the planetary trajectories. Search accepts the designations from either table.
+
 ### Orbit estimates in the flight planner
+
+The model uses approximate equatorial diameters from [NASA Science](../THIRD_PARTY.md#solar-system-directory) for Eris, Haumea and Makemake. The SBDB diameter fields remain empty. For example, the Eris entry shows NASA for the diameter and CSOC for the estimated mass.
 
 The catalog and planner label generated values with **CSOC**, the in-game Copernicus Space Objects Catalogue. The simulation keeps those values separate from the JPL fields. A missing diameter remains missing in the source record. The CSOC model uses nominal radii of 0.3 km for small-body companions, 1.5 km for other satellites, 50 km for minor planets and 2 km for comets. Where GM is unavailable, the model uses a spherical body with a density of 550 kg/m³ for comets or 1,800 kg/m³ for other bodies.
 

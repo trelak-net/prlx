@@ -46,7 +46,7 @@ For a first observation, press **I**, choose a visible target and press **Enter*
 2. Use **O** to cycle through the orbit types for the selected body. **T** changes the requested flight time. Press **Enter** to preview and **Enter** again to depart.
 3. On arrival, the simulation enters a continuous orbit and writes a checkpoint. Camera **3** follows the ship. Use **F4** for a station or **F4 → Tab** for another orbit.
 
-If the body has a station, **F4** in the catalog selects that station and **Shift+F4** selects an orbit. You can also click either action. **R** in an orbit plan selects the associated station. The **Copernicus Space Objects Catalogue (CSOC)** supplies estimates where data are missing. Check the source line for the affected fields. Flight eligibility still depends on time coverage, clearance and drive limits.
+If the body has a station, **F4** in the catalog selects that station and **Shift+F4** selects an orbit. You can also click either action. **R** in an orbit plan selects the associated station. The **Copernicus Space Objects Catalogue (CSOC)** supplies estimates where data are missing. Check the source line for the affected fields. For example, search for `Eris` to see the [NASA diameter](THIRD_PARTY.md#solar-system-directory) and the CSOC mass estimate. Flight eligibility still depends on time coverage, clearance and drive limits.
 
 ![Jupiter and its satellites in the searchable offline directory](docs/flight-catalog.png)
 
@@ -56,7 +56,7 @@ Open **I** to see news and recent observations. Reports follow simulation time. 
 
 | Control | Action in the main game |
 | --- | --- |
-| F4 / B | Open or close Navigation / preview a route while docked |
+| F4 / B | Open or close Navigation / preview a route while docked or in orbit |
 | Enter / Esc | Confirm the selected action / go back |
 | H / C | Request a hold at 20 m / close or reopen the selected port |
 | O / T / PgUp / PgDn | Request an orbit review / set duration / raise or lower the orbit |
@@ -239,11 +239,11 @@ For a longer view of the terrain, press **6**, then **Space**. The camera crosse
 
 Press **2**, then **L** to see the crater rim in low sunlight. Press **5**, then **Space** for the low pass. The terrain uses measured elevations. The small rocks and surface grain are generated.
 
-![Low sunlight on the ridge inside Atlas crater, 20 m above the ground](docs/atlas-pass.png)
+![Low sunlight inside Atlas crater, 20 m above the ground](docs/atlas-pass.png)
 
 The scene uses elevation data from NASA, GSFC, Arizona State University and JAXA. See the [data credits](THIRD_PARTY.md#optional-lunar-data).
 
-After preparing the data, run `tools/check.sh --atlas` to check all five scenes and the measured samples. Use the [benchmark command](docs/atlas.md#frame-times) to measure rendering on your GPU.
+After preparing the data, run `tools/check.sh --atlas` to check all seven scenes and the measured samples. Use the [benchmark command](docs/atlas.md#frame-times) to measure rendering on your GPU.
 
 ## Build and verify
 

@@ -7,6 +7,7 @@ public enum BodyType { All, Star, Planet, Dwarf, Moon, Minor, Binary, Comet }
 public sealed class CatalogNode(CatalogBody? body, string name, CatalogNode? parent)
 {
     public CatalogBody? Body { get; } = body;
+    public List<CatalogBody> Aliases { get; } = [];
     public string Name { get; } = name;
     public CatalogNode? Parent { get; } = parent;
     public int Depth => Parent == null ? 0 : Parent.Depth + 1;
@@ -44,8 +45,18 @@ public sealed class CatalogTree
             Add(Node("primary/" + body.Group.ToLowerInvariant()), body);
 
         var primaries = new Dictionary<string, CatalogNode> { ["134340"] = Node("primary/pluto") };
+        // The small-body tables also list Pluto and its moons. Use the planetary
+        // records for navigation and keep both sets of identifiers searchable.
+        void Alias(CatalogNode node, CatalogBody body)
+        {
+            node.Aliases.Add(body);
+            _index.Add(body.Id, node);
+        }
         foreach (var body in BodyCatalog.All.Where(x => x.Kind == "minor").OrderByDescending(x => x.Dwarf))
-            primaries[body.Designation] = Add(Root, body);
+        {
+            if (body.Designation == "134340") Alias(primaries["134340"], body);
+            else primaries[body.Designation] = Add(Root, body);
+        }
         foreach (var body in BodyCatalog.All.Where(x => x.Kind == "binary"))
         {
             string key = ParentKey(body);
@@ -54,7 +65,9 @@ public sealed class CatalogTree
                 host = primaries[key] = new(null, body.Group, Root);
                 Root.Children.Add(host);
             }
-            Add(host, body);
+            if (key == "134340" && host.Children.FirstOrDefault(x => x.Name == body.Name) is { } moon)
+                Alias(moon, body);
+            else Add(host, body);
         }
         foreach (var body in BodyCatalog.All.Where(x => x.Kind == "comet")) Add(Root, body);
     }
@@ -71,12 +84,12 @@ public sealed class CatalogTree
         if (query.Length == 0 && type == BodyType.All) return Visible(Root);
         string Name(CatalogBody body) => body.Kind == "primary" && localName != null ? localName(body) : body.Name;
         bool Match(CatalogNode node) => node.Body is { } body && (type == BodyType.All || body.Category == type) &&
-            (query == "" || body.Matches(query) || Name(body).Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            (query == "" || body.Matches(query) || node.Aliases.Exists(a => a.Matches(query)) || Name(body).Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 node.Parent?.Body is { Kind: "primary" } host && Name(host).Contains(query, StringComparison.OrdinalIgnoreCase));
         int Rank(CatalogBody body) => query == "" || Name(body).Equals(query, StringComparison.OrdinalIgnoreCase) ||
             body.Name.Equals(query, StringComparison.OrdinalIgnoreCase) || body.Designation.Equals(query, StringComparison.OrdinalIgnoreCase)
             ? 0 : Name(body).StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
-        return _index.Values.Where(Match).OrderBy(n => Rank(n.Body!));
+        return _index.Values.Where(Match).Distinct().OrderBy(n => Rank(n.Body!));
     }
 
     private IEnumerable<CatalogNode> Visible(CatalogNode node)
