@@ -54,6 +54,8 @@ The suited pilot looks too large beside the ship. Develop futuristic, physically
 
 - [x] Inspect [Kepler, Polaris, Manta and Gemini](../tasks/M17.md#spacecraft) in the local hangar. Check the motion and return of the landing gear, access equipment, deployable instruments, arm, docking hardware and engines.
 - [x] Inspect [Hestia, Vulcan, Argus and Nereus](../tasks/M17.md#stations) in the local docking viewer. Check direct and extended ports, capture, draw-in, hatch opening and release. See the [limits of these checks](../tasks/M17.md#preview-checks).
+- [x] Maintain at least **30 frames per second** in the [local previews](../tasks/M17.md#frame-rate). Check the full models and moving parts in close-up. The [54 views tested](../STATUS.md#2026-12-26--m17-model-review) met the target at 1280 × 800.
+- [ ] Repeat the 30 FPS check in flight with the integrated models. Use simpler meshes for distant objects. Preserve silhouettes, visible moving parts and readable port numbers on approach. Keep collision geometry, docking points and simulation time independent of the displayed level of detail.
 - [ ] Agree on ship dimensions, port layouts and the mapping to existing stations. Resolve the [Atlas and Hestia port differences](../tasks/M17.md#decisions-before-flight-integration) before changing any route or save.
 - [ ] Specify mechanism travel, rate limits, interlocks and interruptions on the simulation clock. Check intermediate poses after pause, save, reload, time acceleration and replay.
 - [ ] Compare the pilot, hatch, ship, docking port and station at the same scale. Check clearance for the suit and for a ship approaching a port with adjacent berths occupied.

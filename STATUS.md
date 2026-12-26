@@ -35,7 +35,18 @@ The [supplied checks](tasks/M17.md#preview-checks) ran with Godot 4.8 .NET. All 
 
 Window checks used Xvfb and software OpenGL. Both desktop entries opened their own projects. The generic window close request did not reliably close the hangar in Xvfb. The local hangar now accepts **Esc**. Both viewers closed with **Esc** and the hangar checks passed again. The review covered the ladder, lift, foot, manipulator, four station views and the D01 capture sequence. Additional local checks compared all 174 ship nodes at quarter increments in both directions. The station checks covered the wheel, robot tips, dish, wings, transfer lines and all eight telescoping booms.
 
-**Next M17 decision.** Review [dimensions and port layouts](tasks/M17.md#decisions-before-flight-integration) before assigning models to flight destinations. The preview checks cover the models. Flight dynamics, old save compatibility and the live desktop GPU remain untested for these models.
+**Distance and animation.** The local viewers use the mesh levels of detail generated on import. The station viewer also hides the individual latches at a distance. In a separate check, all six latches at D01 moved while hidden on each station. They returned to view at the correct angle. The docking frame stayed fixed. All four supplied checks passed again.
+
+**Hardware check.** The [30 FPS check](tasks/M17.md#frame-rate) ran on Intel Iris Xe with Godot 4.8 .NET, OpenGL and a 1280 × 800 window. The station run covered five camera presets for each station and an additional X01 view with clearance envelopes. The hangar run covered eight presets for each ship and a distant view of Gemini.
+
+| Preview | Views | Lowest count in one second | Range of per-view means (FPS) | Longest frame interval |
+| --- | ---: | ---: | ---: | ---: |
+| Stations | 21 | 58 | 59.0–60.0 | 36.7 ms |
+| Hangar | 33 | 47 | 52.5–60.8 | 49.6 ms |
+
+All 54 views met the target in the measurement windows. The lowest count occurred at the Kepler arm and the longest interval at the Manta drive. The test excluded startup and view changes. It covers the standalone previews at the tested resolution.
+
+**Next M17 decision.** Review [dimensions and port layouts](tasks/M17.md#decisions-before-flight-integration) before assigning models to flight destinations. The preview checks cover the models. Flight dynamics and old save compatibility remain untested for these models.
 
 ## 2026-12-26 — Catalog orbit diagram
 
