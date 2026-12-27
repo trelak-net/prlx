@@ -8,7 +8,7 @@ namespace Prlx.Game;
 /// <summary>Sample rigid joints from the flight clock. The imported players never run independently.</summary>
 internal sealed class FleetView(SurveyView view)
 {
-    // Hide the exterior in the pilot cameras without disabling its work lights.
+    // The docking camera can look through the adapter while the work lights stay on.
     private const int ExteriorLayer = 20;
 
     private sealed class Vessel

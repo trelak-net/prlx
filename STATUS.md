@@ -2,6 +2,16 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-038
+
+**Cockpit.** Camera **1** now shows the [bow at Atlas D01](docs/cockpit.png) and [in free flight](docs/solar-glare.png). Each M17 ship has its own eye offset and near clipping distance. Camera **2** looks along the docking axis and keeps the adapter out of view. The camera changes leave the simulation and saved ship poses intact.
+
+**Checks.** `tools/check.sh --atlas` passed 212 simulation tests, the M1 comparison and 247 headless control assertions. The [rendered session check](docs/keyboard-map.md#menus-slots-and-profiles) passed 328 assertions at 1280 × 720 on the RTX 4060 Laptop GPU. Frame comparisons covered four ships in four poses. The [cockpit checks](tasks/M17.md#cockpit-visibility) include each new hull automatically. Visual inspection covered all four bows at the berth and after release, the docking view and the return to the cockpit.
+
+**Frame rate.** The [flight benchmark](tasks/M17.md#flight-benchmark) ran three times at 1280 × 800 on the RTX 4060 Laptop GPU with OpenGL in Gamescope. The Kepler cockpit averaged 60 FPS in each run. Its lowest one-second count was 58. The first run failed the 30 FPS limit during external departure at 25 FPS. Two repeats completed the transfer to Zenith with minima of 58 and 59 FPS across all views. The last run used the original display settings.
+
+**Limits and next check.** The cause of the single departure slowdown remains open. The short headless title run still reports 24 ObjectDB instances at exit. The [camera review](docs/06-roadmap.md#camera-review) covers cabin framing, adjustable exterior views and image sources.
+
 ## 2026-12-27 — FIX-036
 
 **Sunlight.** At Atlas D01, Earth initially covers the Sun. Follow the [Kepler turn](README.md#find-the-sun-from-atlas) to see direct sunlight from the cockpit. The five flight cameras use the apparent solar radius and the visible fraction of the disc. The [glare shader](src/Prlx.Game/SolarGlare.gdshader) samples the depth of local geometry before the HUD draws.

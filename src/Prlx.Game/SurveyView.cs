@@ -8,7 +8,8 @@ namespace Prlx.Game;
 internal sealed class SurveyView
 {
     internal readonly Node3D Root = new();
-    public readonly Camera3D Camera = new() { Current = true, Near = .06f, Far = 120000 };
+    private const float DefaultNear = .06f;
+    public readonly Camera3D Camera = new() { Current = true, Near = DefaultNear, Far = 120000 };
     private readonly ShaderMaterial _sky = new() { Shader = GD.Load<Shader>("res://DeepSky.gdshader") };
     private readonly ShaderMaterial _points = new() { Shader = GD.Load<Shader>("res://Stars.gdshader") };
     private readonly DirectionalLight3D _sun = new() { LightEnergy = 1.8f, LightColor = new("fff0d9"), ShadowEnabled = true, DirectionalShadowMaxDistance = 120 };
@@ -113,12 +114,13 @@ internal sealed class SurveyView
         _sun.ShadowBias = .045f;
     }
 
-    public void Aim(Vec3 eye, Rotation pose, double fov = 55)
+    public void Aim(Vec3 eye, Rotation pose, double fov = 55, float near = DefaultNear)
     {
         Eye = eye;
         Pose = pose;
         Camera.Basis = Axes(pose);
         Camera.Fov = (float)fov;
+        Camera.Near = near;
     }
 
     public void Place(Node3D model, Vec3 center, Rotation pose)

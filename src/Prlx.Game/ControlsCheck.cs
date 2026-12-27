@@ -25,6 +25,7 @@ public partial class ControlsCheck : Node
             _game = GD.Load<PackedScene>("res://Session.tscn").Instantiate<SessionScene>();
             AddChild(_game);
             await CheckMenus(data);
+            await CheckCockpits();
             await CheckSunlight();
             await CheckDestinations();
             CheckSources();
@@ -169,6 +170,98 @@ public partial class ControlsCheck : Node
         Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
     }
 
+    private async Task<Image> CaptureFrame()
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        return GetViewport().GetTexture().GetImage();
+    }
+
+    private async Task CheckCockpits()
+    {
+        var basis = Main.LoadScenario();
+        _game.SetProcess(false);
+        try
+        {
+            foreach (var hull in Enum.GetValues<HullType>())
+            {
+                if (hull == HullType.Legacy) continue;
+                var sample = new FlightSession(basis, hull);
+                await CheckBow(sample);
+                Check(sample.Release(), $"{hull} release from Atlas");
+                sample.Advance(3 * sample.Rate);
+                await CheckBow(sample);
+                sample.Advance(long.MaxValue);
+                Check(sample.FreeFlight, $"{hull} manual departure");
+                for (int i = 0; i < 12 * sample.Rate; i++) sample.Step(sample.Craft.Input(Vec3.Back, default, false));
+                await CheckBow(sample);
+
+                var arrival = new FlightSession(basis, hull);
+                Check(arrival.Release(true, true), $"{hull} depart for Zenith");
+                long deadline = arrival.Tick + 1800L * arrival.Rate;
+                while (arrival.Tick < deadline && arrival.Leg != StationLeg.Hold)
+                    if (arrival.Advance(deadline - arrival.Tick) == 0) break;
+                Check(arrival.Leg == StationLeg.Hold, $"{hull} hold at 20 m");
+                await CheckBow(arrival);
+            }
+        }
+        finally
+        {
+            _game.SetProcess(true);
+            _game._Process(0);
+        }
+    }
+
+    private async Task CheckBow(FlightSession sample)
+    {
+        string state = $"{sample.Hull} {sample.Leg}";
+        var camera = GetViewport().GetCamera3D();
+        var ship = sample.Ship;
+        long tick = sample.Tick;
+        _game.View.Render(sample, 4);
+        uint exterior = camera.CullMask;
+        float near = camera.Near;
+        _game.View.Render(sample, 1);
+        var pose = camera.GlobalBasis;
+        float cockpitNear = camera.Near;
+        Check(camera.CullMask == exterior && pose.IsEqualApprox(SurveyView.Axes(ship.Attitude)),
+            $"{state} look forward over the hull");
+        _game.View.Render(sample, 2);
+        uint adapter = camera.CullMask;
+        var receiver = sample.Receiver.At(ship);
+        Check(adapter != exterior && camera.Near == near && camera.Fov == 50 &&
+            (-camera.GlobalBasis.Z).IsEqualApprox(SurveyView.Render(receiver.Normal)) &&
+            camera.GlobalBasis.Y.IsEqualApprox(SurveyView.Render(receiver.Up)), $"{state} clear docking axis");
+        _game.View.Render(sample, 1);
+        Check(camera.CullMask == exterior && camera.Near == cockpitNear && camera.Fov == 70 &&
+            camera.GlobalBasis.IsEqualApprox(pose), $"{state} restore cockpit");
+        Check(sample.Tick == tick && sample.Ship == ship, $"{state} preserve ship motion");
+        if (!Graphics) return;
+
+        // Isolate the hull by removing only its layer from the same cockpit frame.
+        using var cockpit = await CaptureFrame();
+        camera.CullMask = adapter;
+        using var clear = await CaptureFrame();
+        camera.CullMask = exterior;
+        float Coverage(int left, int top, int right, int bottom)
+        {
+            int changed = 0;
+            var size = cockpit.GetSize();
+            for (int y = top; y < bottom; y++)
+                for (int x = left; x < right; x++)
+                {
+                    var point = new Vector2I(x, y) * size / 100;
+                    var delta = cockpit.GetPixelv(point) - clear.GetPixelv(point);
+                    if (Math.Abs(delta.R) + Math.Abs(delta.G) + Math.Abs(delta.B) > .04f) changed++;
+                }
+            return (float)changed / ((right - left) * (bottom - top));
+        }
+        float bow = Coverage(22, 68, 78, 89);
+        float forward = Coverage(45, 33, 55, 52);
+        Check(bow > .1f, $"{state} visible bow ({bow:P0})");
+        Check(forward < .03f, $"{state} clear forward view ({forward:P0} obstructed)");
+    }
+
     private async Task CheckSunlight()
     {
         var sample = Flight.CopyForPlanning();
@@ -204,9 +297,7 @@ public partial class ControlsCheck : Node
         Check(pixel.DistanceTo(size / 2) < size.Y * .25f, "Face the Sun after yawing left");
         async Task<float> Brightness()
         {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            using var image = GetViewport().GetTexture().GetImage();
+            using var image = await CaptureFrame();
             var probe = (Vector2I)((pixel + Vector2.Right * size.Y * .09f) / size * image.GetSize());
             float sum = 0;
             for (int y = 0; y < 8; y++)

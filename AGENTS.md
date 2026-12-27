@@ -12,6 +12,7 @@
 - Use Godot 4 .NET with C# for the desktop client. Keep `Prlx.Simulation` a standalone .NET library, usable without Godot, a window, or a graphics driver. Use `Prlx.Game` for the client. The project name is lowercase `prlx`.
 - SI units and explicit frames, double precision, a single authoritative simulation clock and a fixed step near contact. Convert to renderer coordinates after subtracting the local origin in double precision.
 - Unlimited propellant, finite forces and torques. Preserve inertia. Stations move on orbits. A change of camera or reference frame cannot change physical motion.
+- For each new or revised playable ship, run the [cockpit checks](tasks/M17.md#cockpit-visibility). Inspect the bow and the forward view at the berth and after release. Check the docking axis on camera **2** and the return to camera **1**.
 - Use the same core for the client, replay tool and tests. Preserve the independence of the reference. Do not turn expected output into simulation input or weaken tolerances to make a regression pass.
 - Player control transfers between the vehicle and a powered suit in a later milestone. Walking through interiors is deferred. Do not reveal the Solar System gate on a new save or resolve open story questions in engine code.
 - Track measured, derived and generated values separately. Keep large external data out of the default checkout. See [THIRD_PARTY.md](THIRD_PARTY.md).

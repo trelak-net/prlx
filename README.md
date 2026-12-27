@@ -124,7 +124,9 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
 | F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and End game |
 
-At Atlas A / D01, press **4** to see your ship at the berth. Compare **1** and **2**. Both hide the ship's exterior. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
+At Atlas A / D01, press **1** to look forward over the bow. Press **2** to look along the docking axis. On Polaris, the port is overhead. Press **1** again to return to the cockpit. **4** shows your ship at the berth. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
+
+![Kepler at Atlas D01 with the bow below the docking ring](docs/cockpit.png)
 
 Press **Space** to pause or resume the clock. **Paused** appears in the center of the view. At the berth, **G** starts a spacewalk. The **Operations** list also gives access to the airlock and the manual flight controls when available.
 
@@ -138,7 +140,7 @@ Press **5** for the Moon. When docked, you look from an external camera on the s
 
 ### Find the Sun from Atlas
 
-Earth hides the Sun at the start of a new game. Atlas moves into sunlight about 29 minutes later. At D01 the cockpit faces the docking port. To bring the Sun into view, use this sequence with Kepler.
+Earth hides the Sun at the start of a new game. Atlas moves into sunlight about 29 minutes later. At D01 the Kepler cockpit faces the docking port. To bring the Sun into view, use this sequence.
 
 1. Press **X** twice for ×100. Wait about 20 seconds, until the **Time** menu shows approximately **T+ 00:33:20**. Close the menu if open.
 2. Press **U**. After the six-second release, press **1** and hold **S** for 12 seconds to clear the station.
@@ -359,7 +361,7 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
 | Review feedback from playtesting | [Playtest fixes](docs/06-roadmap.md#playtest-fixes) · [Milestones M15–M17](docs/06-roadmap.md#milestones-from-playtesting) |
-| Inspect spacecraft and station mechanisms | [M17 local previews and controls](tasks/M17.md#open-the-previews) · [30 FPS check](tasks/M17.md#frame-rate) · [Flight hardware](tasks/M17.md#flight-hardware) |
+| Inspect spacecraft and station mechanisms | [M17 local previews and controls](tasks/M17.md#open-the-previews) · [Cockpit checks for each ship](tasks/M17.md#cockpit-visibility) · [30 FPS check](tasks/M17.md#flight-benchmark) · [Flight hardware](tasks/M17.md#flight-hardware) |
 | Check the interface fonts and HUD layout | [Oxanium and JetBrains Mono](docs/prlx-typography.md) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |
 | Check the planned coverage of planets, moons and small bodies | [Solar System catalog](docs/06-roadmap.md#solar-system-catalog) |

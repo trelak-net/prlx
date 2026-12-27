@@ -260,6 +260,17 @@ internal sealed class SessionView
         Illuminate(_view, 0, false, null);
     }
 
+    // Metres from the model's pilot marker. Clip the opaque canopy just ahead of
+    // the eye. The port seats on Manta and Gemini clear the central adapter lamp.
+    private static (Vec3 Offset, float Near) Cockpit(HullType hull) => hull switch
+    {
+        HullType.Kepler => (new(0, .93, .55), 2.25f),
+        HullType.Polaris => (new(0, .1, 1.3), 2.25f),
+        HullType.Manta => (new(-1.9, .84, -.55), .06f),
+        HullType.Gemini => (new(-1.8, 1.35, .55), 2.3f),
+        _ => throw new ArgumentOutOfRangeException(nameof(hull))
+    };
+
     internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false)
     {
         _inspectionLight.Visible = false;
@@ -283,15 +294,18 @@ internal sealed class SessionView
                 var aim = a.Position + a.Attitude.Apply(new(-130, 0, 0));
                 _view.Aim(eye, Frames.Look(aim - eye, a.Attitude.Apply(Vec3.Up)), 45);
                 break;
+            case 1 when flight.Profile is { } profile:
+                var cockpit = Cockpit(flight.Hull);
+                eye = ship.Position + ship.Attitude.Apply(profile.Eye + cockpit.Offset);
+                _view.Aim(eye, ship.Attitude, 70, cockpit.Near);
+                break;
+            case 2 when modern:
+                var receiver = flight.Receiver.At(ship);
+                eye = receiver.Point - receiver.Normal * .32;
+                _view.Aim(eye, Frames.Look(receiver.Normal, receiver.Up), 50);
+                break;
             case 1:
             case 2:
-                if (flight.Profile is { } profile)
-                {
-                    var receiver = flight.Receiver.At(ship);
-                    eye = camera == 1 ? ship.Position + ship.Attitude.Apply(profile.Eye) : receiver.Point - receiver.Normal * .32;
-                    _view.Aim(eye, camera == 1 ? ship.Attitude : Frames.Look(receiver.Normal, receiver.Up), camera == 1 ? 70 : 50);
-                    break;
-                }
                 eye = ship.Position + ship.Attitude.Apply(new(0, 0, camera == 1 ? -.75 : -3.82));
                 _view.Aim(eye, ship.Attitude, camera == 1 ? 70 : 50);
                 break;
@@ -390,7 +404,7 @@ internal sealed class SessionView
         }
         Geometry(flight);
         _view.Place(_ship, ship.Position, ship.Attitude);
-        bool visible = (camera is 3 or 4 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
+        bool visible = (camera is 3 or 4 || modern && camera == 1 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
         _ship.Visible = !modern && visible;
         if (modern) _fleet.Render(flight, visible, steady, instrument);
         else _jets.Show(flight.LastCommand, flight.Powered ? flight.Craft with { ForceLimit = new(480000, 480000, 480000) } : null);

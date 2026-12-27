@@ -99,9 +99,11 @@ func run() -> void:
         fixtures == 40 and finishes.size() == 4, "Expected 40 lamps and four distinct finishes."
     ):
         return
-    await press([KEY_1, KEY_ENTER, KEY_ESCAPE, KEY_SPACE])
+    await press([KEY_1, KEY_ENTER])
     if not check(FileAccess.file_exists(CHECKPOINT), "No game checkpoint."):
         return
+    await measure("cockpit")
+    await press([KEY_3])
     await measure("Atlas")
     await press([KEY_4])
     await measure("Kepler")

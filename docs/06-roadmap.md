@@ -45,10 +45,11 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-035 — Simplify the flight HUD** (2026-12-27). The [HUD](flight-hud.md) centers the pause label and identifies the motion reference. The planner, clock, menu, stabilization and docked spacewalk shortcuts remain available through the icons and keyboard.
 - [x] **FIX-036 — Direct sunlight** (2026-12-27). [Flight cameras](../README.md#find-the-sun-from-atlas) show glare around the visible solar disc. Eclipses reduce direct light on the ship and station. Foreground geometry blocks glare. The HUD stays readable.
 - [x] **FIX-037 — Start in the cockpit** (2026-12-27). From the [main menu](keyboard-map.md#screen-map), cabin flights open in camera **1** at ×1. **F1** opens help on demand. A load through **F10** retains the pause on load.
+- [x] **FIX-038 — Show the bow from the cockpit** (2026-12-27). Camera **1** shows the bow at the berth and in flight. Camera **2** keeps the docking axis clear. The [cockpit checks](../tasks/M17.md#cockpit-visibility) cover each new ship.
 
 ### Camera review
 
-**Current behavior.** At Atlas D01, **1** puts the eye inside the ship. The [renderer](../src/Prlx.Game/SessionView.cs) hides the exterior and draws no window frame. The berth can look empty even with the ship attached. **2** looks along the docking axis. **4** shows the ship at the berth and moves in for capture or release.
+**Current behavior.** At Atlas D01, **1** looks forward over the bow. The [renderer](../src/Prlx.Game/SessionView.cs) sets the pilot's position for each hull. **2** looks along the docking axis, which points up on Polaris. **4** shows the ship at the berth and moves in for capture or release.
 
 **3** gives a virtual overview of the connected or nearest station during local flight. After release it can still show Atlas while the HUD gives guidance to Zenith. **5** tracks the Moon even when Earth blocks the view. Neither view identifies the active destination reliably.
 
