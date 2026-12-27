@@ -152,6 +152,13 @@ public partial class SessionScene
             return;
         }
         if (input is InputEventMouseMotion motion && Page == Screen.Flight) _panel.HoverHud(motion.Position);
+        if (Page == Screen.Telescope && input is InputEventMouseButton { Pressed: true } scopeWheel &&
+            scopeWheel.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
+        {
+            Top.ScopeField = Math.Clamp(Top.ScopeField * (scopeWheel.ButtonIndex == MouseButton.WheelUp ? .8 : 1.25), .01, 95);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (Page == Screen.Navigation && input is InputEventMouseButton { Pressed: true } wheel &&
             wheel.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
         {
