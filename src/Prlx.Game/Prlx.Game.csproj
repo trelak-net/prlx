@@ -5,6 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Controls/input.v1.json" LogicalName="input.v1.json" />
     <EmbeddedResource Include="ships/*.json" LogicalName="ships.%(Filename)%(Extension)" />
     <None Include="ships/LICENSE;stations/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../assets/hud/*.svg" LogicalName="hud.%(Filename)%(Extension)" />
