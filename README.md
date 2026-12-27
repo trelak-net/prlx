@@ -295,6 +295,8 @@ tools/check.sh
 
 Run `tools/check.sh --game` for the headless client, [session controls](docs/keyboard-map.md#menus-slots-and-profiles), typography and standalone exercises. The session check uses a fresh save directory. It blocks slot 30 to check recovery from a write error. The client embeds [Oxanium and JetBrains Mono](THIRD_PARTY.md#interface-fonts). Use `tools/play.sh --resolution 1920x1080 res://TypographyCheck.tscn` to check Polish characters, signs and fixed unit columns. Repeat with `1280x720` and `3840x2160`. In New game, try all five cameras while paused. Check that the clock, attachment and target stay fixed. For a rejection in the standalone docking exercise, run `tools/play.sh res://Main.tscn`, press Enter and coast without a correction.
 
+For a frame-by-frame check of the ship exterior, use the [hull flicker comparison](docs/hull-flicker.md#reproduce-the-comparison). It runs [measure_hull.gd](tools/measure_hull.gd) in camera 4 at 1280 × 720 with isolated saves and compares the normal configuration with a temporary rendering override.
+
 Run the individual checks from the repository root.
 
 ```bash
