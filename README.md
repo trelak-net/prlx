@@ -1,4 +1,4 @@
-# prlx
+# prlx (Parallax)
 
 **A spaceflight simulator about learning to fly, reading the sky, and finding something that should not be there.**
 
