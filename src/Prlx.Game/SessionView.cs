@@ -33,8 +33,7 @@ internal sealed class SessionView
     }
     private readonly Thrusters _jets;
     private readonly Models.Suit _suit;
-    private Node3D? _ground;
-    private bool _mars;
+    private LandingTerrain? _ground;
     internal Vector2? Marker { get; private set; }
     internal bool MoonHidden { get; private set; }
     internal double? MoonClearAt { get; private set; }
@@ -250,6 +249,7 @@ internal sealed class SessionView
     internal void Showcase(HullType hull, double time, int playthrough, bool steady)
     {
         _inspectionLight.Visible = true;
+        if (_ground != null) _ground.Visible = false;
         _fleet.Hide(hull);
         foreach (var model in _ports.Values) model.Visible = false;
         _ship.Visible = _gate.Visible = _suit.Body.Visible = false;
@@ -330,6 +330,22 @@ internal sealed class SessionView
         }
     }
 
+    private void Landscape(FlightSession flight)
+    {
+        if (!flight.OnSite)
+        {
+            if (_ground != null) _ground.Visible = false;
+            return;
+        }
+        bool mars = flight.Target.StationId == World.Mars;
+        if (_ground == null || _ground.Mars != mars)
+        {
+            _ground?.Dispose();
+            _ground = new(_view.Root, mars);
+        }
+        _ground.Place(_view, flight);
+    }
+
     internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false)
     {
         _inspectionLight.Visible = false;
@@ -343,7 +359,6 @@ internal sealed class SessionView
             _fleet.Hide();
             _view.Root.GetViewport().MeshLodThreshold = 1;
         }
-        var up = ship.Attitude.Apply(Vec3.Up);
         ViewedStation = null;
         Vec3 eye;
         switch (camera)
@@ -420,15 +435,9 @@ internal sealed class SessionView
                     _view.Aim(eye, Frames.Look(port.Point - eye, port.Up), 47);
                     break;
                 }
-                if (modern)
-                {
-                    var port = flight.Receiver.At(ship);
-                    eye = ship.Position - port.Normal * 53 + port.Right * 36 + port.Up * 20;
-                    _view.Aim(eye, Frames.Look(ship.Position - eye, port.Up), 50);
-                    break;
-                }
-                eye = ship.Position + ship.Attitude.Apply(new(4, 5, 15));
-                _view.Aim(eye, Frames.Look(ship.Position - eye, up), 50);
+                var chase = SurfaceView.Chase(flight);
+                eye = chase.Eye;
+                _view.Aim(eye, chase.Pose, 50);
                 break;
             default:
                 var ray = instrument != null ? flight.Bearing(instrument) : flight.FarSide ? -ship.Position.Unit() : (moon - ship.Position).Unit();
@@ -437,27 +446,8 @@ internal sealed class SessionView
                     instrument == null ? flight.FarSide ? 62 : 1.4 : 12);
                 break;
         }
-        bool site = flight.OnSite && flight.SurfaceHeight < 500;
-        _gear.Visible = site;
-        if (site)
-        {
-            bool mars = flight.Target.StationId == World.Mars;
-            if (_ground == null || _mars != mars)
-            {
-                _ground?.QueueFree();
-                _mars = mars;
-                _ground = Models.Add(_view.Root);
-                Models.Ground(_ground, mars);
-            }
-            if (camera is 3 or 4)
-            {
-                eye = ship.Position + flight.SurfaceFrame.Apply(modern ? new(-42, 21, 49) : new(14, 7, 18));
-                _view.Aim(eye, Frames.Look(ship.Position + flight.SurfaceFrame.Apply(Vec3.Right * 4) - eye, flight.SurfaceFrame.Apply(Vec3.Up)), 52);
-            }
-            _ground.Visible = true;
-            _view.Place(_ground, flight.SurfaceOrigin, flight.SurfaceFrame);
-        }
-        else if (_ground != null) _ground.Visible = false;
+        _gear.Visible = !modern && flight.OnSite && flight.SurfaceHeight < 225;
+        if (_gear.Visible) _gear.Scale = new(1, (float)Math.Clamp((225 - flight.SurfaceHeight) / 200, .001, 1), 1);
         _suit.Body.Visible = flight.Control != Activity.Cabin;
         if (_suit.Body.Visible)
         {
@@ -486,6 +476,7 @@ internal sealed class SessionView
             Marker = null;
             return;
         }
+        Landscape(flight);
         Geometry(flight);
         _view.Place(_ship, ship.Position, ship.Attitude);
         bool visible = (camera is 3 or 4 or 8 || modern && camera == 1 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;

@@ -62,6 +62,14 @@ The [camera controls](README.md#fly-between-earth-stations) preserve the pilot's
 
 **Remaining checks.** The short headless title run still reports 24 ObjectDB instances on exit. Check the initial cockpit view and direct sunlight next.
 
+## 2026-12-27 — M15 continuous landing
+
+**Flight.** [Camera 4](README.md#follow-a-landing-on-the-moon-or-mars) follows the selected hull at constant range through lunar and Martian descent. The previous camera and ground switch at 500 m is gone. One rotating mesh extends the walking grid out to 64 km along each axis. The regional crater and ridges are generated. The site pose now carries the body's angular velocity at the pad. The HUD shows automatic guidance, time to contact and surface-relative motion. Warp is limited at 240 and 15 seconds before contact.
+
+**Checks.** With .NET 10 and Godot 4.8 .NET, both `dotnet build Prlx.slnx -m:1 -warnaserror` and `dotnet build src/Prlx.Game/Prlx.Game.csproj -m:1 -warnaserror` passed. `dotnet test Prlx.slnx --no-build -m:1` passed 210 tests, including five [descent cases](tests/Prlx.Simulation.Tests/SurfaceTests.cs). The independent M1 replay comparison passed. The headless ControlsCheck scene passed 186 assertions including clock limits, the lunar camera transition and Mars arc endpoints. English and Polish catalogs have 883 matching keys.
+
+**Remaining checks.** No graphical display was available. Review the [rendered sequence](docs/06-roadmap.md#m15--continuous-landing-sequence) on both bodies, including frame pacing, terrain shading, shadow distance and cabin audio. The separate measured Atlas terrain test was skipped because its offline data pack was unavailable. Next engineering work remains the M10 editor and replay checks.
+
 ## 2026-12-27 — FIX-034
 
 **Manual flight.** After **U** completes, press **B** for a single stop or **Shift+B** for continuous assistance. The [manual controller](docs/02-flight-model.md#manual-flight-assistance) tracks the nearest station within 20 km. Outside this range it uses a free-fall reference with fixed axes. **W** brakes backward motion and **S** brakes forward motion. At zero speed, press the same key again or hold it for two more seconds to change direction.

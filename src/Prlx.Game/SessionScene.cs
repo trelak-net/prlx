@@ -161,9 +161,12 @@ public partial class SessionScene : Node3D
     internal FlightSession Flight { get; private set; } = null!;
     internal SessionView View { get; private set; } = null!;
     internal bool Paused { get; private set; }
-    internal int Speed => Flight.Cycling || Flight.Control != Activity.Cabin ? 1 : Math.Min(Scales[_scale], Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
+    internal int Speed => Math.Min(Scales[_scale], SpeedLimit);
+    private int SpeedLimit => Flight.Cycling || Flight.Control != Activity.Cabin ? 1 :
+        Flight.Landing ? SurfaceView.Warp(Flight).Limit :
+        Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
         (Flight.Leg == StationLeg.Transfer ? 1000000 : Flight.Leg is StationLeg.Depart or StationLeg.Rendezvous ? 100 : 1000)
-        : Flight.Attached != null ? 10000 : 100);
+        : Flight.Attached != null ? 10000 : 100;
     internal ImageReceiver Images { get; private set; } = new();
     internal int Camera { get; private set; }
     internal bool Relative { get; private set; }
@@ -341,8 +344,10 @@ public partial class SessionScene : Node3D
             bool waiting = Flight.DepartureTick != null;
             int speed = Speed;
             long remaining = Flight.UntilEvent;
-            var prior = Images.Pending && _budget >= 2 ? Flight.CopyForPlanning() : null;
-            long advanced = Flight.Advance((long)_budget, pilot);
+            long request = (long)_budget;
+            if (Flight.Landing) request = Math.Min(request, SurfaceView.Warp(Flight).Ticks);
+            var prior = Images.Pending && request >= 2 ? Flight.CopyForPlanning() : null;
+            long advanced = Flight.Advance(request, pilot);
             if (Images.Pending) Images.Update(Flight, prior, pilot);
             if (Flight.Leg != leg || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
             _budget -= advanced;

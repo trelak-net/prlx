@@ -70,6 +70,14 @@ After docking at Mars D01, press **3** and increase time with **X**. At ×1000 a
 
 Use the same procedure to land on the Moon. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a transfer, open **F4** to [change or cancel the route](#change-or-cancel-a-flight). The clock stops while the panel is open.
 
+## Follow a landing on the Moon or Mars
+
+Press **L** at an orbit review or while docked at the local orbital station. **4** follows the ship from deorbit through touchdown with a fixed 50° field of view. If you start in **1** or **2**, you keep that camera. **3** stays with the station. The autopilot handles braking and final descent. The HUD shows the time to contact, altitude of the ship origin, vertical and horizontal speeds relative to the rotating surface, and the clearance below the extended gear on final descent.
+
+The descent starts at ×10 after any release. **Z** slows the clock and **X** speeds it up. The maximum is ×100 early in the flight, ×10 for the last four minutes and ×1 for the last 15 seconds. The game pauses and saves at touchdown.
+
+To review the transition, run `tools/play.sh` and repeat the flight at ×1 and with **X**. Follow the large crater ahead of the site in camera **4**. Watch the rocks, horizon, gear and shadow as you cross 500 m and level off at 400 m. Save and reload during braking. At touchdown listen for the drive to stop while ventilation continues. The landscape is generated around the local walking area.
+
 ## Look up a destination
 
 Press **F3** in flight, Navigation or Information. Expand the Sun with **→** or click **+**. Use **←** to collapse a branch or move to the parent. Select a row with **↑ / ↓** or **PgUp / PgDn**. Select a category with **Ctrl+PgUp / Ctrl+PgDn**. You can also press **Tab** and use **← / →**. Type a name, designation or parent body to search. **→** reveals a result in the tree. **Home / End** select the first or last visible row. **Ctrl+Home** clears both filters and returns to the Sun.

@@ -231,14 +231,23 @@ internal partial class SessionPanel
         }
         else if (Flight.OnSite && (Flight.Landing || Flight.Leg == StationLeg.Ascent))
         {
-            var center = World.Center(World.Host(Flight.Target.StationId), Flight.Seconds);
-            Vec3 up = (Flight.Ship.Position - center.Position).Unit();
-            double vertical = (Flight.Ship.Velocity - center.Velocity).Dot(up);
-            LabelAt(Margin, Bottom - 2 * Step, NameOf(Flight.Target.StationId) + " / " + Leg(Flight.Leg), Snow);
+            var speed = Flight.SurfaceSpeed;
+            string phase = !Flight.Landing ? Leg(Flight.Leg) :
+                T(Flight.ArcIndex == Flight.Route.Length - 1 ? "FINAL_DESCENT" :
+                    Flight.Leg == StationLeg.Landing ? "SURFACE_BRAKE" : "DEORBIT");
+            float end = LabelAt(Margin, Bottom - 2 * Step, NameOf(Flight.Target.StationId) + " / " + phase, Snow);
+            if (Flight.Landing)
+            {
+                end = LabelAt(end + 16, Bottom - 2 * Step, T("AUTO"), Accent);
+                Mono(end + 12, Bottom - 2 * Step, "−" + Clock(Math.Ceiling(Flight.UntilTouchdown / (double)Flight.Rate)), Accent);
+            }
             Metric(Margin, "ALT", Flight.SurfaceHeight, "m", 1, 100);
-            Metric(180, "VERTICAL", vertical, "m/s", 2, 91);
+            Metric(180, "VERTICAL", speed.Vertical, "m/s", 2, 91);
+            Metric(337, "GROUND_SPEED", speed.Horizontal, "m/s", 2, 91);
+            if (Flight.Landing && Flight.ArcIndex == Flight.Route.Length - 1)
+                Metric(510, "GEAR_GAP", Math.Max(0, Flight.GearClearance), "m", 2, 75);
             if (Flight.Target.StationId == World.Mars && Flight.DynamicPressure > 0)
-                Metric(337, "PRESSURE", Flight.DynamicPressure, "Pa", 1, 75);
+                Metric(670, "PRESSURE", Flight.DynamicPressure, "Pa", 1, 75);
         }
         else if (Flight.Orbit == null && !Flight.Powered &&
             (!Flight.Automatic || Flight.Leg is StationLeg.Approach or StationLeg.Hold || Flight.Failed || Flight.ApproachAlarm != ContactResult.Captured))
@@ -253,7 +262,7 @@ internal partial class SessionPanel
             Caption(455, Bottom - Step, T("RANGE"), Muted);
             Value(545, Bottom, range[0], range[1]);
         }
-        if (Scene.Relative && Flight.Orbit == null && !HasTask && Flight.Attached == null && !Flight.Landed && !Flight.Review)
+        if (Scene.Relative && Flight.Orbit == null && !HasTask && Flight.Attached == null && !Flight.OnSite && !Flight.Review)
         {
             double speed = (Flight.InTargetFrame.Velocity - Flight.PortAt(Flight.Target, Flight.Seconds).Velocity).Length;
             Metric(Flight.FreeFlight ? 1100 : 690, "SPEED", speed, "m/s", 2, 90);

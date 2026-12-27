@@ -23,6 +23,20 @@ public sealed partial class FlightSession
     public bool Returning { get; private set; }
     public bool Landed => Leg == StationLeg.Landed;
     public bool Landing => Powered && Route[^1].Phase == StationLeg.Landing;
+    public long UntilTouchdown => Landing ? Route[^1].End - Tick : 0;
+    public double GearClearance => SurfaceHeight - GroundHeight;
+    public (double Vertical, double Horizontal) SurfaceSpeed
+    {
+        get
+        {
+            var center = World.Center(SurfaceBody, Seconds);
+            var radius = Ship.Position - center.Position;
+            var up = radius.Unit();
+            var velocity = Ship.Velocity - center.Velocity - TransferPlan.Pole.Cross(radius) * Spin;
+            double vertical = velocity.Dot(up);
+            return (vertical, (velocity - up * vertical).Length);
+        }
+    }
     public bool OnSite => Landed || Landing || Powered && Route[0].Phase == StationLeg.Ascent;
     private Rotation _site = Rotation.Identity;
     private double _siteTime;
@@ -112,7 +126,7 @@ public sealed partial class FlightSession
     {
         Rotation frame = SurfacePose(t);
         var radius = frame.Apply(Vec3.Up * (SurfaceBody.Radius + height));
-        return World.Add(World.Center(SurfaceBody, t), new(radius, TransferPlan.Pole.Cross(radius) * Spin, frame, default));
+        return World.Add(World.Center(SurfaceBody, t), new(radius, TransferPlan.Pole.Cross(radius) * Spin, frame, frame.Inverse.Apply(TransferPlan.Pole * Spin)));
     }
 
     // Pick a site below the projected ground track. Its attitude then follows the local spin.

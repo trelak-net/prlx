@@ -2705,3 +2705,18 @@ msgstr "Oś dokowania"
 
 msgid "SESSION_BLOCKER"
 msgstr "Zasłania"
+
+msgid "SESSION_DEORBIT"
+msgstr "Zejście z orbity"
+
+msgid "SESSION_SURFACE_BRAKE"
+msgstr "Hamowanie"
+
+msgid "SESSION_FINAL_DESCENT"
+msgstr "Końcowe zniżanie"
+
+msgid "SESSION_GROUND_SPEED"
+msgstr "Prędkość pozioma"
+
+msgid "SESSION_GEAR_GAP"
+msgstr "Prześwit podwozia"

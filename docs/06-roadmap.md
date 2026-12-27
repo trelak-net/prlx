@@ -91,9 +91,9 @@ These three milestones were requested on 2026-12-26. The numbers identify the wo
 
 ### M15 — Continuous landing sequence
 
-The player sees abrupt jumps during landing. Review a complete descent on the Moon and on Mars. Trace position, velocity, camera pose, terrain scale and time acceleration across each transition from orbit to touchdown. Use the results to choose the landing procedure and camera behavior.
+[Landing controls](../README.md#follow-a-landing-on-the-moon-or-mars) and [automated checks](../STATUS.md#2026-12-27--m15-continuous-landing) cover both destinations. Rendered review remains open.
 
-- [ ] Follow the same ship from the deorbit maneuver through braking, final descent and surface contact. Keep altitude, motion and the visible terrain consistent throughout.
+- [x] Follow the same ship from deorbit through braking, final descent and surface contact. Verify camera distance, attitude continuity, contact state and reload across the former 500 m transition.
 - [ ] Review both landings at normal speed and through changes in time acceleration. Check for sudden changes in viewpoint, apparent size or position.
 - [ ] Follow one terrain feature from orbit. Keep the horizon, crater or ridge, rocks and ship shadow consistent as detail increases. Show assistance and any handover. Hear the drive stop and the [cabin fans continue](08-cockpit-audio.md#station-traffic-and-field-work).
 
