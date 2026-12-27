@@ -3,226 +3,360 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum PlanField { Target, Mode, Orbit, Review, Duration, Height, Hold, Return, Preview, Clearance, CancelReturn }
+internal enum PlanField { Target, Mode, Parameters, Station, Berth, Orbit, Review, Duration, Height, Hold, Return, Preview, Clearance, CancelReturn }
 
 public partial class SessionScene
 {
-    private sealed class RouteDraft(FlightSession flight)
+    private sealed class PlaceSettings
     {
-        public Berth Port = flight.Target;
-        public CatalogOrbit? Orbit;
-        public bool Hold, Return;
-        public bool Review = flight.ReviewCapture;
-        public int Duration = flight.DurationPercent, Height = flight.OrbitOffsetKm;
-        public int Revision;
+        public VisitPurpose Purpose;
+        public string? Station;
+        public Berth? Manual;
+        public OrbitKind Kind;
+        public bool Hold, Return, Review;
+        public int Duration, Height, RaiseSteps;
+    }
+
+    private sealed class RouteDraft
+    {
+        public TravelPlace[] Rows = [];
+        public TravelPlace? Place;
+        public readonly Dictionary<string, PlaceSettings> Settings = [];
+        public PlaceSettings Current = new() { Duration = 100, Height = 120 };
+        public int Revision, Scroll, Option;
+        public bool Expanded, Choosing, Active;
         public PlanField Field;
     }
 
-    private sealed record PreviewRequest(long Id, int Revision, long Tick, Berth? Closed, Berth? Return,
-        Task<(StationPreview? Plan, RouteIssue Issue)> Work);
     private RouteDraft? _draft;
-    private PreviewRequest? _preview;
-    private long _nextRequest;
-    internal StationPreview? Plan { get; private set; }
-    internal Berth Draft => _draft?.Port ?? Flight.Target;
-    internal CatalogOrbit? DraftOrbit => _draft?.Orbit;
-    internal int Duration => _draft!.Duration;
-    internal int Height => _draft!.Height;
-    internal bool Hold => _draft!.Hold;
-    internal bool RoundTrip => _draft!.Return;
-    internal bool ReviewRoute => _draft!.Review;
-    internal PlanField Field => _draft!.Field;
+    private RouteDraft Editor => _draft!;
+    private PlaceSettings Settings => Editor.Current;
+    internal TravelPlace[] Places => Editor.Rows;
+    internal TravelPlace? Place => Editor.Place;
+    internal int PlaceIndex => ActiveRoute ? -1 : Array.FindIndex(Places, x => x.Id == Place?.Id);
+    internal int ListStart { get => Editor.Scroll; set => Editor.Scroll = value; }
+    internal VisitPurpose Purpose => Settings.Purpose;
+    internal VisitPurpose IntentFor(TravelPlace row) =>
+        Editor.Settings.TryGetValue(row.Id, out var saved) ? saved.Purpose : row.Purposes[0];
+    internal bool Expanded => Editor.Expanded;
+    internal bool Choosing => Editor.Choosing;
+    internal bool ActiveRoute => Editor.Active;
+    internal int Option => Editor.Option;
+    internal PlanField Field => Editor.Field;
+    internal string? DraftStation => Purpose == VisitPurpose.Orbit ? null : Settings.Station;
+    internal Berth? ManualPort => DraftStation == null ? null : Settings.Manual;
+    internal Berth? ProposedPort => DraftStation is { } id ? ManualPort ?? Flight.SuggestedBerth(id) : null;
+    internal CatalogOrbit? DraftOrbit => Purpose == VisitPurpose.Orbit && Place?.Body is { } body ? new(body.Id, Settings.Kind) { RaiseSteps = Settings.RaiseSteps } : null;
+    internal int Duration => Settings.Duration;
+    internal int Height => Settings.Height;
+    internal bool Hold => DraftStation != null && Settings.Hold;
+    internal bool RoundTrip => LocalRoute && Flight.ReturnPort == null && Settings.Return;
+    internal bool ReviewRoute => CanReview && Settings.Review;
     internal bool WaitingPlanner => _layers.Any(l => l.Page == Screen.Navigation);
-    internal bool CanOpenNavigation => !Flight.Cycling && Flight.Cargo == null && Flight.Control == Activity.Cabin && !Flight.Landed;
+    internal bool CanOpenNavigation => Flight.CanNavigate;
     internal bool CanEdit => Flight.CanPlan || Flight.CanDivert;
-    internal bool Redirecting => Flight.CanDivert && Draft != Flight.Target;
-    internal bool LocalRoute => DraftOrbit == null && Flight.Attached is { } origin && origin != Draft &&
-        IsEarth(origin.StationId) && IsEarth(Draft.StationId);
-    private static bool IsEarth(string id) => id is EarthStations.A or EarthStations.B;
-    private static CatalogBody? StationBody(string station) => IsEarth(station) ? Instruments["earth"] : Instruments.GetValueOrDefault(station);
-    internal CatalogBody? DraftBody => DraftOrbit != null ? BodyCatalog.Find(DraftOrbit.BodyId) :
-        StationBody(Draft.StationId);
-    internal bool CanPreview => CanEdit && (DraftOrbit != null || Draft != Flight.Attached && Draft != Flight.Closed &&
-        (Flight.CanPlan || Redirecting));
+    internal bool CanSeeRoute => !Flight.CanPlan && Flight.Attached == null;
+    internal bool LocalRoute => Flight.Attached is { } origin && IsEarth(origin.StationId) && IsEarth(DraftStation);
+    private static bool IsEarth(string? id) => id is EarthStations.A or EarthStations.B;
+    private bool CanReview => Flight.CanPlan && DraftStation is not (null or World.Relay or World.Far);
+    private bool Timed => DraftOrbit != null || CanReview && (!LocalRoute || ReviewRoute);
+    internal bool Here => Purpose == VisitPurpose.Land && Flight.Attached?.StationId == DraftStation ||
+        DraftOrbit != null && Flight.Orbiting && DraftOrbit == Flight.Orbit || ManualPort != null && ManualPort == Flight.Attached;
+
+    internal Berth? OperationalPort => ActiveRoute ? Flight.Orbit == null && !Flight.Landing ? Flight.Target : null :
+        Flight.CanDivert || Here ? null : ManualPort ?? (Flight.Closed?.StationId == DraftStation ? Flight.Closed : ProposedPort);
+
+    internal string? BlockReason
+    {
+        get
+        {
+            if (Place == null) return "ADD_PLACE";
+            if (Place.Missing) return "TARGET_MISSING";
+            if (Here) return "ALREADY_HERE";
+            if (Flight.EndOfData) return "ROUTE_TIMELIMIT";
+            if (!CanEdit || ActiveRoute) return "ROUTE_DEPARTURE";
+            if (DraftOrbit != null) return Flight.CanPlan && !Flight.FarSide ? null : "ROUTE_DEPARTURE";
+            if (DraftStation == null || !Flight.CanRouteTo(DraftStation)) return "ROUTE_DEPARTURE";
+            if (ProposedPort is not { } berth) return "NO_BERTH";
+            if (berth == Flight.Closed) return "ROUTE_CLOSED";
+            if (Flight.CanDivert && berth == Flight.Target) return "CURRENT_BERTH";
+            return Flight.CanAssign(berth) ? null : "NO_BERTH";
+        }
+    }
+
+    internal bool CanPreview => BlockReason == null;
+    internal IEnumerable<PlanField> Parameters()
+    {
+        if (DraftOrbit != null)
+        {
+            yield return PlanField.Orbit;
+            yield return PlanField.Height;
+        }
+        else if (DraftStation != null)
+        {
+            if (Place!.Stations.Length > 1) yield return PlanField.Station;
+            if (Flight.Berths(DraftStation).Length > 1) yield return PlanField.Berth;
+            if (CanReview) yield return PlanField.Review;
+            if (Timed) yield return PlanField.Height;
+            yield return PlanField.Hold;
+            if (LocalRoute && Flight.ReturnPort == null) yield return PlanField.Return;
+        }
+        if (Timed) yield return PlanField.Duration;
+    }
 
     internal IEnumerable<PlanField> Fields()
     {
-        if (CanEdit)
+        yield return PlanField.Target;
+        if (!ActiveRoute && Place is { Missing: false } place && CanEdit)
         {
-            yield return PlanField.Target;
-            if (Flight.CanPlan && !Flight.FarSide && DraftBody?.Destination != null) yield return PlanField.Mode;
-            if (DraftOrbit != null)
-            {
-                yield return PlanField.Orbit;
-                yield return PlanField.Duration;
-            }
-            else
-            {
-                if (Flight.CanPlan && Draft.StationId is not (World.Far or World.Relay))
-                {
-                    yield return PlanField.Review;
-                    if (!LocalRoute || ReviewRoute)
-                    {
-                        yield return PlanField.Duration;
-                        yield return PlanField.Height;
-                    }
-                }
-                yield return PlanField.Hold;
-                if (LocalRoute && Flight.ReturnPort == null) yield return PlanField.Return;
-            }
+            if (place.Purposes.Length > 1 && !Flight.CanDivert) yield return PlanField.Mode;
+            yield return PlanField.Parameters;
+            if (Expanded)
+                foreach (var field in Parameters()) yield return field;
             yield return PlanField.Preview;
         }
-        if (DraftOrbit == null && !Redirecting && Flight.CanChangeClearance(Draft)) yield return PlanField.Clearance;
+        if (OperationalPort is { } port && Flight.CanChangeClearance(port)) yield return PlanField.Clearance;
         if (Flight.ReturnPort != null) yield return PlanField.CancelReturn;
     }
 
     private void OpenPlanner()
     {
         if (!CanOpenNavigation) { Notice = "ROUTE_DEPARTURE"; return; }
-        if (_draft == null)
-        {
-            _draft = new(Flight);
-            if (Flight.Target == Flight.Attached)
-                _draft.Port = Flight.FarSide ? new(World.Relay, 1) :
-                    Flight.Target.StationId == World.Relay && Flight.Identified ? new(World.Far, 1) :
-                    Flight.Target.StationId == EarthStations.A ? EarthStations.Outpost : EarthStations.Home;
-        }
+        bool fresh = _draft == null;
+        _draft ??= new() { Active = !Flight.CanPlan };
         Open(Screen.Navigation);
-        if (!Fields().Contains(Field)) _draft.Field = Fields().FirstOrDefault();
+        RefreshPlaces(Place?.Id);
+        if (!CanEdit || fresh && Flight.CanDivert) Editor.Active = true;
+        if (!Fields().Contains(Field)) Editor.Field = PlanField.Target;
     }
 
-    private string? SourceStation => Top.SelectedId == "K27" ? World.Relay : SourceBody?.Destination;
+    private void RefreshPlaces(string? id)
+    {
+        Editor.Rows = Flight.TravelPlaces();
+        var selected = Places.FirstOrDefault(x => x.Id == id);
+        if (selected == null && id != null && Flight.ResolvePlace(id) is { Missing: false } temporary)
+            selected = temporary;
+        selected ??= Places.FirstOrDefault(p => p.Stations.Any(id => id != Flight.Attached?.StationId && Flight.SuggestedBerth(id) != null)
+            || p.Body != null && !Flight.FarSide && Flight.CanPlan && p.Id != Flight.Orbit?.BodyId) ??
+            Places.FirstOrDefault(p => !p.Missing) ?? Places.FirstOrDefault();
+        SelectPlace(selected);
+    }
+
+    private void SelectPlace(TravelPlace? place)
+    {
+        Editor.Place = place;
+        if (place == null) return;
+        if (!Editor.Settings.TryGetValue(place.Id, out var settings))
+        {
+            string? station = place.Stations.FirstOrDefault(x => x != Flight.Attached?.StationId) ?? place.Stations.FirstOrDefault();
+            Editor.Settings[place.Id] = settings = new()
+            {
+                Purpose = place.Purposes.FirstOrDefault(),
+                Station = station,
+                Kind = place.Body?.OrbitKinds[0] ?? OrbitKind.Low,
+                Duration = Settings.Duration,
+                Height = 120
+            };
+        }
+        Editor.Current = settings;
+    }
+
+    internal void ShowActiveRoute()
+    {
+        Editor.Active = true;
+        Edit(PlanField.Target);
+    }
+
+    internal void PickPlace(int index)
+    {
+        if (Page != Screen.Navigation || index < 0 || index >= Places.Length) return;
+        SelectPlace(Places[index]);
+        Editor.Active = false;
+        Edit(PlanField.Target);
+    }
+
+    private string? SourcePlace => Top.SelectedId == "K27" && Flight.Located
+        ? TravelPlace.Terminal(World.Relay) : SourceBody?.Id;
 
     private string? TransferIssue(bool forceOrbit)
     {
-        var site = SourceStation;
-        bool orbit = forceOrbit || site == null;
         if (Flight.EndOfData) return "ROUTE_TIMELIMIT";
-        if (orbit && SourceBody == null || !orbit && !Flight.CanVisit(new(site!, 1))) return "NO_ROUTE";
-        if (!CanOpenNavigation || Flight.FarSide || !Flight.CanPlan &&
-            !(Flight.CanDivert && !orbit && IsEarth(site!))) return "ROUTE_DEPARTURE";
+        if (!CanOpenNavigation || !CanEdit) return "ROUTE_DEPARTURE";
+        if (SourcePlace == null || forceOrbit && SourceBody == null) return "NO_ROUTE";
+        if (Flight.FarSide || Flight.CanDivert && (forceOrbit || !IsEarth(SourceBody?.Destination))) return "ROUTE_DEPARTURE";
         return null;
     }
 
-    private void TransferTarget(bool forceOrbit)
+    private void TransferTarget(bool forceOrbit, bool pin = false)
     {
-        if (TransferIssue(forceOrbit) is { } issue) { Notice = issue; return; }
-        var body = SourceBody;
-        var site = SourceStation;
-        bool orbit = forceOrbit || site == null;
-
+        if (pin && CanOpenNavigation && SourcePlace != null) Flight.Pin(SourcePlace);
+        else if (TransferIssue(forceOrbit) is { } issue) { Notice = issue; return; }
+        string id = SourcePlace!;
         if (WaitingPlanner) while (Page != Screen.Navigation) Back();
         else OpenPlanner();
-        if (orbit) ChooseOrbit(body!);
-        else Choose(new(site!, 1));
+        RefreshPlaces(id);
+        Editor.Active = false;
+        if (forceOrbit) Settings.Purpose = VisitPurpose.Orbit;
+        else if (Flight.CanDivert && IsEarth(Settings.Station)) Settings.Purpose = VisitPurpose.Dock;
+        Edit(PlanField.Target);
     }
 
-    internal void Choose(Berth berth, PlanField focus = PlanField.Target)
+    private void TogglePin()
     {
-        if (Page != Screen.Navigation || !CanEdit || !Flight.CanVisit(berth) ||
-            Flight.CanDivert && !IsEarth(berth.StationId)) { Notice = "ROUTE_DEPARTURE"; return; }
-        var d = _draft!;
-        d.Port = berth;
-        d.Orbit = null;
-        if (!LocalRoute) d.Return = false;
-        if (berth.StationId is World.Relay or World.Far) d.Review = false;
-        if (LocalRoute && !d.Review || berth.StationId is World.Relay or World.Far)
-        { d.Duration = 100; d.Height = 120; }
-        Edit(focus);
-    }
-
-    private void ChooseOrbit(CatalogBody body, PlanField focus = PlanField.Target)
-    {
-        var d = _draft!;
-        var kind = d.Orbit is { } prior && body.OrbitKinds.Contains(prior.Kind) ? prior.Kind : body.OrbitKinds[0];
-        if (body.Destination is { } dock && StationBody(d.Port.StationId) != body) d.Port = new(dock, 1);
-        d.Orbit = new(body.Id, kind);
-        d.Hold = d.Return = d.Review = false;
-        d.Height = 120;
-        Edit(focus);
+        if (Place is not { } place) return;
+        if (ActiveRoute) return;
+        if (place.Pinned || place.Missing) Flight.Unpin(place.Id);
+        else Flight.Pin(place.Id);
+        RefreshPlaces(place.Id);
+        Edit(PlanField.Target);
     }
 
     private void Edit(PlanField field)
     {
-        var d = _draft!;
-        d.Revision++;
+        Editor.Revision++;
         Notice = null;
-        Plan = null;
-        if (!Fields().Contains(field)) field = Fields().FirstOrDefault();
-        if (field != d.Field) SuspendInput();
-        d.Field = field;
+        Editor.Choosing = false;
+        if (!Fields().Contains(field)) field = PlanField.Target;
+        if (field != Field) SuspendInput();
+        Editor.Field = field;
+    }
+
+    internal int FieldValue(PlanField field) => field switch
+    {
+        PlanField.Mode => Array.IndexOf(Place!.Purposes, Purpose),
+        PlanField.Station => Array.IndexOf(Place!.Stations, DraftStation),
+        PlanField.Berth => ManualPort is { } port ? 1 + Array.IndexOf(Flight.Berths(DraftStation!), port) : 0,
+        PlanField.Orbit => Place!.Body!.OrbitKinds.ToList().IndexOf(Settings.Kind),
+        PlanField.Duration => (Duration - 80) / 20,
+        _ => 0
+    };
+
+    internal int OptionCount(PlanField field) => field switch
+    {
+        PlanField.Mode => Place!.Purposes.Length,
+        PlanField.Station => Place!.Stations.Length,
+        PlanField.Berth => 1 + Flight.Berths(DraftStation!).Length,
+        PlanField.Orbit => Place!.Body!.OrbitKinds.Count,
+        PlanField.Duration => 5,
+        _ => 0
+    };
+
+    internal void SelectOption(int option)
+    {
+        if (Page != Screen.Navigation || option < 0 || option >= OptionCount(Field)) return;
+        switch (Field)
+        {
+            case PlanField.Mode: Settings.Purpose = Place!.Purposes[option]; break;
+            case PlanField.Station:
+                if (DraftStation != Place!.Stations[option]) Settings.Manual = null;
+                Settings.Station = Place.Stations[option];
+                break;
+            case PlanField.Berth: Settings.Manual = option == 0 ? null : Flight.Berths(DraftStation!)[option - 1]; break;
+            case PlanField.Orbit: Settings.Kind = Place!.Body!.OrbitKinds[option]; break;
+            case PlanField.Duration: Settings.Duration = 80 + option * 20; break;
+        }
+        Edit(Field);
     }
 
     internal void ActivateField(PlanField field)
     {
-        if (!Fields().Contains(field)) return;
-        _draft!.Field = field;
+        if (Page != Screen.Navigation || !Fields().Contains(field)) return;
+        Editor.Field = field;
         Dispatch("nav.activate");
     }
 
-    internal void ChangeField(PlanField field, int delta = 1, bool retainFocus = false)
+    private void ChangeField(PlanField field, int delta = 1)
     {
-        if (Page != Screen.Navigation || !Fields().Contains(field)) return;
-        var d = _draft!;
+        if (field == PlanField.Target) { MovePlace(delta); return; }
+        int count = OptionCount(field);
+        if (count > 0)
+        {
+            if (Field == field) SelectOption((FieldValue(field) + delta + count) % count);
+            else if (field == PlanField.Duration) { Settings.Duration = 80 + (Duration - 80 + 20) % 100; Edit(Field); }
+            return;
+        }
         switch (field)
         {
-            case PlanField.Target:
-                string[] stations = Flight.CanDivert ? [EarthStations.A, EarthStations.B] : [.. Flight.AvailableStations];
-                if (stations.Length == 0) return;
-                int i = Array.IndexOf(stations, DraftOrbit == null ? Draft.StationId : DraftBody?.Destination);
-                Choose(new(stations[(i + delta + stations.Length) % stations.Length], 1));
-                return;
-            case PlanField.Mode:
-                if (DraftOrbit == null) ChooseOrbit(DraftBody!, field);
-                else Choose(StationBody(Draft.StationId) == DraftBody ? Draft : new(DraftBody!.Destination!, 1), field);
-                return;
-            case PlanField.Orbit:
-                var kinds = DraftBody!.OrbitKinds.ToList();
-                d.Orbit = DraftOrbit! with { Kind = kinds[(kinds.IndexOf(DraftOrbit.Kind) + delta + kinds.Count) % kinds.Count] };
-                break;
+            case PlanField.Parameters: Editor.Expanded = !Expanded; break;
             case PlanField.Review:
-                d.Review = !d.Review;
-                if (LocalRoute) { d.Height = d.Review ? 20 : 120; if (!d.Review) d.Duration = 100; }
+                Settings.Review = !Settings.Review;
+                if (LocalRoute) Settings.Height = ReviewRoute ? 20 : 120;
                 break;
-            case PlanField.Duration: d.Duration = 80 + (d.Duration - 80 + 100 + delta * 20) % 100; break;
-            case PlanField.Height: d.Height = Math.Clamp(d.Height + delta * 25, 20, 500); break;
-            case PlanField.Hold: d.Hold = !d.Hold; break;
-            case PlanField.Return: d.Return = !d.Return; break;
-            case PlanField.Clearance: Flight.ChangeClearance(Draft); break;
+            case PlanField.Height:
+                if (DraftOrbit != null) Settings.RaiseSteps = Math.Clamp(Settings.RaiseSteps + delta, 0, CatalogOrbit.MaxRaise);
+                else Settings.Height = Math.Clamp(Height + delta * 25, 20, 500);
+                break;
+            case PlanField.Hold: Settings.Hold = !Settings.Hold; break;
+            case PlanField.Return: Settings.Return = !Settings.Return; break;
+            case PlanField.Clearance: Flight.ChangeClearance(OperationalPort!.Value); break;
             case PlanField.CancelReturn: Flight.CancelReturn(); break;
             case PlanField.Preview: Preview(); return;
         }
-        Edit(retainFocus ? Field : field);
+        Edit(Field);
+    }
+
+    private void MovePlace(int delta)
+    {
+        if (Places.Length == 0) return;
+        int index = PlaceIndex;
+        int next = index < 0 ? delta > 0 ? 0 : Places.Length - 1 :
+            (index + delta + Places.Length) % Places.Length;
+        PickPlace(next);
     }
 
     private void Navigate(string id)
     {
+        int delta = id is "nav.port_up" or "nav.left" or "orbit.lower" ? -1 : 1;
         switch (id)
         {
             case "ui.focus_next" or "ui.focus_previous":
                 var fields = Fields().ToList();
-                if (fields.Count == 0) return;
-                _draft!.Field = fields[(fields.IndexOf(Field) + fields.Count + (id == "ui.focus_next" ? 1 : -1)) % fields.Count];
+                Editor.Field = fields[(fields.IndexOf(Field) + fields.Count + (id == "ui.focus_next" ? 1 : -1)) % fields.Count];
                 SuspendInput();
                 break;
-            case "nav.left" or "nav.right":
+            case "nav.left" or "nav.right" or "nav.port_up" or "nav.port_down":
                 if (Field is not (PlanField.Clearance or PlanField.CancelReturn or PlanField.Preview))
-                    ChangeField(Field, id == "nav.right" ? 1 : -1);
-                break;
-            case "nav.port_up" or "nav.port_down":
-                if (Field != PlanField.Target || DraftOrbit != null) return;
-                var ports = Flight.Berths(Draft.StationId);
-                Choose(ports[(Array.IndexOf(ports, Draft) + ports.Length + (id == "nav.port_down" ? 1 : -1)) % ports.Length]);
+                    ChangeField(Field, delta);
                 break;
             case "nav.activate":
-                if (Field == PlanField.Target) Preview();
+                if (Field == PlanField.Target && !CanEdit) ShowActiveRoute();
+                else if (Field == PlanField.Target) Preview();
+                else if (OptionCount(Field) > 0) { Editor.Option = FieldValue(Field); Editor.Choosing = true; SuspendInput(); }
                 else ChangeField(Field);
                 break;
+            case "nav.pin": TogglePin(); break;
             case "nav.preview": Preview(); break;
             default:
-                if (ShortcutField(id) is { } field) ChangeField(field, id == "orbit.lower" ? -1 : 1, true);
+                if (ShortcutField(id) is { } field && Applicable(field)) ChangeField(field, delta);
                 break;
         }
+    }
+
+    private bool Applicable(PlanField field) => Fields().Contains(field) ||
+        !ActiveRoute && CanEdit && Place is { Missing: false } && Parameters().Contains(field);
+
+    private bool PlannerLayer(string id)
+    {
+        if (Choosing)
+        {
+            if (id == "ui.back") Editor.Choosing = false;
+            else if (id == "nav.activate") SelectOption(Option);
+            else if (id is "nav.port_up" or "nav.port_down" or "nav.left" or "nav.right")
+            {
+                int count = OptionCount(Field);
+                Editor.Option = (Option + count + (id is "nav.port_up" or "nav.left" ? -1 : 1)) % count;
+            }
+            return true;
+        }
+        if (id == "ui.back" && !Expanded && CanSeeRoute && !ActiveRoute)
+        {
+            ShowActiveRoute();
+            return true;
+        }
+        if (id != "ui.back" || !Expanded) return false;
+        Editor.Expanded = false;
+        Edit(PlanField.Parameters);
+        return true;
     }
 
     private PlanField? ShortcutField(string id) => id switch
@@ -235,56 +369,4 @@ public partial class SessionScene
         "orbit.raise" or "orbit.lower" => PlanField.Height,
         _ => null
     };
-
-    private FlightSession? Candidate()
-    {
-        var copy = Flight.CopyForPlanning();
-        if (Flight.CanDivert) return Redirecting ? copy : null;
-        if (!copy.CanPlan || DraftOrbit == null && !copy.Select(Draft)) return null;
-        return copy.Configure(Height, Duration, ReviewRoute) ? copy : null;
-    }
-
-    private void Preview()
-    {
-        if (!CanPreview || Candidate() is not { } candidate)
-        { Notice = Draft == Flight.Closed ? "CLOSED" : Draft == Flight.Attached ? "SAME" : "ROUTE_DEPARTURE"; return; }
-        Plan = null;
-        _preview = new(++_nextRequest, _draft!.Revision, Flight.Tick, Flight.Closed, Flight.ReturnPort,
-            candidate.PreviewAsync(Redirecting ? Draft : null, DraftOrbit, Hold));
-        Open(Screen.Preview);
-        Notice = "COMPUTING";
-    }
-
-    private bool Current(PreviewRequest request) => request.Id == _nextRequest && request.Revision == _draft?.Revision &&
-        request.Tick == Flight.Tick && request.Closed == Flight.Closed && request.Return == Flight.ReturnPort;
-
-    private void PollPreview()
-    {
-        if (Page != Screen.Preview || _preview is not { Work.IsCompleted: true } request || Plan != null) return;
-        if (!Current(request)) { Reject("STALE"); return; }
-        if (!request.Work.IsCompletedSuccessfully) { Godot.GD.PushWarning(request.Work.Exception?.Message ?? "Cancelled preview."); Reject("NO_ROUTE"); return; }
-        var result = request.Work.Result;
-        if (result.Plan == null) { Reject(RouteFailure(result.Issue)); return; }
-        Plan = result.Plan;
-        Notice = null;
-    }
-
-    private void Reject(string reason)
-    {
-        Back();
-        Notice = reason;
-    }
-
-    private void CommitPreview()
-    {
-        if (Plan == null || _preview == null) return;
-        if (!Current(_preview) || !CanPreview || Candidate() is not { } copy) { Reject("STALE"); return; }
-        if (!(DraftOrbit is { } goal ? copy.StartOrbit(goal) : Redirecting ? copy.Divert(Draft, Hold) : copy.StartTrip(Hold, RoundTrip)))
-        { Reject(RouteFailure(copy.Issue)); return; }
-        Flight = copy;
-        Camera = 4;
-        _scale = Flight.Powered ? 5 : 1;
-        _budget = 0;
-        Reset(Screen.Flight);
-    }
 }

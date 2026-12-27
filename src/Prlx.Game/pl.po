@@ -2113,10 +2113,10 @@ msgid "SESSION_KEY_ORBIT_APPLY"
 msgstr "Wykonaj wyświetloną korektę"
 
 msgid "SESSION_KEY_ORBIT_RAISE"
-msgstr "Zwiększ przesunięcie orbity o 25 km"
+msgstr "Zwiększ korektę wysokości orbity"
 
 msgid "SESSION_KEY_ORBIT_LOWER"
-msgstr "Zmniejsz przesunięcie orbity o 25 km"
+msgstr "Zmniejsz korektę wysokości orbity"
 
 msgid "SESSION_KEY_WORLD_INTERACT"
 msgstr "Wykonaj widoczną interakcję"
@@ -2152,25 +2152,25 @@ msgid "SESSION_KEY_CATALOG_TOGGLE"
 msgstr "Otwórz lub zamknij Katalog"
 
 msgid "SESSION_KEY_NAV_TOGGLE"
-msgstr "Otwórz lub zamknij Nawigację"
+msgstr "Otwórz lub zamknij cele podróży"
 
 msgid "SESSION_KEY_NAV_TARGET"
-msgstr "Planuj do obiektu · preferuj stację"
+msgstr "Zaplanuj wizytę w tym miejscu"
 
 msgid "SESSION_KEY_NAV_ORBIT_TARGET"
 msgstr "Planuj do obiektu · wymuś orbitę"
 
 msgid "SESSION_KEY_NAV_LEFT"
-msgstr "Poprzednia wartość pola lub stacja"
+msgstr "Poprzednia wartość lub miejsce"
 
 msgid "SESSION_KEY_NAV_RIGHT"
-msgstr "Następna wartość pola lub stacja"
+msgstr "Następna wartość lub miejsce"
 
 msgid "SESSION_KEY_NAV_PORT_UP"
-msgstr "Poprzedni port"
+msgstr "Poprzednie miejsce lub opcja"
 
 msgid "SESSION_KEY_NAV_PORT_DOWN"
-msgstr "Następny port"
+msgstr "Następne miejsce lub opcja"
 
 msgid "SESSION_KEY_NAV_ACTIVATE"
 msgstr "Aktywuj pole lub pokaż podgląd dla wybranego celu"
@@ -2302,7 +2302,7 @@ msgid "SESSION_CONTEXT_LIST"
 msgstr "Lista HUD"
 
 msgid "SESSION_CONTEXT_NAV"
-msgstr "Nawigacja"
+msgstr "Cele podróży"
 
 msgid "SESSION_CONTEXT_PREVIEW"
 msgstr "Podgląd"
@@ -2446,7 +2446,7 @@ msgid "SESSION_NEW_NAV"
 msgstr "Planuj lot do obiektu"
 
 msgid "SESSION_NEW_FIELDS"
-msgstr "Wybierz rodzaj celu lub typ orbity"
+msgstr "Wybierz cel wizyty lub parametr lotu"
 
 msgid "SESSION_NEW_BACK"
 msgstr "Powrót z teleskopu"
@@ -2467,7 +2467,7 @@ msgid "SESSION_PREVIEW_RULE"
 msgstr "Zatwierdź po obliczeniach. Wróć, aby zmienić szkic lub przerwać oczekiwanie."
 
 msgid "SESSION_PLAN_RULE"
-msgstr "Aktywne są widoczne pola. Polecenia portu i zaplanowanego powrotu działają od razu."
+msgstr "Wybierz miejsce i cel wizyty. Sprawdź trasę, potem zatwierdź lot. Zamknięcie portu i odwołanie powrotu działają od razu."
 
 msgid "SESSION_HOLD_RULE"
 msgstr "Kontynuuj przy otwartym porcie. Zgodę na podejście zmienisz w Nawigacji."
@@ -2498,3 +2498,99 @@ msgstr "Stała"
 
 msgid "SESSION_PULSE"
 msgstr "Pulsująca"
+
+msgid "SESSION_TRAVEL"
+msgstr "Cele podróży"
+
+msgid "SESSION_KEY_NAV_PIN"
+msgstr "Dodaj do odwiedzenia lub odepnij"
+
+msgid "SESSION_ADD_PLACE"
+msgstr "Dodaj miejsce z katalogu"
+
+msgid "SESSION_ADD_CATALOG"
+msgstr "Dodaj z katalogu"
+
+msgid "SESSION_ADD_VISIT"
+msgstr "Dodaj do odwiedzenia"
+
+msgid "SESSION_REMOVE_PLACE"
+msgstr "Usuń wpis"
+
+msgid "SESSION_UNPIN_PLACE"
+msgstr "Odepnij"
+
+msgid "SESSION_GROUP_NEARBY"
+msgstr "W POBLIŻU"
+
+msgid "SESSION_GROUP_PINNED"
+msgstr "DO ODWIEDZENIA"
+
+msgid "SESSION_GROUP_RECENT"
+msgstr "OSTATNIO ODWIEDZONE"
+
+msgid "SESSION_SELECTED_PLACE"
+msgstr "Wybrany cel"
+
+msgid "SESSION_PURPOSE"
+msgstr "Cel wizyty"
+
+msgid "SESSION_VISIT_DOCK"
+msgstr "Zadokuj na stacji"
+
+msgid "SESSION_VISIT_ORBIT"
+msgstr "Wejdź na orbitę"
+
+msgid "SESSION_VISIT_LAND"
+msgstr "Wyląduj na powierzchni"
+
+msgid "SESSION_ENDPOINT"
+msgstr "Dokąd poleci statek"
+
+msgid "SESSION_AFTER_ARRIVAL"
+msgstr "Po przylocie"
+
+msgid "SESSION_LAND_SEPARATE"
+msgstr "Rozpocznij lądowanie osobno"
+
+msgid "SESSION_PARAMETERS"
+msgstr "Parametry lotu"
+
+msgid "SESSION_ASSIGN_AUTO"
+msgstr "Automatyczny wybór portu"
+
+msgid "SESSION_NO_BERTH"
+msgstr "Brak wolnego portu. Wybierz inną stację lub orbitę."
+
+msgid "SESSION_ALREADY_HERE"
+msgstr "Jesteś na miejscu"
+
+msgid "SESSION_CURRENT_BERTH"
+msgstr "Ten port jest już celem lotu."
+
+msgid "SESSION_RESERVED_PORT"
+msgstr "Zarezerwowany"
+
+msgid "SESSION_PORT_BLOCKED"
+msgstr "Zamknięty"
+
+msgid "SESSION_ACTIVE_ROUTE"
+msgstr "Obecna trasa"
+
+msgid "SESSION_CAN_REDIRECT"
+msgstr "Wybierz inne miejsce po lewej, aby sprawdzić zmianę trasy."
+
+msgid "SESSION_LIVE_ACTION"
+msgstr "OBSŁUGA PORTU"
+
+msgid "SESSION_DIVERT_EFFECT"
+msgstr "Zmiana trasy odwoła zaplanowany powrót."
+
+msgid "SESSION_CONFIRM_FLIGHT"
+msgstr "Zatwierdź lot"
+
+msgid "SESSION_RAISE_ORBIT"
+msgstr "Korekta wysokości"
+
+msgid "SESSION_STATION_MARS"
+msgstr "Stacja na orbicie Marsa"

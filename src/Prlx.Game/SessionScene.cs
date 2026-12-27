@@ -98,8 +98,7 @@ public partial class SessionScene : Node3D
     {
         _layers.Clear();
         _panel.ResetHudInput();
-        _preview = null;
-        Plan = null;
+        CancelPreview();
         _draft = null;
         _correction = null;
         _capturing = false;
@@ -109,7 +108,7 @@ public partial class SessionScene : Node3D
     private void Back()
     {
         if (_layers.Count < 2) return;
-        if (Page == Screen.Preview) { _preview = null; Plan = null; }
+        if (Page == Screen.Preview) CancelPreview();
         if (Page == Screen.Bindings) _capturing = false;
         _layers.RemoveAt(_layers.Count - 1);
         if (Top.SelectedId is { } target)

@@ -2113,10 +2113,10 @@ msgid "SESSION_KEY_ORBIT_APPLY"
 msgstr "Apply the displayed correction"
 
 msgid "SESSION_KEY_ORBIT_RAISE"
-msgstr "Raise orbit offset by 25 km"
+msgstr "Increase orbit altitude offset"
 
 msgid "SESSION_KEY_ORBIT_LOWER"
-msgstr "Lower orbit offset by 25 km"
+msgstr "Decrease orbit altitude offset"
 
 msgid "SESSION_KEY_WORLD_INTERACT"
 msgstr "Use the indicated interaction"
@@ -2152,25 +2152,25 @@ msgid "SESSION_KEY_CATALOG_TOGGLE"
 msgstr "Open or close Catalog"
 
 msgid "SESSION_KEY_NAV_TOGGLE"
-msgstr "Open or close Navigation"
+msgstr "Open or close Destinations"
 
 msgid "SESSION_KEY_NAV_TARGET"
-msgstr "Plan to target · prefer station"
+msgstr "Plan a visit to this place"
 
 msgid "SESSION_KEY_NAV_ORBIT_TARGET"
 msgstr "Plan to target · orbit"
 
 msgid "SESSION_KEY_NAV_LEFT"
-msgstr "Previous value or station"
+msgstr "Previous value or place"
 
 msgid "SESSION_KEY_NAV_RIGHT"
-msgstr "Next value or station"
+msgstr "Next value or place"
 
 msgid "SESSION_KEY_NAV_PORT_UP"
-msgstr "Previous port"
+msgstr "Previous place or option"
 
 msgid "SESSION_KEY_NAV_PORT_DOWN"
-msgstr "Next port"
+msgstr "Next place or option"
 
 msgid "SESSION_KEY_NAV_ACTIVATE"
 msgstr "Activate field or preview target"
@@ -2302,7 +2302,7 @@ msgid "SESSION_CONTEXT_LIST"
 msgstr "HUD list"
 
 msgid "SESSION_CONTEXT_NAV"
-msgstr "Navigation"
+msgstr "Destinations"
 
 msgid "SESSION_CONTEXT_PREVIEW"
 msgstr "Preview"
@@ -2446,7 +2446,7 @@ msgid "SESSION_NEW_NAV"
 msgstr "Plan to object"
 
 msgid "SESSION_NEW_FIELDS"
-msgstr "Select destination mode or orbit type"
+msgstr "Select a purpose or flight parameter"
 
 msgid "SESSION_NEW_BACK"
 msgstr "Return from telescope"
@@ -2467,7 +2467,7 @@ msgid "SESSION_PREVIEW_RULE"
 msgstr "Confirm only after calculation. Go back to edit the draft or cancel a pending calculation."
 
 msgid "SESSION_PLAN_RULE"
-msgstr "Only visible fields are active. Port and scheduled return commands take effect immediately."
+msgstr "Select a place and a purpose. Preview first, then confirm. Port closure and return cancellation take effect immediately."
 
 msgid "SESSION_HOLD_RULE"
 msgstr "Continue only at an open port. Change port clearance in Navigation."
@@ -2498,3 +2498,99 @@ msgstr "Steady"
 
 msgid "SESSION_PULSE"
 msgstr "Pulsing"
+
+msgid "SESSION_TRAVEL"
+msgstr "Destinations"
+
+msgid "SESSION_KEY_NAV_PIN"
+msgstr "Add to places to visit or remove pin"
+
+msgid "SESSION_ADD_PLACE"
+msgstr "Add a place from the catalog"
+
+msgid "SESSION_ADD_CATALOG"
+msgstr "Add from catalog"
+
+msgid "SESSION_ADD_VISIT"
+msgstr "Add to places to visit"
+
+msgid "SESSION_REMOVE_PLACE"
+msgstr "Remove entry"
+
+msgid "SESSION_UNPIN_PLACE"
+msgstr "Remove pin"
+
+msgid "SESSION_GROUP_NEARBY"
+msgstr "NEARBY"
+
+msgid "SESSION_GROUP_PINNED"
+msgstr "PLACES TO VISIT"
+
+msgid "SESSION_GROUP_RECENT"
+msgstr "RECENTLY VISITED"
+
+msgid "SESSION_SELECTED_PLACE"
+msgstr "Selected destination"
+
+msgid "SESSION_PURPOSE"
+msgstr "Purpose of visit"
+
+msgid "SESSION_VISIT_DOCK"
+msgstr "Dock at a station"
+
+msgid "SESSION_VISIT_ORBIT"
+msgstr "Enter orbit"
+
+msgid "SESSION_VISIT_LAND"
+msgstr "Land on the surface"
+
+msgid "SESSION_ENDPOINT"
+msgstr "Where the ship will fly"
+
+msgid "SESSION_AFTER_ARRIVAL"
+msgstr "After arrival"
+
+msgid "SESSION_LAND_SEPARATE"
+msgstr "Start landing as a separate step"
+
+msgid "SESSION_PARAMETERS"
+msgstr "Flight parameters"
+
+msgid "SESSION_ASSIGN_AUTO"
+msgstr "Automatic port selection"
+
+msgid "SESSION_NO_BERTH"
+msgstr "No available port. Select another station or orbit."
+
+msgid "SESSION_ALREADY_HERE"
+msgstr "You are here"
+
+msgid "SESSION_CURRENT_BERTH"
+msgstr "This is already your destination."
+
+msgid "SESSION_RESERVED_PORT"
+msgstr "Reserved"
+
+msgid "SESSION_PORT_BLOCKED"
+msgstr "Closed"
+
+msgid "SESSION_ACTIVE_ROUTE"
+msgstr "Current route"
+
+msgid "SESSION_CAN_REDIRECT"
+msgstr "Choose a different destination on the left to preview a diversion."
+
+msgid "SESSION_LIVE_ACTION"
+msgstr "PORT CONTROL"
+
+msgid "SESSION_DIVERT_EFFECT"
+msgstr "A diversion cancels any scheduled return."
+
+msgid "SESSION_CONFIRM_FLIGHT"
+msgstr "Confirm flight"
+
+msgid "SESSION_RAISE_ORBIT"
+msgstr "Height correction"
+
+msgid "SESSION_STATION_MARS"
+msgstr "Mars Orbital Station"

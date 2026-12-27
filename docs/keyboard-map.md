@@ -14,7 +14,8 @@ Main menu
 
 Flight, including orbit, landing, EVA and transport
   Tab or Shift+Tab → HUD icon → Group → Action
-  F4 → Navigation → Preview → Confirm → Flight
+  F4 → Destinations → Purpose → Flight parameters (optional) → Preview → Confirm → Flight
+    In flight → Current route → Select an alternative when diversion is available
     I → Information → Telescope
     F3 → Catalog → Telescope
   I → Information
@@ -75,23 +76,33 @@ The HUD follows the player's pause setting. With HUD focus, **Space**, **F1** an
 
 ## Navigation
 
-**F4** opens or closes the planner. **Esc** returns to the source. Both preserve the current session's draft. **Tab / Shift+Tab** select visible fields in display order. Use **← / →** to change a value and **Enter** to activate the field. The initial field is the target when editing is available.
+**F4** and the Navigation icon open **Destinations**. The header shows the ship and its current location. The list groups nearby places, pins and recent visits. One ID can belong to several groups. Its row appears in the first applicable group. A station and its host body have separate IDs.
 
 | Field or command | Default |
 | --- | --- |
-| Target | ← / → select the station and its first port. ↑ / ↓ select the port |
-| Destination type | Select station or orbit where both exist |
-| Orbit type | Select an available low, high, polar or retrograde orbit |
+| ↑ / ↓, wheel or row click | Select a place. A turquoise line marks the selection. An outline marks keyboard focus |
+| F3 | Open the catalog, including when the list is empty |
+| Insert | Pin or unpin the selected place. A place can stay in a different group or as a temporary selection |
+| I | Inspect the selected object or station host |
+| Tab / Shift+Tab | Next or previous visible field |
+| Arrows / Enter on a field | Change the value / open a list, select an option or toggle a setting |
+| Purpose of visit | Choose among the supported actions. Landing at Mars or the Moon requires a separate **L** command at the station or an orbit review |
+| Flight parameters | Expand to select a station, port or orbit type and edit the applicable settings |
+| Port | Automatic selection checks compatible berths in station order. A manual selection fixes both station and port |
 | O | Toggle orbit review. A local Earth trip with review goes via orbit |
 | T | Cycle the requested duration from 80 to 160% in 20 percentage point steps on eligible routes |
-| PgUp / PgDn | Change the orbit offset by 25 km within 20–500 km |
+| PgUp / PgDn | For a station, change the orbit offset by 25 km within 20–500 km. For a catalog orbit, adjust the height above its preset |
 | H | Dock automatically or hold 20 m from the port |
-| Y | Request a return after ten minutes on a local Earth trip or cancel the return |
+| Y | Request a return after ten minutes on a local Earth trip or cancel the scheduled return |
 | C | Close or reopen the indicated port |
-| B | Preview from any planner field |
-| Enter | Preview from Target or Preview. Confirm only on a ready preview |
+| B | Preview the draft from any field after closing its option list |
+| Enter on a destination or the preview button | Calculate a route. Release the key and press it again on a ready preview to approve |
+| Esc | Close one layer. Return from the preview, close a list, collapse parameters or restore the previous screen |
+| F10 | Suspend the current view. Resume with its selection, draft, pause and time scale |
 
-Changing clearance or canceling a scheduled return has an immediate effect. **Esc** leaves that change in place. Other edits stay in the draft. The preview shows the destination, parameters, timeline, Δv and automatic release when applicable. Return with **Esc** to edit even during calculation. A late result cannot approve a different draft. The simulation checks the route again before departure.
+**F4** on the main planner returns to its source. Changing clearance or canceling a scheduled return has an immediate effect. **Esc** leaves that change in place. Other edits stay in the draft. The preview shows the destination, parameters, timeline, Δv and automatic release when applicable. Return with **Esc** to edit even during calculation. A late result cannot approve a different draft. The simulation checks the route again before departure.
+
+During flight, **F4** opens **Current route**. A powered flight shows remaining phases up to the next decision. A local approach shows the target, guidance and hold setting. Select a different place to inspect it. During a local diversion, **B** previews a change. Approve with **Enter** to replace the route. Use **Esc** to return to the current route. Coupling, EVA and cargo handling lock the planner.
 
 ## Information, Catalog and Telescope
 
@@ -102,6 +113,7 @@ Changing clearance or canceling a scheduled return has an immediate effect. **Es
 | Information | ← / → | Browse S-17 bulletins when available, otherwise change article |
 | Information | PgUp / PgDn | Scroll the observation log by five entries |
 | Catalog | F3 | Open from flight, Navigation or Information. Press again to go back |
+| Catalog | Insert | Add the result to Places to visit and select it in the planner |
 | Catalog | Type / Backspace | Filter by up to 50 Unicode characters / remove the last character |
 | Catalog | ↑ / ↓ or PgUp / PgDn | Move by one or ten results |
 | Catalog | Home / End | First or last visible result |
@@ -113,11 +125,11 @@ Changing clearance or canceling a scheduled return has an immediate effect. **Es
 | Telescope | ↑ / ↓ | Select a pointable object from the source snapshot |
 | Telescope | Enter | Record a visible observation, subject to the log and sampling limits |
 | Telescope | Esc | Restore the source and its original selection |
-| All three | F4 / Shift+F4 | Prefer a station, otherwise orbit / request orbit directly |
+| All three | F4 / Shift+F4 | Use the displayed object once / request orbit directly |
 
 A destination selection returns to the waiting planner with compatible parameters. If there is no waiting planner, Navigation opens above the source. A blocked request keeps the source visible with the reason. A new search from that planner has its own filters and selection.
 
-From a new flight press **F4**, **Right** twice, **Down** and **T**. Check for Mars D02 and 120%. Press **I**, **F3**, type `Deimos` and press **Enter**. Three presses of **Esc** return to Mars D02. Alternatively, press **F4** in the telescope to insert Deimos at 120%. The next **B** requests a fresh preview.
+From a new flight press **F4 → F3**, type `Mars` and press **F4**. Press **Tab → Right** to select docking. Press **Tab → Enter → Tab** to focus the port. Press **Right** twice and **T**. Check for Mars D02 and 120%. Press **I**, **F3**, type `Deimos` and press **Enter**. Three presses of **Esc** return to Mars D02. Alternatively, press **F4** in the telescope to insert Deimos at 120%. The next **B** requests a fresh preview.
 
 ## Menus, slots and profiles
 
@@ -127,7 +139,7 @@ Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In t
 
 Settings include language, window mode, master volume, ventilation, engines, alerts, beacons and keyboard controls. Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
-The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 97 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
+The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 98 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 
 Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ControlMapTests` for the registry and migration checks. Run `tools/check.sh --game` for the session checks with disposable data. To exercise rendered buttons and HUD rows, run the following in a graphical desktop session.
 

@@ -19,7 +19,7 @@ public sealed partial class FlightSession
         var events = copy.Route.Select(a => new RouteEvent(a.Phase, a.Start)).Append(
             new(StationLeg.Orbiting, copy.Route[^1].End)).ToArray();
         if (copy.Cycling) events = [new(StationLeg.Unlocking, Tick), .. events];
-        return new(Target, Tick, events, copy._plannedDeltaV) { Orbit = goal };
+        return new(null, Tick, events, copy._plannedDeltaV) { Orbit = goal };
     }
 
     public bool StartOrbit(CatalogOrbit goal) => AfterRelease(() => BeginCatalogTransfer(goal, false));

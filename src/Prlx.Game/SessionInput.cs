@@ -37,7 +37,7 @@ public partial class SessionScene
     // Evaluate before pushing Help so the source selection and field still own context.
     private bool Enabled(string id)
     {
-        if (Page == Screen.Navigation && ShortcutField(id) is { } field) return Fields().Contains(field);
+        if (Page == Screen.Navigation && ShortcutField(id) is { } field) return Applicable(field);
         if (Context == WorldContext && id.Split('.')[0] is "world" or "dock" or "flight" or "orbit" or "pilot" or "suit" or "transit")
             return Operations().Any(a => a.Id == id);
         return id switch
@@ -48,7 +48,7 @@ public partial class SessionScene
             "nav.target" or "nav.orbit_target" => TransferIssue(id == "nav.orbit_target") == null,
             "nav.preview" => CanPreview,
             "nav.commit" => Plan != null,
-            "nav.port_up" or "nav.port_down" => CanEdit && DraftOrbit == null && Field == PlanField.Target,
+            "nav.pin" => Page == Screen.Navigation ? Place != null && !ActiveRoute : CanOpenNavigation && SourcePlace != null,
             "scope.previous" or "scope.next" => Articles.Length > 1,
             "scope.open" => !Flight.FarSide && (Page == Screen.Information || !Categories && Selected?.CanPoint == true),
             "scope.record" => Flight.Visible(Article) && Flight.Log.Count < 500,
@@ -142,6 +142,15 @@ public partial class SessionScene
     {
         CheckOwner();
         if (input is InputEventMouseMotion motion && Page == Screen.Flight) _panel.HoverHud(motion.Position);
+        if (Page == Screen.Navigation && input is InputEventMouseButton { Pressed: true } wheel &&
+            wheel.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
+        {
+            int delta = wheel.ButtonIndex == MouseButton.WheelDown ? 1 : -1;
+            if (Choosing) PlannerLayer(delta > 0 ? "nav.port_down" : "nav.port_up");
+            else MovePlace(delta);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
         {
             if (_panel.Click(click.Position)) GetViewport().SetInputAsHandled();
@@ -180,6 +189,7 @@ public partial class SessionScene
         string context = Context;
         if (!Controls.Applies(id, context)) return;
         if (id == "ui.menu") Open(Screen.Menu);
+        else if (Page == Screen.Navigation && PlannerLayer(id)) { }
         else if (id == "ui.help")
         {
             if (Page == Screen.Help) Back();
@@ -204,6 +214,7 @@ public partial class SessionScene
             if (Page == Screen.Navigation) Back();
             else OpenPlanner();
         }
+        else if (id == "nav.pin" && Page == Screen.Catalog) TransferTarget(false, true);
         else if (id is "nav.target" or "nav.orbit_target") TransferTarget(id == "nav.orbit_target");
         else if (id == "scope.open" || Page is Screen.Information or Screen.Telescope) SourceAction(id);
         else if (Page == Screen.Catalog) CatalogAction(id);

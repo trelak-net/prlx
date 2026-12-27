@@ -229,6 +229,7 @@ public class WorldTests
         Assert.False(f.OpenTransit(cylinder, false));
         Assert.False(f.OpenTransit(cylinder with { Offset = 100 }));
         Assert.True(f.OpenTransit(cylinder));
+        Assert.False(f.CanNavigate);
         Assert.False(f.Release());
         for (int i = 0; i < 781 * f.Rate; i++) f.Step();
         f.CargoDirection(0);

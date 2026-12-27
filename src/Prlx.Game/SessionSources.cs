@@ -23,12 +23,16 @@ public partial class SessionScene
     private void Information()
     {
         if (Page == Screen.Information) { Back(); return; }
+        string? selected = Page == Screen.Navigation ? Place?.Body?.Instrument ??
+            (DraftStation == World.Relay ? "K27" : IsEarth(DraftStation) ? "earth" : DraftStation) : null;
         Open(Screen.Information);
         Top.Targets = [.. (Flight.Reports >= 4 ? new[] { "K27" } : Array.Empty<string>()),
             "S17", World.Phobos, World.Moon, World.Mars, "mercury", "venus", "jupiter", "saturn",
             "uranus", "neptune", "pluto", "earth", "sun", "55CNC"];
         Top.Bulletin = Math.Min(3, Flight.Reports);
-        SelectArticle(0);
+        if (selected != null && !Articles.Contains(selected) && (BodyCatalog.Find(selected) != null || Instruments.ContainsKey(selected)))
+            Top.Targets = [selected, .. Articles];
+        SelectArticle(Math.Max(0, Array.IndexOf(Articles, selected)));
     }
 
     private void Catalog()
@@ -136,7 +140,7 @@ public partial class SessionScene
 
     private void OpenScope()
     {
-        if (Flight.FarSide || Page == Screen.Catalog && (Categories || Selected is not { CanPoint: true }))
+        if (Flight.FarSide || SourceBody is { CanPoint: false } || Page == Screen.Catalog && (Categories || Selected is not { CanPoint: true }))
         { Notice = "NO_POINTING"; return; }
         string[] targets = Page == Screen.Catalog
             ? Results.Where(n => n.Body?.CanPoint == true).Select(n => n.Body!.Id).ToArray()

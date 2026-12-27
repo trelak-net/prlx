@@ -25,6 +25,7 @@ public sealed partial class FlightSession
 
     private void OnArrival()
     {
+        if (Attached is { } arrived) Visit(TravelPlace.Terminal(arrived.StationId));
         if (ReturnPort is not { } destination) return;
         long due = Tick + (long)Rate * StopoverSeconds;
         if (due >= World.Duration * (long)Rate || destination == Attached) { CancelReturn(); return; }

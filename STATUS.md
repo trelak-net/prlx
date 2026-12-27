@@ -1,6 +1,18 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Board ship**. Close first-run help, then press **F4**, select Mars and press **O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Board ship**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+
+## 2026-12-27 — F4 Destinations
+
+The [planner and acceptance report](docs/f4-review.md) cover FIX-023 and FIX-024. A new game starts with nearby places. Use **Insert** in F3 to pin a destination. **F4** sends the selected object to a draft and **Shift+F4** requests an orbit. Press **B** for the timeline and **Enter** on a ready preview to approve. In flight, F4 shows the live target and phase. A diversion requires separate approval. Version 6 saves accept optional pins and confirmed visits. A missing catalog ID stays unavailable until removed.
+
+**Game checks.** `tools/check.sh --atlas` passed 189 simulation tests, the independent M1 comparison, 120 headless session assertions, fleet and font checks and the remaining scenes. `dotnet build src/Prlx.Game/Prlx.Game.csproj --no-restore -warnaserror` completed with zero warnings. Both projects passed formatting checks for the changed files. Both message catalogs passed `msgfmt --check-format`. The short headless title run still reports 24 ObjectDB instances at shutdown, as in the baseline.
+
+**Rendered checks.** The [isolated controls run](docs/keyboard-map.md#menus-slots-and-profiles) passed 155 assertions at 1280 × 720. The mouse now selects a catalog pin and the page buttons separately. Keyboard and mouse runs in Polish and English at 1280 × 720, 1920 × 1080 and 3840 × 2160 gave identical previews before and after F10 in each run. A manual flight left Atlas D01 for Mars D02. A loaded transfer displayed the next orbit review.
+
+**Frame rate.** On Intel Iris Xe, the [fleet benchmark](tasks/M17.md#flight-benchmark) completed the flight from Atlas D01 to Zenith D01 with a minimum of 56 frames in one second at 1280 × 800. A separate local run sampled the nearby list, expanded Mars settings and ready preview at 1280 × 720. The minimum counts were 59, 59 and 58. The higher resolution checks covered layout and input only.
+
+**Next review.** Check [local route timing](docs/06-roadmap.md#navigation-review) with a pilot. The live panel shows remaining timed arcs for powered flights. Direct local guidance reports the current phase and hold setting. Competing traffic reservations require a second simulated ship. A tracked mission source remains a separate feature.
 
 ## 2026-12-27 — Orbital 2.1
 
@@ -26,11 +38,11 @@ All 16 orbital stations keep the same side toward the host. Their ports, attache
 
 **Rendered checks.** A version 5 Kepler approach resumed in the Polish client and docked at Mars D01. Camera **3** kept the horizon steady at ×1000 while the stars, lighting and solar panels changed. The [flight benchmark](tasks/M17.md#flight-benchmark) completed the Atlas to Zenith trip with a 20 m hold on Intel Iris Xe at 1280 × 800. The minimum rolling one-second rate in the final run was 59 FPS. The window checks used the dummy audio driver.
 
-**Next review.** [FIX-023 and FIX-024](docs/06-roadmap.md#navigation-review) cover the default Navigation screen and access to the active itinerary. Check manual approaches from different starting attitudes during the next playtest.
+**Follow-up.** [FIX-023 and FIX-024](docs/06-roadmap.md#navigation-review) now cover the destination screen and the active route. Check manual approaches from different starting attitudes during the next playtest.
 
 ## 2026-12-27 — Desktop controls v1 and FIX-022
 
-The [screen and command map](docs/keyboard-map.md) covers the default profile, 27 contexts, 97 actions and seven HUD groups. The session keeps a stack of interrupted screens and a separate player pause. Flight keys use physical positions. Catalog search accepts Unicode. The [profile editor](src/Prlx.Game/SessionBindings.cs) stores per-device overrides in `user://controls.json`. Flight save formats are unchanged.
+The [screen and command map](docs/keyboard-map.md) covers the default profile, 27 contexts, 98 actions and seven HUD groups. The session keeps a stack of interrupted screens and a separate player pause. Flight keys use physical positions. Catalog search accepts Unicode. The [profile editor](src/Prlx.Game/SessionBindings.cs) stores per-device overrides in `user://controls.json`. Flight save formats are unchanged.
 
 **Reproduction and fix.** In the earlier build, **I → Esc** from a Mars D02 plan at 120% returned to flight. In the revised session, the two 1280 × 720 planner captures before and after the same sequence had identical hashes. Opening the telescope from a catalog search, selecting Deimos and pressing **F4** kept the 120% duration. The [session check](src/Prlx.Game/ControlsCheck.cs) recorded Mars through Information and Catalog at the same tick and compared both entries. [FIX-022](docs/06-roadmap.md#playtest-fixes) is complete. **Esc** returns to the source. **I** opens Information from flight or the planner.
 
@@ -68,7 +80,7 @@ The Polish and English window checks used mouse and keyboard input with isolated
 
 ## 2026-12-26 — Fleet and docking
 
-**Playable path.** Choose **New game** and a ship with **1–4**, then press **Enter**. In **F4** use **← / →** for the station and **↑ / ↓** for a port. Use **H** for an optional stop at 20 m. Press **Enter**, wait for the route timeline and press **Enter** again. Resume with **Space** if paused. At the hold use **2** to inspect the port and **Enter** to continue. Camera **4** shows the six latches and the 120 mm draw. **F10** can save either sequence. See [flight hardware](tasks/M17.md#flight-hardware) for model assignments and limits.
+**Playable path.** Choose **New game** and a ship with **1–4**, then press **Enter**. In **F4** use **↑ / ↓** for the destination and **Flight parameters** for a port. Use **H** for an optional stop at 20 m. Press **Enter**, wait for the route timeline and press **Enter** again. Resume with **Space** if paused. At the hold use **2** to inspect the port and **Enter** to continue. Camera **4** shows the six latches and the 120 mm draw. **F10** can save either sequence. See [flight hardware](tasks/M17.md#flight-hardware) for model assignments and limits.
 
 **Simulation.** The new profile changes mass, moments, dimensions, pilot view, receiver and contact limits. The client checks the assembled markers against the simulation. Version 5 includes the hull, contact roll and coupling epoch. A version 4 checkpoint loaded with the original Atlas geometry. Earlier saves retain their old layout. A scheduled return releases from the occupied port even after the planner selects the next destination.
 

@@ -196,6 +196,7 @@
     {"id": "info.toggle", "keys": ["KeyI"], "inContexts": ["@world", "nav", "info"], "trigger": "press"},
     {"id": "catalog.toggle", "keys": ["F3"], "inContexts": ["@world", "nav", "info", "catalog"], "trigger": "press"},
     {"id": "nav.toggle", "keys": ["F4"], "inContexts": ["@world", "nav"], "trigger": "press"},
+    {"id": "nav.pin", "keys": ["Insert"], "inContexts": ["nav", "catalog"], "trigger": "press"},
     {"id": "nav.target", "keys": ["F4"], "inContexts": ["@sources"], "trigger": "press"},
     {"id": "nav.orbit_target", "keys": ["Shift+F4"], "inContexts": ["@sources"], "trigger": "press"},
     {"id": "nav.left", "keys": ["ArrowLeft"], "inContexts": ["nav"], "trigger": "repeat"},

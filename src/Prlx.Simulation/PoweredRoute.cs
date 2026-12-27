@@ -298,6 +298,7 @@ public sealed partial class FlightSession
         if (!Powered && Orbit != null)
         {
             Leg = StationLeg.Orbiting;
+            Visit(Orbit.BodyId);
             Automatic = false;
             LastCommand = default;
             return;
@@ -312,6 +313,7 @@ public sealed partial class FlightSession
         if (!Powered && arc.Phase == StationLeg.Landing)
         {
             Leg = StationLeg.Landed;
+            Visit("primary/" + Target.StationId);
             Automatic = false;
             LastCommand = default;
             Record("LAND");

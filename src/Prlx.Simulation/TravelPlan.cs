@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: MIT
+namespace Prlx.Simulation;
+
+/// <summary>Orbit and station requests carry only parameters used by the respective trajectory.</summary>
+public abstract record TravelRequest(int Duration);
+public sealed record OrbitRequest(CatalogOrbit Orbit, int Duration) : TravelRequest(Duration);
+public sealed record DockRequest(string Station, Berth? Manual, bool Hold, bool Return, bool Review,
+    int Height, int Duration) : TravelRequest(Duration);
+
+public sealed partial class FlightSession
+{
+    public bool CanNavigate => !Cycling && Cargo == null && Control == Activity.Cabin && !Landed;
+
+    public bool CanRouteTo(string station) => CanNavigate && CanVisit(new(station, 1)) &&
+        (CanPlan || CanDivert && IsEarth(new(station, 1)));
+
+    public bool CanAssign(Berth berth) => CanRouteTo(berth.StationId) && ValidBerth(berth) &&
+        berth != Closed && berth != Attached && (!CanDivert || berth != Target);
+
+    public Berth? SuggestedBerth(string station) => CanRouteTo(station)
+        ? Berths(station).Where(CanAssign).Cast<Berth?>().FirstOrDefault() : null;
+
+    private FlightSession? ConfigureTrip(TravelRequest request, Berth? assigned)
+    {
+        if (!CanNavigate || EndOfData) return null;
+        var copy = CopyForPlanning();
+        if (request is OrbitRequest orbit)
+        {
+            if (assigned != null || !CanPlan || FarSide || !orbit.Orbit.Valid || Orbit == orbit.Orbit) return null;
+            return copy.Configure(120, orbit.Duration, false) ? copy : null;
+        }
+        if (request is not DockRequest dock) return null;
+        if (assigned is not { } berth || berth.StationId != dock.Station ||
+            dock.Manual != null && dock.Manual != berth || !CanAssign(berth)) return null;
+        if (CanDivert) return dock.Return ? null : copy;
+        if (!copy.Select(berth) || dock.Return && !copy.LocalTrip) return null;
+        return copy.Configure(dock.Height, dock.Duration, dock.Review) ? copy : null;
+    }
+
+    /// <summary>Test approaches in the station's port order. Never substitute a manual selection.</summary>
+    public (StationPreview? Plan, RouteIssue Issue) PlanTravel(TravelRequest request, CancellationToken cancellation = default)
+    {
+        if (request is OrbitRequest orbit)
+        {
+            var copy = ConfigureTrip(request, null);
+            if (copy == null) return (null, RouteIssue.Departure);
+            var plan = copy.PreviewOrbit(orbit.Orbit);
+            return (plan == null ? null : plan with { Request = request }, copy.Issue);
+        }
+        if (request is not DockRequest dock || !CanRouteTo(dock.Station)) return (null, RouteIssue.Departure);
+        Berth[] options = dock.Manual is { } manual ? [manual] : Berths(dock.Station);
+        RouteIssue issue = RouteIssue.Closed;
+        foreach (var berth in options)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            var copy = ConfigureTrip(dock, berth);
+            if (copy == null) continue;
+            var plan = CanDivert ? copy.Diversion(berth, dock.Hold) : copy.Preview(berth, dock.Hold);
+            if (plan != null) return (plan with { Request = request }, RouteIssue.None);
+            issue = copy.Issue == RouteIssue.None ? RouteIssue.Approach : copy.Issue;
+        }
+        return (null, issue);
+    }
+
+    /// <summary>Start only the endpoint shown to the pilot. On failure keep the current session intact.</summary>
+    public FlightSession? StartTravel(TravelRequest request, StationPreview plan)
+    {
+        if (plan.Request != request || plan.DepartureTick != Tick || plan.Orbit != (request as OrbitRequest)?.Orbit ||
+            ConfigureTrip(request, plan.Destination) is not { } copy) return null;
+        bool started = request switch
+        {
+            OrbitRequest orbit => copy.StartOrbit(orbit.Orbit),
+            DockRequest dock when CanDivert => copy.Divert(plan.Destination!.Value, dock.Hold),
+            DockRequest dock => copy.StartTrip(dock.Hold, dock.Return),
+            _ => false
+        };
+        return started ? copy : null;
+    }
+}

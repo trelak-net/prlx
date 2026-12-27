@@ -29,11 +29,12 @@ internal partial class SessionPanel : PilotPanel
     {
         EarthStations.A or EarthStations.B or World.Relay => NameOf(id),
         World.Moon => T("LUNAR_STATION"),
+        World.Mars => T("STATION_MARS"),
         World.Far => T("FAR_STATION"),
         _ => T("STATION_PREFIX") + " " + NameOf(id)
     };
     private string Id(Berth berth) => Station(berth.StationId) + " / " + berth.Code;
-    private string Range => FormatRange(Flight.RangeTo(Scene.Page == Screen.Navigation ? Scene.Draft : Flight.Target));
+    private string Range => FormatRange(Flight.RangeTo(Flight.Target));
     private string FormatRange(double distance) => distance > 1e10 ? Number(distance / World.Au, 3) + " au" : distance > 1e7 ? Number(distance / 1000, 0) + " km" : distance < 1000 ? Number(distance) + " m" : Number(distance * .001) + " km";
     private static string Clock(double seconds) =>
         FormattableString.Invariant($"{(long)seconds / 3600:00}:{(int)(seconds / 60 % 60):00}:{(int)(seconds % 60):00}");
@@ -253,8 +254,8 @@ internal partial class SessionPanel : PilotPanel
             Pair("catalog.left", "catalog.right") + "   " + T(Scene.Categories ? "CATEGORY" : "TREE"), 15, Soft, false, 475);
         int page = 0;
         foreach (string command in new[] { "ui.first", "ui.page_up", "ui.page_down", "ui.last" })
-            ButtonAt(611 + 149 * page++, 624, 137, Shortcut(command), () => Scene.Dispatch(command));
-        if (Scene.Notice != null) Text(611, 609, T(Scene.Notice), 16, Warn, true, 576);
+            ButtonAt(611 + 149 * page++, 646, 137, Shortcut(command), () => Scene.Dispatch(command), false, 30);
+        if (Scene.Notice != null) Text(611, 600, T(Scene.Notice), 16, Warn, true, 576);
         Line(576, 145, 576, 650, Frame);
         if (Scene.SelectedNode is not { } current)
         {
@@ -288,8 +289,9 @@ internal partial class SessionPanel : PilotPanel
             ButtonAt(611, 493, 285, KeyLabel("scope.open", "OBSERVE"), () => Scene.PointResult());
         else Text(611, 520, T("NO_POINTING"), 15, Soft, false, 285);
         if (Scene.Searching) ButtonAt(910, 493, 285, T("BROWSE_TREE"), () => Scene.Branch(Scene.Index, true));
-        TargetButtons(611, 547, 584);
-        if (Scene.Notice == null) Text(611, 609, OrbitData(obj), 16, obj.GeneratedPath ? Warn : Soft, true, 576);
+        TargetButtons(611, 539, 584);
+        ButtonAt(611, 609, 584, KeyLabel("nav.pin", "ADD_VISIT"), () => Scene.Dispatch("nav.pin"), false, 31);
+        if (Scene.Notice == null) Text(611, 600, OrbitData(obj), 16, obj.GeneratedPath ? Warn : Soft, true, 576);
     }
 
     private void TargetButtons(float x, float y, float width)
@@ -297,8 +299,7 @@ internal partial class SessionPanel : PilotPanel
         if (Scene.SourceBody == null && Scene.Article != "K27") return;
         bool both = Scene.SourceBody?.Destination != null;
         string label = Scene.WaitingPlanner ? "INSERT" : "PLAN_TO";
-        ButtonAt(x, y, both ? width * .5f - 6 : width, KeyLabel("nav.target", label) + " · " +
-            T(both || Scene.Article == "K27" ? "STATION" : "ORBIT_KEY"), () => Scene.Dispatch("nav.target"), true);
+        ButtonAt(x, y, both ? width * .5f - 6 : width, KeyLabel("nav.target", label), () => Scene.Dispatch("nav.target"), true);
         if (both) ButtonAt(x + width * .5f + 6, y, width * .5f - 6, KeyLabel("nav.orbit_target", label) +
             " · " + T("ORBIT_KEY"), () => Scene.Dispatch("nav.orbit_target"));
     }
@@ -347,11 +348,10 @@ internal partial class SessionPanel : PilotPanel
         else
         {
             var id = Scene.Article;
-            var site = id == "sun" ? null : World.Host(id);
-            double radius = id == "sun" ? 6.96e8 : id == World.Phobos ? MarsSystem.PhobosRadius : site!.Radius;
+            double radius = Scene.SourceBody!.Radius;
             Styled(385, 213, T("RADIUS"), TextRole.HudLabel, Soft, 140);
             Reading(530, 213, 184, Number(radius / 1000, 1), "km", White);
-            Styled(385, 247, T(id == World.Phobos ? "PHOBOS_NOTE" : "SOURCE"), TextRole.Body, Soft, 796);
+            Styled(385, 247, Scene.SourceBody.UsesCsoc ? OrbitData(Scene.SourceBody) : T(id == World.Phobos ? "PHOBOS_NOTE" : "SOURCE"), TextRole.Body, Soft, 796);
         }
         if (!Flight.FarSide)
         {

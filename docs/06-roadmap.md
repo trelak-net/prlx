@@ -28,26 +28,19 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-020 — Confirm before quitting** (2026-12-26, requested). Confirm **F10 → End game** before returning to the main menu. Confirm **Quit prlx** or a window close request before closing the application. With unsaved progress, offer a slot save, discard and cancel. Keep the session open if the player cancels or the save fails.
 - [x] **FIX-021 — Save and load games in multiple slots** (2026-12-26, requested). Let the player choose a slot in the Save and Load menus. Start with 30 manual slots. Name each save automatically using the localized format `Playthrough - Location - Play time`, for example `Playthrough 2 - Lunar Orbital Station - 03:42:18`. Keep the automatic checkpoint separate from the manual slots.
 - [x] **FIX-022 — One telescope** (2026-12-27). Information and Catalog supply a snapshot of pointable targets. Both use **↑ / ↓**, **Enter** to record, **F4** to plan, **Shift+F4** for orbit and **Esc** to restore the parent selection. The session check compares the two Mars readings at one tick.
-- [ ] **FIX-023 — Make the planned route the main view in Navigation** (2026-12-27, design review). Show the departure point, destination, planned stages and next decision together. Discuss the layout and how to select a different destination before implementation.
-- [ ] **FIX-024 — Inspect the active route during flight** (2026-12-27, design review). Keep the approved itinerary accessible during execution and after loading a flight. Let the pilot inspect progress without issuing a command, changing the destination or calculating a diversion.
+- [x] **FIX-023 — Plan a visit from Destinations** (2026-12-27). Use the F4 design for [selection and preview](f4-review.md). Show the ship, place, purpose, endpoint and any separate action after arrival. Calculate the timeline before approval.
+- [x] **FIX-024 — Inspect the active route during flight** (2026-12-27). Open the current route with F4. Show the real guidance state, target and remaining powered phases up to the next decision. Inspect alternative destinations without redirecting the ship.
 - [x] **FIX-025 — Keep each orbital station facing its host body** (2026-12-27). All 16 orbital stations keep local −Y toward the host. Guidance tracks each moving port through the 20 m hold, capture and release. A free ship inherits the rotation at release. Its [gravity gradient torque](02-flight-model.md#orbital-attitude-in-the-main-game) depends on the hull inertia. Save version 6 supports the rotating frames.
 
 ### Navigation review
 
-These observations refer to build `004b9a0`. The proposals below are open for review.
+The [destination planner](../src/Prlx.Game/PlannerPanel.cs) uses a personal list. The [catalog](keyboard-map.md#information-catalog-and-telescope) remains the full search interface. The pilot can pin a place or send the selection to the draft for one visit. The [simulation](../src/Prlx.Simulation/TravelPlan.cs) checks the selected orbit or a specific station and berth before departure.
 
-**FIX-023.** [Navigation](../src/Prlx.Game/PlannerPanel.cs) displays the [station directory](../src/Prlx.Simulation/World.cs) in a fixed order. The [availability filter](../src/Prlx.Simulation/DeepFlight.cs) gives a new game 16 entries. Each button selects a potential destination. The order follows the directory, regardless of distance or travel time. The list is still visible during a Mars transfer when the pilot cannot select another station.
-
-**FIX-024.** Start a new game with Kepler. At Atlas D01, close first-run help if it appears and press **F4**, **Right** twice, **O** and **B**. The preview shows the phases, elapsed times and total Δv up to the Mars orbit review. The review is a decision point. The pilot can continue, change orbit or land. **Enter** approves the plan. Resume with **Space** if paused. After release, open **F4** again. The [planner](../src/Prlx.Game/SessionPlanner.cs) has cleared its preview. **B** cannot reopen the approved timeline. In this example the initial selection now closes Mars D01 if the pilot presses **Enter**.
-
-| State | Proposed default view in F4 |
-| --- | --- |
-| No route | Current berth or orbit and an explicit destination selector. Keep station choices and the catalog accessible here. |
-| Draft | Origin, destination, route diagram and [timeline](07-continuous-flight.md#route-and-maneuver-timeline). Show which settings change the plan and which commands take effect immediately. |
-| Flying | Completed stages, current position and phase, time to the next event and estimated arrival. Keep inspection separate from diversion and port commands. |
-| Waiting for a decision | Identify the hold or orbit review. Show the available choices and label later stages as conditional. |
-
-Check a local trip with a 20 m hold, a Mars orbit review with a correction and a flight to Deimos without a station. Compare the displayed timeline before and after a save and reload. The [powered route](../src/Prlx.Simulation/PoweredRoute.cs) stores timed arcs. [Local guidance](../src/Prlx.Simulation/FlightSession.cs) advances by phase and computes the preview on a copy. Distinguish predicted event times from recorded events on both paths.
+- [x] Merge multiple sources for each place. Keep pins and confirmed visits in the flight save.
+- [x] Keep docking, orbital insertion and a later landing distinct. Separate live port commands from draft parameters.
+- [x] Review a route and its next decision without changing the autopilot. Keep a local diversion in the draft until approval.
+- [ ] Review whether pilots also need a history of completed stages and predicted arrival times during direct local guidance. The [powered route](../src/Prlx.Simulation/PoweredRoute.cs) stores timed arcs. [Local guidance](../src/Prlx.Simulation/FlightSession.cs) advances by phase.
+- [ ] When a tracked objective becomes available, use its existing destination ID as the first group. Keep mission selection and progress in the mission system.
 
 ### Station orientation checks
 

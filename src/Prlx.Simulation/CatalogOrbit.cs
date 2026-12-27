@@ -8,8 +8,13 @@ public enum OrbitKind { Low, High, Polar, Retrograde }
 public sealed record CatalogOrbit(string BodyId, OrbitKind Kind)
 {
     internal CatalogBody Body => BodyCatalog.Get(BodyId);
-    public bool Valid => !string.IsNullOrEmpty(BodyId) && BodyCatalog.Find(BodyId) is { } b && b.OrbitKinds.Contains(Kind);
-    public double Altitude => Body.Category switch
+    // A zero correction preserves the nominal orbit in existing saves. Use smaller increments at small bodies.
+    public const int MaxRaise = 20;
+    public int RaiseSteps { get; init; }
+    public double StepMetres => Math.Min(25000, NominalAltitude / 10);
+    public double Altitude => NominalAltitude + RaiseSteps * StepMetres;
+    public bool Valid => RaiseSteps is >= 0 and <= MaxRaise && !string.IsNullOrEmpty(BodyId) && BodyCatalog.Find(BodyId) is { } b && b.OrbitKinds.Contains(Kind);
+    private double NominalAltitude => Body.Category switch
     {
         BodyType.Star => (Kind == OrbitKind.High ? 1.6 : .6) * World.Au - Body.Radius,
         BodyType.Planet => Math.Max(400000, Body.Radius * (Kind == OrbitKind.High ? 1 : .12)),

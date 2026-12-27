@@ -10,7 +10,7 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** or click **Board ship**. On the first flight with controls v1, read the changes and press **Esc**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B / D01**, about 10 km away.
+Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** or click **Board ship**. On the first flight with controls v1, read the changes and press **Esc**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B**, about 10 km away. The first automatic preview assigns **D01**.
 
 The hangar shows the paint and badge for this flight. The game assigns each station an operator. The same saved game restores the same markings. See [fleet finishes and lights](tasks/M17.md#finishes-and-lights).
 
@@ -18,11 +18,11 @@ The hangar shows the paint and badge for this flight. The game assigns each stat
 
 ![Station camera at Atlas A, with the ship at D01 and the clock paused](docs/m17-atlas.png)
 
-1. Press **F4** to open Navigation. Click a port or use **← / →** to switch stations and **↑ / ↓** to select a port. Atlas D01–D06 and D07–D12 face opposite directions. Each station also has two extended ports, X01 and X02. The ship stays attached to its current port.
+1. Press **F4** or click the Navigation icon. **Destinations** opens with **Zenith B** selected. Use **↑ / ↓** or click a row to change the place. The ship stays at Atlas D01. Leave port selection on automatic or open **Flight parameters → Port** to select a specific berth. Atlas D01–D06 and D07–D12 face opposite directions. Each station also has two extended ports, X01 and X02.
 2. To stop 20 m from the port, press **H**. Press **B** to preview the route. Read the elapsed time for each phase and the total Δv. **Esc** returns to the draft.
 3. Press **Enter** to approve the ready plan. If the clock is paused, press **Space** to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. Kepler takes about 13 min 16 s of simulation time for the direct trip. After the six-second release, the clock runs at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **Enter** to start final approach at an open port.
-5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
+5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **Atlas A** and set **Port** to **D08**. Repeat the flight. At D08 you can select the same station and **D12** to change berths.
 
 ![Docking camera 20 metres from Zenith D01](docs/m17-zenith.png)
 
@@ -34,13 +34,21 @@ The hangar shows the paint and badge for this flight. The game assigns each stat
 
 For a scheduled return to the departure port, press **Y** in Navigation before you approve an Earth trip. The ship docks, waits ten minutes of simulation time and checks the route again. The countdown shows the remaining time. Press **Y** during the flight or stop to cancel the return. Port commands and cancellation of an existing return take effect immediately. To try a closure, open Navigation, select a target and press **C**. Use **C** again to reopen the port.
 
+## Keep a list of destinations
+
+Press **F3** to search the full catalog. Press **Insert** on a result to pin it, **F4** to use it once or **Shift+F4** to plan an orbit. From Destinations, **Insert** adds or removes a pin. Each save keeps its own pins and recent visits. A visit counts when you dock, enter the selected orbit or land.
+
+![Destinations with Mars selected, its orbital station and the separate landing step](docs/f4/mars.png)
+
+Use **Tab / Shift+Tab** to move between fields. **Enter** on a field edits it. **B** opens the timeline. A fresh **Enter** on the ready preview approves departure. If a port closes, check the new preview. A manual selection stays on that port until you change it. In flight, **F4** shows the current phase and destination. See the [F4 checks and screenshots](docs/f4-review.md) and [keyboard map](docs/keyboard-map.md#navigation).
+
 ## Plan a flight to Mars
 
-1. From a new game, press **F4** and click **Orbital Station Mars**. You can also press **→** twice from the default target B. The destination list includes the Moon, Phobos, the planets, Pluto, Ceres, Pallas, Vesta and Hygiea.
+1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **Places to visit**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The route leads to Mars Orbital Station. You decide when to start the landing.
 2. Press **O** for an orbit review. The default first orbit is 120 km above the station orbit. Use **PgUp** or **PgDn** to change the offset and **T** to adjust the transfer duration. Press **B** to preview and **Enter** to approve. Press **Space** if paused.
 3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stops for a second review. Press **Enter** to continue to the station or **L** to land. **Esc** cancels a pending altitude change. You can also land directly from the first review.
 4. On the surface press **G** to walk. Wait for the suit to reach the marker. Press **G** to take a sample, then **G** at the ship to board. Press **L** to lift off and dock in orbit.
-5. Press **F4** and select **Phobos**. At the survey station press **I**, select **Phobos**, press **Enter** to aim and **Enter** to record. Return to Navigation to plan the next flight.
+5. Press **F4 → F3**, type `Phobos`, select Phobos and press **F4**. Preview and approve the trip. At the survey station press **I**, select **Phobos**, press **Enter** to aim and **Enter** to record. Return to Navigation to plan the next flight.
 
 ![Mars flight plan from station A with a review after orbit insertion](docs/m17-mars.png)
 
@@ -63,10 +71,10 @@ The [telescope](docs/keyboard-map.md#information-catalog-and-telescope) takes a 
 ### Fly to Deimos
 
 1. While docked or in a completed orbit, press **F4 → F3**, type `Deimos` and press **F4**. The planner shows the altitude, speed and period of the proposed orbit.
-2. Press **Tab** to focus the orbit type. Use **← / →** to change it. **T** changes the requested flight time. Press **B**, wait for the timeline and press **Enter**. Resume with **Space** if paused.
+2. Press **Tab → Enter** to expand **Flight parameters**. Press **Tab** again and use **← / →** to change the orbit type. **PgUp / PgDn** adjust the altitude. **T** changes the requested flight time. Press **B**, wait for the timeline and press **Enter**. Resume with **Space** if paused.
 3. On arrival, the simulation enters a continuous orbit and writes a checkpoint. Camera **3** follows the ship. Use **F4** for a station or **F4 → F3** for another orbit.
 
-If the body has a station, **F4** in the catalog selects that station and **Shift+F4** selects an orbit. You can also click either action. In Navigation use **Tab** to select **Destination type**, then **← / →** to switch between a station and an orbit. The **Copernicus Space Objects Catalogue (CSOC)** supplies estimates where data are missing. Check the source line for the affected fields. For example, search for `Eris` to see the [NASA diameter](THIRD_PARTY.md#solar-system-directory) and the CSOC mass estimate. Flight eligibility still depends on time coverage, clearance and drive limits.
+In the catalog, **F4** uses the last compatible purpose for the selected place. **Shift+F4** requests an orbit. For a body with several actions, press **Tab** in Destinations to select **Purpose of visit**, then **← / →** to change it. The **Copernicus Space Objects Catalogue (CSOC)** supplies estimates where data are missing. Check the source line for the affected fields. For example, search for `Eris` to see the [NASA diameter](THIRD_PARTY.md#solar-system-directory) and the CSOC mass estimate. Flight eligibility still depends on time coverage, clearance and drive limits.
 
 Open **I** to see news and recent observations. Reports follow simulation time. Select S-17 and use **← / →** to read earlier reports. Use **PgUp / PgDn** to browse the log. For a first observation, advance the clock with **Space** and **X**. Choose a report, press **Enter** to aim and **Enter** again to log the observation. If a body blocks the line of sight, close the panel and let the ship move. A second observation can require a different position. The report gives the minimum interval and distance. Use **F4** to plan a visit when a route is available.
 
@@ -80,7 +88,8 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 
 | Control | Action in the main game |
 | --- | --- |
-| F4 / B | Open or close Navigation / preview the draft from any planner field |
+| F4 / B | Open Destinations or the current route / preview the draft |
+| Insert | Pin the catalog result or toggle the selected place in Destinations |
 | Tab / Shift+Tab | Next or previous HUD icon, planner field or catalog focus |
 | Enter / Esc | Confirm the selected action / go back |
 | H / C | Request a hold at 20 m / close or reopen the selected port |

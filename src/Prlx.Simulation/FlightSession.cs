@@ -4,9 +4,10 @@ namespace Prlx.Simulation;
 public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed, Orbiting, Locking, Unlocking }
 
 public readonly record struct RouteEvent(StationLeg Leg, long Tick);
-public sealed record StationPreview(Berth Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
+public sealed record StationPreview(Berth? Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
 {
     public CatalogOrbit? Orbit { get; init; }
+    internal TravelRequest? Request { get; init; }
     public long ArrivalTick => Events[^1].Tick;
 }
 

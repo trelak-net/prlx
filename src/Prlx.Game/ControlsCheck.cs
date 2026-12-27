@@ -25,6 +25,7 @@ public partial class ControlsCheck : Node
             _game = GD.Load<PackedScene>("res://Session.tscn").Instantiate<SessionScene>();
             AddChild(_game);
             await CheckMenus(data);
+            await CheckDestinations();
             CheckSources();
             await CheckFocus();
             CheckSaves(data);
@@ -139,18 +140,70 @@ public partial class ControlsCheck : Node
         Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
     }
 
+    private async Task CheckDestinations()
+    {
+        if (Graphics) await Click(32, 81);
+        else Keys(F4);
+        Check(_game.Page == Screen.Navigation && _game.Place?.Id == TravelPlace.Terminal(EarthStations.B) &&
+            _game.Places.All(p => p.Group == PlaceSource.Nearby) && !_game.Expanded, "Open local destinations");
+        Keys(Insert, F10, Enter);
+        Check(Flight.Pins.Count == 1 && _game.Place!.Pinned && _game.Paused, "Pin survives F10");
+        Keys(Insert);
+        Check(Flight.Pins.Count == 0 && _game.Place?.Group == PlaceSource.Nearby, "Remove only the pin");
+        if (Graphics) await Click(195, 652);
+        else Keys(F3);
+        Keys(Right, Down, Down, Down, Down, Right, Down, Down);
+        if (Graphics) await Click(891, 626);
+        else Keys(Insert);
+        Check(_game.Place?.Id == "sat/mars-II" && _game.Place.Pinned && _game.DraftStation == null &&
+            _game.Parameters().SequenceEqual([PlanField.Orbit, PlanField.Height, PlanField.Duration]), "Add Deimos from catalog");
+        Keys(Tab, Enter, Tab, Enter, Down, F10, Enter);
+        Check(_game.Expanded && _game.Choosing && _game.Option == 1 && _game.DraftOrbit?.Kind == OrbitKind.Low,
+            "Menu preserves the open orbit selector");
+        Keys(Escape, Escape);
+        Check(!_game.Choosing && !_game.Expanded && _game.DraftOrbit?.Kind == OrbitKind.Low, "Escape closes one layer");
+        Keys(T, Pageup, B, Escape);
+        Check(_game.Plan == null && _game.DraftOrbit?.RaiseSteps == 1 && _game.Duration == 120, "Cancel pending orbit preview");
+        Keys(Pagedown, Insert);
+        Check(_game.Place?.Group == PlaceSource.Selected && Flight.Pins.Count == 0, "Keep temporary selection");
+        Keys(Down, Down, Tab, Tab, Enter, Tab, Tab, Right);
+        Check(_game.ManualPort == EarthStations.Outpost, "Select a manual port from Earth");
+        Send(Tab, true, shift: true); Send(Tab, false);
+        Keys(Right);
+        Check(_game.DraftStation == EarthStations.A && _game.ManualPort == null, "Drop the port when the station changes");
+        Keys(Escape, Tab, Tab, Tab, Up, F4, Space, F4, F10, Enter);
+        Check(!_game.Paused && !_game.Running && _game.Page == Screen.Navigation, "Menu restores live clock intent");
+        Keys(Enter, F10, Enter);
+        Check(_game.Page == Screen.Preview && !_game.Paused, "Preview returns from menu");
+        Keys(Escape, F4, Space);
+        Check(_game.Paused && Flight.Attached == EarthStations.Home, "Back to paused ship without launch");
+    }
+
     private void CheckSources()
     {
-        Keys(F4, Right, Right, Down, T, I, Escape);
-        Check(_game.Page == Screen.Navigation && _game.Duration == 120 && _game.Draft == new Berth(World.Mars, 2), "Planner return");
+        Keys(F3);
+        foreach (char c in "i b") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
+        Send(A, true, ctrl: true, alt: true, unicode: 'ą'); Send(A, false);
+        Check(_game.Query == "i bą" && _game.Paused && Flight.Pins.Count == 0, "Text takes priority over flight and planner keys");
+        Send(Home, true, ctrl: true); Send(Home, false);
+        foreach (char c in "mars") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
+        Keys(F4, Escape);
+        Check(_game.Query == "mars" && _game.Selected?.Id == "primary/mars" && Flight.Pins.Count == 0, "Keep independent catalog search");
+        Keys(Escape);
+        Keys(F4, F3, Right, Down, Down, Down, Down, F4);
+        Check(_game.Purpose == VisitPurpose.Land && _game.ProposedPort?.StationId == World.Mars, "Mars landing requires station");
+        Keys(Tab, Right, Tab, Enter, Tab, Right, Right, T, I, Escape);
+        Check(_game.Page == Screen.Navigation && _game.Duration == 120 && _game.ProposedPort == new Berth(World.Mars, 2), "Planner return");
         Check(Flight.Target == EarthStations.Outpost && Flight.DurationPercent == 100, "Draft isolation");
-        Keys(Tab, Right);
+        Keys(Escape);
+        Send(Tab, true, shift: true); Send(Tab, false);
+        Keys(Right);
         Check(_game.Field == PlanField.Mode && _game.DraftOrbit?.BodyId == "primary/mars", "Orbit mode");
         Keys(Left);
-        Check(_game.Field == PlanField.Mode && _game.Draft.Number == 2, "Restore compatible port");
+        Check(_game.Field == PlanField.Mode && _game.ProposedPort?.Number == 2, "Restore compatible port");
         Send(Tab, true, shift: true); Send(Tab, false);
         Check(_game.Field == PlanField.Target, "Previous field");
-        Keys(I, Down, Enter, Down);
+        Keys(I, Up, Up, Enter, Down);
         Check(_game.Page == Screen.Telescope && _game.Article == World.Moon && Flight.Log.Count == 0, "Information scope snapshot");
         Keys(F10, Up, Up, Enter, F10);
         Check(_game.Page == Screen.Menu, "Settings parent");
@@ -197,7 +250,7 @@ public partial class ControlsCheck : Node
         Keys(Escape, F3, Right, Down, Down, Down, Down, Enter, Enter);
         Check(_game.Notice == "RECORDED" && Flight.Log[^1] == Flight.Log[^2], "Record the same Mars observation from Catalog");
         Keys(F4);
-        Check(_game.Draft.StationId == World.Mars, "Plan from telescope");
+        Check(_game.Place?.Id == "primary/mars" && _game.DraftOrbit?.BodyId == "primary/mars", "Restore Mars orbit draft from telescope");
         Keys(Escape, Escape, Escape, Escape);
         Check(_game.Depth == 1, "Restore flight after nested planning");
     }
@@ -212,6 +265,9 @@ public partial class ControlsCheck : Node
         }
         await Operate(G, "world.interact");
         Check(_game.WorldContext == "eva" && _game.Running, "Start EVA");
+        Keys(F4, F3, F4, Insert);
+        Check(!Flight.CanNavigate && !_game.WaitingPlanner && Flight.Pins.Count == 0, "EVA blocks planner entry through the catalog");
+        if (_game.Page == Screen.Catalog) Keys(Escape);
         Send(Shift, true, location: KeyLocation.Left);
         Send(Shift, true, location: KeyLocation.Right);
         Send(Shift, false, location: KeyLocation.Left);
@@ -271,10 +327,10 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Title, "Save and return");
         Keys(Enter);
         Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Continue paused");
-        Keys(F4, Right, T, I, F10, Down, Down, Enter, Home, Enter);
+        Keys(F4, O, T, B, F10, Down, Down, Enter, Home, Enter);
         Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Load clears stack");
         Keys(F4);
-        Check(_game.Duration == 100 && _game.Draft == EarthStations.Outpost, "Load clears draft");
+        Check(_game.Duration == 100 && _game.ProposedPort == EarthStations.Outpost, "Load clears draft");
     }
 
     private async Task Commit()
@@ -282,23 +338,49 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Preview && _game.Plan == null, "Pending preview");
         Keys(Enter);
         Check(_game.Page == Screen.Preview, "No commit before ready");
-        ulong limit = Time.GetTicksMsec() + 25000;
-        while (_game.Page == Screen.Preview && _game.Plan == null && Time.GetTicksMsec() < limit)
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        Check(_game.Plan != null, "Calculated preview");
+        await WaitForPreview();
         if (Graphics) await Click(825, 610);
         else Keys(Enter);
         Check(_game.Depth == 1 && _game.Page == Screen.Flight && _game.Paused, "Commit preserves pause");
     }
 
+    private async Task WaitForPreview()
+    {
+        ulong limit = Time.GetTicksMsec() + 25000;
+        while (_game.Page == Screen.Preview && _game.Plan == null && Time.GetTicksMsec() < limit)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(_game.Plan != null, "Calculated preview");
+    }
+
     private async Task CheckJourney()
     {
-        Keys(H, B, Escape, O, T);
+        Send(Enter, true);
+        await WaitForPreview();
+        Send(Enter, true, echo: true);
+        Check(_game.Page == Screen.Preview && Flight.Attached != null, "Held Enter cannot approve the offer");
+        Send(Enter, false);
+        Keys(F10, Enter, B);
+        Check(_game.Plan?.Destination == EarthStations.Outpost && _game.Paused, "Ready after F10, B cannot commit");
+        Check(Flight.ChangeClearance(EarthStations.Outpost), "Withdraw automatic offer");
+        Keys(Enter);
+        Check(_game.Page == Screen.Navigation && _game.Notice == "STALE" && Flight.Attached != null &&
+            Flight.Reserved == null && _game.ProposedPort?.Number == 2, "Reject stale auto offer, suggest on the next preview");
+        Keys(C, H, B, Escape, O, T);
         Check(_game.Page == Screen.Navigation && _game.Plan == null && _game.Duration == 120, "Edit after pending calculation");
-        Keys(O, C, B);
+        Keys(O, Tab, Enter, Tab, Right, Escape, C, B);
         Check(Flight.Closed == EarthStations.Outpost && _game.Page == Screen.Navigation, "Closed port blocks preview");
         Keys(C, B);
+        await WaitForPreview();
+        Check(Flight.ChangeClearance(EarthStations.Outpost), "Withdraw manual offer");
+        Keys(Enter);
+        Check(_game.ManualPort == EarthStations.Outpost && !_game.CanPreview && Flight.Reserved == null, "Keep manual selection");
+        Keys(C, B);
         await Commit();
+        Keys(F4);
+        Check(Flight.Cycling && _game.Page == Screen.Flight, "No planner during release");
+        Keys(F3, F4, Insert);
+        Check(!_game.WaitingPlanner && Flight.Pins.Count == 0, "No planner from catalog during release");
+        if (_game.Page == Screen.Catalog) Keys(Escape);
         Until(() => Flight.Leg == StationLeg.Hold);
         Keys(F4, C, Escape, P, Enter);
         Check(Flight.Leg == StationLeg.Hold && Flight.Closed == Flight.Target, "No fallback under closed hold");
@@ -312,7 +394,9 @@ public partial class ControlsCheck : Node
         Keys(F4, O, Enter);
         await Commit();
         Until(() => !Flight.Cycling);
-        Keys(P);
+        Keys(F4);
+        Check(_game.ActiveRoute && !_game.CanEdit && Flight.Reserved == Flight.Target, "Read active transfer without a diversion");
+        Keys(Escape, P);
         Check(_game.Context == "transfer" && _game.Paused, "P is inactive on a transfer");
         Until(() => Flight.Review);
         Keys(P, Pageup, Tab, Right, Enter);
@@ -327,6 +411,9 @@ public partial class ControlsCheck : Node
         Until(() => Flight.Review);
         await Operate(L, "flight.land");
         Check(Flight.Landing, "Land after review");
+        Keys(F4);
+        Check(_game.ActiveRoute && _game.OperationalPort == null && !_game.CanEdit, "Landing has no station commands");
+        Keys(Escape);
         Until(() => Flight.Landed);
         await Operate(G, "world.interact");
         Check(Flight.Control == Activity.Walk, "Leave for sample");

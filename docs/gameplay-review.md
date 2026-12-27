@@ -10,7 +10,7 @@ You fly a spacecraft, plan each trip and use the telescope to investigate report
 
 ### Try the first approach
 
-1. For English, choose **Ustawienia → Język** and press **Esc**. Select **New game**, choose a ship and press **Enter**. Close first-run help with **Esc**. The clock is paused. You are docked at **Atlas A / D01**, 400 km above Earth. Atlas has twelve ports. Navigation has already selected **Zenith B / D01**, about 10 km away.
+1. For English, choose **Ustawienia → Język** and press **Esc**. Select **New game**, choose a ship and press **Enter**. Close first-run help with **Esc**. The clock is paused. You are docked at **Atlas A / D01**, 400 km above Earth. Atlas has twelve ports. The first local destination is **Zenith B**, about 10 km away. The route preview shows the assigned port.
 2. Press **F4**, then **H** to request a hold. Press **Enter** to preview the phases, times and total change in velocity (Δv). Check that the last phase is a hold. Press **Enter** again to approve. Press **Space** to resume.
 3. Press **2** for the docking camera. **X** speeds up time, **Z** slows it down and **Space** pauses or resumes. At 20 m the autopilot matches the port's motion. Look at the gap, closing speed, lateral offset, drift and alignment. Press **Enter** to continue.
 4. After docking, look for the new berth and the running clock. The previous target clears and the game writes a checkpoint. Continue from Zenith with **F4**.
@@ -33,17 +33,17 @@ A station route can stop for an orbit review before docking. A catalog orbit end
 
 Press **F4 → F3**, type `Deimos` and press **F4**. Leave the low circular orbit selected. Press **Enter** for the preview and **Enter** again to fly. At arrival, check the altitude of **1.24 km**. You can now plan another flight. Deimos needs no docking port.
 
-The catalog has **14,364 selectable bodies**. Expand a branch with **→**, collapse it with **←** and cycle categories with **Ctrl+PgUp / Ctrl+PgDn**. **Ctrl+Home** clears the search and filter. If a body has a station, **F4** selects the station and **Shift+F4** selects an independent orbit. In an orbit plan, use **Tab** to select orbit type and **← / →** to change it. Depending on the body, you can choose a low, high, polar or retrograde orbit. Check the preview for the transfer time and drive limits.
+The catalog has **14,364 selectable bodies**. Expand a branch with **→**, collapse it with **←** and cycle categories with **Ctrl+PgUp / Ctrl+PgDn**. **Ctrl+Home** clears the search and filter. Press **Insert** to pin a destination. **F4** selects a temporary target and **Shift+F4** selects an independent orbit. In an orbit plan, open **Flight parameters**, then use **Tab** to select orbit type and **← / →** to change it. Depending on the body, you can choose a low, high, polar or retrograde orbit. Check the preview for the transfer time and drive limits.
 
 ### Change orbit at Mars
 
-1. From Deimos, press **F4** and select **Orbital Station Mars**. Press **O** for **Orbit review**. Keep the 120 km offset above the station orbit. **T** changes the transfer duration. Preview and approve with **Enter** twice.
+1. From Deimos, press **F4 → F3**, type `Mars`, select Mars and press **Insert**. Check the endpoint, **Mars Orbital Station**. Press **O** for **Orbit review**. Keep the 120 km offset above the station orbit. **T** changes the transfer duration. Preview and approve with **Enter** twice.
 2. At the first review, the ship is 520 km above Mars. Press **PgUp** once and **Enter**. At the second review, check for 545 km.
 3. Choose **Enter** to continue to the station or **L** to land. The Moon offers the same choice. You can also land from either station. An independent catalog orbit requires a new plan before descent.
 
 **Try both branches.** At the first review use **F10 → Save game**. After landing, reload that slot, change the orbit again and continue to the station. Compare the ship, clock, plan and log after the reload.
 
-**Review question.** Would you choose “Mars” first and then “Orbit”, “Dock” or “Land”? Check how easy it is to predict the available actions before departure.
+**Review question.** Does the [destination panel](f4-review.md) make it clear which action the ship performs now and which action you initiate after arrival?
 
 ## 3. What to do after arrival
 
@@ -79,7 +79,7 @@ Twenty of the 21 [playtest fixes](06-roadmap.md#playtest-fixes) are implemented.
 
 | Area | Decision for the review | How to check the result |
 | --- | --- | --- |
-| Navigation and autopilot | Should one destination screen offer all valid arrival actions? Which maneuvers need approval? | Ask a pilot to plan a Mars landing via two orbits without giving the key sequence. |
+| Navigation and autopilot | Can the pilot identify the next decision and the port assignment before approval? | Ask a pilot to plan a Mars landing via two orbits without giving the key sequence. |
 | M17 · Scale and design | What size should the ship, hatch, docking ring and station have relative to the pilot? | Compare all five at one scale. Check suit clearance, adjacent berths and port numbers from the cockpit. |
 | M15 · Landing | Where should guidance hand over to the pilot, if at all? What should remain visible during descent? | Follow the horizon, terrain, altitude and camera from orbit to ground on the Moon and Mars at two time scales. |
 | M16 · Spacewalk | Which airlock steps should the player perform? How should the pilot recover after drifting away? | Leave a moving ship, reach the nozzle and find the hatch again with assistance on and off. |

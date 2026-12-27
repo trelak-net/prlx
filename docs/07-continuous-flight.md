@@ -1,12 +1,12 @@
 # One continuous flight
 
-**Current implementation.** Select a [ship](../tasks/M17.md#spacecraft) and start in the station view at A / D01. Open **F4** to select a station, port, optional hold and orbit review. **Y** schedules a return after ten minutes on a local trip. **O** adds the Earth parking orbit or enables a review on the way to a distant station. At the review, change the orbit, continue to the port or start a supported descent. See the [flight guide](../README.md#flight-controls) and [verification record](../STATUS.md). The design below also includes acceptance targets for the editor and map.
+**Current implementation.** Select a [ship](../tasks/M17.md#spacecraft) and start in the station view at A / D01. Open **F4** to choose a destination. **F3** opens the full catalog. Expand **Flight parameters** to change the port, hold or orbit review. **Y** schedules a return after ten minutes on a local trip. **O** adds the Earth parking orbit or enables a review on the way to a distant station. At the review, change the orbit, continue to the port or start a supported descent. See the [flight guide](../README.md#flight-controls) and [verification record](../STATUS.md). The design below also includes acceptance targets for the editor and map.
 
 ## The first trip
 
 1. Choose **New game**, select a ship and press **Enter**. The ship is docked at **Earth station A / D01**. The simulation starts paused.
-2. Open **Navigation**. Select station B and the arrival port. Press **Enter**. The preview shows the phases, elapsed times and total Δv.
-3. Select **Fly route** to authorize departure, transfer, braking and docking at B. The autopilot performs the approved sequence. Watch from any camera. Pause, inspect the route, take control or change the destination during flight.
+2. Press **F4** and select Zenith B. Leave the port on automatic or choose one in **Flight parameters**. Press **B**. The preview shows the phases, elapsed times and total Δv.
+3. Select **Confirm flight** to authorize departure, transfer, braking and docking at B. The autopilot performs the approved sequence. Watch from any camera. Pause, inspect the route, take control or change the destination during flight.
 4. The ship matches B's velocity in front of the selected port. The autopilot checks clearance and alignment before closing. If you request a stop here, inspect the port instruments and choose to continue automatically or fly the final meters by hand. The ship latches only after a valid physical contact.
 5. The clock and both stations keep moving. The cockpit now identifies B as the occupied station. Select **A / D08**, depart and return to the new berth. Save at any point and resume in the same place.
 
@@ -42,7 +42,9 @@ Leave **F2**, **F5** and **F9** unassigned in the integrated game. Show **F10 Me
 
 ## One navigation panel
 
-Use the same panel and target list while docked, coasting, approaching, on the surface or outside the ship. Keep these fields in the same positions. Show an unavailable action with its reason and the recovery step. Use the same command names in the cockpit, map, help and both language catalogs.
+The [flight session](f4-review.md) opens Destinations from F4 or the Navigation icon. It shows the ship and location above the personal list and the selected visit. The [control map](keyboard-map.md#navigation) describes the fields, preview, approval and phase restrictions.
+
+The following design targets cover the wider flight display and map. Keep each field in a stable position. Show an unavailable action with its reason and the recovery step. Use the same command names in the cockpit, map, help and both language catalogs.
 
 | Field | What the pilot sees |
 | --- | --- |
@@ -55,7 +57,7 @@ Use the same panel and target list while docked, coasting, approaching, on the s
 
 Keep the **destination**, **display reference**, **camera** and **physical attachment** independent. For example, while docked at A the pilot can select B, read Earth-relative speed and look through A's external camera. Undock still releases A. Selecting the Moon as the reference during a flight to its station keeps the station port as the destination.
 
-The first screen could show the following readings before departure. A and B share an orbit. Their velocity vectors differ even when the distance between them stays constant.
+The proposed telemetry display could show the following readings before departure. A and B share an orbit. Their velocity vectors differ even when the distance between them stays constant.
 
 ```text
 prlx-01       DOCKED    Earth / A / D01                    PAUSED
@@ -71,7 +73,7 @@ The example rounds the initial station-to-station measurements. The live display
 
 ### Choose the destination first
 
-**Proposed refinement for M10–M13.** Select Mars, then inspect arrival options. Show orbit, docking, landing, flyby or rendezvous where applicable. List prerequisites and intermediate legs. Keep the current berth in Location and the requested port in Destination. A station approach can include orbit reviews. An independent catalog orbit ends in orbit. Show when a further plan is required to reach a station or start a supported descent.
+Select Mars in F3 and press **Insert**. The planner offers landing, docking and orbital insertion. A landing plan leads to the orbital station. The player starts descent with **L** from the station or an optional orbit review. An independent catalog orbit ends in orbit. To dock from that orbit, plan another flight. The header keeps the departure berth visible while the pilot edits the destination. The preview identifies the actual port.
 
 Keep one approval for automatic flight and optional reviews. Indicate who controls the ship, why it is holding at 20 m and what the next command does. Distinguish a manual takeover, a pause and automatic orbit maintenance. Reproduce the [Deimos indication](gameplay-review.md#engineering-work-still-open) before choosing a replacement label. Test the explanations with sound off.
 
