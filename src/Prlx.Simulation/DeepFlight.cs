@@ -69,16 +69,25 @@ public sealed partial class FlightSession
         var sample = new Snapshot(Seconds, origin, body);
         var r = sample.Measure(_destination);
         var phase = DockingAutopilot.Phase(r, _basis.Limits, false);
-        LastCommand = Automatic ? DockingAutopilot.Guide(_destination, sample, phase) :
+        // The translating origin removes the common acceleration. The gradient acts
+        // both across the ship and between the station and the ship's mass center.
+        var host = World.Host(Target.StationId);
+        double half = _basis.StepSeconds * .5;
+        var gradient = host.GM == 0 ? default : new GravityGradient(
+            Ship.Position + Ship.Velocity * half - World.Center(host, Seconds + half).Position, host.GM);
+        var torque = gradient.Torque(body.Attitude * Rotation.FromRadians(body.Omega * half), Craft.Inertia);
+        var tidal = gradient.RelativeAcceleration(body.Position + body.Velocity * half);
+        LastCommand = Automatic ? DockingAutopilot.Guide(_destination, sample, phase, torque) :
             new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
         if (Automatic && Leg == StationLeg.Hold)
         {
             var port = Socket(Target).At(origin);
             var position = port.Point + port.Normal * HoldingGap - body.Attitude.Apply(_basis.ShipPort.Offset);
-            var force = body.Attitude.Inverse.Apply((position - body.Position) * .6 + port.Spin.Cross(position - port.Point) + port.Velocity - body.Velocity) * (2 * Craft.Mass);
+            var velocity = port.RelativeVelocity(body.Position, body.Velocity);
+            var force = body.Attitude.Inverse.Apply((position - body.Position) * .6 - velocity) * (2 * Craft.Mass);
             LastCommand = LastCommand with { Force = force.Clamp(Craft.ForceLimit) };
         }
-        Snapshot Sample(double f) => new((Tick + f) / Rate, FrameAt((Tick + f) / Rate), Flight.Step(body, Craft, LastCommand, 0, f / Rate));
+        Snapshot Sample(double f) => new((Tick + f) / Rate, FrameAt((Tick + f) / Rate), Flight.Step(body, Craft, LastCommand, 0, f / Rate, torque, tidal));
         var after = Sample(1);
         _relative = after.Ship;
         Ship = World.Add(station, after.Ship);

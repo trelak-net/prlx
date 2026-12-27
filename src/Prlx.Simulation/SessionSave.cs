@@ -11,6 +11,7 @@ public sealed partial class FlightSession
         Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null,
         int Playthrough = 1, double PlaySeconds = 0, CatalogOrbit? Orbit = null, HullType Hull = HullType.Legacy, long CouplingStart = 0, double Roll = 0);
 
+    private const int SaveFormat = 6;
     private SaveData? _saved;
     public bool HasChanges => _saved != Capture();
     public int Playthrough { get; private set; } = 1;
@@ -28,7 +29,7 @@ public sealed partial class FlightSession
         PlaySeconds += seconds;
     }
 
-    private SaveData Capture() => new(Profile == null ? 4 : 5, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
+    private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
             OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll);
 
@@ -46,13 +47,13 @@ public sealed partial class FlightSession
 
     private static FlightSession Restore(Scenario basis, SaveData data)
     {
-        if (!Enum.IsDefined(data.Hull) || (data.Format == 5) != (data.Hull != HullType.Legacy))
+        if (!Enum.IsDefined(data.Hull) || data.Format < SaveFormat && (data.Format == 5) != (data.Hull != HullType.Legacy))
             throw new InvalidDataException("Invalid vehicle profile.");
         var flight = new FlightSession(basis, data.Hull);
         basis = flight._basis;
         bool unlocking = data.Leg == StationLeg.Unlocking;
         bool locking = data.Leg == StationLeg.Locking;
-        if (data.Playthrough <= 0 || data.PlaySeconds < 0 || !double.IsFinite(data.PlaySeconds) || data.Format is not (1 or 2 or 3 or 4 or 5) || (data.Format >= 2 && data.Journey == null) || data.Vehicle != VehicleId || data.Tick is < 0 or > (120L * World.Duration) ||
+        if (data.Playthrough <= 0 || data.PlaySeconds < 0 || !double.IsFinite(data.PlaySeconds) || data.Format is < 1 or > SaveFormat || (data.Format >= 2 && data.Journey == null) || data.Vehicle != VehicleId || data.Tick is < 0 or > (120L * World.Duration) ||
             !flight.ValidBerth(data.Origin) || !flight.ValidBerth(data.Target) || !Enum.IsDefined(data.Leg) ||
             data.Leg is StationLeg.Impact or StationLeg.Rejected ||
             data.Attached.HasValue != (data.Leg == StationLeg.Docked) ||
@@ -72,16 +73,12 @@ public sealed partial class FlightSession
         {
             if (!flight.ValidBerth(berth) || data.Automatic || data.LastCommand != default)
                 throw new InvalidDataException("Inconsistent berth attachment.");
-            bool legacy = data.Format < 3 && berth.StationId == World.Moon;
-            var station = berth.StationAt(seconds);
-            if (legacy) station = station with { Attitude = Frames.Look(-TransferPlan.Pole, Vec3.Up), Omega = default };
-            var port = flight.Socket(berth).At(station);
+            var port = flight.Socket(berth).At(SavedStation(berth, seconds, data.Format));
             var shipPort = basis.ShipPort.At(data.Ship);
             if ((port.Spin - shipPort.Spin).Length > 1e-12 || (shipPort.Velocity - port.Velocity).Length > 1e-9 ||
                 (shipPort.Point - port.Point).Length > Math.Max(1e-6, data.Ship.Position.Length * 5e-16))
                 throw new InvalidDataException("Inconsistent berth attachment.");
             var pose = port.Measure(shipPort);
-            if (legacy) data = data with { Ship = flight.AtBerth(berth, seconds) };
             if (basis.Limits.CheckAlignment(pose) != ContactResult.Captured)
                 throw new InvalidDataException("Inconsistent berth alignment.");
         }
@@ -180,8 +177,14 @@ public sealed partial class FlightSession
             flight.Closed == flight.Connected || locking && (flight.Automatic || flight.Powered || data.LastContact == null) ||
             unlocking && data.LastContact != null))
             throw new InvalidDataException("Invalid coupling sequence.");
-        if (flight.Profile != null && flight.Connected is { } connected && flight.CoupledPose(connected) != data.Ship)
-            throw new InvalidDataException("Inconsistent receiver pose.");
+        if (flight.Profile != null && flight.Connected is { } connected)
+        {
+            var port = flight.Socket(connected).At(SavedStation(connected, seconds, data.Format));
+            var cycle = flight.Mechanism;
+            if (flight.AtPort(port, cycle.Gap, data.Roll, cycle.Speed) != data.Ship)
+                throw new InvalidDataException("Inconsistent receiver pose.");
+        }
+        if (data.Format < SaveFormat) flight.UpgradeStationFrames(data.Format);
         flight.Playthrough = data.Playthrough;
         flight.PlaySeconds = data.PlaySeconds;
         flight._saved = flight.Capture();

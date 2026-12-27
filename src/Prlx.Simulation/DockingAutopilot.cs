@@ -16,7 +16,7 @@ internal static class DockingAutopilot
         return aligned ? DockingPhase.Closing : DockingPhase.Aligning;
     }
 
-    public static Command Guide(Scenario scenario, Snapshot state, DockingPhase phase)
+    public static Command Guide(Scenario scenario, Snapshot state, DockingPhase phase, Vec3 externalTorque = default)
     {
         Craft craft = scenario.Craft;
         Body ship = state.Ship;
@@ -37,9 +37,9 @@ internal static class DockingAutopilot
         };
 
         Vec3 desired = target.Normal * normalSpeed - SpeedForError(lateral, 0.6);
-        Vec3 relative = ship.Velocity - target.Velocity - target.Spin.Cross(target.Normal * gap - attitude.Apply(scenario.ShipPort.Offset));
+        Vec3 relative = target.RelativeVelocity(ship.Position, ship.Velocity);
         Vec3 force = ship.Attitude.Inverse.Apply(desired - relative) * (4 * craft.Mass);
-        Vec3 torque = AlignAttitude(ship, craft, attitude) + craft.Inertia * ship.Attitude.Inverse.Apply(target.Spin) * 4;
+        Vec3 torque = AlignAttitude(ship, craft, attitude, target.Spin) - externalTorque;
         return new(force.Clamp(craft.ForceLimit), torque.Clamp(craft.TorqueLimit));
     }
 
@@ -59,7 +59,7 @@ internal static class DockingAutopilot
         return Rotation.FromRadians(normal * roll) * turn;
     }
 
-    internal static Vec3 AlignAttitude(Body ship, Craft craft, Rotation target)
+    internal static Vec3 AlignAttitude(Body ship, Craft craft, Rotation target, Vec3 spin = default)
     {
         Rotation error = ship.Attitude.Inverse * target;
         Vec3 axis = new(error.X, error.Y, error.Z);
@@ -70,6 +70,7 @@ internal static class DockingAutopilot
         // Reserve half the available acceleration for braking and cross-axis coupling.
         double rate = Math.Min(0.2, Math.Sqrt(acceleration * angle));
         Vec3 desired = angle == 0 ? default : axis.Unit() * Math.Min(angle, rate);
+        desired += ship.Attitude.Inverse.Apply(spin);
         Vec3 gyro = ship.Omega.Cross(craft.Inertia * ship.Omega);
         return craft.Inertia * (desired - ship.Omega) * 4 + gyro;
     }

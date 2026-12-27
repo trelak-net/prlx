@@ -40,16 +40,22 @@ public static class EarthStations
         Array.AsReadOnly(Enumerable.Range(1, Towers).Select(i => new Berth(A, i)).Append(Outpost).ToArray());
 
     // A time shift along the same circular orbit gives the prescribed arc separation.
-    private static readonly double Lead = Separation / TransferPlan.EarthStation(0).Velocity.Length;
-    private static readonly Rotation OutpostPose =
-        (TransferPlan.EarthStation(0).Attitude * Rotation.FromRadians(Vec3.Up * Math.PI)).Unit();
+    private static readonly Body Epoch = TransferPlan.EarthStation(0);
+    private static readonly double Lead = Separation / Epoch.Velocity.Length;
+    private static readonly double Rate = Epoch.Velocity.Length / Epoch.Position.Length;
 
-    public static Body At(string id, double seconds) => id switch
+    public static Body At(string id, double seconds)
     {
-        A => TransferPlan.EarthStation(seconds),
-        B => TransferPlan.EarthStation(seconds + Lead) with { Attitude = OutpostPose },
-        _ => throw new ArgumentOutOfRangeException(nameof(id))
-    };
+        if (id is not (A or B)) throw new ArgumentOutOfRangeException(nameof(id));
+        var orbit = TransferPlan.EarthStation(id == A ? seconds : seconds + Lead);
+        // Keep +Y at zenith and the two docking faces on opposite sides of the orbital plane.
+        int sign = id == A ? 1 : -1;
+        return orbit with
+        {
+            Attitude = Frames.Look(TransferPlan.Pole * -sign, orbit.Position),
+            Omega = Vec3.Back * (sign * Rate)
+        };
+    }
 
     public readonly record struct Panel(Vec3 Center, Vec3 Size);
     public static IReadOnlyList<Panel> SolarWings { get; } = Array.AsReadOnly(

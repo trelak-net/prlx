@@ -85,6 +85,7 @@ public class OrbitFlightTests
             f.Advance(12345);
             var center = b.Center(f.Seconds);
             Assert.InRange(Math.Abs((f.Ship.Position - center.Position).Length - goal.Radius), 0, .1);
+            Assert.InRange(Math.Abs(f.OrbitHeight - goal.Altitude), 0, .1);
             Assert.InRange(Math.Abs((f.Ship.Velocity - center.Velocity).Length - goal.Speed), 0, 1e-5);
         }
     }

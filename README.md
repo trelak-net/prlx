@@ -16,7 +16,7 @@ Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect 
 
 1. Press **F4** to open Navigation. Click a port or use **← / →** to switch stations and **↑ / ↓** to select a port. Atlas D01–D06 and D07–D12 face opposite directions. Each station also has two extended ports, X01 and X02. The ship stays attached to its current port.
 2. To stop 20 m from the port, press **H**. Press **B** to preview the route. Read the elapsed time for each phase and the total Δv. **Esc** returns to the draft.
-3. Press **Enter** to approve the ready plan. If the clock is paused, press **Space** to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. Kepler takes about 12 min 56 s of simulation time for the direct trip. After the six-second release, the clock runs at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
+3. Press **Enter** to approve the ready plan. If the clock is paused, press **Space** to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. Kepler takes about 13 min 16 s of simulation time for the direct trip. After the six-second release, the clock runs at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **Enter** to start final approach at an open port.
 5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **A / D08** and repeat the flight. At D08 you can select **A / D12** to change berths on the same station.
 
@@ -40,7 +40,9 @@ For a scheduled return to the departure port, press **Y** in Navigation before y
 
 ![Mars flight plan from station A with a review after orbit insertion](docs/m17-mars.png)
 
-Use the same procedure to land on the Moon. At the lunar station, select **3** and increase time with **X**. The station keeps the same side toward the Moon as the terrain and stars move. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a direct Earth flight, open **F4** and select another Earth port to preview a diversion. The clock stops while the panel is open.
+After docking at Mars D01, press **3** and increase time with **X**. At ×1000 a quarter orbit takes about 1.8 seconds. The horizon stays level as the stars move. Each orbital station keeps the same side toward its host. The port and the docked ship turn together. At release the ship retains that rotation and moves away from the port at 0.4 m/s.
+
+Use the same procedure to land on the Moon. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a direct Earth flight, open **F4** and select another Earth port to preview a diversion. The clock stops while the panel is open.
 
 ## Look up a destination
 
@@ -285,6 +287,7 @@ Run the individual checks from the repository root.
 ```bash
 dotnet build Prlx.slnx
 dotnet test Prlx.slnx --no-build
+dotnet test Prlx.slnx --no-build --filter FullyQualifiedName~StationFrameTests
 dotnet run --project examples/Coast
 dotnet run --project tools/Prlx.Replay -- reference/m1.json artifacts/m1.actual.json
 python3 tools/verify.py --trace artifacts/m1.actual.json

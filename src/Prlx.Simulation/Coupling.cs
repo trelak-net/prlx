@@ -65,8 +65,7 @@ public sealed partial class FlightSession
         if (Profile == null)
         {
             Attached = Target;
-            Ship = Target.StationId == World.Moon ? AtBerth(Target, time) :
-                DockingContact.Joined(_destination, time, station, hit.Ship).Ship;
+            Ship = AtBerth(Target, time);
             Leg = StationLeg.Docked;
             return;
         }

@@ -18,10 +18,14 @@ public readonly record struct PortPose(Vec3 Point, Vec3 Velocity, Vec3 Normal, V
 {
     public Vec3 Right => Up.Cross(Normal);
 
+    // Differentiate the displacement in the rotating port axes. Return components in world axes.
+    internal Vec3 RelativeVelocity(Vec3 point, Vec3 velocity) =>
+        velocity - Velocity - Spin.Cross(point - Point);
+
     public Readings Measure(PortPose ship)
     {
         Vec3 delta = ship.Point - Point;
-        Vec3 velocity = ship.Velocity - Velocity;
+        Vec3 velocity = RelativeVelocity(ship.Point, ship.Velocity);
         Vec3 projected = ship.Up - Normal * ship.Up.Dot(Normal);
         double roll = projected.Length < 1e-12 ? double.NaN : Angle(Up, projected.Unit());
         return new(delta.Dot(Normal), delta.Dot(Right), delta.Dot(Up), -velocity.Dot(Normal),
@@ -79,7 +83,7 @@ public readonly record struct Limits(double Lateral, double Closing, double Drif
 
 internal static class DockingContact
 {
-    // The Earth ports have fixed attitudes in inertial space.
+    // The standalone exercises use ports with fixed inertial attitudes.
     internal static Snapshot Joined(Scenario scenario, double time, Body station, Body ship)
     {
         PortPose port = scenario.StationPort.At(station);

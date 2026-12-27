@@ -2,6 +2,20 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Board ship**. Close first-run help, then press **F4**, select Mars and press **O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-025
+
+All 16 orbital stations keep the same side toward the host. Their ports, attached ships and cameras use the same orbital frame. The autopilot tracks the rotation through release, transfer, hold and capture. The first Earth transfer test to Zenith X02 hit the station. Measuring velocity at the ship in rotating axes cleared the structure. A direct Kepler flight from Atlas D01 to Zenith D01 now takes 796.375 s at the initial epoch.
+
+**Physics.** The [flight model](docs/02-flight-model.md#orbital-attitude-in-the-main-game) uses the center of mass for translation and principal moments for rotation. A test compared the gravity gradient torque with direct forces on six masses within 10⁻⁸ N·m for the test geometry. Hull inertia uses estimated mass and a uniform box. Station attitude and catalog orbits follow prescribed motion. Free flight uses rigid body dynamics. The independent M1 exercise retains its original model.
+
+**Checks.** `tools/check.sh --atlas` passed 184 tests, the independent M1 trace, 89 session assertions and the scene checks. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~StationFrameTests` for the focused checks. An additional local run flew all four hulls from Atlas D01 to each other Earth port and back (152 legs) and from Atlas D01 to all other initial non-Earth ports (248 legs). All 400 docked. This sample covers one initial epoch and the corresponding return times.
+
+**Save compatibility.** The loader checks the old mechanical pose before converting the ship and port to the new frame. The next save writes version 6. Local checks loaded, saved and reloaded 744 game files from versions 2–5 and one reconstructed version 1 example. Selected flights continued through contact. The test data included both coupling directions, a Mars transfer, hold and approach. The checks used isolated directories.
+
+**Rendered checks.** A version 5 Kepler approach resumed in the Polish client and docked at Mars D01. Camera **3** kept the horizon steady at ×1000 while the stars, lighting and solar panels changed. The [flight benchmark](tasks/M17.md#flight-benchmark) completed the Atlas to Zenith trip with a 20 m hold on Intel Iris Xe at 1280 × 800. The minimum rolling one-second rate in the final run was 59 FPS. The window checks used the dummy audio driver.
+
+**Next review.** [FIX-023 and FIX-024](docs/06-roadmap.md#navigation-review) cover the default Navigation screen and access to the active itinerary. Check manual approaches from different starting attitudes during the next playtest.
+
 ## 2026-12-27 — Desktop controls v1 and FIX-022
 
 The [screen and command map](docs/keyboard-map.md) covers the default profile, 27 contexts, 97 actions and seven HUD groups. The session keeps a stack of interrupted screens and a separate player pause. Flight keys use physical positions. Catalog search accepts Unicode. The [profile editor](src/Prlx.Game/SessionBindings.cs) stores per-device overrides in `user://controls.json`. Flight save formats are unchanged.

@@ -29,18 +29,26 @@ Use [m1.json](../reference/m1.json). Treat Earth as spherical with no atmosphere
 - Integrate `I dω/dt = τ − ω × (Iω)` in body principal axes. Compose the local rotation from midpoint angular velocity and normalize the quaternion. Torque-free motion conserves angular momentum. Components of body angular velocity can vary for asymmetric inertia.
 - Clamp each commanded force and torque axis to its fixture limit. Independent axes are a training simplification. A later thruster allocator can use `τ = offset × force` and actual nozzle capacity.
 
+## Orbital attitude in the main game
+
+The center of mass follows the orbit. A station makes one turn per revolution to keep its −Y axis toward the host center. Its angular velocity in inertial axes is `Ω = (r × v) / |r|²`, with position and velocity relative to the host. The arrays and habitat wheel have separate animations. On a circular catalog orbit the ship maintains a fixed radius and attitude relative to the local orbital frame. The ground below can change.
+
+After manual release the ship inherits the angular velocity of the port. Gravity acts at the center of mass for translation. For rotation the simulation uses the first-order [gravity gradient](https://ntrs.nasa.gov/api/citations/20240009554/downloads/Space%20Attitude%20Development%20Control.pdf#page=87) of a spherical source. With the radial unit vector `n` in ship axes and principal inertia matrix `I`, the torque in N·m is `(3μ/|r|³) (n × (I n))`. The [hull profiles](../src/Prlx.Simulation/Fleet.cs) estimate inertia from mass and the dimensions of a uniform box. This torque vanishes on a principal axis. It can turn a tilted ship. The free ship can oscillate about the local vertical.
+
+During a local Earth flight the simulation uses Earth's field. During the final approach in translating station axes it uses the host gradient for the acceleration difference across the separation and for the torque on the ship. The powered route sums torque from the same sources that supply gravity. Guidance subtracts the external torque from the required total before it checks actuator limits. [StationFrameTests](../tests/Prlx.Simulation.Tests/StationFrameTests.cs) compare the torque with direct forces on six masses and check angular momentum after release.
+
 ## Frames and contact
 
 Changing the selected reference changes readouts. For origin `o`, world basis `B` and world angular velocity `Ω`, use `r_local = Bᵀ(p − o)` and `v_local = Bᵀ(v − v_o − Ω × (p − o))`. The physical integration frame stays inertial in M1.
 
-For each body find the port point `P = p + Q(offset)` and velocity `V = v + Q(ω) × Q(offset)`. Let `n` and `u` be the station port's outward normal and up vector in world coordinates. Set `d = P_ship − P_station` and `w = V_ship − V_station`.
+For each body find the port point `P = p + Q(offset)` and velocity `V = v + Q(ω) × Q(offset)`. Let `n` and `u` be the station port's outward normal and up vector in world coordinates. Set `d = P_ship − P_station` and `w = V_ship − V_station − Ω_station × d`. In M1 the last term is zero.
 
 | Measurement | Definition |
 | --- | --- |
 | Gap | `s = d · n`, positive on approach. |
 | Lateral miss | `norm(d − s n)`. For signed HUD components use station port right and up. |
 | Closing speed | `c = −w · n`. Positive toward the fixed-orientation plane in M1. |
-| Lateral speed | `norm(w + c n)`. Use the rotating-frame derivative for future rotating guidance. |
+| Lateral speed | `norm(w + c n)`. The components use the moving port axes. |
 | Axis error | Angle between ship normal and `−n`. Clamp the dot product before taking arccosine. |
 | Roll error | Shortest angle between up vectors projected onto the station port plane. Reject degenerate projections. |
 | Relative angular speed | Norm of the difference of angular velocities in the same frame. |

@@ -111,22 +111,36 @@ public static class World
         var orbit = id == Phobos
             ? MarsSystem.Orbit(host.GM, PhobosSeed.Position.Length, PhobosSeed.Attitude, .008, t)
             : MarsSystem.Orbit(host.GM, host.Orbit, Plane, .4, t);
-        // The lunar terminal keeps local +Y at zenith and its port along the orbit normal.
-        if (id == Moon) return Add(Center(host, t), orbit) with
+        // Rotate the radial +X of the orbit to station +Y. The spin axis stays at +Z.
+        return Add(Center(host, t), orbit) with
         {
             Attitude = orbit.Attitude * Rotation.FromRadians(Vec3.Back * (-Math.PI / 2))
         };
-        return Add(Center(host, t), orbit) with { Attitude = Plane, Omega = default };
     }
 
     public static Body PhobosAt(double t) => Add(Center(Sites[2], t),
         MarsSystem.Orbit(MarsSystem.GM, PhobosSeed.Position.Length, PhobosSeed.Attitude, 0, t));
 
-    public static Vec3 Gravity(Vec3 position, double time, bool far = false)
+    public static Vec3 Gravity(Vec3 position, double time, bool far = false) =>
+        Gravity(new(position, default, Rotation.Identity, default), default, time, far, out _);
+
+    internal static Vec3 Gravity(Body ship, Vec3 inertia, double time, bool far, out Vec3 torque)
     {
         static Vec3 Pull(Vec3 d, double gm) => d * (gm / (d.Dot(d) * d.Length));
-        if (far) return Pull(-position, Host(Far).GM);
+        Vec3 Moment(Vec3 d, double gm) => inertia == default ? default :
+            new GravityGradient(d, gm).Torque(ship.Attitude, inertia);
+
+        Vec3 position = ship.Position;
+        if (far)
+        {
+            torque = Moment(-position, Host(Far).GM);
+            return Pull(-position, Host(Far).GM);
+        }
         var sun = Sun(time).Position;
+        if ((sun - position).Length < 7e8 || (PhobosAt(time).Position - position).Length <= MarsSystem.PhobosRadius)
+            throw new InvalidDataException("Trajectory intersects the Sun or Phobos.");
+        // The acceleration of the geocentric origin is uniform across the hull.
+        torque = Moment(sun - position, LunarSystem.SunGM);
         Vec3 a = Pull(sun - position, LunarSystem.SunGM) - Pull(sun, LunarSystem.SunGM);
         foreach (var site in Sites)
         {
@@ -134,9 +148,8 @@ public static class World
             var d = Center(site, time).Position - position;
             if (d.Length <= site.Radius) throw new InvalidDataException("Trajectory intersects " + site.Id);
             a += Pull(d, site.GM);
+            torque += Moment(d, site.GM);
         }
-        if ((sun - position).Length < 7e8 || (PhobosAt(time).Position - position).Length <= MarsSystem.PhobosRadius)
-            throw new InvalidDataException("Trajectory intersects the Sun or Phobos.");
         return a;
     }
 }

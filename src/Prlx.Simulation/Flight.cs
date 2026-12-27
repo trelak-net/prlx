@@ -36,16 +36,22 @@ public static class Flight
     }
 
     /// <summary>Integrate Euler's body equations and one inertial step with midpoint thrust.</summary>
-    public static Body Step(Body body, Craft craft, Command input, double mu, double seconds)
+    public static Body Step(Body body, Craft craft, Command input, double mu, double seconds) =>
+        Step(body, craft, input, mu, seconds, default);
+
+    internal static Body Step(Body body, Craft craft, Command input, double mu, double seconds,
+        Vec3 externalTorque, Vec3 relativeAcceleration = default)
     {
-        Body rotated = Rotate(body, craft, input.Torque, seconds, out Rotation attitude);
+        Body rotated = Rotate(body, craft, input.Torque, seconds, out Rotation attitude, externalTorque);
         Vec3 thrust = attitude.Apply(input.Force.Clamp(craft.ForceLimit)) / craft.Mass;
-        return Translate(rotated, mu, seconds, thrust);
+        return Translate(rotated, mu, seconds, thrust + relativeAcceleration);
     }
 
-    internal static Body Rotate(Body body, Craft craft, Vec3 request, double seconds, out Rotation attitude)
+    internal static Body Rotate(Body body, Craft craft, Vec3 request, double seconds, out Rotation attitude,
+        Vec3 externalTorque = default)
     {
-        Vec3 torque = request.Clamp(craft.TorqueLimit);
+        // Only the actuator command consumes torque authority.
+        Vec3 torque = request.Clamp(craft.TorqueLimit) + externalTorque;
         Vec3 Alpha(Vec3 omega) => (torque - omega.Cross(craft.Inertia * omega)) / craft.Inertia;
 
         Vec3 mid = body.Omega + Alpha(body.Omega) * (seconds * 0.5);

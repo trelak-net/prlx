@@ -58,9 +58,11 @@ public sealed partial class FlightSession
         Ship = AtBerth(_origin, 0);
     }
 
-    private Body AtBerth(Berth berth, double seconds, double gap = 0, double roll = 0, double speed = 0)
+    private Body AtBerth(Berth berth, double seconds, double gap = 0, double roll = 0, double speed = 0) =>
+        AtPort(PortAt(berth, seconds), gap, roll, speed);
+
+    private Body AtPort(PortPose pose, double gap, double roll = 0, double speed = 0)
     {
-        PortPose pose = PortAt(berth, seconds);
         Rotation attitude = DockingAutopilot.MatchPorts(_basis.ShipPort, pose);
         if (roll != 0) attitude = Rotation.FromRadians(pose.Normal * roll) * attitude;
         var arm = attitude.Apply(_basis.ShipPort.Offset) - pose.Normal * gap;
@@ -160,28 +162,29 @@ public sealed partial class FlightSession
         return null;
     }
 
-    // Clear the departure face, then cross above the orbital plane. The two fixed port
-    // directions rotate relative to the line between stations as the orbit progresses.
-    private Command Guide()
+    // Cross above both stations. Offset the climb from the nadir port to clear the Vulcan boom.
+    private Command Guide(Vec3 externalTorque)
     {
         if (Leg == StationLeg.Approach)
             return DockingAutopilot.Guide(_destination, Current,
-                DockingAutopilot.Phase(Approach, _basis.Limits, false));
+                DockingAutopilot.Phase(Approach, _basis.Limits, false), externalTorque);
 
         Berth berth = Leg is StationLeg.Depart or StationLeg.Climb ? _origin : Target;
-        var pose = PortAt(berth, Seconds);
-        Rotation attitude = DockingAutopilot.MatchPorts(_basis.ShipPort, pose);
+        var station = berth.StationAt(Seconds);
+        var socket = Socket(berth);
+        var pose = socket.At(station);
         double gap = Leg is StationLeg.Rendezvous or StationLeg.Hold ? HoldingGap : 350;
-        double height = Leg is StationLeg.Climb or StationLeg.Transfer ? 650 : 0;
-        // Offset the high crossing to clear the south-facing boom of Vulcan.
-        var climb = TransferPlan.Pole;
-        if (Profile != null && berth.StationId == EarthStations.B && berth.Number == -2)
-            climb += berth.StationAt(Seconds).Attitude.Apply(Vec3.Right);
-        Vec3 aim = pose.Point + pose.Normal * gap + climb * height
-            - attitude.Apply(_basis.ShipPort.Offset);
-        Vec3 error = aim - Ship.Position;
+        var aim = AtPort(pose, gap);
+        Vec3 climb = default;
+        if (Leg is StationLeg.Climb or StationLeg.Transfer)
+        {
+            var direction = socket.Normal == -Vec3.Up ? Vec3.Up + Vec3.Right : Vec3.Up;
+            climb = station.Attitude.Apply(direction * 650);
+        }
+        Vec3 error = aim.Position + climb - Ship.Position;
         double distance = error.Length;
-        Vec3 velocity = Ship.Velocity - pose.Velocity;
+        // Measure the speed at the ship in the rotating frame. At 10 km the correction exceeds 11 m/s.
+        Vec3 velocity = pose.RelativeVelocity(Ship.Position, Ship.Velocity);
         if (distance < .035 && velocity.Length < .025 &&
             (Leg != StationLeg.Rendezvous || (Approach.Axis < .5 && Approach.Roll < .5 && Approach.Spin < .2)))
         {
@@ -201,11 +204,11 @@ public sealed partial class FlightSession
         double speed = Math.Min(42, Math.Min(distance * .6, Math.Sqrt(2 * .22 * distance)));
         Vec3 desired = distance > 0 ? error * (speed / distance) : default;
         Vec3 force = Ship.Attitude.Inverse.Apply(desired - velocity) * (2 * Craft.Mass);
-        Vec3 torque = DockingAutopilot.AlignAttitude(Ship, Craft, attitude);
+        Vec3 torque = DockingAutopilot.AlignAttitude(Ship, Craft, aim.Attitude, pose.Spin) - externalTorque;
         return new(force.Clamp(Craft.ForceLimit), torque.Clamp(Craft.TorqueLimit));
     }
 
-    private void CheckApproach(Body previous, Body next, double time)
+    private void CheckApproach(Body previous, Body next, double time, Vec3 externalTorque)
     {
         double seconds = Seconds;
         var target = Target.StationAt(time);
@@ -220,7 +223,7 @@ public sealed partial class FlightSession
         {
             double at = (Tick + fraction) / Rate;
             return new(at, Target.StationAt(at),
-                Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, fraction / Rate));
+                Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, fraction / Rate, externalTorque));
         }
         Snapshot hit = DockingContact.Crossing(_destination, Sample, before, after, ContactGap);
         ContactAt(hit, target, time);
@@ -244,21 +247,18 @@ public sealed partial class FlightSession
         }
         bool moored = Attached != null;
         double time = (Tick + 1) / (double)Rate;
-        if (Profile != null && Attached is { } seated) Ship = AtBerth(seated, time, 0, _roll);
-        else if (Attached is { StationId: World.Moon } lunar) Ship = AtBerth(lunar, time);
-        else if (Attached is { } berth)
-        {
-            var port = PortAt(berth, time);
-            Ship = Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
-        }
+        if (Attached is { } seated) Ship = AtBerth(seated, time, 0, _roll);
         else
         {
             if (pilot != default) TakeControl();
-            LastCommand = Automatic ? Guide() :
+            double half = _basis.StepSeconds * .5;
+            var gradient = new GravityGradient(Ship.Position + Ship.Velocity * half, LunarSystem.EarthGM);
+            var externalTorque = gradient.Torque(Ship.Attitude * Rotation.FromRadians(Ship.Omega * half), Craft.Inertia);
+            LastCommand = Automatic ? Guide(externalTorque) :
                 new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
             Body previous = Ship;
-            Ship = Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, _basis.StepSeconds);
-            CheckApproach(previous, Ship, time);
+            Ship = Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, _basis.StepSeconds, externalTorque);
+            CheckApproach(previous, Ship, time, externalTorque);
             if (!Cycling && !Failed && Attached == null && (Ship.Position.Length <= LunarSystem.EarthRadius ||
                 Swept(EarthStations.A, time, previous, Ship) ||
                 Swept(EarthStations.B, time, previous, Ship)))

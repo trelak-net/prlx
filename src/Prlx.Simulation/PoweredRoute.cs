@@ -4,20 +4,41 @@ namespace Prlx.Simulation;
 /// <summary>A powered arc in SI units. Boundary velocities are inertial, including the motion of the host.</summary>
 public sealed record Arc(StationLeg Phase, long Start, long End, Body From, Body To)
 {
-    public Body Sample(long tick, int rate, out Vec3 acceleration)
+    public Body Sample(long tick, int rate, out Vec3 acceleration) =>
+        Sample(tick, rate, out acceleration, out _);
+
+    internal Body Sample(long tick, int rate, out Vec3 acceleration, out Vec3 angularAcceleration)
     {
         double seconds = (End - Start) / (double)rate, u = (tick - Start) / (double)(End - Start);
         Vec3 slope = (To.Position - From.Position) / seconds;
         acceleration = ((slope * 3 - From.Velocity * 2 - To.Velocity) * 2 +
             (From.Velocity + To.Velocity - slope * 2) * (6 * u)) / seconds;
-        if (tick == End) return To;
-        if (tick == Start) return From;
-        Vec3 p = LunarSystem.Sample(u, From.Position, From.Velocity, To.Position, To.Velocity, out var v, seconds);
         Rotation q = From.Attitude.Inverse * To.Attitude;
         Vec3 a = new(q.X, q.Y, q.Z);
         double n = a.Length;
         Vec3 turn = n < 1e-14 ? default : a * (Math.CopySign(2 * Math.Atan2(n, Math.Abs(q.W)), q.W) / n);
-        return new(p, v, (From.Attitude * Rotation.FromRadians(turn * (u * u * (3 - 2 * u)))).Unit(), turn * (6 * u * (1 - u) / seconds));
+
+        // Compose three rotations with cubic Hermite weights. The outer two carry
+        // the actual body rates through release and rendezvous, including off-axis ports.
+        double rest = 1 - u;
+        Rotation first = Rotation.FromRadians(From.Omega * (seconds * u * rest * rest));
+        Rotation main = Rotation.FromRadians(turn * (u * u * (3 - 2 * u)));
+        Rotation last = Rotation.FromRadians(To.Omega * (-seconds * u * u * rest));
+        Vec3 omega = From.Omega * (rest * (1 - 3 * u));
+        Vec3 alpha = From.Omega * ((6 * u - 4) / seconds);
+        void Append(Rotation rotation, Vec3 spin, Vec3 change)
+        {
+            var prior = rotation.Inverse.Apply(omega);
+            alpha = rotation.Inverse.Apply(alpha) + prior.Cross(spin) + change;
+            omega = prior + spin;
+        }
+        Append(main, turn * (6 * u * rest / seconds), turn * (6 * (1 - 2 * u) / (seconds * seconds)));
+        Append(last, To.Omega * (u * (3 * u - 2)), To.Omega * ((6 * u - 2) / seconds));
+        angularAcceleration = alpha;
+        if (tick == End) return To;
+        if (tick == Start) return From;
+        Vec3 p = LunarSystem.Sample(u, From.Position, From.Velocity, To.Position, To.Velocity, out var v, seconds);
+        return new(p, v, (From.Attitude * first * main * last).Unit(), omega);
     }
 }
 
@@ -36,7 +57,9 @@ public sealed partial class FlightSession
     public bool FarSide { get; private set; }
     public bool EndOfData => Tick >= World.Duration * (long)Rate;
     public long UntilEvent => Cycling ? CycleTicks + _couplingStart - Tick : Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
-    public double OrbitHeight => (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
+    public double OrbitHeight => Orbit is { } orbit
+        ? (Ship.Position - orbit.Body.Center(Seconds).Position).Length - orbit.Body.Radius
+        : (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
     public bool LongRoute(Berth destination) => Orbiting || Attached is { } at && (ReviewCapture || !IsEarth(at) || !IsEarth(destination));
     private static bool IsEarth(Berth b) => b.StationId is EarthStations.A or EarthStations.B;
     public bool Configure(int altitudeKm, int percent, bool review)
@@ -131,16 +154,15 @@ public sealed partial class FlightSession
 
     private Command DriveCommand(Arc arc, long tick, out Body state, bool? remote = null)
     {
-        state = arc.Sample(tick, Rate, out var a);
+        state = arc.Sample(tick, Rate, out var a, out var alpha);
         if (arc.Phase is StationLeg.Landing or StationLeg.Ascent)
         {
             a -= Atmosphere.Sample(state, tick / (double)Rate, Craft.Mass, out var pressure);
             if (pressure > Atmosphere.PressureLimit) throw new InvalidDataException("Dynamic pressure limit exceeded.");
         }
-        var force = state.Attitude.Inverse.Apply(a - World.Gravity(state.Position, tick / (double)Rate, remote ?? FarSide)) * Craft.Mass;
-        double u = (tick - arc.Start) / (double)(arc.End - arc.Start);
-        Vec3 omega = arc.Sample((arc.Start + arc.End) / 2, Rate, out _).Omega;
-        Vec3 torque = Craft.Inertia * omega * (4 * (1 - 2 * u) * Rate / (arc.End - arc.Start)) + state.Omega.Cross(Craft.Inertia * state.Omega);
+        var gravity = World.Gravity(state, Craft.Inertia, tick / (double)Rate, remote ?? FarSide, out var gradientTorque);
+        var force = state.Attitude.Inverse.Apply(a - gravity) * Craft.Mass;
+        Vec3 torque = Craft.Inertia * alpha + state.Omega.Cross(Craft.Inertia * state.Omega) - gradientTorque;
         if (!double.IsFinite(force.Length) || force.Length > Craft.Mass * DriveAcceleration ||
             torque.Clamp(Craft.TorqueLimit) != torque || state.Velocity.Length > 3e6)
             throw new InvalidDataException($"Infeasible drive request {arc.Phase} {force.Length / Craft.Mass} at {tick / Rate}.");
@@ -186,7 +208,7 @@ public sealed partial class FlightSession
             // departure arcs here so time acceleration cannot skip a station structure.
             string? station = Profile == null ? null : arc.Phase switch
             {
-                StationLeg.Depart => Attached?.StationId,
+                StationLeg.Depart => (Attached ?? _origin).StationId,
                 StationLeg.Rendezvous when arc == arcs[^1] => Target.StationId,
                 StationLeg.Rendezvous => Attached?.StationId,
                 StationLeg.Descend => Target.StationId,
@@ -318,8 +340,7 @@ public sealed partial class FlightSession
         {
             if (DepartureTick is long due) requested = Math.Min(requested, due - Tick);
             Tick += requested;
-            var port = PortAt(berth, Seconds);
-            Ship = Profile != null ? AtBerth(berth, Seconds, 0, _roll) : berth.StationId == World.Moon ? AtBerth(berth, Seconds) : Ship with { Position = port.Point - Ship.Attitude.Apply(_basis.ShipPort.Offset), Velocity = port.Velocity };
+            Ship = AtBerth(berth, Seconds, 0, _roll);
             LeaveOnTime();
             return requested;
         }
