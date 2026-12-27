@@ -10,9 +10,9 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** or click **Board ship**. On the first flight with controls v1, read the changes and press **Esc**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B**, about 10 km away. The first automatic preview assigns **D01**.
+Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** or double-click the ship name to board. On the first flight with controls v1, read the changes and press **Esc**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B**, about 10 km away. The first automatic preview assigns **D01**.
 
-The hangar shows the paint and badge for this flight. The game assigns each station an operator. The same saved game restores the same markings. See [fleet finishes and lights](tasks/M17.md#finishes-and-lights).
+The hangar types the ship name, dimensions, mass and port position below the model. Select another ship to restart the text. You can board at any time. Gemini carries the EU flag with each paint scheme. The game assigns each station an operator. The same saved game restores the same markings. See [fleet finishes and lights](tasks/M17.md#finishes-and-lights).
 
 ![Kepler in the hangar with the Helios paint and EU flag](docs/m17-hangar.png)
 

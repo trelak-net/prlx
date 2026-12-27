@@ -1,6 +1,16 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Board ship**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+
+## 2026-12-27 — FIX-027
+
+The [hangar](README.md#fly-between-earth-stations) types the ship name, dimensions, mass and port position at 34 characters per second. The cursor blinks once a second. Selecting a different ship restarts the text. **Enter** and a double-click on the ship name work during typing. Gemini keeps the EU flag with every paint scheme. The same rule applies to existing saves.
+
+**Rendered checks.** Polish and English captures at 1280 × 720 and 3840 × 2160 showed the text advance, the cursor blink and the text restart. A full rotation of each ship at 1280 × 720 put the lowest point of Polaris at row 562. The text starts below it. On the RTX 4060 Laptop GPU, the Meridian and Asterion versions of Gemini used the EU texture in the hangar, in flight and after loading the checkpoint at 1920 × 1080.
+
+**Tests.** `tools/check.sh --atlas` passed 189 simulation tests, the independent M1 comparison, 124 session assertions and the headless scene checks. The [windowed controls run](docs/keyboard-map.md#menus-slots-and-profiles) passed 160 assertions on Intel Iris Xe. The build with warnings as errors, `dotnet format` verification and both translation checks passed.
+
+**Frame rate.** In the [flight benchmark](tasks/M17.md#flight-benchmark) on the RTX 4060 Laptop GPU at 1280 × 800, the four hangar views maintained at least 56 frames in every measured second across three runs. During departure from Atlas, the first run dropped to two frames in one second. The next two flights completed docking at Zenith with minima of 45 and 59 FPS. The cause of the first drop remains open. Check departure with a fresh shader cache on the next performance pass.
 
 ## 2026-12-27 — FIX-026
 

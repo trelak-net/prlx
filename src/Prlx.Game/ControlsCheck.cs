@@ -77,13 +77,19 @@ public partial class ControlsCheck : Node
 
     private static bool Graphics => DisplayServer.GetName() != "headless";
 
-    private async Task Click(int x, int y)
+    private async Task Click(int x, int y, bool doubleClick = false)
     {
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         foreach (bool down in new[] { true, false })
         {
-            using var mouse = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = new(x, y) };
+            using var mouse = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Pressed = down,
+                Position = new(x, y),
+                DoubleClick = doubleClick && down
+            };
             GetViewport().PushInput(mouse, true);
         }
     }
@@ -123,12 +129,26 @@ public partial class ControlsCheck : Node
         Check(profile.Find("local", "KeyM")?.Id == "clock.pause" && profile.Find("local", "Space") != null, "Persistent secondary key");
         Keys(Escape, Escape, Up, Enter, Key4, Left, Key1);
         Check(_game.Page == Screen.Hangar && _game.Choice == 0, "Select a ship before boarding");
+        Check(FleetFinish.Ship(4, HullType.Gemini) == new FleetFinish.Paint("meridian", "eu") &&
+            FleetFinish.Ship(1, HullType.Manta) == new FleetFinish.Paint("meridian", "us"),
+            "Only Gemini overrides the Meridian flag");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        double elapsed = _game.InspectionSeconds;
+        Keys(Key1);
+        Check(elapsed > 0 && _game.InspectionSeconds == elapsed, "Keep typing when the same ship is selected");
+        Keys(Key3);
+        Check(_game.Selection == HullType.Manta && _game.InspectionSeconds == 0, "Restart the readout for Manta");
+        Keys(Escape, Enter);
+        Check(_game.Page == Screen.Hangar && _game.Selection == HullType.Kepler && _game.InspectionSeconds == 0,
+            "Restart the hangar on entry");
         if (Graphics)
         {
             await Click(185, 324);
             Check(_game.Page == Screen.Hangar && _game.Choice == 1, "Click selects without boarding");
             await Click(185, 259);
             await Click(1040, 636);
+            Check(_game.Page == Screen.Hangar, "Ship data is not a boarding button");
+            await Click(185, 259, doubleClick: true);
         }
         else Keys(KpEnter);
         Check(_game.Page == Screen.Help, "First-run help");

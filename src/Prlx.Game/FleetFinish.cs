@@ -16,9 +16,10 @@ internal static class FleetFinish
 
     internal static Paint Ship(int playthrough, HullType hull)
     {
-        // Rotate the roster together so all four hangar choices remain distinct.
+        // Rotate the paint schemes together. Gemini keeps the EU flag with every scheme.
         uint offset = unchecked((uint)(playthrough - 1) * 2654435761u) % (uint)Paints.Length;
-        return Paints[(offset + (uint)hull - 1) % Paints.Length];
+        var paint = Paints[(offset + (uint)hull - 1) % Paints.Length];
+        return hull == HullType.Gemini ? paint with { Badge = "eu" } : paint;
     }
 
     internal static string Operator(int playthrough, string stationId)

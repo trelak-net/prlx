@@ -33,6 +33,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-025 — Keep each orbital station facing its host body** (2026-12-27). All 16 orbital stations keep local −Y toward the host. Guidance tracks each moving port through the 20 m hold, capture and release. A free ship inherits the rotation at release. Its [gravity gradient torque](02-flight-model.md#orbital-attitude-in-the-main-game) depends on the hull inertia. Save version 6 supports the rotating frames.
 - [x] **FIX-026 — Stop hull and station flicker** (2026-12-27). The game disables the depth prepass and retains the original surface maps and lights. [Frame comparisons](hull-flicker.md) on Intel Iris Xe show 96.9–99.8% fewer large color changes on the four hulls. The flight to Zenith maintained at least 57 FPS at 1280 × 800.
   - [x] Repeat the [frame comparison](hull-flicker.md#other-renderers) on a second hardware GPU. On the RTX 4060 Laptop GPU, the two settings gave identical pixel counts for all 236 running pairs.
+- [x] **FIX-027 — Simplify ship selection** (2026-12-27). The [hangar](../README.md#fly-between-earth-stations) types the ship name, dimensions, mass and port position over the scene with a blinking cursor. The ship list omits the shortcut footer. Press **Enter** or double-click the ship name to board at any time. Gemini uses the [EU flag](../tasks/M17.md#finishes-and-lights) in the hangar and in flight.
 
 ### Navigation review
 

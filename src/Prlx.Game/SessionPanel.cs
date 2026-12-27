@@ -46,9 +46,15 @@ internal partial class SessionPanel : PilotPanel
         LoadHudIcons();
     }
 
-    internal bool Click(Vector2 point)
+    internal bool Click(InputEventMouseButton click)
     {
+        Vector2 point = click.Position;
         if (Scene.Page == Screen.Flight) return ClickHud(point);
+        if (Scene.Page == Screen.Hangar && click.DoubleClick && MenuRow(Scene.Choice).HasPoint(point))
+        {
+            Scene.Dispatch("ui.activate");
+            return true;
+        }
         foreach (var button in _buttons)
             if (button.Area.HasPoint(point))
             {
@@ -124,6 +130,10 @@ internal partial class SessionPanel : PilotPanel
         Text(565, 622, Scene.Notice == null ? MenuKeys : T(Scene.Notice), 16, Scene.Notice == null ? Soft : Fault, false, 525);
     }
 
+    private Rect2 MenuRow(int index) => Scene.Page == Screen.Settings
+        ? new(80, 231 + index * 39, 326, 36)
+        : new(80, 240 + index * 55, 326, 50);
+
     private void Menu()
     {
         Panel(48, 48, 391, 624);
@@ -141,10 +151,10 @@ internal partial class SessionPanel : PilotPanel
         int index = 0;
         foreach (string action in Scene.Options)
         {
-            var y = Scene.Page == Screen.Settings ? 231 + index * 39 : 240 + index * 55;
+            Rect2 area = MenuRow(index);
+            float y = area.Position.Y;
             bool available = Scene.Available(action);
             bool focus = Scene.Choice == index;
-            Rect2 area = new(80, y, 326, Scene.Page == Screen.Settings ? 36 : 50);
             DrawRect(area, focus ? Aqua : new Color("102437"));
             Color color = focus ? Ink : available ? White : new("728494");
             string label = T(action);
@@ -160,24 +170,52 @@ internal partial class SessionPanel : PilotPanel
             index++;
         }
         if ((Scene.Notice ?? (Scene.Page == Screen.Title ? Scene.BindingWarning : null)) is { } notice) Text(81, 599, T(notice), 16, notice == "SAVED" ? Aqua : Warn, true, 325);
-        Line(82, 604, 404, 604, Frame);
-        Text(82, 640, MenuKeys, 15, Soft, false, 325);
         if (Scene.Page == Screen.Hangar)
         {
-            var hull = HullProfile.For(Scene.Selection);
-            Vec3 size = hull.Max - hull.Min;
-            Panel(581, 570, 648, 102);
-            Styled(605, 605, Scene.Selection.ToString().ToUpperInvariant(), TextRole.PanelTitle, White, 270);
-            Text(605, 644, $"{Number(size.X, 1)} × {Number(size.Y, 1)} × {Number(size.Z, 1)} m   /   {hull.Mass / 1000} t", 17, Aqua);
-            Text(898, 605, T(Scene.Selection == HullType.Polaris ? "TOP_DOCK" : "NOSE_DOCK"), 17, Soft, true, 300, HorizontalAlignment.Right);
-            ButtonAt(935, 616, 263, KeyLabel("ui.activate", "BOARD_SHIP"), () => Scene.Dispatch("ui.activate"), true);
+            HangarReadout();
+            return;
         }
+        Line(82, 604, 404, 604, Frame);
+        Text(82, 640, MenuKeys, 15, Soft, false, 325);
         if (Scene.Page == Screen.Title)
         {
             Panel(929, 598, 300, 74);
             Text(951, 629, T("A"), 19, White, true);
             Text(951, 654, "HESTIA    /    400 km    /    12 D + 2 X", 14, Aqua);
         }
+    }
+
+    private void HangarReadout()
+    {
+        // Keep the first line below the deployed feet of Polaris throughout its rotation.
+        const float left = 866, baseline = 597;
+        const int charactersPerSecond = 34;
+        int remaining = 1 + (int)(Scene.InspectionSeconds * charactersPerSecond);
+        Rect2 cursor = default;
+
+        void Write(float x, float y, string text, Font font, int size, Color ink)
+        {
+            if (remaining <= 0) return;
+            string visible = text[..Math.Min(remaining, text.Length)];
+            float end = Glyphs(x, y, visible, font, size, ink);
+            cursor = new(end + 3, y - size * .8f, size * .5f, size);
+            remaining -= visible.Length;
+        }
+
+        void Field(float y, string label, string value)
+        {
+            remaining -= 4; // Pause briefly at each line break.
+            Write(left, y, T(label) + ":", Digits, 17, Muted);
+            Write(left + 125, y, value, Digits, 17, Aqua);
+        }
+
+        var hull = HullProfile.For(Scene.Selection);
+        Vec3 size = hull.Max - hull.Min;
+        Write(left, baseline, Scene.Selection.ToString().ToUpperInvariant(), Typography.For(TextRole.PanelTitle).Font, 26, White);
+        Field(baseline + 30, "DIMENSIONS", $"{Number(size.X, 1)} × {Number(size.Y, 1)} × {Number(size.Z, 1)} m");
+        Field(baseline + 55, "HULL_MASS", Number(hull.Mass / 1000, 0) + " t");
+        Field(baseline + 80, "DOCK_PORT", T(hull.Receiver.Normal.Y > 0 ? "TOP_DOCK" : "NOSE_DOCK"));
+        if (Scene.InspectionSeconds % 1 < .55) DrawRect(cursor, Aqua);
     }
 
     private string DisplayName(CatalogNode node) => node.Body is { Kind: "primary" } b ? NameOf(b.Instrument) : node.Name;

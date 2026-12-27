@@ -153,7 +153,7 @@ public partial class SessionScene
         }
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
         {
-            if (_panel.Click(click.Position)) GetViewport().SetInputAsHandled();
+            if (_panel.Click(click)) GetViewport().SetInputAsHandled();
             CheckOwner();
             return;
         }
@@ -227,9 +227,9 @@ public partial class SessionScene
 
     internal void SelectRow(int index, bool activate)
     {
+        if (Page == Screen.Hangar && Choice != index) InspectionSeconds = 0;
         Choice = index;
         Notice = null;
-        if (Page == Screen.Hangar) _inspection = 0;
         if (activate) Dispatch("ui.activate");
     }
 

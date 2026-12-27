@@ -1923,11 +1923,20 @@ msgstr "03    Manta"
 msgid "SESSION_GEMINI"
 msgstr "04    Gemini"
 
+msgid "SESSION_DIMENSIONS"
+msgstr "Wymiary"
+
+msgid "SESSION_HULL_MASS"
+msgstr "Masa"
+
+msgid "SESSION_DOCK_PORT"
+msgstr "Port"
+
 msgid "SESSION_TOP_DOCK"
-msgstr "Port na grzbiecie"
+msgstr "na grzbiecie"
 
 msgid "SESSION_NOSE_DOCK"
-msgstr "Port na dziobie"
+msgstr "na dziobie"
 
 msgid "SESSION_LOCKING"
 msgstr "Blokowanie statku"
@@ -1937,9 +1946,6 @@ msgstr "Odłączanie statku"
 
 msgid "SESSION_LATCHES"
 msgstr "Zatrzaski"
-
-msgid "SESSION_BOARD_SHIP"
-msgstr "Wejdź na pokład"
 
 msgid "SESSION_COMPUTING"
 msgstr "Sprawdzanie trasy…"

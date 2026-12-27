@@ -1923,11 +1923,20 @@ msgstr "03    Manta"
 msgid "SESSION_GEMINI"
 msgstr "04    Gemini"
 
+msgid "SESSION_DIMENSIONS"
+msgstr "Dimensions"
+
+msgid "SESSION_HULL_MASS"
+msgstr "Mass"
+
+msgid "SESSION_DOCK_PORT"
+msgstr "Port"
+
 msgid "SESSION_TOP_DOCK"
-msgstr "Dorsal docking port"
+msgstr "dorsal"
 
 msgid "SESSION_NOSE_DOCK"
-msgstr "Forward docking port"
+msgstr "forward"
 
 msgid "SESSION_LOCKING"
 msgstr "Securing spacecraft"
@@ -1937,9 +1946,6 @@ msgstr "Releasing spacecraft"
 
 msgid "SESSION_LATCHES"
 msgstr "Latches"
-
-msgid "SESSION_BOARD_SHIP"
-msgstr "Board ship"
 
 msgid "SESSION_COMPUTING"
 msgstr "Checking the route…"

@@ -7,7 +7,7 @@ Desktop controls v1 apply to [Session.tscn](../src/Prlx.Game/Session.tscn). Run 
 ```text
 Main menu
   Continue → Flight at ×1, paused
-  New game → Hangar → Board ship → Flight at Atlas D01, paused
+  New game → Hangar → Enter or double-click ship name → Flight at Atlas D01, paused
   Load game → Checkpoint or manual slot → Flight at ×1, paused
   Settings → Language, display, four audio levels, beacons, keyboard controls, back
   Quit prlx → Confirm → Desktop
@@ -133,7 +133,7 @@ From a new flight press **F4 → F3**, type `Mars` and press **F4**. Press **Tab
 
 ## Menus, slots and profiles
 
-Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. **Enter** or **Board ship** starts the game.
+Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. Press **Enter** or double-click the ship name to start the game. Both controls work while the specifications appear.
 
 **Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 

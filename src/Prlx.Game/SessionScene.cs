@@ -39,7 +39,8 @@ public partial class SessionScene : Node3D
     private readonly string _checkpoint = ProjectSettings.GlobalizePath("user://earth-checkpoint.json");
     private static readonly int[] Scales = [1, 10, 100, 1000, 10000, 100000, 1000000];
     private SessionPanel _panel = null!;
-    private double _budget, _inspection;
+    private double _budget;
+    internal double InspectionSeconds { get; private set; }
     private int _nextPlaythrough;
     internal bool SteadyLights { get; private set; }
     internal HullType Selection => (HullType)(Math.Clamp(Choice, 0, 3) + 1);
@@ -276,7 +277,7 @@ public partial class SessionScene : Node3D
             case "NEW":
                 _nextPlaythrough = Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1;
                 Open(Screen.Hangar);
-                _inspection = 0;
+                InspectionSeconds = 0;
                 break;
             case "KEPLER" or "POLARIS" or "MANTA" or "GEMINI" when Page == Screen.Hangar:
                 Start(new(_basis, Enum.Parse<HullType>(action, true), _nextPlaythrough));
@@ -403,8 +404,8 @@ public partial class SessionScene : Node3D
         }
         if (Page == Screen.Hangar)
         {
-            _inspection += delta;
-            View.Showcase(Selection, _inspection, _nextPlaythrough, SteadyLights);
+            InspectionSeconds += delta;
+            View.Showcase(Selection, InspectionSeconds, _nextPlaythrough, SteadyLights);
         }
         else
         {
