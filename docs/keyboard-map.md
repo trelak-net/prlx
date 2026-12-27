@@ -6,9 +6,9 @@ Desktop controls v1 apply to [Session.tscn](../src/Prlx.Game/Session.tscn). Run 
 
 ```text
 Main menu
-  Continue → Flight at ×1, paused
-  New game → Hangar → Enter or double-click ship name → Flight at Atlas D01, paused
-  Load game → Checkpoint or manual slot → Flight at ×1, paused
+  Continue → Resume at ×1
+  New game → Hangar → Enter or double-click ship name → Cockpit at Atlas D01, running at ×1
+  Load game → Checkpoint or manual slot → Resume at ×1
   Settings → Language, display, four audio levels, beacons, keyboard controls, back
   Quit prlx → Confirm → Desktop
 
@@ -32,9 +32,9 @@ Flight, including orbit, landing, EVA and transport
     End game → Confirm → Main menu
 ```
 
-**Esc** goes back one level. **F10** opens the menu over the current flight, instrument, HUD or help screen. Inside the flight menu tree, **F10** goes back one level. It has no navigation function in the main menu tree. **F1** and **Esc** close context help. The first session with this control version opens help once.
+**Esc** goes back one level. **F10** opens the menu over the current flight, instrument, HUD or help screen. Inside the flight menu tree, **F10** goes back one level. It has no navigation function in the main menu tree. **F1** opens context help. **F1** and **Esc** close it.
 
-Instrument screens, help, menus and dialogs stop the clock. Closing the top screen restores the next screen with its own time lock. The player's pause setting survives these transitions and route approval. Starting a new game or loading a save clears the previous session's stack and draft.
+From the main menu, a cabin flight opens in camera **1**. A saved walk opens in camera **4**. Orbit reviews wait for a decision. Instrument screens, help, menus and dialogs stop the clock. Closing the top screen restores the next screen with its own time lock. The player's pause setting survives these transitions and route approval. Starting a new game or loading a save clears the previous session's stack and draft.
 
 ## Flight and HUD
 

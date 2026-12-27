@@ -10,8 +10,8 @@ You fly a spacecraft, plan each trip and use the telescope to investigate report
 
 ### Try the first approach
 
-1. For English, choose **Ustawienia → Język** and press **Esc**. Select **New game**, choose a ship and press **Enter**. Close first-run help with **Esc**. The clock is paused. You are docked at **Atlas A / D01**, 400 km above Earth. Atlas has twelve ports. The first local destination is **Zenith B**, about 10 km away. The route preview shows the assigned port.
-2. Press **F4**, then **H** to request a hold. Press **Enter** to preview the phases, times and total change in velocity (Δv). Check that the last phase is a hold. Press **Enter** again to approve. Press **Space** to resume.
+1. For English, choose **Ustawienia → Język** and press **Esc**. Select **New game**, choose a ship and press **Enter**. Check the cockpit view with the clock running at ×1. You are docked at **Atlas A / D01**, 400 km above Earth. Atlas has twelve ports. The first local destination is **Zenith B**, about 10 km away. The route preview shows the assigned port.
+2. Press **F4**, then **H** to request a hold. Press **B** to preview the phases, times and total change in velocity (Δv). Check that the last phase is a hold. Press **Enter** to approve. If paused, press **Space** to resume.
 3. Press **2** for the docking camera. **X** speeds up time, **Z** slows it down and **Space** pauses or resumes. At 20 m the autopilot matches the port's motion. Look at the gap, closing speed, lateral offset, drift and alignment. Press **Enter** to continue.
 4. After docking, look for the new berth and the running clock. The previous target clears and the game writes a checkpoint. Continue from Zenith with **F4**.
 
@@ -67,7 +67,7 @@ Bulletins arrive as simulation time advances. S-17 develops from a candidate sig
 
 ### Stop and resume
 
-**F10** works during pause. It opens settings and 30 named manual save slots. The automatic checkpoint is separate. A loaded flight starts paused. Check the playthrough, location and play time on the save label.
+**F10** works during pause. It opens settings and 30 named manual save slots. The automatic checkpoint is separate. Loading through **F10** pauses the flight. Loading from the main menu runs the clock at ×1. Check the playthrough, location and play time on the save label.
 
 **Review question.** After a measurement or sample, what would make you choose your next destination?
 

@@ -1,6 +1,14 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+
+## 2026-12-27 — FIX-037
+
+**Flight start.** New game, Continue and Load game from the [main menu](docs/keyboard-map.md#screen-map) open the cockpit at ×1 for a cabin flight. Press **F1** for help. Loading through **F10** starts paused.
+
+**Checks.** The session test passed 164 headless assertions and 209 on the RTX 4060 Laptop GPU. The simulation tick advanced before the first flight command. The new game and main menu load both showed D01 from the cockpit. C# formatting and the client build with warnings as errors passed.
+
+**Next check.** Verify sunlight at the start of the Atlas orbit and after the station leaves Earth's shadow.
 
 ## 2026-12-27 — FIX-035
 

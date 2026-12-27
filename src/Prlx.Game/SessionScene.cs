@@ -229,15 +229,16 @@ public partial class SessionScene : Node3D
 
     private void Start(FlightSession flight)
     {
+        bool fromFlightMenu = _playing;
         Flight = flight;
         _playing = true;
         _exitTarget = null;
-        Paused = true;
-        Camera = (flight.Orbiting || flight.Attached != null) && flight.Control == Activity.Cabin ? 3 : 4;
+        Paused = fromFlightMenu;
+        Camera = flight.Control != Activity.Cabin ? 4 :
+            !fromFlightMenu ? 1 : flight.Orbiting || flight.Attached != null ? 3 : 4;
         _budget = _scale = 0;
         Relative = false;
         Reset(Screen.Flight);
-        ShowChangesOnce();
     }
 
     private bool Store(string path)

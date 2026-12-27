@@ -1,10 +1,10 @@
 # One continuous flight
 
-**Current implementation.** Select a [ship](../tasks/M17.md#spacecraft) and start in the station view at A / D01. Open **F4** to choose a destination. **F3** opens the full catalog. Expand **Flight parameters** to change the port, hold or orbit review. **Y** schedules a return after ten minutes on a local trip. **O** adds the Earth parking orbit or enables a review on the way to a distant station. At the review, change the orbit, continue to the port or start a supported descent. See the [flight guide](../README.md#flight-controls) and [verification record](../STATUS.md). The design below also includes acceptance targets for the editor and map.
+**Current implementation.** Select a [ship](../tasks/M17.md#spacecraft) and start in the cockpit at Atlas A / D01. Open **F4** to choose a destination. **F3** opens the full catalog. Expand **Flight parameters** to change the port, hold or orbit review. **Y** schedules a return after ten minutes on a local trip. **O** adds the Earth parking orbit or enables a review on the way to a distant station. At the review, change the orbit, continue to the port or start a supported descent. See the [flight guide](../README.md#flight-controls) and [verification record](../STATUS.md). The design below also includes acceptance targets for the editor and map.
 
 ## The first trip
 
-1. Choose **New game**, select a ship and press **Enter**. The ship is docked at **Earth station A / D01**. The simulation starts paused.
+1. Choose **New game**, select a ship and press **Enter**. The ship is docked at **Earth station A / D01**. The clock runs at ×1.
 2. Press **F4** and select Zenith B. Leave the port on automatic or choose one in **Flight parameters**. Press **B**. The preview shows the phases, elapsed times and total Δv.
 3. Select **Confirm flight** to authorize departure, transfer, braking and docking at B. The autopilot performs the approved sequence. Watch from any camera. Pause, inspect the route, take control or change the destination during flight.
 4. The ship matches B's velocity in front of the selected port. The autopilot checks clearance and alignment before closing. If you request a stop here, inspect the port instruments and choose to continue automatically or fly the final meters by hand. The ship latches only after a valid physical contact.

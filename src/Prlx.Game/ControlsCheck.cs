@@ -151,9 +151,17 @@ public partial class ControlsCheck : Node
             await Click(185, 259, doubleClick: true);
         }
         else Keys(KpEnter);
-        Check(_game.Page == Screen.Help, "First-run help");
+        Check(_game.Running && _game.Camera == 1 && _game.Speed == 1 && Flight.Attached == EarthStations.Home,
+            "Board directly into the live cockpit");
+        long start = Flight.Tick;
+        _game._Process(.1);
+        Check(Flight.Tick > start, "Run the clock before the first flight input");
+        Keys(F1);
+        Check(_game.Page == Screen.Help && !_game.Running, "Open help on demand");
         Keys(F1, M);
-        Check(_game.Running, "Rebound key");
+        Check(_game.Paused, "Rebound pause key");
+        Keys(M);
+        Check(_game.Running, "Rebound resume key");
         Keys(F10, Escape);
         Check(_game.Running, "Menu preserves running clock");
         Keys(Space, F10, Enter);
@@ -361,7 +369,7 @@ public partial class ControlsCheck : Node
         Keys(Home, Enter, Down, Enter);
         Check(_game.Page == Screen.Title, "Save and return");
         Keys(Enter);
-        Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Continue paused");
+        Check(_game.Running && _game.Camera == 1 && _game.Speed == 1 && _game.Depth == 1, "Continue in the live cockpit");
         Keys(F4, O, T, B, F10, Down, Down, Enter, Home, Enter);
         Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Load clears stack");
         Keys(F4);

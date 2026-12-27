@@ -10,7 +10,7 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** or double-click the ship name to board. On the first flight with controls v1, read the changes and press **Esc**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B**, about 10 km away. The first automatic preview assigns **D01**.
+Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** or double-click the ship name to board. The cockpit opens with the clock running at ×1. Press **F1** for help. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B**, about 10 km away. The first automatic preview assigns **D01**.
 
 The hangar types the ship name, dimensions, mass and port position below the model. Select another ship to restart the text. You can board at any time. Gemini carries the EU flag with each paint scheme. The game assigns each station an operator. The same saved game restores the same markings. See [fleet finishes and lights](tasks/M17.md#finishes-and-lights).
 
@@ -124,7 +124,7 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
 | F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and End game |
 
-At Atlas A / D01, keep the clock paused and press **4** to see your ship at the berth. Compare **1** and **2**. Both hide the ship's exterior. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
+At Atlas A / D01, press **4** to see your ship at the berth. Compare **1** and **2**. Both hide the ship's exterior. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
 
 Press **Space** to pause or resume the clock. **Paused** appears in the center of the view. At the berth, **G** starts a spacewalk. The **Operations** list also gives access to the airlock and the manual flight controls when available.
 
@@ -136,7 +136,7 @@ To look at another body, press **F3**, select Mars and press **Enter**. Press **
 
 Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **Space** and **X** twice to watch at ×100.
 
-The flight menu stops the clock. **Resume** returns to the previous panel and pause state. Press **F10** even when paused. **Save game** offers 30 slots. Use **↑ / ↓**, **PgUp / PgDn**, **Home / End** and **Enter**. Occupied slots require confirmation. Slot 1 uses the original `user://earth.json`. Each label shows the playthrough, location and elapsed play time at normal clock speed, excluding pauses and menus. A new game, docking, orbit reviews, touchdown and boarding write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lists the checkpoint and manual slots. **Continue** opens the newest valid save. Both commands start paused at ×1.
+The flight menu stops the clock. **Resume** returns to the previous panel and pause state. Press **F10** even when paused. **Save game** offers 30 slots. Use **↑ / ↓**, **PgUp / PgDn**, **Home / End** and **Enter**. Occupied slots require confirmation. Slot 1 uses the original `user://earth.json`. Each label shows the playthrough, location and elapsed play time at normal clock speed, excluding pauses and menus. A new game, docking, orbit reviews, touchdown and boarding write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lists the checkpoint and manual slots. **Continue** opens the newest valid save. From the main menu, both commands start the clock at ×1. The cabin uses camera **1**. A saved spacewalk or surface walk uses the external view. Loading through **F10** pauses the flight at ×1.
 
 Select **F10 → End game** and confirm to return to the main menu. If you have unsaved progress, **Save and return to menu** lets you select a slot. **Return without saving** keeps the last checkpoint and all manual saves unchanged. **Cancel** takes you back to the flight menu. To close the application, select **Quit prlx** in the main menu or use the window close button and confirm.
 

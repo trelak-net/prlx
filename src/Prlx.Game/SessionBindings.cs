@@ -22,14 +22,6 @@ public partial class SessionScene
         }
     }
 
-    private void ShowChangesOnce()
-    {
-        if (_display.GetValue("controls", "version", 0).AsInt32() >= Controls.Spec.SchemaVersion) return;
-        Open(Screen.Help);
-        _display.SetValue("controls", "version", Controls.Spec.SchemaVersion);
-        if (_display.Save(DisplayPath) != Error.Ok) Notice = "SAVE_ERROR";
-    }
-
     internal void BeginCapture(bool append = false)
     {
         if (Page != Screen.Bindings) return;

@@ -44,7 +44,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-034 — Stabilize manual flight** (2026-12-27). **B** stops drift and spin once. **Shift+B** toggles continuous [flight assistance](02-flight-model.md#manual-flight-assistance) on released axes. When opposing the current motion, **W** and **S** hold zero longitudinal speed until the pilot presses the same key again or holds it for two more seconds.
 - [x] **FIX-035 — Simplify the flight HUD** (2026-12-27). The [HUD](flight-hud.md) centers the pause label and identifies the motion reference. The planner, clock, menu, stabilization and docked spacewalk shortcuts remain available through the icons and keyboard.
 - [ ] **FIX-036 — Direct sunlight** (2026-12-27). Show glare when the camera looks into the Sun. Keep the instruments readable and block the effect when an object hides the Sun.
-- [ ] **FIX-037 — Start in the cockpit** (2026-12-27). Enter flight from the main menu with the clock running at ×1 and the cabin camera active.
+- [x] **FIX-037 — Start in the cockpit** (2026-12-27). From the [main menu](keyboard-map.md#screen-map), cabin flights open in camera **1** at ×1. **F1** opens help on demand. A load through **F10** retains the pause on load.
 
 ### Camera review
 
