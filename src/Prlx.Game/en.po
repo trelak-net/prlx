@@ -2656,7 +2656,10 @@ msgid "SESSION_KEY_CAMERA_ATLAS"
 msgstr "Request Atlas image"
 
 msgid "SESSION_HOST_ONLY"
-msgstr "Port unavailable. Open the telescope to view the host body."
+msgstr "Open the telescope to view the body the station orbits."
+
+msgid "SESSION_NO_DESTINATION"
+msgstr "No active flight destination."
 
 msgid "SESSION_VIRTUAL"
 msgstr "Virtual camera"

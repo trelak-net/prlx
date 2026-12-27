@@ -72,6 +72,7 @@ public partial class SessionScene
     private void WorldAction(string id)
     {
         if (id is "camera.mount" or "camera.atlas" && Flight.Control != Activity.Cabin) return;
+        if (id.StartsWith("camera.") && Notice is "NO_DESTINATION" or "NO_POINTING") Notice = null;
         if (id == "camera.mount")
         {
             if (Flight.Profile == null) { Notice = "UNAVAILABLE"; return; }
@@ -87,8 +88,9 @@ public partial class SessionScene
         }
         if (id == "camera.destination")
         {
+            if (!Flight.HasFlightTarget) { Notice = "NO_DESTINATION"; return; }
             if (Flight.ScopeDestination is not { } target) { Notice = "NO_POINTING"; return; }
-            if (Flight.Orbit == null && !Flight.Landing && !Flight.Landed)
+            if (Flight.Orbit == null && !Flight.Landing)
             {
                 Information();
                 if (!Articles.Contains(target)) Top.Targets = [target, .. Articles];

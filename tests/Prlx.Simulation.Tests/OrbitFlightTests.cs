@@ -97,11 +97,14 @@ public class OrbitFlightTests
             Assert.Equal(0, f.Tick);
             Assert.Equal(EarthStations.Home, f.Attached);
             Assert.True(f.StartOrbit(goal));
+            Assert.True(f.HasFlightTarget);
             Assert.Null(f.Reserved);
             f.Advance(120);
             f = Reload(f);
             for (int i = 0; i < 10 && f.Powered; i++) Assert.True(f.Advance(long.MaxValue) > 0);
             Assert.True(f.Orbiting);
+            Assert.False(f.HasFlightTarget);
+            Assert.Null(f.ScopeDestination);
             Assert.Equal(preview!.ArrivalTick, f.Tick);
             Assert.Null(f.Attached);
             Assert.Null(f.LastContact);
@@ -109,6 +112,7 @@ public class OrbitFlightTests
             Assert.Equal(goal, f.Orbit);
             f = Reload(f);
             f.Advance(12345);
+            Assert.False(f.HasFlightTarget);
             var center = b.Center(f.Seconds);
             Assert.InRange(Math.Abs((f.Ship.Position - center.Position).Length - goal.Radius), 0, .1);
             Assert.InRange(Math.Abs(f.OrbitHeight - goal.Altitude), 0, .1);

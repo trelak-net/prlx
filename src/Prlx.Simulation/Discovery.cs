@@ -98,7 +98,8 @@ public sealed partial class FlightSession
     public Vec3 Bearing(string id) => SightLine(id).Unit();
 
     // A docked ship starts with a suggested port. It is not an approved route.
-    public bool HasFlightTarget => !FreeFlight && (Attached == null || DepartureTick != null) &&
+    public bool HasFlightTarget => !FreeFlight && !Orbiting && !Landed && !Failed &&
+        (Attached == null || DepartureTick != null) &&
         !(Leg == StationLeg.Unlocking && !Automatic && Target == Origin);
 
     public string? ScopeDestination => FarSide || !HasFlightTarget ? null :

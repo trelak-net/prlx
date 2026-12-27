@@ -83,8 +83,7 @@ internal partial class SessionPanel
         string source = camera switch
         {
             1 or 2 => ship + " · " + T("CAM" + camera),
-            3 or 4 => T("VIRTUAL"),
-            5 => T("VIRTUAL"),
+            3 or 4 or 5 => T("VIRTUAL"),
             7 => "Atlas A · OPT-01",
             _ => ship + " · " + T("MOUNT_" + Scene.View.Mount)
         };
@@ -100,6 +99,7 @@ internal partial class SessionPanel
             7 => NameOf("earth"),
             _ => ship
         };
+        int nextLine = Flight.HasFlightTarget ? 63 : 42;
         if (camera == 7)
         {
             DrawRect(new Rect2(0, 0, 1280, 720), Colors.Black);
@@ -109,20 +109,21 @@ internal partial class SessionPanel
                 subject = NameOf(image.Target);
                 if (Scene.View.Plate is { } plate) DrawTextureRect(plate, new Rect2(0, 0, 1280, 720), false);
                 string Time(long ticks) => Clock(ticks / (double)Flight.Rate);
-                Caption(398, 84, T("EXPOSED") + " " + Time(image.Acquisition) + "   " +
+                Caption(398, nextLine, T("EXPOSED") + " " + Time(image.Acquisition) + "   " +
                     T("RECEIVED") + " " + Time(image.Receipt) + "   " + T("AGE") + " " + Time(Flight.Tick - image.Acquisition), Snow);
+                nextLine += 21;
             }
-            if (Scene.Images.Pending) Caption(398, 105, T("AWAIT_IMAGE"), Amber);
-            else if (Scene.Images.Last == null) Caption(398, 105, T("UNAVAILABLE"), Amber);
+            if (Scene.Images.Pending) Caption(398, nextLine, T("AWAIT_IMAGE"), Amber);
+            else if (Scene.Images.Last == null) Caption(398, nextLine, T("UNAVAILABLE"), Amber);
         }
-        string destination = !Flight.HasFlightTarget ? "—" : Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) :
-            Flight.Landing || Flight.Landed ? NameOf(Flight.Target.StationId) : Id(Flight.Target);
         Caption(398, 21, T("IMAGE_SOURCE") + "  " + source + "     /     " + T("SUBJECT") + "  " + subject, Snow);
-        Caption(398, 42, T("FLIGHT_TARGET") + "  " + destination, Accent);
-        if (camera is 1 or 2 && Flight.Connected is { } dock)
-            Caption(398, 63, Id(dock) + "   ·   " + T("LATCHES") + " " +
-                Number(Math.Min(1, Flight.Mechanism.Grip / .76) * 100, 0) + "%", Snow);
-        if (camera == 8) Caption(398, 63, T("AIM_HINT"), Muted);
+        if (Flight.HasFlightTarget)
+        {
+            string destination = Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) :
+                Flight.Landing ? NameOf(Flight.Target.StationId) : Id(Flight.Target);
+            Caption(398, 42, T("FLIGHT_TARGET") + "  " + destination, Accent);
+        }
+        if (camera == 8 && _open == Group.Cameras) Caption(398, nextLine, T("AIM_HINT"), Muted);
     }
 
     private void PortMarker(bool paused)
@@ -195,6 +196,8 @@ internal partial class SessionPanel
         else if (Flight.Attached is { } berth)
         {
             Port(berth, Bottom);
+            if (Scene.Camera is 1 or 2)
+                Metric(350, "LATCHES", Math.Min(1, Flight.Mechanism.Grip / .76) * 100, "%", 0);
             if (Flight.DepartureTick is { } due)
             {
                 float end = LabelAt(Margin, Bottom - Step, Id(Flight.Target), Muted);

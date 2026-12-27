@@ -47,7 +47,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-037 — Start in the cockpit** (2026-12-27). From the [main menu](keyboard-map.md#screen-map), cabin flights open in camera **1** at ×1. **F1** opens help on demand. A load through **F10** retains the pause on load.
 - [x] **FIX-038 — Show the bow from the cockpit** (2026-12-27). Camera **1** shows the bow at the berth and in flight. Camera **2** keeps the docking axis clear. The [cockpit checks](../tasks/M17.md#cockpit-visibility) cover each new ship.
 - [x] **FIX-039 — Telescope occultation.** The [foreground body](04-sky-and-gates.md#solar-system-catalog-checks) determines the view, visibility and recording decision. Check Earth from [low orbit around Deimos](../README.md#fly-to-deimos).
-- [ ] **FIX-040 — Camera labels and arrival.** Clear completed targets on orbit insertion and landing. Explain the station telescope shortcut and keep the HUD compact.
+- [x] **FIX-040 — Camera labels and arrival.** The [flight HUD](flight-hud.md#what-changes-during-flight) clears the destination on arrival. Alt+5 offers the station's host body during approach. The berth and latch readings share the lower row.
 - [ ] **FIX-041 — Atlas light time.** Use a common inertial frame at both ends of each signal. Transmit from the moving station after processing. Check both legs from Mars.
 
 ### Camera review

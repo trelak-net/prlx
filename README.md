@@ -143,7 +143,9 @@ Choose **Alt+4**, aim at the hull, then press **U**. Watch the same view through
 
 Press **Alt+3** and run the clock for at least five seconds near Atlas. The first Earth exposure appears after the return signal reaches the ship. Request another to see the last image age while waiting. The receiver and camera aim last for this session. Loading a save resets them.
 
-To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. For a route already in progress, **Alt+5** uses the approved destination even after you inspect another draft in F4. The telescope names the body blocking the line of sight.
+To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. During a flight, **Alt+5** uses the approved destination even after you inspect another draft in F4. At the 20 m hold near Zenith, **Alt+5** offers Earth. Press **Enter** to view it. The telescope names the body blocking the line of sight.
+
+After orbit insertion or touchdown, check the current body at the lower left. The [HUD](docs/flight-hud.md#what-changes-during-flight) clears the destination. **Alt+5** reports that there is no active destination.
 
 Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **X** twice to watch at ×100.
 
@@ -157,7 +159,7 @@ Earth hides the Sun at the start of a new game. Atlas moves into sunlight about 
 
 ![Kepler cockpit facing the Sun after a left turn away from Atlas](docs/solar-glare.png)
 
-In flight cameras **1–5**, direct sunlight reduces contrast around the solar disc. A planet, moon or foreground structure can block the glare. The flight instruments stay legible. The telescope has a separate view.
+In flight cameras **1–5** and the **Alt+4** hull cameras, direct sunlight reduces contrast around the solar disc. A planet, moon or foreground structure can block the glare. The flight instruments stay legible. The telescope has a separate view.
 
 ### Save and resume
 

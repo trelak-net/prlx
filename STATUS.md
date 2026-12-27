@@ -2,6 +2,12 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-040
+
+The [camera readout](docs/flight-hud.md#what-changes-during-flight) clears the completed destination on orbit insertion and touchdown. The station shortcut offers its host body. The next check covers Atlas signal timing.
+
+**Verification.** Both builds passed with warnings treated as errors. All 37 orbit, fleet and receiver tests passed. The session check reported 277 headless assertions and 358 on the RTX 4060. At 1280 × 720, I checked the four cockpits and hull views at Atlas, release and the approach to Zenith. At the 20 m hold, Alt+5 offered Earth. The telescope showed Deimos in front of Earth on arrival and Earth clear of the limb half an orbit later. The [cockpit](docs/cockpit.png) and [sunlight](docs/solar-glare.png) images show the updated HUD.
+
 ## 2026-12-27 — FIX-039
 
 **Telescope.** The [Deimos test](README.md#fly-to-deimos) now rejects the Earth observation at T+ 552452 s and accepts it half an orbit later. The session test checks the foreground disc sent to the sky shader. All 48 orbit, world and receiver tests passed. The RTX 4060 session passed 352 assertions.

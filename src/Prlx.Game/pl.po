@@ -2656,7 +2656,10 @@ msgid "SESSION_KEY_CAMERA_ATLAS"
 msgstr "Poproś Atlas o zdjęcie"
 
 msgid "SESSION_HOST_ONLY"
-msgstr "Port poza zasięgiem. Otwórz teleskop, aby zobaczyć ciało macierzyste."
+msgstr "Otwórz teleskop, aby zobaczyć obiekt, wokół którego krąży stacja."
+
+msgid "SESSION_NO_DESTINATION"
+msgstr "Brak aktywnego celu lotu."
 
 msgid "SESSION_VIRTUAL"
 msgstr "Kamera wirtualna"

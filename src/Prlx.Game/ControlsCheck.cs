@@ -288,6 +288,7 @@ public partial class ControlsCheck : Node
         Check(sample.StartOrbit(orbit), "Depart for Deimos");
         while (sample.Cycling || sample.Powered)
             Check(sample.Advance(long.MaxValue) > 0, "Enter low orbit around Deimos");
+        Check(!sample.HasFlightTarget && sample.ScopeDestination == null, "Orbit insertion clears the flight destination");
 
         _game.View.Render(sample, 6, "earth");
         var sky = (ShaderMaterial)GetViewport().GetCamera3D().GetWorld3D().Environment.Sky.SkyMaterial;
@@ -611,6 +612,11 @@ public partial class ControlsCheck : Node
         Check(!_game.WaitingPlanner && Flight.Pins.Count == 0, "No planner from catalog during release");
         if (_game.Page == Screen.Catalog) Keys(Escape);
         Until(() => Flight.Leg == StationLeg.Hold);
+        Send(Key5, true, alt: true);
+        Send(Key5, false);
+        Check(_game.Page == Screen.Information && _game.Article == "earth" && _game.Notice == "HOST_ONLY",
+            "At the 20 m hold the telescope offers Earth without reporting a berth fault");
+        Keys(Escape);
         Keys(F4, C, Escape, P, Enter);
         Check(Flight.Leg == StationLeg.Hold && Flight.Closed == Flight.Target, "No fallback under closed hold");
         Keys(F4, C, Escape, P);
@@ -651,6 +657,12 @@ public partial class ControlsCheck : Node
         Check(_game.ActiveRoute && _game.OperationalPort == null && !_game.CanEdit, "Landing has no station commands");
         Keys(Escape);
         Until(() => Flight.Landed);
+        Check(!Flight.HasFlightTarget && Flight.ScopeDestination == null, "Touchdown clears the flight destination");
+        Send(Key5, true, alt: true);
+        Send(Key5, false);
+        Check(_game.Page == Screen.Flight && _game.Notice == "NO_DESTINATION", "A completed landing cannot redirect the telescope");
+        Keys(Key1);
+        Check(_game.Notice == null, "A new camera selection clears the telescope notice");
         await Operate(G, "world.interact");
         Check(Flight.Control == Activity.Walk, "Leave for sample");
         Until(() => Flight.ReadyForTask);
@@ -659,6 +671,7 @@ public partial class ControlsCheck : Node
         await Operate(G, "world.interact");
         await Operate(L, "flight.ascent");
         Check(Flight.Control == Activity.Cabin && Flight.OnSite && !Flight.Landed, "Board and lift off");
+        Check(Flight.HasFlightTarget && Flight.ScopeDestination == World.Moon, "Ascent restores the station destination");
         Until(() => Flight.Attached != null);
         Check(Flight.Attached?.StationId == World.Moon && Flight.CanUndock, "Ready to leave lunar D01");
         _game._Process(0);
