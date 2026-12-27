@@ -107,6 +107,7 @@ internal partial class SessionPanel
             "scope" or "info" => "SCOPE_RULE",
             "preview" => "PREVIEW_RULE",
             "nav" => "PLAN_RULE",
+            "local" => "MANUAL_RULE",
             "hold" => "HOLD_RULE",
             "review" or "adjust" => "REVIEW_RULE",
             "eva" or "walk" => "EVA_RULE",

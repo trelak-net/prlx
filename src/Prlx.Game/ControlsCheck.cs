@@ -462,6 +462,7 @@ public partial class ControlsCheck : Node
         Keys(U);
         Check(Flight.Cycling && _game.Running && _game.Speed == 1, "Manual release from the lunar station");
         Until(() => !Flight.Cycling);
+        await CheckManualFlight();
         Keys(Space, F4);
         Check(Flight.FreeFlight && !_game.ActiveRoute && _game.CanEdit, "Open destinations after release");
         Keys(F3);
@@ -485,5 +486,40 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Flight && _game.Running && _game.Speed == 1 && Flight.Ship == ship &&
             Flight.FreeFlight && Flight.Reserved == null, "Cancel into free flight at normal speed");
         Keys(Space);
+    }
+
+    private async Task CheckManualFlight()
+    {
+        Keys(X, B);
+        Check(_game.Speed == 1 && Flight.Stabilizing && Flight.Motion.Station == World.Moon, "Stop in the lunar frame");
+        Until(() => !Flight.Stabilizing);
+        Send(B, true, shift: true);
+        Send(B, true, shift: true, echo: true);
+        Send(B, false);
+        Check(Flight.FlightAssist && !Flight.Automatic, "Toggle manual assistance once");
+        Send(Up, true);
+        _game._Process(.2);
+        Send(Up, false);
+        _game._Process(.05);
+        Check(Flight.LastCommand.Torque.X < 0, "Counter pitch after key release");
+        _game._Process(.25);
+        Check(Flight.Motion.AngularRate.Length < 1e-6, "Match station rotation");
+        if (Graphics) await Operate(B, "pilot.damping");
+        else { Send(B, true, shift: true); Send(B, false); }
+        Check(!Flight.FlightAssist, "Return to manual flight");
+        Send(W, true);
+        _game._Process(.1);
+        Send(W, false);
+        Send(S, true);
+        _game._Process(.2);
+        Check(Flight.ReverseHeld && Math.Abs(Flight.Motion.Velocity.Z) < .00001, "Stop before reversing");
+        Send(S, false);
+        Send(S, true);
+        _game._Process(.05);
+        Check(!Flight.ReverseHeld && Flight.Motion.Velocity.Z > .01, "Second press between frames");
+        Send(S, false);
+        await Operate(B, "pilot.stop");
+        Until(() => !Flight.Stabilizing);
+        Check(Flight.Motion.Velocity.Length < .00001 && _game.Running, "Brake through operations and keep the clock running");
     }
 }

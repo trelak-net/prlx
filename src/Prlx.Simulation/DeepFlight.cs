@@ -78,7 +78,7 @@ public sealed partial class FlightSession
         var torque = gradient.Torque(body.Attitude * Rotation.FromRadians(body.Omega * half), Craft.Inertia);
         var tidal = gradient.RelativeAcceleration(body.Position + body.Velocity * half);
         LastCommand = Automatic ? DockingAutopilot.Guide(_destination, sample, phase, torque) :
-            new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
+            ManualCommand(pilot, torque, 0, tidal);
         if (Automatic && Leg == StationLeg.Hold)
         {
             var port = Socket(Target).At(origin);

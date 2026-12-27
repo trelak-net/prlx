@@ -116,6 +116,7 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | 1 / 2 / 3 / 4 / 5 | Pilot's eye / docking axis / station or orbit / chase or coupling / Moon |
 | Space / Z / X | Pause or resume / decrease or increase the time scale |
 | P | Take control or resume local guidance. Toggle suit assistance outside the ship |
+| B / Shift+B | Stop drift and rotation once / toggle continuous flight assist |
 | Enter | Continue from the 20 m hold or orbit review. Apply a pending correction |
 | J / K | Start, stop or resume forward transport / reverse |
 | U | Undock manually from the occupied berth |
@@ -124,6 +125,10 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and End game |
 
 At Atlas A / D01, keep the clock paused and press **4** to see your ship at the berth. Compare **1** and **2**. Both hide the ship's exterior. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
+
+Press **U** and wait for release. Let the ship drift clear. Press **B** to stop relative to Atlas. Press **Shift+B**, turn with an arrow key and release it. Watch the angular speed drop as the thrusters counter the turn. Press **Shift+B** again to return to inertial control.
+
+To try reverse braking, leave enough room ahead. Tap **W**, then hold **S**. At zero forward speed, release **S** and press it again to back up, or keep it down for two more seconds. The [manual flight model](docs/02-flight-model.md#manual-flight-assistance) also applies in a local approach. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ManualFlightTests` to check the controls in the simulation.
 
 To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. See the [camera review](docs/06-roadmap.md#camera-review) for the proposed changes.
 

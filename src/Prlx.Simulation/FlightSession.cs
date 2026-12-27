@@ -30,7 +30,15 @@ public sealed partial class FlightSession
     public Berth Target { get; private set; }
     public Berth Origin => _origin;
     public StationLeg Leg { get; private set; }
-    public bool Automatic { get; private set; }
+    public bool Automatic
+    {
+        get;
+        private set
+        {
+            if (value) ResetManual();
+            field = value;
+        }
+    }
     public bool StopBeforeDocking { get; private set; }
     public Command LastCommand { get; private set; }
     public Contact? LastContact { get; private set; }
@@ -277,8 +285,7 @@ public sealed partial class FlightSession
             double half = _basis.StepSeconds * .5;
             var gradient = new GravityGradient(Ship.Position + Ship.Velocity * half, LunarSystem.EarthGM);
             var externalTorque = gradient.Torque(Ship.Attitude * Rotation.FromRadians(Ship.Omega * half), Craft.Inertia);
-            LastCommand = Automatic ? Guide(externalTorque) :
-                new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
+            LastCommand = Automatic ? Guide(externalTorque) : ManualCommand(pilot, externalTorque, LunarSystem.EarthGM);
             Body previous = Ship;
             Ship = Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, _basis.StepSeconds, externalTorque);
             CheckApproach(previous, Ship, time, externalTorque);

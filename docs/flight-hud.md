@@ -4,7 +4,7 @@ The left column stays in the same position when you change cameras, leave the sh
 
 On the keyboard, use **Tab** or **Shift+Tab** to move between icons. Use **↑ / ↓** to move within a group and **Enter** to select an item. **Esc** returns focus to the icon. Press **Esc** again to return to flight. **→** opens a group and **←** collapses a list. A new **Tab** or **Shift+Tab** closes the list and moves to the next or previous icon.
 
-Hovering only highlights the icon. With keyboard focus or an open list, the [session input handler](../src/Prlx.Game/SessionInput.cs) suspends all manual axes. The ship keeps its velocity. The clock still runs unless paused. **Space**, **F1** and **F10** remain available. Release and press a flight key again to use it after a panel, pause or window focus change.
+Hovering only highlights the icon. With keyboard focus or an open list, the [session input handler](../src/Prlx.Game/SessionInput.cs) suspends all manual axes. Active assistance or guidance continues while the clock runs. **Space**, **F1** and **F10** remain available. Release and press a flight key again to use it after a panel, pause or window focus change.
 
 | Icon | What you can do |
 | --- | --- |
@@ -17,6 +17,8 @@ Hovering only highlights the icon. With keyboard focus or an open list, the [ses
 | Menu | Open **F1** for help or **F10** for the game menu. If you open the menu during a pause, the flight stays paused when you close it. |
 
 ## What changes during flight
+
+In manual flight the lower right shows the control mode, reference and signed forward speed. A negative value means the ship moves aft. An amber prompt marks the two-second stop before reverse. In free flight, the lower left shows total drift and angular speed in the same frame. **V** adds a separate measurement relative to the selected port.
 
 Follow the [Atlas to Zenith procedure](../README.md#fly-between-earth-stations). Select **H** before departure. At the [20 m hold](m17-zenith.png), check the gap and closing speed at the lower left. **Enter** continues docking at an open port. During final approach the extra alignment readings appear automatically. An unsafe approach shows the cause and the applicable limit. During [capture and release](m17-latches.png) the HUD shows the connected port, latch travel, gap in millimetres and hatch opening. After docking, the occupied berth replaces these readings.
 

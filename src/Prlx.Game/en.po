@@ -1513,7 +1513,7 @@ msgid "SESSION_NOZZLE"
 msgstr "Nozzle inspection"
 
 msgid "SESSION_SPEED"
-msgstr "Relative speed"
+msgstr "Relative to port"
 
 msgid "SESSION_MASTER"
 msgstr "Master volume"
@@ -1828,10 +1828,10 @@ msgid "SESSION_ENABLE_AUTO"
 msgstr "Enable autopilot"
 
 msgid "SESSION_HIDE_SPEED"
-msgstr "Hide relative speed"
+msgstr "Hide speed relative to port"
 
 msgid "SESSION_SHOW_SPEED"
-msgstr "Show relative speed"
+msgstr "Show speed relative to port"
 
 msgid "SESSION_HALT"
 msgstr "Pause"
@@ -2609,3 +2609,33 @@ msgstr "Height correction"
 
 msgid "SESSION_STATION_MARS"
 msgstr "Mars Orbital Station"
+
+msgid "SESSION_KEY_PILOT_STOP"
+msgstr "Stop ship"
+
+msgid "SESSION_KEY_PILOT_DAMPING"
+msgstr "Toggle flight assist"
+
+msgid "SESSION_DAMPING_ON"
+msgstr "Enable flight assist"
+
+msgid "SESSION_DAMPING_OFF"
+msgstr "Disable flight assist"
+
+msgid "SESSION_DAMPING"
+msgstr "Assisted flight"
+
+msgid "SESSION_STOPPING"
+msgstr "Stabilizing"
+
+msgid "SESSION_FREE_FRAME"
+msgstr "Free fall · ecliptic"
+
+msgid "SESSION_LONGITUDINAL"
+msgstr "Forward speed"
+
+msgid "SESSION_REVERSE_HOLD"
+msgstr "Reverse · press again or hold for 2 s"
+
+msgid "SESSION_MANUAL_RULE"
+msgstr "Flight assist brakes drift and spin when you release the controls. At zero speed, press reverse again or hold for 2 s."

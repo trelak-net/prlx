@@ -10,7 +10,8 @@ public sealed partial class FlightSession
         Berth Origin, Berth Target, bool Cleared, StationLeg Leg, bool Automatic, bool StopBeforeDocking,
         Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null,
         int Playthrough = 1, double PlaySeconds = 0, CatalogOrbit? Orbit = null, HullType Hull = HullType.Legacy, long CouplingStart = 0, double Roll = 0,
-        string[]? Pins = null, string[]? Recent = null);
+        string[]? Pins = null, string[]? Recent = null, bool FlightAssist = false, bool Stabilizing = false,
+        Vec3 FreeDrift = default);
 
     private const int SaveFormat = 6;
     private SaveData? _saved;
@@ -32,7 +33,8 @@ public sealed partial class FlightSession
 
     private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
-            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent);
+            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
+            FlightAssist, Stabilizing, _freeDrift);
 
     public void Save(string path)
     {
@@ -189,6 +191,12 @@ public sealed partial class FlightSession
                 throw new InvalidDataException("Inconsistent receiver pose.");
         }
         if (data.Format < SaveFormat) flight.UpgradeStationFrames(data.Format);
+        if (!double.IsFinite(data.FreeDrift.Length) ||
+            (data.FlightAssist || data.Stabilizing || data.FreeDrift != default) && (!flight.CanStabilize || flight.Automatic))
+            throw new InvalidDataException("Invalid manual flight state.");
+        flight.FlightAssist = data.FlightAssist;
+        flight.Stabilizing = data.Stabilizing;
+        flight._freeDrift = data.FreeDrift;
         flight.Playthrough = data.Playthrough;
         flight.PlaySeconds = data.PlaySeconds;
         flight._pins = ReadPlaces(data.Pins);

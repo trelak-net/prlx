@@ -59,6 +59,11 @@ public partial class SessionScene
         if (WorldContext == "hold" && Flight.Target != Flight.Closed)
             yield return new("dock.proceed", "CONTINUE_DOCK", true, Target: Flight.Target);
         if (WorldContext == "local" && !Flight.FreeFlight) yield return new("pilot.assist", Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO", true);
+        if (Flight.CanStabilize)
+        {
+            yield return new("pilot.stop", "KEY_PILOT_STOP", !Flight.Automatic);
+            yield return new("pilot.damping", Flight.FlightAssist ? "DAMPING_OFF" : "DAMPING_ON", Flight.FreeFlight);
+        }
         if (Flight.Orbit == null) yield return new("flight.relative_speed", Relative ? "HIDE_SPEED" : "SHOW_SPEED");
     }
 
@@ -90,6 +95,15 @@ public partial class SessionScene
         switch (action.Id)
         {
             case "ui.back": _correction = null; break;
+            case "pilot.stop":
+                SuspendInput();
+                Flight.Stabilize();
+                _scale = 0;
+                break;
+            case "pilot.damping":
+                Flight.ToggleFlightAssist();
+                _scale = 0;
+                break;
             case "pilot.assist":
                 if (!Flight.Automatic) Flight.ResumeGuidance();
                 else { Flight.TakeControl(); _scale = 0; }

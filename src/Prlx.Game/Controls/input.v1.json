@@ -178,6 +178,8 @@
     {"id": "axis.roll_right", "keys": ["KeyE"], "inContexts": ["@pilot"], "trigger": "hold", "withPrecision": true},
     {"id": "axis.precision", "keys": ["Shift"], "inContexts": ["@pilot"], "trigger": "hold"},
     {"id": "pilot.assist", "keys": ["KeyP"], "inContexts": ["local"], "trigger": "press"},
+    {"id": "pilot.stop", "keys": ["KeyB"], "inContexts": ["local", "hold"], "trigger": "press"},
+    {"id": "pilot.damping", "keys": ["Shift+KeyB"], "inContexts": ["local", "hold"], "trigger": "press"},
     {"id": "suit.assist", "keys": ["KeyP"], "inContexts": ["eva", "walk"], "trigger": "press"},
     {"id": "dock.proceed", "keys": ["Enter"], "inContexts": ["hold"], "trigger": "press"},
     {"id": "orbit.continue", "keys": ["Enter"], "inContexts": ["review"], "trigger": "press"},

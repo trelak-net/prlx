@@ -59,8 +59,9 @@ internal partial class SessionPanel
         _rows.Clear();
         if (Scene.Camera <= 2 && !HasTask) Reticle();
         PortMarker();
-        FlightReadings();
-        FlightHints();
+        ManualMotion? manual = Flight.CanStabilize && !Flight.Automatic ? Flight.Motion : null;
+        FlightReadings(manual);
+        FlightHints(manual);
         HudMenu();
     }
 
@@ -92,7 +93,7 @@ internal partial class SessionPanel
         Mono(end + 9, y, "/ " + berth.Code, Muted);
     }
 
-    private void FlightReadings()
+    private void FlightReadings(ManualMotion? manual)
     {
         if (Flight.Cycling && Flight.Connected is { } dock)
         {
@@ -133,6 +134,11 @@ internal partial class SessionPanel
         {
             Caption(Margin, Bottom - Step, T("COAST"), Accent);
             Mono(Margin, Bottom, Shortcut("nav.toggle") + "   " + T("TRAVEL"), Snow);
+            if (manual is { } motion)
+            {
+                Metric(310, "DRIFT", motion.Velocity.Length, "m/s", field: 78);
+                Metric(460, "SPIN", motion.AngularRate.Length * (180 / Math.PI), "°/s", field: 78);
+            }
         }
         else if (Flight.Review)
             OrbitReview();
@@ -233,7 +239,7 @@ internal partial class SessionPanel
         return last;
     }
 
-    private void FlightHints()
+    private void FlightHints(ManualMotion? manual)
     {
         float x = RightEdge, y = Bottom;
         foreach (var action in PrimaryActions().Reverse())
@@ -258,7 +264,16 @@ internal partial class SessionPanel
             Mono(RightEdge, y, "×" + Scene.Speed, Accent, true);
             y -= Step;
         }
-        if (!Flight.Cycling && !Flight.Failed && !Flight.Review && Flight.Attached == null && Flight.Orbit == null &&
+        if (manual is { } motion)
+        {
+            string reference = motion.Station == null ? T("FREE_FRAME") : Station(motion.Station);
+            string mode = Flight.Stabilizing ? "STOPPING" : Flight.FlightAssist ? "DAMPING" : "MANUAL";
+            Status(T(mode) + " · " + reference, mode == "MANUAL" ? Muted : Accent);
+            double forward = -motion.Velocity.Z;
+            Status(T("LONGITUDINAL") + "  " + Number(Math.Abs(forward) < .005 ? 0 : forward, 2) + " m/s", Snow);
+            if (Flight.ReverseHeld) Status(Shortcut("axis.backward") + "  " + T("REVERSE_HOLD"), Amber);
+        }
+        else if (!Flight.Cycling && !Flight.Failed && !Flight.Review && Flight.Attached == null && Flight.Orbit == null &&
             !Flight.Powered && !Flight.Landed && !HasTask)
             Status(T(!Flight.Automatic ? "MANUAL" : Flight.Leg == StationLeg.Hold ? "HOLDING" : "AUTO"), Muted);
         if (Scene.Camera == 5 && !HasTask && Scene.View.MoonHidden && !Flight.FarSide)

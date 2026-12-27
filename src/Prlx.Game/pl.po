@@ -1513,7 +1513,7 @@ msgid "SESSION_NOZZLE"
 msgstr "Inspekcja dyszy"
 
 msgid "SESSION_SPEED"
-msgstr "Prędkość względna"
+msgstr "Względem portu"
 
 msgid "SESSION_MASTER"
 msgstr "Głośność"
@@ -1828,10 +1828,10 @@ msgid "SESSION_ENABLE_AUTO"
 msgstr "Włącz autopilota"
 
 msgid "SESSION_HIDE_SPEED"
-msgstr "Ukryj prędkość względną"
+msgstr "Ukryj prędkość względem portu"
 
 msgid "SESSION_SHOW_SPEED"
-msgstr "Pokaż prędkość względną"
+msgstr "Pokaż prędkość względem portu"
 
 msgid "SESSION_HALT"
 msgstr "Wstrzymaj"
@@ -2146,7 +2146,7 @@ msgid "SESSION_KEY_FLIGHT_ASCENT"
 msgstr "Wystartuj"
 
 msgid "SESSION_KEY_FLIGHT_RELATIVE_SPEED"
-msgstr "Pokaż lub ukryj prędkość względną"
+msgstr "Pokaż lub ukryj prędkość względem portu"
 
 msgid "SESSION_KEY_FLIGHT_CANCEL_RETURN"
 msgstr "Anuluj zaplanowany powrót"
@@ -2609,3 +2609,33 @@ msgstr "Korekta wysokości"
 
 msgid "SESSION_STATION_MARS"
 msgstr "Stacja na orbicie Marsa"
+
+msgid "SESSION_KEY_PILOT_STOP"
+msgstr "Zatrzymaj statek"
+
+msgid "SESSION_KEY_PILOT_DAMPING"
+msgstr "Włącz lub wyłącz wspomaganie lotu"
+
+msgid "SESSION_DAMPING_ON"
+msgstr "Włącz wspomaganie"
+
+msgid "SESSION_DAMPING_OFF"
+msgstr "Wyłącz wspomaganie"
+
+msgid "SESSION_DAMPING"
+msgstr "Lot wspomagany"
+
+msgid "SESSION_STOPPING"
+msgstr "Stabilizacja"
+
+msgid "SESSION_FREE_FRAME"
+msgstr "Swobodny spadek · ekliptyka"
+
+msgid "SESSION_LONGITUDINAL"
+msgstr "Prędkość wzdłużna"
+
+msgid "SESSION_REVERSE_HOLD"
+msgstr "Wstecz · naciśnij ponownie lub przytrzymaj 2 s"
+
+msgid "SESSION_MANUAL_RULE"
+msgstr "Wspomaganie hamuje ruch i obrót po zwolnieniu sterów. Przy zerze naciśnij wstecz ponownie lub przytrzymaj przez 2 s."

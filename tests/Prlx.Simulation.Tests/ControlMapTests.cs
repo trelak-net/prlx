@@ -16,8 +16,15 @@ public class ControlMapTests
     {
         var m = new ControlMap();
         Assert.Equal(27, m.Spec.Contexts.Length);
-        Assert.Equal(98, m.Spec.Actions.Length);
-        Assert.Equal(469, m.Count);
+        Assert.Equal(100, m.Spec.Actions.Length);
+        Assert.Equal(473, m.Count);
+        foreach (var context in new[] { "local", "hold" })
+        {
+            Assert.Equal("pilot.stop", m.Find(context, "KeyB")?.Id);
+            Assert.Equal("pilot.damping", m.Find(context, "Shift+KeyB")?.Id);
+        }
+        Assert.Equal("nav.preview", m.Find("nav", "KeyB")?.Id);
+        Assert.Null(m.Find("eva", "Shift+KeyB"));
         Assert.Equal("nav.pin", m.Find("catalog", "Insert")?.Id);
         Assert.Equal("nav.pin", m.Find("nav", "Insert")?.Id);
         foreach (var context in m.Spec.Contexts)
@@ -56,7 +63,7 @@ public class ControlMapTests
     {
         var m = new ControlMap(spec: Extra(null));
         Assert.Empty(m.Keys("sensors.scan"));
-        Assert.Equal(469, m.Count);
+        Assert.Equal(473, m.Count);
         m = m.Edit("sensors.scan", ["KeyM"]);
         Assert.Equal("sensors.scan", m.Find("local", "KeyM")?.Id);
         var saved = new ControlMap().Edit("pilot.assist", ["KeyM"]).Edit("flight.relative_speed", []);

@@ -37,6 +37,16 @@ After manual release the ship inherits the angular velocity of the port. Gravity
 
 During a local Earth flight the simulation uses Earth's field. During the final approach in translating station axes it uses the host gradient for the acceleration difference across the separation and for the torque on the ship. The powered route sums torque from the same sources that supply gravity. Guidance subtracts the external torque from the required total before it checks actuator limits. [StationFrameTests](../tests/Prlx.Simulation.Tests/StationFrameTests.cs) compare the torque with direct forces on six masses and check angular momentum after release.
 
+## Manual flight assistance
+
+The [manual controller](../src/Prlx.Simulation/ManualFlight.cs) uses the nearest available station within 20 km of its center. It subtracts the station velocity and the velocity from station rotation at the ship's center of mass. It also subtracts station spin in ship axes. The port reservation and camera stay independent of this reference.
+
+Beyond this range the reference falls freely with the ship and its axes stay fixed relative to the ecliptic. A canceled transfer starts with zero drift in this frame. When leaving a station area, the controller carries the last relative velocity into free flight. It integrates the velocity change from thrust using the attitude at the middle of each tick. Gravity acts on the orbit throughout the maneuver.
+
+**B** brakes drift and spin until they fall below 0.00001 m/s and 0.0000001 rad/s. **Shift+B** applies the same control to each idle axis continuously. The controller compensates for gravity-gradient torque and gyroscopic coupling. Each tick uses the hull's force and torque limits. A save retains the mode and drift. Loading starts with released keys.
+
+When reverse thrust opposes forward motion, the controller limits the last braking impulse using the predicted longitudinal speed. It holds that component at zero for 240 ticks at 120 Hz, within thrust limits. A second press while the display reads zero starts reverse thrust. The [manual flight tests](../tests/Prlx.Simulation.Tests/ManualFlightTests.cs) cover both transitions, simultaneous steering and control transfer to docking guidance.
+
 ## Frames and contact
 
 Changing the selected reference changes readouts. For origin `o`, world basis `B` and world angular velocity `Ω`, use `r_local = Bᵀ(p − o)` and `v_local = Bᵀ(v − v_o − Ω × (p − o))`. The physical integration frame stays inertial in M1.

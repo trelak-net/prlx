@@ -26,6 +26,7 @@ public sealed partial class FlightSession
         Orbit = null;
         _relative = null;
         Review = ReviewCapture = Automatic = StopBeforeDocking = false;
+        ResetManual();
         LastCommand = default;
         LastContact = null;
         Leg = StationLeg.Coast;
@@ -40,7 +41,6 @@ public sealed partial class FlightSession
     {
         _relative = null;
         double dt = _basis.StepSeconds;
-        LastCommand = new(pilot.Force.Clamp(Craft.ForceLimit), pilot.Torque.Clamp(Craft.TorqueLimit));
         var mid = Ship with
         {
             Position = Ship.Position + Ship.Velocity * (dt * .5),
@@ -49,6 +49,7 @@ public sealed partial class FlightSession
         try
         {
             var gravity = World.Gravity(mid, Craft.Inertia, Seconds + dt * .5, FarSide, out var torque);
+            LastCommand = ManualCommand(pilot, torque, 0, gravity);
             var next = Flight.Step(Ship, Craft, LastCommand, 0, dt, torque, gravity);
             if (FarSide && next.Position.Length <= World.Host(World.Far).Radius ||
                 Swept(Target.StationId, Seconds + dt, Ship, next))

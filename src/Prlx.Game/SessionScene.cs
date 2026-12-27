@@ -131,6 +131,7 @@ public partial class SessionScene : Node3D
     private void SuspendInput()
     {
         _owner.Suspend();
+        Flight.ReleaseReverse();
         _panel.ClearButtons();
     }
 
@@ -186,7 +187,7 @@ public partial class SessionScene : Node3D
     public override void _Ready()
     {
         LoadControls();
-        GetWindow().FocusExited += () => { _owner.Blur(); _shiftCandidate = false; };
+        GetWindow().FocusExited += () => { _owner.Blur(); Flight.ReleaseReverse(); _shiftCandidate = false; };
         if (Engine.MaxFps == 0) Engine.MaxFps = 60;
         RenderingServer.DirectionalShadowAtlasSetSize(2048, true);
         if (_display.Load(DisplayPath) == Error.Ok && _display.GetValue("video", "fullscreen", false).AsBool())

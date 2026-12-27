@@ -53,6 +53,7 @@ public sealed partial class FlightSession
         if (r.Lateral > 2.5) return;
         var result = Target == Closed ? ContactResult.Closed : Limits.Check(r);
         LastContact = new(hit.Seconds, r, result);
+        ResetManual();
         Automatic = false;
         LastCommand = default;
         if (result != ContactResult.Captured)

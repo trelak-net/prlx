@@ -47,6 +47,8 @@ Instrument screens, help, menus and dialogs stop the clock. Closing the top scre
 | ↑ ↓ / ← → / Q E | Pitch / yaw / roll |
 | Hold Shift | Apply 10% force and torque on the manual axes |
 | P | Take over or resume local guidance. Toggle assistance during EVA or a walk |
+| B | Stop drift and rotation once. A new manual input interrupts the stop |
+| Shift+B | Toggle flight assist. The thrusters counter motion on each released axis |
 | Enter at 20 m | Continue docking if the port is open |
 | Enter at orbit review | Continue without correction, or apply the displayed change |
 | PgUp / PgDn at review | Edit the offset in 25 km steps within 20–500 km. Esc discards the change |
@@ -57,6 +59,10 @@ Instrument screens, help, menus and dialogs stop the clock. Closing the top scre
 | J / K | Start transport, stop or resume forward motion / reverse |
 
 The ship and powered suit use all six manual axes when available. A walk uses W S and A D. Shift alone preserves guidance. The simulation makes inspection, collection and boarding available below 0.42 m distance and 0.18 m/s speed at the task point. **G** uses the displayed task and checks the target again before execution.
+
+**B** and **Shift+B** are also available under **Operations** in local flight and at the 20 m hold. Either command takes control from local guidance at ×1. **P** resumes a local approach. At the hold, use **Enter** when the port is open. In the planner, **B** still calculates a preview.
+
+When **S** brakes forward motion, the ship holds zero longitudinal speed for two seconds. Press **S** again to reverse earlier. A new press from rest starts reverse thrust immediately. The same rule applies to **Shift+S** and custom reverse bindings.
 
 The [HUD](flight-hud.md) has seven icons in order. **Tab** starts at Mission and **Shift+Tab** at Menu. Repeat either command to move and collapse any open list. **↑ / ↓** change the icon or row. **→** opens a group. **Enter** opens or activates the selection. **←** or **Esc** closes the list to its icon. **Esc** at the icon returns to flight.
 
@@ -72,7 +78,7 @@ The [HUD](flight-hud.md) has seven icons in order. **Tab** starts at Mission and
 
 Moving the pointer highlights an icon. Clicking outside an open list closes the HUD and consumes that click. A full screen opened from an icon releases HUD focus. The direct help and menu shortcuts restore the interrupted HUD selection.
 
-The HUD follows the player's pause setting. With HUD focus, **Space**, **F1** and **F10** remain available. All manual axes are neutral. Velocity and guidance are unchanged. Release and press a control again after focus returns, including after a pause or a window switch.
+The HUD follows the player's pause setting. With HUD focus, **Space**, **F1** and **F10** remain available. All manual axes are neutral. Active assistance or guidance continues while the clock runs. Release and press a control again after focus returns, including after a pause or a window switch.
 
 ## Navigation
 
@@ -141,7 +147,7 @@ Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In t
 
 Settings include language, window mode, master volume, ventilation, engines, alerts, beacons and keyboard controls. Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
-The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 98 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
+The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 100 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 
 Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ControlMapTests` for the registry and migration checks. Run `tools/check.sh --game` for the session checks with disposable data. To exercise rendered buttons and HUD rows, run the following in a graphical desktop session.
 

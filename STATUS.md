@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-034
+
+**Manual flight.** After **U** completes, press **B** for a single stop or **Shift+B** for continuous assistance. The [manual controller](docs/02-flight-model.md#manual-flight-assistance) tracks the nearest station within 20 km. Outside this range it uses a free-fall reference with fixed axes. When **S** brakes forward motion, press it again at zero or hold it for two more seconds to reverse.
+
+**Checks.** `tools/check.sh --atlas` passed 206 tests, the independent M1 comparison, 156 headless session assertions and the scene checks. The [rendered control run](docs/keyboard-map.md#menus-slots-and-profiles) passed 198 assertions on the RTX 4060 Laptop GPU. At 1280 × 720, the English and Polish HUDs showed the zero-speed prompt at Atlas. The Polish display then showed −0.16 m/s in reverse. The lunar flight exercised the keyboard and Operations menu before replanning for Mars. Both builds passed with warnings as errors. C# formatting and both message catalogs passed verification.
+
+**Remaining checks.** The short headless title run still reports 24 ObjectDB instances on exit. Check the first departure with a fresh shader cache on the next performance pass. The [camera review](docs/06-roadmap.md#camera-review) remains open.
+
 ## 2026-12-27 — FIX-030, FIX-031 and FIX-033
 
 **Flight controls.** Use **U** at an occupied berth, then **F4** to [choose a destination in free flight](README.md#change-or-cancel-a-flight). In a transfer, inspect another station or orbit with **B**. Approval replaces guidance. **F4 → Tab → Enter** cancels the active route and runs the clock at ×1. The [flight model](docs/02-flight-model.md#route-changes-in-flight) keeps the ship's motion through both changes.
