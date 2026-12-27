@@ -72,7 +72,9 @@ Use the same procedure to land on the Moon. At either orbital station **L** star
 
 ## Follow a landing on the Moon or Mars
 
-Press **L** at an orbit review or while docked at the local orbital station. **4** follows the ship from deorbit through touchdown with a fixed 50° field of view. If you start in **1** or **2**, you keep that camera. **3** stays with the station. The autopilot handles braking and final descent. The HUD shows the time to contact, altitude of the ship origin, vertical and horizontal speeds relative to the rotating surface, and the clearance below the extended gear on final descent.
+Press **L** at an orbit review or while docked at the local orbital station. Landing and lift-off keep the selected camera. Press **4** to follow the ship from deorbit through touchdown with a fixed 50° field of view. **3** stays with the local orbital station. Use **1** for the cockpit, **2** for the docking axis and **Alt+4** for a hull camera.
+
+The autopilot handles braking and final descent. The HUD shows the time to contact, altitude of the ship origin, vertical and horizontal speeds relative to the rotating surface, and the clearance below the extended gear on final descent.
 
 The descent starts at ×10 after any release. **Z** slows the clock and **X** speeds it up. The maximum is ×100 early in the flight, ×10 for the last four minutes and ×1 for the last 15 seconds. The game pauses and saves at touchdown.
 

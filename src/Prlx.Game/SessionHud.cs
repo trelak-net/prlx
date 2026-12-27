@@ -91,7 +91,6 @@ internal partial class SessionPanel
         {
             1 => T("AHEAD"),
             2 => T("DOCK_AXIS"),
-            3 when Flight.OnSite && Flight.SurfaceHeight < 500 => ship,
             3 when Scene.View.ViewedStation is { } station => Station(station),
             3 when Flight.AtGate || Flight.InTransit => T("K27"),
             4 when Flight.Leg == StationLeg.Locking => Id(Flight.Target),

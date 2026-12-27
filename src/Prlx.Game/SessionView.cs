@@ -401,7 +401,7 @@ internal sealed class SessionView
                     _view.Aim(eye, Frames.Look(center + Vec3.Back * (flight.Cargo != null ? 850 * z : 0) - eye, Vec3.Up), 55);
                     break;
                 }
-                ViewedStation = flight.Connected?.StationId ?? flight.AvailableStations
+                ViewedStation = flight.OnSite ? flight.Target.StationId : flight.Connected?.StationId ?? flight.AvailableStations
                     .Where(id => (id == World.Far) == flight.FarSide).MinBy(id => (World.Station(id, flight.Seconds).Position - ship.Position).Length);
                 var station = World.Station(ViewedStation ?? flight.Target.StationId, flight.Seconds);
                 if (modern)

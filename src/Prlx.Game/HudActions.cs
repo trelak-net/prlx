@@ -188,7 +188,6 @@ public partial class SessionScene
                 if (Flight.SurfaceFlight())
                 {
                     _draft = null;
-                    if (Camera is not (1 or 2)) Camera = 4;
                     Paused = false;
                     _budget = 0;
                     _scale = Flight.Landing ? 1 : 2;

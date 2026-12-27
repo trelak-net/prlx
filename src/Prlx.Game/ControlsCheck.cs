@@ -651,13 +651,19 @@ public partial class ControlsCheck : Node
         await Operate(Enter, "orbit.apply");
         Check(!Flight.Review && Flight.OrbitOffsetKm == 95, "Apply correction");
         Until(() => Flight.Review);
+        Keys(Key3);
         await Operate(L, "flight.land");
-        Check(Flight.Landing, "Land after review");
+        _game._Process(0);
+        Check(Flight.Landing && _game.Camera == 3 && _game.View.ViewedStation == World.Moon,
+            "Starting descent keeps the lunar station view");
         Keys(F4);
         Check(_game.ActiveRoute && _game.OperationalPort == null && !_game.CanEdit, "Landing has no station commands");
         Keys(Escape);
         CheckDescent();
         Until(() => Flight.Landed);
+        _game._Process(0);
+        Check(_game.Camera == 3 && _game.View.ViewedStation == World.Moon,
+            "The station view keeps its subject through touchdown");
         Check(!Flight.HasFlightTarget && Flight.ScopeDestination == null, "Touchdown clears the flight destination");
         Send(Key5, true, alt: true);
         Send(Key5, false);
@@ -670,8 +676,12 @@ public partial class ControlsCheck : Node
         await Operate(G, "world.interact");
         Until(() => Flight.ReadyForTask);
         await Operate(G, "world.interact");
+        Send(Key4, true, alt: true);
+        Send(Key4, false);
         await Operate(L, "flight.ascent");
         Check(Flight.Control == Activity.Cabin && Flight.OnSite && !Flight.Landed, "Board and lift off");
+        Check(_game.Camera == 8, "Lift-off keeps the selected hull camera");
+        Keys(Key4);
         Check(Flight.HasFlightTarget && Flight.ScopeDestination == World.Moon, "Ascent restores the station destination");
         Until(() => Flight.Attached != null);
         Check(Flight.Attached?.StationId == World.Moon && Flight.CanUndock, "Ready to leave lunar D01");
@@ -778,7 +788,10 @@ public partial class ControlsCheck : Node
             _game.View.Render(other, 4);
             Check(camera.Fov == 50 && _game.View.Project(other.Ship.Position) is { } p &&
                 p.DistanceTo(new(640, 360)) < .01f, "Keep Polaris centered through Mars touchdown");
+            _game.View.Render(other, 3);
+            Check(_game.View.ViewedStation == World.Mars, "Keep the station over Mars throughout descent");
         }
+        Keys(Key3);
         _game._Process(0);
     }
 
