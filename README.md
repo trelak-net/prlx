@@ -143,6 +143,8 @@ Choose **Alt+4**, aim at the hull, then press **U**. Watch the same view through
 
 Press **Alt+3** and run the clock for at least five seconds near Atlas. The first Earth exposure appears after the return signal reaches the ship. Request another to see the last image age while waiting. The receiver and camera aim last for this session. Loading a save resets them.
 
+Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ImageReceiverTests` to check the [signal delay](docs/02-flight-model.md#radio-propagation) near Atlas and in polar orbit around Mars. The tests check when the command reaches the station and when the image reaches the ship.
+
 To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. During a flight, **Alt+5** uses the approved destination even after you inspect another draft in F4. At the 20 m hold near Zenith, **Alt+5** offers Earth. Press **Enter** to view it. The telescope names the body blocking the line of sight.
 
 After orbit insertion or touchdown, check the current body at the lower left. The [HUD](docs/flight-hud.md#what-changes-during-flight) clears the destination. **Alt+5** reports that there is no active destination.

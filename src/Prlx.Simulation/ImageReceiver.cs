@@ -10,6 +10,7 @@ public sealed class ImageReceiver
     private const double LightSpeed = 299792458;
     private ReceivedImage? _exposure;
     private long _transmit;
+    private Vec3 _transmitter;
     public ReceivedImage? Last { get; private set; }
     public bool Pending => _exposure != null;
 
@@ -18,6 +19,11 @@ public sealed class ImageReceiver
         var station = EarthStations.At(EarthStations.A, seconds);
         return station.Position + station.Attitude.Apply(-Vec3.Up * 120);
     }
+
+    // The flight origin moves with Earth. Compare signal endpoints in solar J2000.
+    private static Vec3 Heliocentric(Vec3 position, double seconds) => position - World.Sun(seconds).Position;
+
+    private static Vec3 Atlas(double seconds) => Heliocentric(Mount(seconds), seconds);
 
     private static long FirstArrival(long lo, long hi, Func<long, bool> reached)
     {
@@ -35,8 +41,9 @@ public sealed class ImageReceiver
         if (Pending || flight.FarSide || flight.Failed || flight.EndOfData) return false;
         int rate = flight.Rate;
         long end = World.Duration * (long)rate;
+        var sender = Heliocentric(flight.Ship.Position, flight.Seconds);
         bool Reached(long t) => (t - flight.Tick) * LightSpeed / rate >=
-            (Mount(t / (double)rate) - flight.Ship.Position).Length;
+            (Atlas(t / (double)rate) - sender).Length;
         if (!Reached(end)) return false;
         long command = FirstArrival(flight.Tick, end, Reached);
         // Two seconds to slew, one second to expose, one second to process.
@@ -45,7 +52,9 @@ public sealed class ImageReceiver
         var eye = Mount(acquisition / (double)rate);
         var pose = Frames.Look(-eye, EarthStations.At(EarthStations.A, acquisition / (double)rate).Velocity);
         _exposure = new("Atlas A · OPT-01", "earth", eye, pose, acquisition, 0);
+        // The image retains its geocentric exposure pose. The signal leaves one second later.
         _transmit = acquisition + rate;
+        _transmitter = Atlas(_transmit / (double)rate);
         return true;
     }
 
@@ -53,7 +62,8 @@ public sealed class ImageReceiver
     public void Update(FlightSession flight, FlightSession? before, Command pilot = default)
     {
         if (_exposure is not { } image || flight.Tick < _transmit || flight.FarSide) return;
-        bool Reached(FlightSession f) => (f.Tick - _transmit) * LightSpeed / f.Rate >= (f.Ship.Position - image.Eye).Length;
+        bool Reached(FlightSession f) => (f.Tick - _transmit) * LightSpeed / f.Rate >=
+            (Heliocentric(f.Ship.Position, f.Seconds) - _transmitter).Length;
         if (!Reached(flight)) return;
         long receipt = flight.Tick;
         if (before != null && !before.FarSide && before.Tick + 1 < flight.Tick)

@@ -94,7 +94,13 @@ Add large time multipliers in stages. Propagate safe coasts analytically or use 
 
 ## Radio propagation
 
-**Planned for M18.** Use the flight clock and a reliable spherical wave at `c = 299,792,458 m/s` in vacuum. Range and signal strength do not interrupt delivery. For the first trial assume synchronized clocks, negligible serialization time, no bandwidth limits and radio delivery through intervening bodies. Radio occultation remains open. Check optical visibility separately at exposure.
+**Atlas A.** The [image receiver](../src/Prlx.Simulation/ImageReceiver.cs) uses the flight clock and a spherical wave at `c = 299,792,458 m/s`. Press **Alt+3** to request one Earth image. The ship sends the command from its current position. The moving Atlas camera receives the command, slews for two seconds and exposes for one second. The image retains the Earth-centered camera position and attitude at the end of exposure.
+
+The station processes the image for one more second. At transmission, the receiver calculates a new station position. Each signal uses Sun-centered J2000 coordinates. Subtract the Earth-to-Sun vector at the time of each endpoint from its Earth-centered position. This accounts for Earth's motion during the signal delay.
+
+The receiver selects the first flight tick on or inside the wavefront. When one simulation step crosses reception, it samples the ship's trajectory on copies of the flight state. The [Mars tests](../tests/Prlx.Simulation.Tests/ImageReceiverTests.cs) check the preceding tick and the arrival tick on both legs.
+
+**M18 model.** Assume synchronized clocks, negligible serialization time, no bandwidth limits and radio delivery through intervening bodies. Radio occultation remains open. Check optical visibility separately at exposure.
 
 At emission time `t0`, store the transmitter position. Find the earliest `t1 ≥ t0` that satisfies
 

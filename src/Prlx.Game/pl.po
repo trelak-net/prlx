@@ -2683,7 +2683,7 @@ msgid "SESSION_AGE"
 msgstr "Wiek"
 
 msgid "SESSION_AWAIT_IMAGE"
-msgstr "Oczekiwanie na obraz · uruchom czas lotu"
+msgstr "Oczekiwanie na obraz"
 
 msgid "SESSION_SUBJECT"
 msgstr "Widok"

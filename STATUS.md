@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-041
+
+The [Atlas receiver](docs/02-flight-model.md#radio-propagation) accounts for Earth's motion on both legs. It keeps the camera pose at exposure and uses the station position one second later for transmission. Kepler requested an image at T+ 555525 s in polar orbit around Mars and received it 866.625 s later. An independent calculation agreed to the tick for all four request times. The three new regression cases failed on the previous build and passed after the correction.
+
+**Verification.** `tools/check.sh --atlas` passed 221 tests, the reference comparison, 277 session assertions and the client scene checks. The [rendered session](docs/keyboard-map.md#menus-slots-and-profiles) passed 358 assertions. I checked the pending and delivered images in Polish and English at ×100 from Mars. The [flight benchmark](tasks/M17.md#flight-benchmark) on the RTX 4060 Laptop GPU at 1280 × 800 reached Zenith D01. The lowest one-second count was 44 frames at departure and 58 in the cockpit.
+
+**Limits and next check.** The short headless title run still reports 24 ObjectDB instances on exit. Atlas images last for the current session. [M18](tasks/M18.md) covers saving and replaying pending requests.
+
 ## 2026-12-27 — FIX-040
 
 The [camera readout](docs/flight-hud.md#what-changes-during-flight) clears the completed destination on orbit insertion and touchdown. The station shortcut offers its host body. The next check covers Atlas signal timing.

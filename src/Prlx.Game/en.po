@@ -2683,7 +2683,7 @@ msgid "SESSION_AGE"
 msgstr "Age"
 
 msgid "SESSION_AWAIT_IMAGE"
-msgstr "Waiting for image · advance flight time"
+msgstr "Waiting for image"
 
 msgid "SESSION_SUBJECT"
 msgstr "View"

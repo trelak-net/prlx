@@ -50,6 +50,62 @@ public class ImageReceiverTests
         Assert.Equal(control.Automatic, f.Automatic);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(172800)]
+    [InlineData(237648)] // Using the exposure position for transmission costs a tick here.
+    public void AtlasSignalsReachMovingEndpointsOnTheFirstPossibleTick(int waitSeconds)
+    {
+        var request = new FlightSession(Basis, HullType.Kepler);
+        Assert.True(request.StartOrbit(new("primary/mars", OrbitKind.Polar)));
+        while (request.Cycling || request.Powered) Assert.True(request.Advance(long.MaxValue) > 0);
+        Assert.True(request.Orbiting);
+        int rate = request.Rate;
+        if (waitSeconds > 0) request.Advance((long)waitSeconds * rate);
+
+        var images = new ImageReceiver();
+        Assert.True(images.RequestAtlas(request));
+        var after = request.CopyForPlanning();
+        after.Advance(4000L * rate);
+        images.Update(after, request);
+        var image = Assert.IsType<ReceivedImage>(images.Last);
+
+        Vec3 Atlas(long tick)
+        {
+            var station = EarthStations.At(EarthStations.A, tick / (double)rate);
+            return station.Position + station.Attitude.Apply(-Vec3.Up * 120);
+        }
+        FlightSession Ship(long tick)
+        {
+            var sample = request.CopyForPlanning();
+            Assert.Equal(tick - request.Tick, sample.Advance(tick - request.Tick));
+            return sample;
+        }
+        // Check the wavefront on both sides of each arrival using Earth's displacement.
+        bool Reached(long start, Vec3 origin, long end, Vec3 destination)
+        {
+            var earthShift = World.Sun(start / (double)rate).Position - World.Sun(end / (double)rate).Position;
+            return (destination - origin + earthShift).Length <= (end - start) * 299792458.0 / rate;
+        }
+
+        long command = image.Acquisition - 3L * rate;
+        Assert.False(Reached(request.Tick, request.Ship.Position, command - 1, Atlas(command - 1)));
+        Assert.True(Reached(request.Tick, request.Ship.Position, command, Atlas(command)));
+        Assert.Equal(Atlas(image.Acquisition), image.Eye);
+        long transmit = image.Acquisition + rate;
+        var before = Ship(image.Receipt - 1);
+        var onTime = Ship(image.Receipt);
+        Assert.False(Reached(transmit, Atlas(transmit), before.Tick, before.Ship.Position));
+        Assert.True(Reached(transmit, Atlas(transmit), onTime.Tick, onTime.Ship.Position));
+
+        var stepped = new ImageReceiver();
+        Assert.True(stepped.RequestAtlas(request));
+        stepped.Update(before, request);
+        Assert.Null(stepped.Last);
+        stepped.Update(onTime, before);
+        Assert.Equal(image, stepped.Last);
+    }
+
     [Fact]
     public void VisibilityUsesLoggedObserverAndNamesEarthDuringOccultation()
     {
