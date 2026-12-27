@@ -42,6 +42,9 @@ public partial class SessionScene
             return Operations().Any(a => a.Id == id);
         return id switch
         {
+            "camera.mount" => Flight.Profile != null && Flight.Control == Activity.Cabin,
+            "camera.destination" => Flight.ScopeDestination != null,
+            "camera.atlas" => Flight.Control == Activity.Cabin && (!Flight.FarSide || Images.Last != null),
             "clock.faster" or "clock.slower" => CanChangeSpeed,
             "clock.pause" => !Flight.Failed && !Flight.EndOfData,
             "nav.toggle" => CanOpenNavigation,
@@ -143,6 +146,11 @@ public partial class SessionScene
     public override void _UnhandledInput(InputEvent input)
     {
         CheckOwner();
+        if (Page == Screen.Flight && Camera == 8 && _panel.HudContext == null && View.AdjustMount(input))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (input is InputEventMouseMotion motion && Page == Screen.Flight) _panel.HoverHud(motion.Position);
         if (Page == Screen.Navigation && input is InputEventMouseButton { Pressed: true } wheel &&
             wheel.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)

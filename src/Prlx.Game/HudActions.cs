@@ -71,6 +71,38 @@ public partial class SessionScene
 
     private void WorldAction(string id)
     {
+        if (id is "camera.mount" or "camera.atlas" && Flight.Control != Activity.Cabin) return;
+        if (id == "camera.mount")
+        {
+            if (Flight.Profile == null) { Notice = "UNAVAILABLE"; return; }
+            if (Camera == 8 || View.Mount < 0) View.ResetMount((View.Mount + 1) % 3);
+            Camera = 8;
+            return;
+        }
+        if (id == "camera.atlas")
+        {
+            Camera = 7;
+            if (!Images.Pending && !Images.RequestAtlas(Flight)) Notice = "UNAVAILABLE";
+            return;
+        }
+        if (id == "camera.destination")
+        {
+            if (Flight.ScopeDestination is not { } target) { Notice = "NO_POINTING"; return; }
+            if (Flight.Orbit == null && !Flight.Landing && !Flight.Landed)
+            {
+                Information();
+                if (!Articles.Contains(target)) Top.Targets = [target, .. Articles];
+                SelectArticle(Array.IndexOf(Articles, target));
+                Notice = "HOST_ONLY";
+            }
+            else
+            {
+                Open(Screen.Telescope);
+                Top.Targets = [target];
+                SelectArticle(0);
+            }
+            return;
+        }
         if (id.StartsWith("camera.view_")) { Camera = id[^1] - '0'; return; }
         if (id is "clock.faster" or "clock.slower")
         {
@@ -152,7 +184,7 @@ public partial class SessionScene
                 else Notice = "NO_ROUTE";
                 break;
             case "dock.undock":
-                if (Flight.Release()) { _draft = null; Paused = false; _scale = 0; Camera = 4; }
+                if (Flight.Release()) { _draft = null; Paused = false; _scale = 0; }
                 else Notice = "ROUTE_DEPARTURE";
                 break;
         }

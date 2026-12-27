@@ -42,7 +42,10 @@ From the main menu, a cabin flight opens in camera **1**. A saved walk opens in 
 | --- | --- |
 | Space or Shift+Space | Pause or resume, also with HUD focus |
 | Z / X | Decrease or increase time scale, subject to phase limits |
-| 1 / 2 / 3 / 4 / 5 | Cockpit / docking / station or orbit / chase or coupling / Moon |
+| 1 / 2 / 3 / 4 / 5 | Cockpit / docking / station or orbit / chase or capture / Moon |
+| Alt+4 | Cycle port, starboard and stern cameras. Drag with the right mouse button to aim, scroll to zoom and middle-click to reset |
+| Alt+5 | Point the telescope at the approved orbital target. For a station, confirm the host body with Enter |
+| Alt+3 | Request an Earth image from Atlas A and monitor its delivery |
 | W S / A D / R F | Forward and back / left and right / up and down |
 | ↑ ↓ / ← → / Q E | Pitch / yaw / roll |
 | Hold Shift | Apply 10% force and torque on the manual axes |
@@ -72,7 +75,7 @@ The [HUD](flight-hud.md) has seven icons in order. **Tab** starts at Mission and
 | Navigation | Planner when the ship state permits it |
 | Operations | Available operations for this phase, including actions without a binding |
 | Information | Articles, log, Catalog and Telescope |
-| Cameras | Five views with the active view marked |
+| Cameras | Flight views, hull cameras, destination telescope and Atlas images |
 | Time | Pause or resume, rate controls when available, elapsed time |
 | Menu | Help and flight menu |
 
@@ -147,7 +150,7 @@ Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In t
 
 Settings include language, window mode, master volume, ventilation, engines, alerts, beacons and keyboard controls. Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
-The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 100 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
+The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 103 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 
 Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ControlMapTests` for the registry and migration checks. Run `tools/check.sh --game` for the session checks with disposable data. To exercise rendered buttons and HUD rows, run the following in a graphical desktop session.
 

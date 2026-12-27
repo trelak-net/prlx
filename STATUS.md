@@ -2,6 +2,12 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-028 flight cameras
+
+The [camera controls](README.md#fly-between-earth-stations) preserve the pilot's selection through release. Use Alt+4 for hull views, Alt+5 for the approved destination and Alt+3 for the Atlas Earth camera. The last received frame remains available during the next request. The receiver resets on load. M18 covers persistent science events and M20–M22 cover deployed probes.
+
+**Verification.** After integration with FIX-034 through FIX-038, the builds passed with warnings treated as errors. The control registry and receiver tests passed all 19 cases. The session check passed 264 headless assertions and 345 rendered assertions on the RTX 4060 Laptop GPU. These include the [cockpit checks](tasks/M17.md#cockpit-visibility) for all four hulls. See the [review items](docs/06-roadmap.md#camera-review) for the next checks.
+
 ## 2026-12-27 — FIX-038
 
 **Cockpit.** Camera **1** now shows the [bow at Atlas D01](docs/cockpit.png) and [in free flight](docs/solar-glare.png). Each M17 ship has its own eye offset and near clipping distance. Camera **2** looks along the docking axis and keeps the adapter out of view. The camera changes leave the simulation and saved ship poses intact.

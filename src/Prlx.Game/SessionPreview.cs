@@ -76,7 +76,6 @@ public partial class SessionScene
         var started = Flight.StartTravel(pending.Request, plan);
         if (started == null) { Reject("STALE"); return; }
         Flight = started;
-        Camera = 4;
         _scale = Flight.Powered ? 5 : 1;
         _budget = 0;
         Reset(Screen.Flight);

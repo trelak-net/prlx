@@ -34,7 +34,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-026 — Stop hull and station flicker** (2026-12-27). The game disables the depth prepass and retains the original surface maps and lights. [Frame comparisons](hull-flicker.md) on Intel Iris Xe show 96.9–99.8% fewer large color changes on the four hulls. The flight to Zenith maintained at least 57 FPS at 1280 × 800.
   - [x] Repeat the [frame comparison](hull-flicker.md#other-renderers) on a second hardware GPU. On the RTX 4060 Laptop GPU, the two settings gave identical pixel counts for all 236 running pairs.
 - [x] **FIX-027 — Simplify ship selection** (2026-12-27). The [hangar](../README.md#fly-between-earth-stations) types the ship name, dimensions, mass and port position over the scene with a blinking cursor. The ship list omits the shortcut footer. Press **Enter** or double-click the ship name to board at any time. Gemini uses the [EU flag](../tasks/M17.md#finishes-and-lights) in the hangar and in flight.
-- [ ] **FIX-028 — Clarify what each flight view shows** (2026-12-27, [camera review](#camera-review)). Make the pilot's position clear at a berth. Review adjustable exterior cameras, a telescope shortcut to the flight destination and images from deployed probes.
+- [x] **FIX-028 — Clarify what each flight view shows** (2026-12-27, [camera review](#camera-review)). The first remote source is Atlas. Deployed probes follow in M20–M22.
 
 - [x] **FIX-029 — Clarify saved destinations and catalog search** (2026-12-27). [Save for later](../README.md#keep-a-list-of-destinations) pins a place in F4. The typed query replaces the prompt and the caret blinks while the simulation is paused.
 - [x] **FIX-030 — Release the ship at any berth** (2026-12-27). [Manual release](../README.md#change-or-cancel-a-flight) works at every station with the pilot aboard and cargo operations complete. The ship inherits the moving port velocity and spin.
@@ -46,31 +46,21 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-036 — Direct sunlight** (2026-12-27). [Flight cameras](../README.md#find-the-sun-from-atlas) show glare around the visible solar disc. Eclipses reduce direct light on the ship and station. Foreground geometry blocks glare. The HUD stays readable.
 - [x] **FIX-037 — Start in the cockpit** (2026-12-27). From the [main menu](keyboard-map.md#screen-map), cabin flights open in camera **1** at ×1. **F1** opens help on demand. A load through **F10** retains the pause on load.
 - [x] **FIX-038 — Show the bow from the cockpit** (2026-12-27). Camera **1** shows the bow at the berth and in flight. Camera **2** keeps the docking axis clear. The [cockpit checks](../tasks/M17.md#cockpit-visibility) cover each new ship.
+- [ ] **FIX-039 — Telescope occultation.** Use the same foreground body for the sky, visibility and observation log. Check Earth from low orbit around Deimos.
+- [ ] **FIX-040 — Camera labels and arrival.** Clear completed targets on orbit insertion and landing. Explain the station telescope shortcut and keep the HUD compact.
+- [ ] **FIX-041 — Atlas light time.** Use a common inertial frame at both ends of each signal. Transmit from the moving station after processing. Check both legs from Mars.
 
 ### Camera review
 
-**Current behavior.** At Atlas D01, **1** looks forward over the bow. The [renderer](../src/Prlx.Game/SessionView.cs) sets the pilot's position for each hull. **2** looks along the docking axis, which points up on Polaris. **4** shows the ship at the berth and moves in for capture or release.
+The [flight controls](keyboard-map.md#flight-and-hud) keep views 1–5. The cabin uses a drawn window frame and the [pilot position for each hull](../tasks/M17.md#cockpit-visibility) to show the bow. The docking axis stays fixed. The station overview, chase and lunar view are virtual aids. The camera selected by the pilot survives manual, scheduled and planned departure. Three additional inspection cameras use the hull bounds. Their aim is independent of flight inputs.
 
-**3** gives a virtual overview of the connected or nearest station during local flight. After release it can still show Atlas while the HUD gives guidance to Zenith. **5** tracks the Moon even when Earth blocks the view. Neither view identifies the active destination reliably.
-
-**Proposal for review.** Label the image source and the object in view separately from the flight destination. For example, a probe near Mars can show Phobos while the ship flies to Deimos.
-
-| View | What the pilot should be able to do |
-| --- | --- |
-| Cabin | Look forward past the window frame and visible parts of the ship. Identify the occupied berth and latch state even when the port is overhead on Polaris. |
-| Exterior cameras | Select a camera on the ship, pan, tilt, zoom and reset its aim. Inspect the sides and stern. Keep a fixed view along the docking axis for alignment. |
-| Telescope | Point the [existing telescope](keyboard-map.md#information-catalog-and-telescope) at the approved destination. Keep the Moon available through the catalog. Identify any body that blocks the target. If the instrument cannot track a station or port, offer its host body as a separate choice. |
-| Received images | Select a station instrument or a [probe deployed by the pilot](10-field-science.md#equipment-in-the-field). Show the instrument, target, acquisition time, receipt time and image age. Keep the last frame visible and update its age until the next one arrives. |
-
-Use the [M18 request and return times](../tasks/M18.md) for remote images. Start with Atlas. Extend the same display to [probe observations and recordings](#field-science-and-exploration) in M20–M22.
+The telescope uses the same ship position for the image, occultation test and observation record. Station destinations offer a separate host-body choice. The receiver starts with individual Earth images from Atlas OPT-01, mounted 120 m along station −Y. The command intercepts the moving station. Setup, exposure and processing take 2, 1 and 1 seconds respectively. The return wave meets the actual ship path. These images are session-only. [M18](../tasks/M18.md) adds science requests, persistence and replay. Probe sources and recordings remain in M20–M22.
 
 **Checks for the design**
 
 - Compare the four ships at Atlas D01, during release and at the 20 m hold. Verify that changing the view or adjusting a camera leaves the ship's motion and guidance unchanged.
 - Open a different draft in F4. The destination shortcut must still use the approved route. Use the same observer position for the telescope image, visibility test and observation record. Restore the previous view and aim on exit.
 - Check a probe before the first image arrives, after receipt and during a signal gap. Only show frames that have reached the ship.
-
-**Open decisions.** Review which virtual views to keep as pilot aids, where to mount the cameras, and whether probes send individual exposures or image sequences. Choose controls after this review. The [current bindings](keyboard-map.md#flight-and-hud) stay in effect.
 
 ### Navigation review
 

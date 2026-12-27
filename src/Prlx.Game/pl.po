@@ -2645,3 +2645,60 @@ msgstr "Wstecz · naciśnij ponownie lub przytrzymaj 2 s"
 
 msgid "SESSION_MANUAL_RULE"
 msgstr "Wspomaganie hamuje ruch i obrót po zwolnieniu sterów. Przy zerze naciśnij ten sam klawisz ponownie lub przytrzymaj go przez 2 s."
+
+msgid "SESSION_KEY_CAMERA_MOUNT"
+msgstr "Zmień kamerę kadłuba"
+
+msgid "SESSION_KEY_CAMERA_DESTINATION"
+msgstr "Teleskop na cel lotu"
+
+msgid "SESSION_KEY_CAMERA_ATLAS"
+msgstr "Poproś Atlas o zdjęcie"
+
+msgid "SESSION_HOST_ONLY"
+msgstr "Port poza zasięgiem. Otwórz teleskop, aby zobaczyć ciało macierzyste."
+
+msgid "SESSION_VIRTUAL"
+msgstr "Kamera wirtualna"
+
+msgid "SESSION_MOUNT_0"
+msgstr "Lewa burta"
+
+msgid "SESSION_MOUNT_1"
+msgstr "Prawa burta"
+
+msgid "SESSION_MOUNT_2"
+msgstr "Rufa"
+
+msgid "SESSION_EXPOSED"
+msgstr "Wykonano"
+
+msgid "SESSION_RECEIVED"
+msgstr "Odebrano"
+
+msgid "SESSION_AGE"
+msgstr "Wiek"
+
+msgid "SESSION_AWAIT_IMAGE"
+msgstr "Oczekiwanie na obraz · uruchom czas lotu"
+
+msgid "SESSION_SUBJECT"
+msgstr "Widok"
+
+msgid "SESSION_FLIGHT_TARGET"
+msgstr "Cel lotu"
+
+msgid "SESSION_AIM_HINT"
+msgstr "Prawy przycisk · obrót      Rolka · zoom      Środkowy przycisk · reset"
+
+msgid "SESSION_IMAGE_SOURCE"
+msgstr "Źródło"
+
+msgid "SESSION_AHEAD"
+msgstr "Przed dziobem"
+
+msgid "SESSION_DOCK_AXIS"
+msgstr "Oś dokowania"
+
+msgid "SESSION_BLOCKER"
+msgstr "Zasłania"

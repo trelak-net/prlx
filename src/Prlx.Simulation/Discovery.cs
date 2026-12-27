@@ -97,22 +97,41 @@ public sealed partial class FlightSession
 
     public Vec3 Bearing(string id) => SightLine(id).Unit();
 
-    public bool Visible(string id)
+    // A docked ship starts with a suggested port. It is not an approved route.
+    public bool HasFlightTarget => !FreeFlight && (Attached == null || DepartureTick != null) &&
+        !(Leg == StationLeg.Unlocking && !Automatic && Target == Origin);
+
+    public string? ScopeDestination => FarSide || !HasFlightTarget ? null :
+        Orbit is { } goal ? goal.Body.CanPoint ? goal.Body.Instrument : null :
+        Target.StationId switch
+        {
+            EarthStations.A or EarthStations.B => "earth",
+            World.Relay or World.Far => null,
+            _ => Target.StationId
+        };
+
+    public bool Visible(string id) => !FarSide && Occluder(id) == null;
+
+    public string? Occluder(string id)
     {
-        if (FarSide) return false;
+        if (FarSide) return null;
         Vec3 sight = SightLine(id);
         Vec3 ray = sight.Unit();
         double range = id is "55CNC" or "S17" ? double.PositiveInfinity : sight.Length;
-        bool Covered(Vec3 d, double radius) => d.Dot(ray) > 0 && d.Dot(ray) < range && d.Cross(ray).Length < radius;
-        if (id != "sun" && Covered(World.Sun(Seconds).Position - Ship.Position, 6.96e8)) return false;
-        if (id != World.Phobos && Covered(World.PhobosAt(Seconds).Position - Ship.Position, MarsSystem.PhobosRadius)) return false;
-        foreach (var body in World.Sites)
+        double nearest = range;
+        string? blocker = null;
+        void Consider(string body, Vec3 d, double radius)
         {
-            if (body.Spk <= 0 || body.Id == id) continue;
-            var d = World.Center(body, Seconds).Position - Ship.Position;
-            if (Covered(d, body.Radius)) return false;
+            double along = d.Dot(ray);
+            if (body == id || along <= 0 || along >= nearest || d.Cross(ray).Length >= radius) return;
+            nearest = along;
+            blocker = body;
         }
-        return true;
+        Consider("sun", World.Sun(Seconds).Position - Ship.Position, 6.96e8);
+        Consider(World.Phobos, World.PhobosAt(Seconds).Position - Ship.Position, MarsSystem.PhobosRadius);
+        foreach (var body in World.Sites)
+            if (body.Spk > 0) Consider(body.Id, World.Center(body, Seconds).Position - Ship.Position, body.Radius);
+        return blocker;
     }
 
     public bool Observe(string id)
