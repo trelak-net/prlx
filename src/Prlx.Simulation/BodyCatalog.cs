@@ -9,7 +9,7 @@ public sealed partial class CatalogBody
 {
     private readonly string[] _data;
     public string Kind => _data[0];
-    public string Id => Kind + "/" + _data[1];
+    public string Id { get; }
     public string Name => _data[2];
     public string Group => _data[3];
     public string Designation => _data[4];
@@ -40,9 +40,14 @@ public sealed partial class CatalogBody
     public string DiameterBounds => Kind is "minor" or "comet" && DiameterSigma == null ? _data[6] : "";
     public double? AxisAu => Kind is "minor" or "comet" ? Value(8) : null;
     public bool CanPoint => Kind == "primary" || Kind == "sat" && Value(6) > 0 && Value(7) > 0 || Elliptic;
-    private bool Elliptic => AxisAu > 0 && Value(9) is >= 0 and < 1 && _data.Skip(7).All(v => v.Length > 0);
+    private bool Elliptic { get; }
     public string Instrument => Kind == "primary" ? _data[1] : Destination ?? Id;
-    internal CatalogBody(string[] data) => _data = data;
+    internal CatalogBody(string[] data)
+    {
+        _data = data;
+        Id = Kind + "/" + _data[1];
+        Elliptic = AxisAu > 0 && Value(9) is >= 0 and < 1 && _data.Skip(7).All(v => v.Length > 0);
+    }
     private double? Value(int i) => double.TryParse(_data[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : null;
     public bool Matches(string query) => Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
         Group.Contains(query, StringComparison.OrdinalIgnoreCase) || Designation.Contains(query, StringComparison.OrdinalIgnoreCase) ||

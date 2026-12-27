@@ -2,6 +2,12 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-039
+
+**Telescope.** The [Deimos test](README.md#fly-to-deimos) now rejects the Earth observation at T+ 552452 s and accepts it half an orbit later. The session test checks the foreground disc sent to the sky shader. All 48 orbit, world and receiver tests passed. The RTX 4060 session passed 352 assertions.
+
+**Timing.** The first isolated catalog lookup took 90.6 ms including initialization. The next nine observation epochs took 4.5–7.6 ms each. Views at the same tick reuse the positions. The check tests the target center and treats bodies as spheres. The next checks cover the destination label after arrival and Atlas signal timing.
+
 ## 2026-12-27 — FIX-028 flight cameras
 
 The [camera controls](README.md#fly-between-earth-stations) preserve the pilot's selection through release. Use Alt+4 for hull views, Alt+5 for the approved destination and Alt+3 for the Atlas Earth camera. The last received frame remains available during the next request. The receiver resets on load. M18 covers persistent science events and M20–M22 cover deployed probes.

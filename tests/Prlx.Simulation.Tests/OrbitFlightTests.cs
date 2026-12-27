@@ -17,6 +17,32 @@ public class OrbitFlightTests
     }
 
     [Fact]
+    public void DeimosBlocksEarthUntilTheShipRoundsTheLimb()
+    {
+        var f = new FlightSession(Basis, HullType.Kepler);
+        var orbit = new CatalogOrbit("sat/mars-II", OrbitKind.Low);
+        Assert.True(f.StartOrbit(orbit));
+        while (f.Cycling || f.Powered) Assert.True(f.Advance(long.MaxValue) > 0);
+        Assert.True(f.Orbiting);
+        var moon = BodyCatalog.Get(orbit.BodyId);
+        var towardEarth = (-f.Ship.Position).Unit();
+        var towardMoon = moon.Center(f.Seconds).Position - f.Ship.Position;
+        Assert.True(towardEarth.Dot(towardMoon) > 0);
+        Assert.True(towardEarth.Cross(towardMoon).Length < moon.Radius);
+        Assert.Equal(moon.Id, f.Occluder("earth"));
+        Assert.False(f.Visible("earth"));
+        int entries = f.Log.Count;
+        Assert.False(f.Observe("earth"));
+        Assert.Equal(entries, f.Log.Count);
+        Assert.True(f.Visible(moon.Id));
+
+        f.Advance((long)(orbit.Period * f.Rate / 2));
+        Assert.Null(f.Occluder("earth"));
+        Assert.True(f.Observe("earth"));
+        Assert.Equal(f.Ship.Position, f.Log[^1].Observer);
+    }
+
+    [Fact]
     public void CatalogOffersFiniteOrbitsForEveryBody()
     {
         foreach (var b in BodyCatalog.All)

@@ -112,25 +112,50 @@ public sealed partial class FlightSession
 
     public bool Visible(string id) => !FarSide && Occluder(id) == null;
 
+    // Sample the catalogue once per observation epoch. The paused telescope can
+    // change targets without repeating the orbit calculation for every frame.
+    private static readonly Lazy<(CatalogBody Body, string Id, double Radius)[]> Discs = new(() =>
+    {
+        var catalog = new CatalogTree();
+        return BodyCatalog.All.Where(b => catalog.Node(b.Id).Body == b)
+            .Select(b => (b, b.Instrument, b.Instrument == World.Phobos ? MarsSystem.PhobosRadius : b.Radius))
+            .ToArray();
+    });
+    private (long Tick, Vec3[] Centers)? _sky;
+
     public string? Occluder(string id)
     {
         if (FarSide) return null;
         Vec3 sight = SightLine(id);
         Vec3 ray = sight.Unit();
-        double range = id is "55CNC" or "S17" ? double.PositiveInfinity : sight.Length;
-        double nearest = range;
-        string? blocker = null;
-        void Consider(string body, Vec3 d, double radius)
+        double nearest = id is "55CNC" or "S17" ? double.PositiveInfinity : sight.Length;
+        var discs = Discs.Value;
+        if (_sky?.Tick != Tick)
         {
+            double time = Seconds;
+            var positions = new Vec3[discs.Length];
+            // Each worker samples independent orbits at the same instant.
+            // Keep the search in catalog order for deterministic tie breaking.
+            Parallel.For(0, discs.Length, i => positions[i] = discs[i].Body.Center(time).Position);
+            _sky = (Tick, positions);
+        }
+        var centers = _sky.Value.Centers;
+        var target = BodyCatalog.Find(id)?.Instrument ?? id;
+        string? blocker = null;
+        for (int i = 0; i < discs.Length; i++)
+        {
+            var (_, body, radius) = discs[i];
+            var d = centers[i] - Ship.Position;
             double along = d.Dot(ray);
-            if (body == id || along <= 0 || along >= nearest || d.Cross(ray).Length >= radius) return;
-            nearest = along;
+            if (along <= 0 || along - radius >= nearest || body == target) continue;
+            var offset = d.Cross(ray);
+            double chord = radius * radius - offset.Dot(offset);
+            if (chord <= 0) continue;
+            double entry = along - Math.Sqrt(chord);
+            if (entry >= nearest) continue;
+            nearest = entry;
             blocker = body;
         }
-        Consider("sun", World.Sun(Seconds).Position - Ship.Position, 6.96e8);
-        Consider(World.Phobos, World.PhobosAt(Seconds).Position - Ship.Position, MarsSystem.PhobosRadius);
-        foreach (var body in World.Sites)
-            if (body.Spk > 0) Consider(body.Id, World.Center(body, Seconds).Position - Ship.Position, body.Radius);
         return blocker;
     }
 

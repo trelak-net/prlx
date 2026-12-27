@@ -26,6 +26,7 @@ public partial class ControlsCheck : Node
             AddChild(_game);
             await CheckMenus(data);
             await CheckCockpits();
+            CheckTelescopeForeground();
             await CheckSunlight();
             await CheckDestinations();
             CheckSources();
@@ -278,6 +279,23 @@ public partial class ControlsCheck : Node
         float forward = Coverage(45, 33, 55, 52);
         Check(bow > .1f, $"{state} visible bow ({bow:P0})");
         Check(forward < .03f, $"{state} clear forward view ({forward:P0} obstructed)");
+    }
+
+    private void CheckTelescopeForeground()
+    {
+        var sample = new FlightSession(Main.LoadScenario(), HullType.Kepler);
+        var orbit = new CatalogOrbit("sat/mars-II", OrbitKind.Low);
+        Check(sample.StartOrbit(orbit), "Depart for Deimos");
+        while (sample.Cycling || sample.Powered)
+            Check(sample.Advance(long.MaxValue) > 0, "Enter low orbit around Deimos");
+
+        _game.View.Render(sample, 6, "earth");
+        var sky = (ShaderMaterial)GetViewport().GetCamera3D().GetWorld3D().Environment.Sky.SkyMaterial;
+        var moon = BodyCatalog.Get(orbit.BodyId);
+        var disc = SurveyView.Disc(moon.Center(sample.Seconds).Position - sample.Ship.Position, moon.Radius);
+        Check(sample.Occluder("earth") == moon.Id && sky.GetShaderParameter("planet").AsVector4().IsEqualApprox(disc),
+            "The foreground telescope disc must be the same Deimos that prevents recording Earth");
+        _game.View.Render(Flight, _game.Camera);
     }
 
     private async Task CheckSunlight()

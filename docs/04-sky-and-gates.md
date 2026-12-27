@@ -36,6 +36,8 @@ The [2026-12-25 index](../THIRD_PARTY.md#solar-system-directory) contains 14,359
 
 The game groups the two sets of identifiers for Pluto and its five moons. The catalog tree shows 14,364 selectable entries from 14,370 records. The Pluto system uses the planetary trajectories. Search accepts the designations from either table.
 
+The [telescope](../README.md#fly-to-deimos) tests the line from the ship to the target center against the spheres of these 14,364 bodies. The first surface on this line determines the foreground body and the recording decision. Each observation tick uses one set of positions. The telescope can reuse them when the pilot selects another target at the same tick. This test includes estimated CSOC orbits and radii.
+
 ### Orbit estimates in the flight planner
 
 The model uses approximate equatorial diameters from [NASA Science](../THIRD_PARTY.md#solar-system-directory) for Eris, Haumea and Makemake. The SBDB diameter fields remain empty. For example, the Eris entry shows NASA for the diameter and CSOC for the estimated mass.
