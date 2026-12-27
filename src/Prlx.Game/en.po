@@ -2509,7 +2509,7 @@ msgid "SESSION_TRAVEL"
 msgstr "Destinations"
 
 msgid "SESSION_KEY_NAV_PIN"
-msgstr "Add to places to visit or remove pin"
+msgstr "Save for later or remove from list"
 
 msgid "SESSION_ADD_PLACE"
 msgstr "Add a place from the catalog"
@@ -2518,19 +2518,19 @@ msgid "SESSION_ADD_CATALOG"
 msgstr "Add from catalog"
 
 msgid "SESSION_ADD_VISIT"
-msgstr "Add to places to visit"
+msgstr "Save for later"
 
 msgid "SESSION_REMOVE_PLACE"
 msgstr "Remove entry"
 
 msgid "SESSION_UNPIN_PLACE"
-msgstr "Remove pin"
+msgstr "Remove from list"
 
 msgid "SESSION_GROUP_NEARBY"
 msgstr "NEARBY"
 
 msgid "SESSION_GROUP_PINNED"
-msgstr "PLACES TO VISIT"
+msgstr "FOR LATER"
 
 msgid "SESSION_GROUP_RECENT"
 msgstr "RECENTLY VISITED"

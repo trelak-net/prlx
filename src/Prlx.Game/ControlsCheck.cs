@@ -202,10 +202,17 @@ public partial class ControlsCheck : Node
     private void CheckSources()
     {
         Keys(F3);
+        Check(!_game.SearchCaret, "Show the prompt on an empty search");
         foreach (char c in "i b") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
         Send(A, true, ctrl: true, alt: true, unicode: 'ą'); Send(A, false);
         Check(_game.Query == "i bą" && _game.Paused && Flight.Pins.Count == 0, "Text takes priority over flight and planner keys");
+        Check(_game.SearchCaret, "Start a visible caret on input");
+        _game._Process(.6);
+        Check(!_game.SearchCaret, "Hide the caret while paused");
+        _game._Process(.4);
+        Check(_game.SearchCaret, "Blink without advancing the simulation");
         Send(Home, true, ctrl: true); Send(Home, false);
+        Check(_game.Query == "" && !_game.SearchCaret, "Restore the prompt after clearing the query");
         foreach (char c in "mars") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
         Keys(F4, Escape);
         Check(_game.Query == "mars" && _game.Selected?.Id == "primary/mars" && Flight.Pins.Count == 0, "Keep independent catalog search");

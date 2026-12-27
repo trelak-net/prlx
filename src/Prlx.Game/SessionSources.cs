@@ -11,6 +11,7 @@ public partial class SessionScene
     internal string Article => Top.SelectedId is { } id ? BodyCatalog.Find(id)?.Instrument ?? id : "";
     internal const int PageSize = 10;
     internal string Query => Top.Query;
+    internal bool SearchCaret => Query.Length > 0 && !Categories && Top.CaretSeconds % 1 < .55;
     internal CatalogTree Tree => Top.Tree!;
     internal BodyType FilterType => Top.Filter;
     internal bool Categories => Top.Categories;
@@ -45,6 +46,7 @@ public partial class SessionScene
 
     private void Filter(string query)
     {
+        Top.CaretSeconds = 0;
         Top.Query = query;
         Top.Results = Tree.Rows(query, FilterType, body => _panel.Translated(body.Instrument)).ToArray();
         Highlight(0);

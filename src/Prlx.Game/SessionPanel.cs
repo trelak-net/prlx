@@ -260,7 +260,14 @@ internal partial class SessionPanel : PilotPanel
         ButtonAt(1034, 60, 162, KeyLabel("ui.back", "BACK"), () => Scene.Dispatch("ui.back"));
         Line(74, 115, 1196, 115, Frame);
         DrawRect(new Rect2(75, 131, 472, 40), new Color("142d41"));
-        Text(89, 157, Scene.Query.Length == 0 ? T("SEARCH") : Scene.Query + "_", 17, Scene.Query.Length == 0 ? Soft : Aqua, true, 446);
+        if (Scene.Query.Length == 0) Text(89, 157, T("SEARCH"), 17, Soft, true, 446);
+        else
+        {
+            const float available = 440;
+            Text(89, 157, Scene.Query, 17, Aqua, true, available);
+            if (Scene.SearchCaret)
+                DrawRect(new Rect2(92 + Math.Min(available, Width(Scene.Query, size: 17)), 141, 2, 20), Aqua);
+        }
         ButtonAt(75, 179, 48, "‹", () => Scene.Dispatch("catalog.category_previous"));
         ButtonAt(129, 179, 364, KeyLabel("ui.focus_next", Scene.FilterType.ToString().ToUpperInvariant()), () => Scene.Dispatch("ui.focus_next"), Scene.Categories);
         ButtonAt(499, 179, 48, "›", () => Scene.Dispatch("catalog.category_next"));

@@ -36,7 +36,7 @@ For a scheduled return to the departure port, press **Y** in Navigation before y
 
 ## Keep a list of destinations
 
-Press **F3** to search the full catalog. Press **Insert** on a result to pin it, **F4** to use it once or **Shift+F4** to plan an orbit. From Destinations, **Insert** adds or removes a pin. Each save keeps its own pins and recent visits. A visit counts when you dock, enter the selected orbit or land.
+Press **F3** to search the full catalog. Type `Mars` to replace the prompt with your query and a blinking caret. **Insert** selects **Save for later** and opens the destination in F4. The pin stays in this save. Only an approved preview changes the route. Use **F4** on a result for one trip or **Shift+F4** to plan an orbit. From Destinations, **Insert** adds or removes a pin. Each save keeps its own pins and recent visits. A visit counts when you dock, enter the selected orbit or land.
 
 ![Destinations with Mars selected, its orbital station and the separate landing step](docs/f4/mars.png)
 
@@ -44,7 +44,7 @@ Use **Tab / Shift+Tab** to move between fields. **Enter** on a field edits it. *
 
 ## Plan a flight to Mars
 
-1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **Places to visit**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The route leads to Mars Orbital Station. You decide when to start the landing.
+1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **For later**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The route leads to Mars Orbital Station. You decide when to start the landing.
 2. Press **O** for an orbit review. The default first orbit is 120 km above the station orbit. Use **PgUp** or **PgDn** to change the offset and **T** to adjust the transfer duration. Press **B** to preview and **Enter** to approve. Press **Space** if paused.
 3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stops for a second review. Press **Enter** to continue to the station or **L** to land. **Esc** cancels a pending altitude change. You can also land directly from the first review.
 4. On the surface press **G** to walk. Wait for the suit to reach the marker. Press **G** to take a sample, then **G** at the ship to board. Press **L** to lift off and dock in orbit.

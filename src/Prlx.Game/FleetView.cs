@@ -187,6 +187,7 @@ internal sealed class FleetView(SurveyView view)
         {
             Model = GD.Load<PackedScene>($"res://stations/{Fleet.Layout(id)}.tscn").Instantiate<Node3D>();
             root.AddChild(Model);
+            if (Fleet.Layout(id) == StationClass.Nereus) Model.Call("set_transfer", 0.0);
             _arms = Model.FindChildren("Robot*", "Node3D", false, false).Cast<Node3D>().ToArray();
             foreach (var b in f.Berths(id))
             {
@@ -218,7 +219,6 @@ internal sealed class FleetView(SurveyView view)
             {
                 case StationClass.Hestia: Model.Call("set_habitat", time * .048 % Math.Tau); break;
                 case StationClass.Argus: Model.Call("point_observatory", .19 * Math.Sin(time * .033), .16 * Math.Sin(time * .053), .5 * Math.Sin(time * .037)); break;
-                case StationClass.Nereus: Model.Call("set_transfer", .5 - .5 * Math.Cos(time * .12)); break;
                 case StationClass.Vulcan:
                     foreach (var arm in _arms) arm.Call("set_reach", .5 - .5 * Math.Cos(time * .16));
                     break;

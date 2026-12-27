@@ -2,6 +2,12 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-029 and FIX-032
+
+**Catalog and station checks.** At lunar D01 on the RTX 4060 Laptop GPU, the [catalog](README.md#keep-a-list-of-destinations) showed the prompt, then `mars` with alternating caret frames on pause. **Insert** selected Mars under **For later**. Both Nereus feed joints and both elbows kept the same local transforms while the clock advanced at ×10. The isolated headless controls run passed 129 assertions. The game build with warnings as errors and C# format checks passed. Both message catalogs compiled with existing header warnings.
+
+**Next.** Check [manual release and in-flight planning](docs/06-roadmap.md#playtest-fixes) away from Earth.
+
 ## 2026-12-27 — FIX-028 camera review
 
 **Open for design review.** The [camera proposal](docs/06-roadmap.md#camera-review) covers the cabin, exterior cameras, telescope and received images. The game and [flight controls](README.md#fly-between-earth-stations) are unchanged.

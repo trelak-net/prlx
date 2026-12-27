@@ -20,6 +20,7 @@ public partial class SessionScene : Node3D
         public CatalogNode[] Results = [];
         public BodyType Filter;
         public string Query = "";
+        public double CaretSeconds;
         public bool Categories;
         public string HelpContext = "";
         public HashSet<string> Inactive = [];
@@ -397,6 +398,7 @@ public partial class SessionScene : Node3D
     {
         PollPreview();
         CheckOwner();
+        if (Page == Screen.Catalog) Top.CaretSeconds += delta;
         if (Running)
         {
             Flight.AddPlayTime(delta);

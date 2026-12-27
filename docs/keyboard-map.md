@@ -113,7 +113,7 @@ During flight, **F4** opens **Current route**. A powered flight shows remaining 
 | Information | ← / → | Browse S-17 bulletins when available, otherwise change article |
 | Information | PgUp / PgDn | Scroll the observation log by five entries |
 | Catalog | F3 | Open from flight, Navigation or Information. Press again to go back |
-| Catalog | Insert | Add the result to Places to visit and select it in the planner |
+| Catalog | Insert | Save the result for later and select it in the planner |
 | Catalog | Type / Backspace | Filter by up to 50 Unicode characters / remove the last character |
 | Catalog | ↑ / ↓ or PgUp / PgDn | Move by one or ten results |
 | Catalog | Home / End | First or last visible result |
