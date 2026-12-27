@@ -27,4 +27,5 @@ locale/translations=PackedStringArray("res://pl.po", "res://en.po")
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
+driver/depth_prepass/enable=false
 anti_aliasing/quality/msaa_3d=1

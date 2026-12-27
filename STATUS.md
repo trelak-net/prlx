@@ -2,13 +2,15 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Board ship**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
-## 2026-12-27 — FIX-026 investigation
+## 2026-12-27 — FIX-026
 
-[Frame comparisons](docs/hull-flicker.md) show one-frame flashes on all four ships and Atlas. On Intel Iris Xe, disabling the OpenGL depth prepass in an isolated copy reduced large color changes by 96.9–99.8% with the original materials. The [probe](tools/measure_hull.gd) measured zero large changes on pause. On Mesa llvmpipe, Manta gave identical pair counts with either prepass setting. A Kepler flight after release reproduced the issue. The isolated [flight benchmark](tasks/M17.md#flight-benchmark) completed docking at Zenith D01 with a minimum of 58 FPS at 1280 × 800.
+The game disables the depth prepass for the project. Depth testing, normal maps, lights, shadows, MSAA and camera settings stay in place. On Intel Iris Xe, [frame comparisons](docs/hull-flicker.md) showed 96.9–99.8% fewer large color changes on the four docked ships. All 236 running pair counts matched the reference with the prepass off. The paired recordings showed no isolated white flashes unique to the corrected Atlas or hangar views. Kepler also showed fewer changes after release.
 
-**Checks.** All eight hardware runs of the probe completed. `gdformat --check` and `gdlint` passed. `tools/check.sh --atlas` passed 189 simulation tests, the independent M1 comparison, 120 session assertions and the headless scene checks.
+**Flight checks.** The [flight benchmark](tasks/M17.md#flight-benchmark) completed Atlas D01 to Zenith D01, including the 20 m hold, capture, hatch motion and checkpoint. The minimum was 57 FPS at 1280 × 800. The [rendered checks](docs/hull-flicker.md#flight-verification) covered the hangar, five camera views, telescope, docking and the opening views of five Forward+ scenes.
 
-**Next step.** The game retains the default renderer configuration. Check the proposed change on a second hardware GPU and examine the remaining edge changes. Verify close-up geometry, station occlusion and other scenes before closing [FIX-026](docs/06-roadmap.md#playtest-fixes).
+**Regression checks.** `tools/check.sh --atlas` passed 189 simulation tests, the independent M1 comparison, 120 session assertions and the headless scene checks. The [exterior check](tools/check_exteriors.gd) also rejected a temporary project with the prepass enabled. The [windowed controls run](docs/keyboard-map.md#menus-slots-and-profiles) passed 155 assertions at 1280 × 720. The short headless title run still reports 24 ObjectDB instances on exit.
+
+**Remaining checks.** Two isolated high-contrast edges still changed at the stricter threshold in the docked runs. Repeat the [comparison](docs/hull-flicker.md#reproduce-the-comparison) on a second hardware GPU when available. The software renderer gives a separate control measurement.
 
 ## 2026-12-27 — F4 Destinations
 

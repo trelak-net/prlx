@@ -31,7 +31,8 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-023 — Plan a visit from Destinations** (2026-12-27). Use the F4 design for [selection and preview](f4-review.md). Show the ship, place, purpose, endpoint and any separate action after arrival. Calculate the timeline before approval.
 - [x] **FIX-024 — Inspect the active route during flight** (2026-12-27). Open the current route with F4. Show the real guidance state, target and remaining powered phases up to the next decision. Inspect alternative destinations without redirecting the ship.
 - [x] **FIX-025 — Keep each orbital station facing its host body** (2026-12-27). All 16 orbital stations keep local −Y toward the host. Guidance tracks each moving port through the 20 m hold, capture and release. A free ship inherits the rotation at release. Its [gravity gradient torque](02-flight-model.md#orbital-attitude-in-the-main-game) depends on the hull inertia. Save version 6 supports the rotating frames.
-- [ ] **FIX-026 — Stop hull and station flicker** (2026-12-27, diagnosed). [Frame comparisons](hull-flicker.md) isolate the depth prepass with normal-mapped materials on Intel Iris Xe. Verify the proposed Compatibility renderer change in all cameras, at close range and on another GPU. Preserve hull details and the 30 FPS flight target.
+- [x] **FIX-026 — Stop hull and station flicker** (2026-12-27). The game disables the depth prepass and retains the original surface maps and lights. [Frame comparisons](hull-flicker.md) on Intel Iris Xe show 96.9–99.8% fewer large color changes on the four hulls. The flight to Zenith maintained at least 57 FPS at 1280 × 800.
+  - [ ] Repeat the [frame comparison](hull-flicker.md#reproduce-the-comparison) on a second hardware GPU.
 
 ### Navigation review
 

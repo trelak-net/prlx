@@ -19,6 +19,11 @@ func vessel(id: String) -> Node:
 
 
 func run() -> void:
+    # FIX-026. The depth prepass causes one-frame flashes on normal-mapped exteriors.
+    if ProjectSettings.get_setting("rendering/driver/depth_prepass/enable", true):
+        push_error("Disable the depth prepass. See docs/hull-flicker.md.")
+        quit(1)
+        return
     var camera := Camera3D.new()
     root.add_child(camera)
     var fixtures := 0
