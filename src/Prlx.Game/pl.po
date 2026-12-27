@@ -2628,6 +2628,9 @@ msgstr "Lot wspomagany"
 msgid "SESSION_STOPPING"
 msgstr "Stabilizacja"
 
+msgid "SESSION_MOTION_REFERENCE"
+msgstr "Układ odniesienia"
+
 msgid "SESSION_FREE_FRAME"
 msgstr "Swobodny spadek · ekliptyka"
 

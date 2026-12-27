@@ -42,6 +42,9 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-032 — Park idle transfer lines on Nereus** (2026-12-27). Both lines stay folded beside the tanks. The [docking mechanisms](../tasks/M17.md#flight-hardware) follow the latch and hatch sequence independently.
 - [x] **FIX-033 — Cancel an approved route** (2026-12-27). [Cancel route](keyboard-map.md#navigation) in F4 resumes free flight at ×1, releases the destination berth and clears a scheduled return. The ship keeps its motion.
 - [x] **FIX-034 — Stabilize manual flight** (2026-12-27). **B** stops drift and spin once. **Shift+B** toggles continuous [flight assistance](02-flight-model.md#manual-flight-assistance) on released axes. When opposing the current motion, **W** and **S** hold zero longitudinal speed until the pilot presses the same key again or holds it for two more seconds.
+- [x] **FIX-035 — Simplify the flight HUD** (2026-12-27). The [HUD](flight-hud.md) centers the pause label and identifies the motion reference. The planner, clock, menu, stabilization and docked spacewalk shortcuts remain available through the icons and keyboard.
+- [ ] **FIX-036 — Direct sunlight** (2026-12-27). Show glare when the camera looks into the Sun. Keep the instruments readable and block the effect when an object hides the Sun.
+- [ ] **FIX-037 — Start in the cockpit** (2026-12-27). Enter flight from the main menu with the clock running at ×1 and the cabin camera active.
 
 ### Camera review
 

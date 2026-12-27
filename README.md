@@ -126,7 +126,9 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 
 At Atlas A / D01, keep the clock paused and press **4** to see your ship at the berth. Compare **1** and **2**. Both hide the ship's exterior. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
 
-Press **U** and wait for release. Let the ship drift clear. Press **B** to stop relative to Atlas. Press **Shift+B**, turn with an arrow key and release it. Watch the angular speed drop as the thrusters counter the turn. Press **Shift+B** again to return to inertial control.
+Press **Space** to pause or resume the clock. **Paused** appears in the center of the view. At the berth, **G** starts a spacewalk. The **Operations** list also gives access to the airlock and the manual flight controls when available.
+
+Press **U** and wait for release. Let the ship drift clear. Read **Reference frame** in the bottom row. It identifies the station used to measure motion. Press **B** to stop relative to Atlas. Press **Shift+B**, turn with an arrow key and release it. Watch the angular speed drop as the thrusters counter the turn. Press **Shift+B** again to return to inertial control.
 
 To try braking in both directions, drift clear of the station after **U**. While moving backward, hold **W**. At zero speed, press **W** again or hold it for two more seconds to move forward. Use **S** the same way to brake and back up. The [manual flight model](docs/02-flight-model.md#manual-flight-assistance) also applies in a local approach. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ManualFlightTests` to check the controls in the simulation.
 

@@ -57,20 +57,30 @@ internal partial class SessionPanel
     {
         _hints.Clear();
         _rows.Clear();
-        if (Scene.Camera <= 2 && !HasTask) Reticle();
-        PortMarker();
+        bool paused = Scene.Paused && !Flight.Failed && !Flight.EndOfData;
+        if (!paused && Scene.Camera <= 2 && !HasTask) Reticle();
+        PortMarker(paused);
         ManualMotion? manual = Flight.CanStabilize && !Flight.Automatic ? Flight.Motion : null;
         FlightReadings(manual);
         FlightHints(manual);
+        if (paused)
+        {
+            const int size = 30;
+            string text = T("PAUSED");
+            var font = Typography.SemiBold;
+            Glyphs(Center.X - Width(text, font, size) / 2, Center.Y + (font.GetAscent(size) - font.GetDescent(size)) / 2,
+                text, font, size, Amber);
+        }
         HudMenu();
     }
 
-    private void PortMarker()
+    private void PortMarker(bool paused)
     {
         if (Flight.Cycling || Flight.FreeFlight || Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
             Scene.Camera == 5 || Scene.Camera == 3 && Scene.View.ViewedStation != Flight.Target.StationId ||
             Flight.Distance <= 5 || Scene.View.Marker is not { X: > 26 and < 1254, Y: > 22 and < 590 } p) return;
         if (p.X < 400 && p.Y < (_open == null ? 68 : 500) || p.X < 56 && p.Y < 286) return;
+        if (paused && Math.Abs(p.X - Center.X) < 80 && Math.Abs(p.Y - Center.Y) < 54) return;
 
         DrawCircle(p, 14, Shadow, false, 4, true);
         DrawCircle(p, 14, Accent, false, 1.5f, true);
@@ -92,6 +102,18 @@ internal partial class SessionPanel
         float end = LabelAt(Margin, y, Location(berth), Snow);
         Mono(end + 9, y, "/ " + berth.Code, Muted);
     }
+
+    private string MotionReference(ManualMotion motion) => motion.Station switch
+    {
+        EarthStations.A => T("A"),
+        EarthStations.B => T("B"),
+        null => T("FREE_FRAME"),
+        var id => Station(id)
+    };
+
+    private string ControlMode => T(Flight.Stabilizing ? "STOPPING" : Flight.FlightAssist ? "DAMPING" : "MANUAL");
+    private Color ModeColor => Flight.Stabilizing || Flight.FlightAssist ? Accent : Muted;
+    private static double ForwardSpeed(ManualMotion motion) => Math.Abs(motion.Velocity.Z) < .005 ? 0 : -motion.Velocity.Z;
 
     private void FlightReadings(ManualMotion? manual)
     {
@@ -133,11 +155,14 @@ internal partial class SessionPanel
         else if (Flight.FreeFlight)
         {
             Caption(Margin, Bottom - Step, T("COAST"), Accent);
-            Mono(Margin, Bottom, Shortcut("nav.toggle") + "   " + T("TRAVEL"), Snow);
             if (manual is { } motion)
             {
-                Metric(310, "DRIFT", motion.Velocity.Length, "m/s", field: 78);
-                Metric(460, "SPIN", motion.AngularRate.Length * (180 / Math.PI), "°/s", field: 78);
+                LabelAt(Margin, Bottom, ControlMode, ModeColor);
+                Caption(235, Bottom - Step, T("MOTION_REFERENCE"), Muted);
+                LabelAt(235, Bottom, Fit(MotionReference(motion), 275), Snow);
+                Metric(530, "LONGITUDINAL", ForwardSpeed(motion), "m/s", field: 90);
+                Metric(746, "DRIFT", motion.Velocity.Length, "m/s", field: 78);
+                Metric(920, "SPIN", motion.AngularRate.Length * (180 / Math.PI), "°/s", field: 78);
             }
         }
         else if (Flight.Review)
@@ -177,7 +202,7 @@ internal partial class SessionPanel
         if (Scene.Relative && Flight.Orbit == null && !HasTask && Flight.Attached == null && !Flight.Landed && !Flight.Review)
         {
             double speed = (Flight.InTargetFrame.Velocity - Flight.PortAt(Flight.Target, Flight.Seconds).Velocity).Length;
-            Metric(690, "SPEED", speed, "m/s", 2, 90);
+            Metric(Flight.FreeFlight ? 1100 : 690, "SPEED", speed, "m/s", 2, 90);
         }
     }
 
@@ -212,20 +237,10 @@ internal partial class SessionPanel
 
     private IEnumerable<HudAction> PrimaryActions()
     {
-        if (HudContext != null) yield break;
-        if (Flight.Failed || Flight.EndOfData)
-            yield return new("ui.menu", "GAME_MENU");
-        else if (Scene.Paused && !Flight.Review)
-        {
-            yield return new("clock.pause", "RESUME");
-            yield return new("ui.menu", "HUD_MENU");
-        }
-        else
-        {
-            var primary = Scene.Operations().Where(a => a.Primary).ToLookup(a => a.Id);
-            foreach (var group in primary.Take(2))
-                yield return group.Count() > 1 ? new(group.Key, "INTERACT_CHOICE", true) : group.First();
-        }
+        if (HudContext != null || Flight.Failed || Flight.EndOfData || Scene.Paused && !Flight.Review) yield break;
+        var primary = Scene.Operations().Where(a => a.Primary).ToLookup(a => a.Id);
+        foreach (var group in primary.Take(2))
+            yield return group.Count() > 1 ? new(group.Key, "INTERACT_CHOICE", true) : group.First();
     }
 
     private float HintWidth(HudAction action) => Width(Shortcut(action.Id), Digits) + 9 + Width(ActionLabel(action));
@@ -241,7 +256,7 @@ internal partial class SessionPanel
 
     private void FlightHints(ManualMotion? manual)
     {
-        float x = RightEdge, y = Bottom;
+        float x = RightEdge, y = Flight.FreeFlight ? Bottom - 2 * Step : Bottom;
         foreach (var action in PrimaryActions().Reverse())
         {
             float width = HintWidth(action);
@@ -257,20 +272,20 @@ internal partial class SessionPanel
             y -= Step;
         }
 
-        if (HudContext != null && Scene.Running) Status(T("HUD_LIVE") + "   " + Shortcut("clock.pause") + " " + T("HALT"), Accent);
-        if (Scene.Paused && !Flight.Failed && !Flight.EndOfData) Status(T("PAUSED"), Amber);
-        else if (Scene.Speed > 1 && !Flight.Failed && !Flight.EndOfData)
+        if (HudContext != null && Scene.Running) Status(T("HUD_LIVE"), Accent);
+        if (!Scene.Paused && Scene.Speed > 1 && !Flight.Failed && !Flight.EndOfData)
         {
             Mono(RightEdge, y, "×" + Scene.Speed, Accent, true);
             y -= Step;
         }
         if (manual is { } motion)
         {
-            string reference = motion.Station == null ? T("FREE_FRAME") : Station(motion.Station);
-            string mode = Flight.Stabilizing ? "STOPPING" : Flight.FlightAssist ? "DAMPING" : "MANUAL";
-            Status(T(mode) + " · " + reference, mode == "MANUAL" ? Muted : Accent);
-            double forward = -motion.Velocity.Z;
-            Status(T("LONGITUDINAL") + "  " + Number(Math.Abs(forward) < .005 ? 0 : forward, 2) + " m/s", Snow);
+            if (!Flight.FreeFlight)
+            {
+                Status(ControlMode, ModeColor);
+                Status(T("MOTION_REFERENCE") + " · " + MotionReference(motion), Muted);
+                Status(T("LONGITUDINAL") + "  " + Number(ForwardSpeed(motion), 2) + " m/s", Snow);
+            }
             if (Flight.ForwardHeld) Status(Shortcut("axis.forward") + "  " + T("FORWARD_HOLD"), Amber);
             else if (Flight.ReverseHeld) Status(Shortcut("axis.backward") + "  " + T("REVERSE_HOLD"), Amber);
         }

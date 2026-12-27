@@ -44,7 +44,7 @@ public partial class SessionScene
         {
             if (Flight.Attached?.StationId == World.Relay && Flight.Located && !Flight.Identified)
                 yield return new("world.interact", "SCAN", true, "relay.scan", site);
-            yield return new("world.interact", Flight.Landed ? "EXIT" : "SUIT", true, "ship.exit", site);
+            yield return new("world.interact", Flight.Landed ? "EXIT" : "SUIT", Flight.Landed, "ship.exit", site);
             if (Flight.AtGate) yield return new("transit.start", "CARGO", true, Target: site);
             if (Flight.CanUndock)
                 yield return new("dock.undock", "RELEASE", Target: site);
@@ -61,8 +61,8 @@ public partial class SessionScene
         if (WorldContext == "local" && !Flight.FreeFlight) yield return new("pilot.assist", Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO", true);
         if (Flight.CanStabilize)
         {
-            yield return new("pilot.stop", "KEY_PILOT_STOP", !Flight.Automatic);
-            yield return new("pilot.damping", Flight.FlightAssist ? "DAMPING_OFF" : "DAMPING_ON", Flight.FreeFlight);
+            yield return new("pilot.stop", "KEY_PILOT_STOP");
+            yield return new("pilot.damping", Flight.FlightAssist ? "DAMPING_OFF" : "DAMPING_ON");
         }
         if (Flight.Orbit == null) yield return new("flight.relative_speed", Relative ? "HIDE_SPEED" : "SHOW_SPEED");
     }

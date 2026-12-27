@@ -148,7 +148,7 @@ public abstract partial class PilotPanel : Control
         Text(x, y + 18, label, 14, active ? Ink : White, true, width, HorizontalAlignment.Center);
     }
 
-    private static readonly Vector2 Center = new(640, 360);
+    protected static readonly Vector2 Center = new(640, 360);
 
     protected void Canopy()
     {

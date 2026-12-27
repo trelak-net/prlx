@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-035
+
+**Flight HUD.** [Reference frame](docs/flight-hud.md#what-changes-during-flight) identifies the station used for manual flight. The occupied berth appears while docked. Press **Space** to see the centered pause label.
+
+**Checks.** At 1280 × 720 on the RTX 4060 Laptop GPU, the English and Polish displays showed the berth, pause and manual flight readings. The rendered control test passed 206 assertions, including clicks on the former shortcut areas. `tools/check.sh --atlas` passed 212 simulation tests, the M1 comparison and 161 headless control assertions. Formatting, the client build with warnings as errors and both message catalogs passed.
+
+**Remaining checks.** The short headless title run still reports 24 ObjectDB instances on exit. Check the initial cockpit view and direct sunlight next.
+
 ## 2026-12-27 — FIX-034
 
 **Manual flight.** After **U** completes, press **B** for a single stop or **Shift+B** for continuous assistance. The [manual controller](docs/02-flight-model.md#manual-flight-assistance) tracks the nearest station within 20 km. Outside this range it uses a free-fall reference with fixed axes. **W** brakes backward motion and **S** brakes forward motion. At zero speed, press the same key again or hold it for two more seconds to change direction.

@@ -284,11 +284,19 @@ public partial class ControlsCheck : Node
 
     private async Task CheckFocus()
     {
+        Check(_game.Operations().Any(a => a.Operation == "ship.exit" && !a.Primary), "Keep docked EVA in Operations");
         if (Graphics)
         {
             await Click(32, 116);
             await Click(1240, 690);
             Check(_game.Paused && _game.Context == "docked", "Outside click is consumed");
+            await Click(1240, 690);
+            await Click(1080, 690);
+            Check(_game.Paused && _game.Context == "docked", "No menu or resume hit areas on pause");
+            Keys(Space);
+            await Click(1240, 690);
+            Check(_game.Running && _game.Context == "docked", "No spacewalk hit area at the berth");
+            Keys(Space);
         }
         await Operate(G, "world.interact");
         Check(_game.WorldContext == "eva" && _game.Running, "Start EVA");
@@ -490,6 +498,14 @@ public partial class ControlsCheck : Node
 
     private async Task CheckManualFlight()
     {
+        Check(_game.Operations().Count(a => (a.Id is "pilot.stop" or "pilot.damping") && !a.Primary) == 2,
+            "Keep both stabilization commands in Operations");
+        if (Graphics)
+        {
+            await Click(1240, 690);
+            await Click(950, 690);
+            Check(_game.Running && !Flight.FlightAssist && !Flight.Stabilizing, "No stabilization hit areas over telemetry");
+        }
         Keys(X, B);
         Check(_game.Speed == 1 && Flight.Stabilizing && Flight.Motion.Station == World.Moon, "Stop in the lunar frame");
         Until(() => !Flight.Stabilizing);

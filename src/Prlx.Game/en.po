@@ -2628,6 +2628,9 @@ msgstr "Assisted flight"
 msgid "SESSION_STOPPING"
 msgstr "Stabilizing"
 
+msgid "SESSION_MOTION_REFERENCE"
+msgstr "Reference frame"
+
 msgid "SESSION_FREE_FRAME"
 msgstr "Free fall · ecliptic"
 
