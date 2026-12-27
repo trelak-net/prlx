@@ -10,7 +10,7 @@ The game disables the depth prepass for the project. Depth testing, normal maps,
 
 **Regression checks.** `tools/check.sh --atlas` passed 189 simulation tests, the independent M1 comparison, 120 session assertions and the headless scene checks. The [exterior check](tools/check_exteriors.gd) also rejected a temporary project with the prepass enabled. The [windowed controls run](docs/keyboard-map.md#menus-slots-and-profiles) passed 155 assertions at 1280 × 720. The short headless title run still reports 24 ObjectDB instances on exit.
 
-**Remaining checks.** Two isolated high-contrast edges still changed at the stricter threshold in the docked runs. Repeat the [comparison](docs/hull-flicker.md#reproduce-the-comparison) on a second hardware GPU when available. The software renderer gives a separate control measurement.
+**Second GPU.** On the [RTX 4060 Laptop GPU](docs/hull-flicker.md#other-renderers), the prepass setting had no effect on the count of changed pixels for any of the 236 running pairs. On Intel, two isolated high-contrast edges still changed at the stricter threshold in the docked runs.
 
 ## 2026-12-27 — F4 Destinations
 

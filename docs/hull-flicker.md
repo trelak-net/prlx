@@ -25,7 +25,18 @@ The [probe](../tools/measure_hull.gd) reads the framebuffer. After capture, it d
 
 After the change, all 236 running pair counts in the game matched the `off` columns exactly. These counts measure visible changes. They include small changes on interior edges and lights. At a stricter threshold of 80, two pixel locations still changed during the docked runs. One was at the edge of a red light on Kepler (695, 413). The other was on a bright edge on Gemini (691, 357). Polaris and Manta had none.
 
-A second run used Mesa llvmpipe software rendering on the same host. Manta gave 17.95 changes per pair with either setting. All 59 pair counts were identical across the two software runs. The large prepass effect therefore depends on the rendering path. A second hardware GPU remains untested.
+### Other renderers
+
+The same probe ran on a GeForce RTX 4060 Laptop GPU with driver 620.85.02 and OpenGL Compatibility. The prepass settings gave identical **counts of changed pixels** for each of the 236 running pairs. The counts measure color changes between frames. They give no information about render time or whether the same pixels changed. All paused pairs gave zero.
+
+| Ship | Mean with either setting | Peak with either setting |
+| --- | ---: | ---: |
+| Kepler | 45.39 | 81 |
+| Polaris | 5.34 | 12 |
+| Manta | 11.47 | 20 |
+| Gemini | 6.08 | 14 |
+
+With Mesa llvmpipe software rendering, Manta gave 17.95 changes per pair with either setting. All 59 pair counts matched. The large prepass effect occurred on the Intel rendering path.
 
 ### Other views
 
@@ -75,7 +86,7 @@ Build and import the game with `tools/play.sh` first. Exit the game. Run this fr
 )
 ```
 
-Check the reported GPU, prepass state, silhouette size and pair counts. The CSV records one hardware configuration. Results can vary with the GPU and driver. The [exterior check](../tools/check_exteriors.gd) in `tools/check.sh --game` reports a failure if the project enables the prepass. Use the probe above to measure the rendered frames.
+Check the reported GPU, prepass state, silhouette size and pair counts. The CSV records the Intel run. To use the discrete GPU on the test laptop, start the engine command above with `switcherooctl launch "$engine"` and keep its arguments. The [exterior check](../tools/check_exteriors.gd) in `tools/check.sh --game` reports a failure if the project enables the prepass. Use the probe above to measure the rendered frames.
 
 ## Flight verification
 
