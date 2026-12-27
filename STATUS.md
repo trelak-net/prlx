@@ -1,6 +1,21 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+
+## 2026-12-27 — M15 terrain and frame rate (FIX-043 and FIX-044)
+
+The [landing review](tasks/M15.md) covers the request, the rebase, the merge decision and the follow-up fixes. Kepler followed the regional crater to the landing site on both bodies. The updated terrain removed the cross and stripes visible from orbit. The Mars ridge covered the background stars. The Mars site was in sunlight and showed the ship's shadow. The Moon site was in darkness. The walking surface and the contact ticks stayed the same.
+
+**Frame rate.** A lunar frame took 2.63 s during the first review. Timing the simulation separately from the draw showed that the renderer paused when the ground and the rocks first appeared. The client now prepares the materials before descent. The [benchmark](tasks/M15.md#landing-benchmark) uses Kepler, camera 4 and the Compatibility renderer at 1280 × 720 on the RTX 4060 Laptop GPU. Each run starts with an empty driver cache.
+
+| Destination | Mean FPS | Minimum frames in one second | Longest frame interval | Saved tick at 120 Hz |
+| --- | ---: | ---: | ---: | ---: |
+| Moon | 59.5 | 48 | 245.6 ms | 4,613,880 |
+| Mars | 59.3 | 36 | 443.4 ms | 66,919,920 |
+
+**Verification.** Both builds passed with warnings treated as errors. `tools/check.sh --atlas` passed 226 tests, the independent M1 comparison, 314 headless assertions and the client scene checks. The [rendered session](docs/keyboard-map.md#menus-slots-and-profiles) passed 400 assertions. I reviewed the 500 m and 400 m transitions at ×1 in Polish on the Moon and in English on Mars. In a separate run with the Dummy audio driver, the lander channel fell to −100 dB within one second of contact on both bodies. The fan channel stayed at −3.88 dB.
+
+**Limits and next check.** Each full second met the 30-frame target. Individual frames can still cause a visible pause. The measurements start at the landing command. Initial loading and material preparation can take additional time. The short headless title run still reports 24 ObjectDB instances on exit. The [remaining review](docs/06-roadmap.md#m15--continuous-landing-sequence) covers the complete flights at ×1 and listening to the transition on an audio device.
 
 ## 2026-12-27 — M15 integration and FIX-042
 

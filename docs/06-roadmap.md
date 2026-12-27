@@ -50,7 +50,8 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-040 — Camera labels and arrival.** The [flight HUD](flight-hud.md#what-changes-during-flight) clears the destination on arrival. Alt+5 offers the station's host body during approach. The berth and latch readings share the lower row.
 - [x] **FIX-041 — Atlas light time.** Both [signal paths](02-flight-model.md#radio-propagation) account for Earth's motion. Atlas transmits from its position after processing. The HUD shows the pending request and keeps the last delivered image until the next one arrives.
 - [x] **FIX-042 — Landing camera selection.** [Landing and lift-off](../README.md#follow-a-landing-on-the-moon-or-mars) keep the selected view. Camera 3 identifies the local orbital station at all altitudes.
-- [ ] **FIX-043 — Landing terrain.** Remove the visible cross and repetitive stripes on the ground. Check that the terrain hides background stars and retains nearby shadows on the Moon and Mars.
+- [x] **FIX-043 — Landing terrain.** [The surface](../tasks/M15.md#ground-rendering) uses a shared scale along each grid ring, filtered soil detail and opaque ground under the approach path.
+- [x] **FIX-044 — Landing frame rate.** The client prepares terrain materials before descent. The [landing benchmark](../tasks/M15.md#landing-benchmark) checks every one-second window through contact and verifies the landing save on both bodies.
 
 ### Camera review
 
@@ -93,11 +94,11 @@ These three milestones were requested on 2026-12-26. The numbers identify the wo
 
 ### M15 — Continuous landing sequence
 
-[Landing controls](../README.md#follow-a-landing-on-the-moon-or-mars) and [automated checks](../STATUS.md#2026-12-27--m15-continuous-landing) cover both destinations. Rendered review remains open.
+[Landing controls](../README.md#follow-a-landing-on-the-moon-or-mars) and the [PR #2 review](../tasks/M15.md) cover the Moon and Mars.
 
 - [x] Follow the same ship from deorbit through braking, final descent and surface contact. Verify camera distance, attitude continuity, contact state and reload across the former 500 m transition.
-- [ ] Review both landings at normal speed and through changes in time acceleration. Check for sudden changes in viewpoint, apparent size or position.
-- [ ] Follow one terrain feature from orbit. Keep the horizon, crater or ridge, rocks and ship shadow consistent as detail increases. Show assistance and any handover. Hear the drive stop and the [cabin fans continue](08-cockpit-audio.md#station-traffic-and-field-work).
+- [x] Follow the crater, ridge, rocks and ship through accelerated flight, the 500 m transition, level flight at 400 m and the final 15 seconds at normal speed. Check the guidance display, shadow in sunlight, contact save and engine cutoff in the mixer.
+- [ ] Watch both descents at ×1 from orbit to the ground. Check for sudden changes of viewpoint, apparent size or position. Listen for the drive to stop while the [cabin fans continue](08-cockpit-audio.md#station-traffic-and-field-work).
 
 ### M16 — Extravehicular activity
 

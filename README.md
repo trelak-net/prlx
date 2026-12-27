@@ -80,6 +80,8 @@ The descent starts at ×10 after any release. **Z** slows the clock and **X** sp
 
 To review the transition, run `tools/play.sh` and repeat the flight at ×1 and with **X**. Follow the large crater ahead of the site in camera **4**. Watch the rocks, horizon, gear and shadow as you cross 500 m and level off at 400 m. Save and reload during braking. At touchdown listen for the drive to stop while ventilation continues. The landscape is generated around the local walking area.
 
+Run `dotnet test Prlx.slnx --filter FullyQualifiedName~SurfaceTests` for motion, camera and reload checks. See the [M15 review](tasks/M15.md) for the pilot's report, integration decisions and rendered terrain check.
+
 ## Look up a destination
 
 Press **F3** in flight, Navigation or Information. Expand the Sun with **→** or click **+**. Use **←** to collapse a branch or move to the parent. Select a row with **↑ / ↓** or **PgUp / PgDn**. Select a category with **Ctrl+PgUp / Ctrl+PgDn**. You can also press **Tab** and use **← / →**. Type a name, designation or parent body to search. **→** reveals a result in the tree. **Home / End** select the first or last visible row. **Ctrl+Home** clears both filters and returns to the Sun.

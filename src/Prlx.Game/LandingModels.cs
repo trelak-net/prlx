@@ -89,12 +89,21 @@ internal static partial class Models
     internal static void GroundDetails(Node3D site, bool mars)
     {
         var rock = Paint(mars ? "592b20" : "52515b");
-        for (int i = 0; i < 160; i++)
+        // The same mesh and material serve every rock. Keep the individual site transforms.
+        var stones = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+            Mesh = new SphereMesh { RadialSegments = 24, Rings = 12, Material = rock },
+            InstanceCount = 160
+        };
+        for (int i = 0; i < stones.InstanceCount; i++)
         {
             float a = i * 2.39f, r = 30 + i * .51f;
             float x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r;
-            Ball(site, new(x, (float)LandingSite.Height(x, z), z), new Vector3(1, .74f, .77f) * (.38f + i % 7 * .23f), rock);
+            var scale = new Vector3(1, .74f, .77f) * (.38f + i % 7 * .23f);
+            stones.SetInstanceTransform(i, new(Basis.Identity.Scaled(scale), new(x, (float)LandingSite.Height(x, z), z)));
         }
+        site.AddChild(new MultiMeshInstance3D { Multimesh = stones });
         for (int i = 0; i < 16; i++)
         {
             float a = i * Mathf.Tau / 16;

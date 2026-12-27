@@ -332,18 +332,23 @@ internal sealed class SessionView
 
     private void Landscape(FlightSession flight)
     {
-        if (!flight.OnSite)
+        // The orbit review and the occupied berth are the two starting points for descent.
+        // Prepare the local models here, before the flight clock starts the maneuver.
+        string body = flight.Attached?.StationId ?? flight.Target.StationId;
+        bool ready = (flight.Review || flight.Attached != null) && body is World.Moon or World.Mars;
+        if (!flight.OnSite && !ready)
         {
             if (_ground != null) _ground.Visible = false;
             return;
         }
-        bool mars = flight.Target.StationId == World.Mars;
+        bool mars = body == World.Mars;
         if (_ground == null || _ground.Mars != mars)
         {
             _ground?.Dispose();
             _ground = new(_view.Root, mars);
         }
-        _ground.Place(_view, flight);
+        if (flight.OnSite) _ground.Place(_view, flight);
+        else _ground.Visible = false;
     }
 
     internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false)

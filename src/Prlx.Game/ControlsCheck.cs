@@ -23,9 +23,16 @@ public partial class ControlsCheck : Node
                 throw new InvalidOperationException("Run the control checks with fresh XDG_DATA_HOME and PRLX_CHECK_DATA.");
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             _game = GD.Load<PackedScene>("res://Session.tscn").Instantiate<SessionScene>();
+            if (OS.GetCmdlineUserArgs() is ["--measure-landing", var body])
+            {
+                await MeasureLanding(body, Path.Combine(data, "earth-checkpoint.json"));
+                await ExitGame();
+                return;
+            }
             AddChild(_game);
             await CheckMenus(data);
             await CheckCockpits();
+            if (Graphics) await CheckLandingSky();
             CheckTelescopeForeground();
             await CheckSunlight();
             await CheckDestinations();
@@ -38,15 +45,20 @@ public partial class ControlsCheck : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             GD.Print($"Verified session controls. {_checks} assertions.");
-            Keys(F10, Up, Enter, Up, Enter, Up, Enter, Up, Enter);
-            await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
-            throw new InvalidOperationException("Desktop exit failed.");
+            await ExitGame();
         }
         catch (Exception ex)
         {
             GD.PushError(ex.ToString());
             GetTree().Quit(1);
         }
+    }
+
+    private async Task ExitGame()
+    {
+        Keys(F10, Up, Enter, Up, Enter, Up, Enter, Up, Enter);
+        await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+        throw new InvalidOperationException("Desktop exit failed.");
     }
 
     private void Check(bool success, string reason)
@@ -279,6 +291,101 @@ public partial class ControlsCheck : Node
         float forward = Coverage(45, 33, 55, 52);
         Check(bow > .1f, $"{state} visible bow ({bow:P0})");
         Check(forward < .03f, $"{state} clear forward view ({forward:P0} obstructed)");
+    }
+
+    private static FlightSession LandingReview(string body)
+    {
+        var sample = new FlightSession(Main.LoadScenario(), HullType.Kepler);
+        if (!sample.Configure(120, 100, true) || !sample.Select(new(body, 1)) || !sample.Release(true))
+            throw new InvalidOperationException($"Cannot start the flight to {body}.");
+        while (!sample.Review)
+            if (sample.Advance(long.MaxValue) <= 0) throw new InvalidOperationException($"Cannot reach orbit at {body}.");
+        return sample;
+    }
+
+    private async Task MeasureLanding(string body, string checkpoint)
+    {
+        if (!Graphics || body is not (World.Moon or World.Mars))
+            throw new ArgumentException("Use a graphical display and select luna or mars.");
+        LandingReview(body).Save(checkpoint);
+        AddChild(_game);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Keys(Enter, Key4);
+        Check(Flight.Review && Flight.Target.StationId == body && _game.Camera == 4, "Load the landing review");
+        for (int i = 0; i < 45; i++)
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+
+        var frames = new List<ulong> { Time.GetTicksUsec() };
+        Keys(L, X);
+        Check(Flight.Landing && _game.Speed == 100, "Begin the accelerated descent");
+        ulong longest = 0;
+        const ulong second = 1_000_000;
+        do
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            ulong now = Time.GetTicksUsec();
+            longest = Math.Max(longest, now - frames[^1]);
+            frames.Add(now);
+        } while (Flight.Landing && frames[^1] - frames[0] < 90 * second);
+
+        var saved = FlightSession.Load(Main.LoadScenario(), checkpoint);
+        Check(Flight.Landed && saved.Landed && saved.Tick == Flight.Tick && saved.Target.StationId == body,
+            "Reach contact and save the landing");
+        // The frame count in a rolling second can drop only when its left edge passes a frame.
+        int minimum = int.MaxValue, end = 0;
+        for (int i = 0; i < frames.Count && frames[i] + second <= frames[^1]; i++)
+        {
+            end = Math.Max(end, i);
+            while (end + 1 < frames.Count && frames[end + 1] <= frames[i] + second) end++;
+            minimum = Math.Min(minimum, end - i);
+        }
+        double mean = (frames.Count - 1) * 1e6 / (frames[^1] - frames[0]);
+        GD.Print($"M15 {body} {RenderingServer.GetVideoAdapterName()} {GetWindow().Size} " +
+            $"mean={mean:F1} min1s={minimum} maxFrame={longest / 1000.0:F1} ms contact={saved.Tick}");
+        Check(minimum is >= 30 and < int.MaxValue, "Render at least 30 frames in each full second");
+    }
+
+    private async Task CheckLandingSky()
+    {
+        var sample = LandingReview(World.Mars);
+        Check(sample.SurfaceFlight(), "Begin the Mars descent");
+        while (sample.UntilTouchdown > 20 * sample.Rate)
+            Check(sample.Advance(sample.UntilTouchdown - 20 * sample.Rate) > 0, "Reach the ridge at T-20");
+
+        // Compare the same star field with and without the ridge at the top of camera 4.
+        _game.SetProcess(false);
+        _game.View.Render(sample, 4);
+        var root = GetViewport().GetCamera3D().GetParent();
+        var ground = (MeshInstance3D)root.FindChild("LandingSurface", true, false);
+        var stars = root.GetChildren().OfType<MeshInstance3D>()
+            .Where(node => node.Visible && node.MaterialOverride is ShaderMaterial { Shader.ResourcePath: "res://Stars.gdshader" }).ToArray();
+        async Task<int> StarPixels(bool surface)
+        {
+            ground.Visible = surface;
+            foreach (var node in stars) node.Visible = true;
+            using var sky = await CaptureFrame();
+            foreach (var node in stars) node.Visible = false;
+            using var blank = await CaptureFrame();
+            var size = sky.GetSize();
+            int count = 0;
+            for (int y = size.Y / 10; y < size.Y / 6; y++)
+                for (int x = size.X / 8; x < 7 * size.X / 8; x++)
+                    if (sky.GetPixel(x, y).V - blank.GetPixel(x, y).V > .15f) count++;
+            return count;
+        }
+        try
+        {
+            int exposed = await StarPixels(false);
+            int hidden = await StarPixels(true);
+            Check(exposed > 0 && hidden == 0, $"The ridge must hide the stars ({exposed} exposed, {hidden} through terrain)");
+        }
+        finally
+        {
+            ground.Visible = true;
+            foreach (var node in stars) node.Visible = true;
+            _game.SetProcess(true);
+            _game._Process(0);
+        }
     }
 
     private void CheckTelescopeForeground()
@@ -745,13 +852,18 @@ public partial class ControlsCheck : Node
                 Check(Flight.Advance(Flight.UntilTouchdown - left) > 0, "Seek along the approved descent");
         }
 
+        int edge = LandingSite.Extent / LandingSite.Cell;
+        var (atEdge, along) = LandingTerrain.Coordinates(edge, -1);
+        Check(atEdge == LandingSite.Extent && along == -LandingSite.Cell, "Keep the original walking grid");
+        var (outer, spacing) = LandingTerrain.Coordinates(edge + LandingTerrain.Outer, 1);
+        Check(outer == 64000 && spacing > 250, "Expand both axes away from the landing site");
         foreach (bool mars in new[] { false, true })
         {
-            double atEdge = LandingTerrain.Coordinate(LandingSite.Extent / LandingSite.Cell);
-            Check(atEdge == LandingSite.Extent && LandingTerrain.Relief(atEdge, 0, mars) == LandingSite.Node(atEdge, 0),
+            using var noise = LandingTerrain.RegionalNoise(mars);
+            Check(LandingTerrain.Relief(atEdge, 0, mars, noise) == LandingSite.Node(atEdge, 0),
                 "Match the walking mesh at the site boundary");
             double z = mars ? -9200 : -5100;
-            Check(LandingTerrain.Relief(-22000, z, mars) + 1000 < LandingTerrain.Relief(-7400, z, mars),
+            Check(LandingTerrain.Relief(-22000, z, mars, noise) + 1000 < LandingTerrain.Relief(-7400, z, mars, noise),
                 "Keep the regional rim above the crater floor");
         }
         Keys(Key4, X);
