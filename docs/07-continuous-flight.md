@@ -12,7 +12,7 @@
 
 ## One game from launch to landing
 
-**New game** creates a session. **Continue** loads the most recent valid game checkpoint, paused. All later trips start from the current vehicle state. Offer training tips through Help during that flight. Keep the old standalone starts and saves for developer tests.
+**New game** creates a session. **Continue** loads the most recent valid save at ×1. All later trips start from the current vehicle state. Offer training tips through Help during that flight. Keep the old standalone starts and saves for developer tests.
 
 Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F3** opens the catalog. **F4** toggles Navigation in flight and transfers the target from an instrument. See the [control map](keyboard-map.md). A view can load terrain or other graphics while the session retains the clock, ship, target and approved maneuvers. Keep milestone numbers out of the cockpit.
 

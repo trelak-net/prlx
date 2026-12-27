@@ -25,6 +25,7 @@ public partial class ControlsCheck : Node
             _game = GD.Load<PackedScene>("res://Session.tscn").Instantiate<SessionScene>();
             AddChild(_game);
             await CheckMenus(data);
+            await CheckSunlight();
             await CheckDestinations();
             CheckSources();
             await CheckFocus();
@@ -166,6 +167,62 @@ public partial class ControlsCheck : Node
         Check(_game.Running, "Menu preserves running clock");
         Keys(Space, F10, Enter);
         Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
+    }
+
+    private async Task CheckSunlight()
+    {
+        var sample = Flight.CopyForPlanning();
+        var camera = GetViewport().GetCamera3D();
+        var sky = (ShaderMaterial)camera.GetWorld3D().Environment.Sky.SkyMaterial;
+        _game.View.Render(sample, 1);
+        Check(sky.GetShaderParameter("visible").AsSingle() == 0, "Earth eclipses the Sun at the initial berth");
+        sample.Advance(1748L * sample.Rate - sample.Tick);
+        _game.View.Render(sample, 1);
+        Check(sky.GetShaderParameter("visible").AsSingle() is > 0 and < 1, "Sunrise passes through partial coverage");
+        sample.Advance(2000L * sample.Rate - sample.Tick);
+        _game.View.Render(sample, 1);
+        Check(sky.GetShaderParameter("visible").AsSingle() == 1, "Atlas reaches daylight");
+        if (!Graphics)
+        {
+            _game.View.Render(Flight, _game.Camera);
+            return;
+        }
+
+        Check(sample.Release(), "Release for the sunlight check");
+        sample.Advance(long.MaxValue);
+        for (int i = 0; i < 12 * sample.Rate; i++) sample.Step(sample.Craft.Input(Vec3.Back, default, false));
+        Check(sample.ToggleFlightAssist(), "Assist the turn toward the Sun");
+        for (int i = 0; i < 12 * sample.Rate; i++)
+            sample.Step(i < 5.7 * sample.Rate ? sample.Craft.Input(default, Vec3.Up, false) : default);
+
+        // Keep this pose fixed while comparing the same sky patch with and without a foreground object.
+        _game.SetProcess(false);
+        _game.View.Render(sample, 1);
+        var sun = SurveyView.Render(sample.Bearing("sun"));
+        var pixel = camera.UnprojectPosition(sun);
+        var size = GetViewport().GetVisibleRect().Size;
+        Check(pixel.DistanceTo(size / 2) < size.Y * .25f, "Face the Sun after yawing left");
+        async Task<float> Brightness()
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using var image = GetViewport().GetTexture().GetImage();
+            var probe = (Vector2I)((pixel + Vector2.Right * size.Y * .09f) / size * image.GetSize());
+            float sum = 0;
+            for (int y = 0; y < 8; y++)
+                for (int x = 0; x < 8; x++)
+                    sum += image.GetPixel(probe.X + x, probe.Y + y).Luminance;
+            return sum / 64;
+        }
+        float exposed = await Brightness();
+        var shield = new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * .5f }, Position = sun * 6 };
+        AddChild(shield);
+        float shaded = await Brightness();
+        shield.QueueFree();
+        float restored = await Brightness();
+        Check(exposed > shaded + .2f && restored > shaded + .2f, "Block and restore glare at the solar disc");
+        _game.SetProcess(true);
+        _game._Process(0);
     }
 
     private async Task CheckDestinations()

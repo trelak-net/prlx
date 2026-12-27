@@ -171,7 +171,8 @@ internal sealed class SessionView
         }
     }
 
-    private static string Illuminate(SurveyView view, double time, bool far, string? instrument, CatalogOrbit? orbit = null)
+    private static string Illuminate(SurveyView view, double time, bool far, string? instrument, CatalogOrbit? orbit = null,
+        bool flightCamera = false)
     {
         Vec3 eye = view.Eye;
         view.SetSystem(far ? RemoteOffset : default);
@@ -198,15 +199,33 @@ internal sealed class SessionView
         var primary = discs[0];
         var secondary = discs.Length == 2 ? discs[1] : default;
         Vec3 sun = far ? new Vec3(-.4, .44, -.87) * World.Au : World.Sun(time).Position - eye;
+        double distance = sun.Length;
+        double radius = Math.Asin(Math.Min(1, 6.96e8 / distance));
+        double visible = 1;
+        if (flightCamera)
+        {
+            // Sky bodies do not write depth. Use the same angular overlap as the observatory.
+            foreach (var body in bodies)
+            {
+                double range = body.D.Length;
+                double projection = body.D.Dot(sun);
+                if (range >= distance || projection <= 0) continue;
+                double separation = Math.Acos(Math.Min(1, projection / (range * distance)));
+                double angle = Math.Asin(Math.Min(1, body.R / range));
+                visible = Math.Min(visible, Eclipse.VisibleFraction(radius, angle, separation));
+                if (visible == 0) break;
+            }
+        }
         static bool Air(string? id) => id is "earth" or "venus" or "mars" or "jupiter" or "saturn" or "uranus" or "neptune";
         view.Light(sun, SurveyView.Disc(primary.D, primary.R), primary.Color, SurveyView.Disc(secondary.D, secondary.R),
-            radius: 6.96e8 / sun.Length, satelliteTint: secondary.Color, planetAir: Air(primary.Id), satelliteAir: Air(secondary.Id));
+            radius: radius, visible: visible, satelliteTint: secondary.Color, planetAir: Air(primary.Id), satelliteAir: Air(secondary.Id),
+            flightCamera: flightCamera);
         return bodies.MaxBy(x => x.R / x.D.Length).Id;
     }
 
     private void Sky(FlightSession f, Vec3 eye, Vec3 moon, int camera, string? instrument)
     {
-        Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument, f.Orbit);
+        Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument, f.Orbit, flightCamera: camera is >= 1 and <= 5);
         PassageWindow(f);
         MoonHidden = camera == 5 && !f.FarSide && EarthCoversMoon(eye, moon);
         if (MoonHidden && f.Attached is { } port)

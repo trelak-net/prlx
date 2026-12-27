@@ -10,6 +10,7 @@ uniform vec3 moon_tint;
 uniform vec3 solar;
 uniform float sun_radius;
 uniform float visible;
+uniform bool camera_glare = false;
 uniform float exposure;
 uniform vec3 north;
 uniform vec3 center;
@@ -70,9 +71,10 @@ void sky() {
             float glow=exp(-abs(lat)*8.0)*(0.23+core)*haze*haze;
             float extinction=1.0-0.9*exp(-abs(lane)*55.0)*smoothstep(0.26,0.7,clouds(r*40.0));
             c+=exposure*glow*extinction*mix(vec3(0.11,0.16,0.30),vec3(0.8,0.51,0.29),core);
-            if(sun_radius>0.0) {
-                c+=vec3(12.0,9.0,5.0)*(1.0-smoothstep(0.98,1.01,a/sun_radius));
-                c+=visible*vec3(1.0,0.6,0.26)*(0.1*exp(-a*12.0)+1.4*exp(-a/(sun_radius*1.7)));
+            if(sun_radius>0.0 && visible>0.0) {
+                float chord=2.0*sin(0.5*sun_radius);
+                c+=vec3(12.0,9.0,5.0)*(1.0-smoothstep(0.98,1.01,a/chord));
+                if(!camera_glare) c+=visible*vec3(1.0,0.6,0.26)*(0.1*exp(-a*12.0)+1.4*exp(-a/(sun_radius*1.7)));
             }
             if (planet_air) c+=tint*0.3*exp(130.0*e/max(0.0001,1.0-planet.w));
             if (satellite_air) c+=moon_tint*0.3*exp(130.0*m/max(0.0001,1.0-satellite.w));

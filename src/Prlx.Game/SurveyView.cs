@@ -25,6 +25,7 @@ internal sealed class SurveyView
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
     };
     private readonly ArrayMesh _movingPoints = new();
+    private MeshInstance3D? _glare;
     private Vec3? _location;
     public Vec3 Eye { get; private set; }
     public Rotation Pose { get; private set; }
@@ -135,7 +136,7 @@ internal sealed class SurveyView
 
     public void Light(Vec3 sun, Vector4 planet, Color tint, Vector4 satellite = default, double exposure = 1,
         double radius = .0047, double visible = 1, Vec3 beta = default, Color? satelliteTint = null,
-        bool planetAir = true, bool satelliteAir = false)
+        bool planetAir = true, bool satelliteAir = false, bool flightCamera = false)
     {
         if (satellite == default) satellite = new(0, 0, 0, 1);
         if (planet == default) planet = new(0, 0, 0, 1);
@@ -155,6 +156,36 @@ internal sealed class SurveyView
         _sky.SetShaderParameter("solar", Render(sun.Unit()));
         _sky.SetShaderParameter("sun_radius", (float)radius);
         _sky.SetShaderParameter("visible", (float)visible);
+        _sky.SetShaderParameter("camera_glare", flightCamera);
+        if (_glare != null || flightCamera) Glare(sun, radius, flightCamera ? visible : 0);
         _points.SetShaderParameter("beta", Render(beta));
+    }
+
+    private void Glare(Vec3 sun, double radius, double visible)
+    {
+        // Skip the depth texture and transparent pass while the Sun is out of view.
+        if (visible <= 0 || Project(sun) is not { X: > 0 and < 1280, Y: > 0 and < 720 } pixel)
+        {
+            if (_glare != null) _glare.Visible = false;
+            return;
+        }
+        if (_glare == null)
+        {
+            _glare = new MeshInstance3D
+            {
+                Name = "SolarGlare",
+                Mesh = new QuadMesh { Size = new(2, 2) },
+                MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://SolarGlare.gdshader"), RenderPriority = 100 },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                IgnoreOcclusionCulling = true,
+                ExtraCullMargin = 2
+            };
+            Camera.AddChild(_glare);
+        }
+        _glare.Visible = true;
+        var material = (ShaderMaterial)_glare.MaterialOverride;
+        material.SetShaderParameter("source_uv", pixel / new Vector2(1280, 720));
+        material.SetShaderParameter("angular_radius", (float)radius);
+        material.SetShaderParameter("visible_fraction", (float)visible);
     }
 }

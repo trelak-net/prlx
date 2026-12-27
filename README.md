@@ -16,7 +16,7 @@ The hangar types the ship name, dimensions, mass and port position below the mod
 
 ![Kepler in the hangar with the Helios paint and EU flag](docs/m17-hangar.png)
 
-![Station camera at Atlas A, with the ship at D01 and the clock paused](docs/m17-atlas.png)
+![Camera 3 shows Atlas A in Earth's shadow with Kepler docked at D01](docs/m17-atlas.png)
 
 1. Press **F4** or click the Navigation icon. **Destinations** opens with **Zenith B** selected. Use **↑ / ↓** or click a row to change the place. The ship stays at Atlas D01. Leave port selection on automatic or open **Flight parameters → Port** to select a specific berth. Atlas D01–D06 and D07–D12 face opposite directions. Each station also has two extended ports, X01 and X02.
 2. To stop 20 m from the port, press **H**. Press **B** to preview the route. Read the elapsed time for each phase and the total Δv. **Esc** returns to the draft.
@@ -134,7 +134,21 @@ To try braking in both directions, drift clear of the station after **U**. While
 
 To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. See the [camera review](docs/06-roadmap.md#camera-review) for the proposed changes.
 
-Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **Space** and **X** twice to watch at ×100.
+Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **X** twice to watch at ×100.
+
+### Find the Sun from Atlas
+
+Earth hides the Sun at the start of a new game. Atlas moves into sunlight about 29 minutes later. At D01 the cockpit faces the docking port. To bring the Sun into view, use this sequence with Kepler.
+
+1. Press **X** twice for ×100. Wait about 20 seconds, until the **Time** menu shows approximately **T+ 00:33:20**. Close the menu if open.
+2. Press **U**. After the six-second release, press **1** and hold **S** for 12 seconds to clear the station.
+3. Release **S**. Press **Shift+B** to enable flight assist. Hold **←** for about 5.7 seconds and release it. Allow six seconds for the turn to stop.
+
+![Kepler cockpit facing the Sun after a left turn away from Atlas](docs/solar-glare.png)
+
+In flight cameras **1–5**, direct sunlight reduces contrast around the solar disc. A planet, moon or foreground structure can block the glare. The flight instruments stay legible. The telescope has a separate view.
+
+### Save and resume
 
 The flight menu stops the clock. **Resume** returns to the previous panel and pause state. Press **F10** even when paused. **Save game** offers 30 slots. Use **↑ / ↓**, **PgUp / PgDn**, **Home / End** and **Enter**. Occupied slots require confirmation. Slot 1 uses the original `user://earth.json`. Each label shows the playthrough, location and elapsed play time at normal clock speed, excluding pauses and menus. A new game, docking, orbit reviews, touchdown and boarding write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lists the checkpoint and manual slots. **Continue** opens the newest valid save. From the main menu, both commands start the clock at ×1. The cabin uses camera **1**. A saved spacewalk or surface walk uses the external view. Loading through **F10** pauses the flight at ×1.
 

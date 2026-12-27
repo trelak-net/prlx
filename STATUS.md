@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-036
+
+**Sunlight.** At Atlas D01, Earth initially covers the Sun. Follow the [Kepler turn](README.md#find-the-sun-from-atlas) to see direct sunlight from the cockpit. The five flight cameras use the apparent solar radius and the visible fraction of the disc. The [glare shader](src/Prlx.Game/SolarGlare.gdshader) samples the depth of local geometry before the HUD draws.
+
+**Checks.** `tools/check.sh --atlas` passed 212 simulation tests, the M1 comparison and 167 headless control assertions. The session test detected total eclipse at the berth, partial eclipse at T+ 00:29:08 and full sunlight at T+ 00:33:20. The rendered test passed 216 assertions on the RTX 4060 Laptop GPU, including the brightness comparison before, during and after a foreground object covered the Sun. The cockpit rendered 180 frames in 3.00 seconds of wall time at 1280 × 720 with the Sun in view. This sample used OpenGL Compatibility with Godot's `--fixed-fps 30` for the game clock. The build, formatting and message catalog checks passed.
+
+**Limits and next check.** The camera effect approximates light scatter. The largest apparent overlap sets the eclipse fraction if two bodies cross the Sun together. The short headless title run still reports 24 ObjectDB instances on exit. The [camera review](docs/06-roadmap.md#camera-review) remains open.
+
 ## 2026-12-27 — FIX-037
 
 **Flight start.** New game, Continue and Load game from the [main menu](docs/keyboard-map.md#screen-map) open the cockpit at ×1 for a cabin flight. Press **F1** for help. Loading through **F10** starts paused.
