@@ -114,6 +114,9 @@ public sealed partial class FlightSession
         return true;
     }
 
+    /// <summary>Isolate a proposed maneuver. Route and log arrays use copy-on-write.</summary>
+    public FlightSession CopyForPlanning() => (FlightSession)MemberwiseClone();
+
     /// <summary>Freeze the request on the simulation thread. Preview work only replaces shared route and log arrays.</summary>
     public Task<(StationPreview? Plan, RouteIssue Issue)> PreviewAsync(Berth? diversion, CatalogOrbit? goal, bool hold)
     {

@@ -28,6 +28,15 @@ if [[ ${1:-} == --game || ${1:-} == --atlas ]]; then
         fi
     }
     check_scene client "Loaded Earth flight menu."
+    (
+        export XDG_DATA_HOME
+        XDG_DATA_HOME=$(mktemp -d "$PWD/artifacts/controls-check.XXXXXXXX")
+        export PRLX_CHECK_DATA="$XDG_DATA_HOME"
+        log=artifacts/controls-headless.log
+        timeout 100 "$launcher" --headless res://ControlsCheck.tscn > "$log" 2>&1 || { cat "$log"; exit 1; }
+        grep -F "Verified session controls." "$log"
+        if grep -Eq 'ERROR:|Unhandled exception' "$log"; then cat "$log"; exit 1; fi
+    )
     check_scene typography "Verified interface fonts and telemetry." res://TypographyCheck.tscn
     check_scene approach "Loaded M1-LEO-01 at 120 Hz." res://Main.tscn
     check_scene navigation "Loaded M2-LEO-01 at 120 Hz." res://Navigation.tscn

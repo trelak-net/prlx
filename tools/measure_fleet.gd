@@ -72,7 +72,7 @@ func run() -> void:
     for key in [KEY_1, KEY_2, KEY_3, KEY_4]:
         await press([key])
         await measure("hangar-" + OS.get_keycode_string(key))
-    await press([KEY_1, KEY_ENTER, KEY_SPACE])
+    await press([KEY_1, KEY_ENTER, KEY_ESCAPE, KEY_SPACE])
     if not check(FileAccess.file_exists(CHECKPOINT), "No game checkpoint."):
         return
     await measure("Atlas")
@@ -100,7 +100,7 @@ func run() -> void:
         return
     await press([KEY_2])
     await measure("hold")
-    await press([KEY_P, KEY_X, KEY_X])
+    await press([KEY_ENTER, KEY_X, KEY_X])
     await measure("final-metre")
     deadline = Time.get_ticks_msec() + 15000
     while target.closure == 0 and Time.get_ticks_msec() < deadline:

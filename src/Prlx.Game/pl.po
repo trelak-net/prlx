@@ -1128,9 +1128,6 @@ msgstr "Gra zapisana."
 msgid "SESSION_NO_ROUTE"
 msgstr "Ten manewr jest niedostępny w obecnym stanie lotu."
 
-msgid "SESSION_MENU_KEYS"
-msgstr "↑ ↓   Wybór     Enter   Zatwierdź     Esc   Wróć"
-
 msgid "SESSION_EARTH"
 msgstr "Orbita Ziemi"
 
@@ -1181,9 +1178,6 @@ msgstr "Zamknij"
 
 msgid "SESSION_LOCKED"
 msgstr "Planuj ze stacji lub po wejściu na orbitę."
-
-msgid "SESSION_NAV_KEYS"
-msgstr "← →   Stacja     ↑ ↓   Port     Esc   Wróć"
 
 msgid "SESSION_AUTO"
 msgstr "Autopilot"
@@ -1246,7 +1240,7 @@ msgid "SESSION_MOON"
 msgstr "Księżyc"
 
 msgid "SESSION_RETRY"
-msgstr "F10   Wczytaj zapisany lot"
+msgstr "Wczytaj zapisany lot z menu"
 
 msgid "SESSION_UNPAUSE"
 msgstr "Spacja   Wznów lot"
@@ -1281,15 +1275,6 @@ msgstr "Podejście"
 msgid "SESSION_HELP"
 msgstr "Pomoc"
 
-msgid "SESSION_NAV_HELP"
-msgstr "Nawigacja / podgląd trasy"
-
-msgid "SESSION_PLAN_HELP"
-msgstr "Postój 20 m przed portem / podgląd, potem start"
-
-msgid "SESSION_AUTO_HELP"
-msgstr "Odłącz statek / przejmij sterowanie lub wznów autopilota"
-
 msgid "SESSION_MOVE"
 msgstr "Przód, tył / lewo, prawo / góra, dół"
 
@@ -1304,9 +1289,6 @@ msgstr "Kokpit / dokowanie / stacja / pościgowa / Księżyc"
 
 msgid "SESSION_TIME"
 msgstr "Pauza lub wznowienie / wolniej, szybciej"
-
-msgid "SESSION_MENU_HELP"
-msgstr "Menu lotu, zapis, wczytywanie i ustawienia"
 
 msgid "SESSION_SPACE"
 msgstr "Spacja"
@@ -1465,16 +1447,13 @@ msgid "SESSION_CLEAR_SKY"
 msgstr "Cel nad horyzontem"
 
 msgid "SESSION_BLOCKED"
-msgstr "Cel zasłonięty. Wróć do lotu, wznów spacją i przyspiesz klawiszem X."
+msgstr "Cel zasłonięty. Wróć do lotu i ponów próbę później."
 
 msgid "SESSION_LOG"
 msgstr "Dziennik obserwacji i lotów"
 
 msgid "SESSION_EMPTY"
 msgstr "Brak wpisów"
-
-msgid "SESSION_INFO_KEYS"
-msgstr "↑ ↓ Wybierz    Enter Celuj, ponownie Enter Zapisz    Esc Wróć    PgUp / PgDn Dziennik"
 
 msgid "SESSION_OBSERVE"
 msgstr "Teleskop"
@@ -1501,7 +1480,7 @@ msgid "SESSION_CROSS"
 msgstr "Przylot do Alfy Centauri"
 
 msgid "SESSION_LINK"
-msgstr "F4   Wybierz Alfę Centauri"
+msgstr "Alfa Centauri dostępna w Nawigacji"
 
 msgid "SESSION_SCAN"
 msgstr "Zbadaj obiekt"
@@ -1526,12 +1505,6 @@ msgstr "Inspekcja dyszy"
 
 msgid "SESSION_SPEED"
 msgstr "Prędkość względna"
-
-msgid "SESSION_EXTRA_HELP"
-msgstr "Informacje / skafander / lądowanie / prędkość względna"
-
-msgid "SESSION_ORBIT_HELP"
-msgstr "Korekta orbity / czas przelotu / wysokość orbity"
 
 msgid "SESSION_MASTER"
 msgstr "Głośność"
@@ -1567,7 +1540,7 @@ msgid "SESSION_DIVERT"
 msgstr "Wybierz nowy port ziemski, aby przeliczyć lot."
 
 msgid "SESSION_NO_REVIEW"
-msgstr "Bez korekty"
+msgstr "Bez przeglądu orbity"
 
 msgid "SESSION_CARGO"
 msgstr "Transportowiec"
@@ -1638,9 +1611,6 @@ msgstr "JPL SBDB · Elementy orbity"
 msgid "SESSION_DISCOVERED"
 msgstr "Rok odkrycia"
 
-msgid "SESSION_CATALOG_KEYS"
-msgstr "↑ ↓ Wybierz    ← → Gałąź    PgUp / PgDn Strona"
-
 msgid "SESSION_NO_RESULTS"
 msgstr "Brak wyników"
 
@@ -1652,9 +1622,6 @@ msgstr "Brak stacji orbitalnej"
 
 msgid "SESSION_CATALOG_DAY"
 msgstr "dni"
-
-msgid "SESSION_CATALOG_HINT"
-msgstr "Home Wyczyść    End Koniec    Backspace Usuń znak"
 
 msgid "SESSION_TERRA"
 msgstr "Ziemia"
@@ -1740,9 +1707,6 @@ msgstr "Brak danych do skierowania teleskopu"
 msgid "SESSION_LOG_FULL"
 msgstr "Dziennik obserwacji jest pełny"
 
-msgid "SESSION_TELESCOPE_TIP"
-msgstr "Automatyczne celowanie · Enter zapisuje pomiar · Esc wraca · I otwiera dziennik w locie"
-
 msgid "SESSION_BROWSE_TREE"
 msgstr "→   Pokaż w drzewie"
 
@@ -1769,9 +1733,6 @@ msgstr "Okres obiegu"
 
 msgid "SESSION_ORBIT_ELEMENTS"
 msgstr "Orbita przybliżona na podstawie danych JPL"
-
-msgid "SESSION_ORBIT_TIP"
-msgstr "O zmienia rodzaj orbity · T zmienia czas przelotu"
 
 msgid "SESSION_ROUTE_DEPARTURE"
 msgstr "Zaplanuj lot ze stacji lub po wejściu na orbitę."
@@ -1822,7 +1783,7 @@ msgid "SESSION_COLLECT"
 msgstr "Pobierz próbkę"
 
 msgid "SESSION_INSPECT"
-msgstr "Zbadaj"
+msgstr "Zbadaj dyszę"
 
 msgid "SESSION_ASSIST_OFF"
 msgstr "Wyłącz asystę"
@@ -1978,7 +1939,7 @@ msgid "SESSION_LATCHES"
 msgstr "Zatrzaski"
 
 msgid "SESSION_BOARD_SHIP"
-msgstr "Na pokład"
+msgstr "Wejdź na pokład"
 
 msgid "SESSION_COMPUTING"
 msgstr "Sprawdzanie trasy…"
@@ -1997,3 +1958,534 @@ msgstr "Zapisz i wróć do menu"
 
 msgid "SESSION_DISCARD_RETURN"
 msgstr "Wróć do menu bez zapisu"
+
+msgid "SESSION_KEY_UI_BACK"
+msgstr "Cofnij o jeden poziom"
+
+msgid "SESSION_KEY_UI_HELP"
+msgstr "Otwórz lub zamknij pomoc"
+
+msgid "SESSION_KEY_UI_MENU"
+msgstr "Otwórz menu lotu"
+
+msgid "SESSION_KEY_UI_MENU_BACK"
+msgstr "Wróć o poziom w menu sesji"
+
+msgid "SESSION_KEY_UI_ACTIVATE"
+msgstr "Aktywuj zaznaczoną pozycję"
+
+msgid "SESSION_KEY_UI_PREVIOUS"
+msgstr "Poprzednia pozycja"
+
+msgid "SESSION_KEY_UI_NEXT"
+msgstr "Następna pozycja"
+
+msgid "SESSION_KEY_UI_PAGE_UP"
+msgstr "W górę o 10 pozycji"
+
+msgid "SESSION_KEY_UI_PAGE_DOWN"
+msgstr "W dół o 10 pozycji"
+
+msgid "SESSION_KEY_UI_FIRST"
+msgstr "Pierwsza pozycja"
+
+msgid "SESSION_KEY_UI_LAST"
+msgstr "Ostatnia pozycja"
+
+msgid "SESSION_KEY_HANGAR_SHIP_1"
+msgstr "Wskaż statek Kepler"
+
+msgid "SESSION_KEY_HANGAR_SHIP_2"
+msgstr "Wskaż statek Polaris"
+
+msgid "SESSION_KEY_HANGAR_SHIP_3"
+msgstr "Wskaż statek Manta"
+
+msgid "SESSION_KEY_HANGAR_SHIP_4"
+msgstr "Wskaż statek Gemini"
+
+msgid "SESSION_KEY_HANGAR_PREVIOUS"
+msgstr "Poprzedni statek"
+
+msgid "SESSION_KEY_HANGAR_NEXT"
+msgstr "Następny statek"
+
+msgid "SESSION_KEY_SETTINGS_DECREASE"
+msgstr "Zmniejsz poziom o 10 p.p."
+
+msgid "SESSION_KEY_SETTINGS_INCREASE"
+msgstr "Zwiększ poziom o 10 p.p."
+
+msgid "SESSION_KEY_HUD_NEXT"
+msgstr "Następna ikona HUD"
+
+msgid "SESSION_KEY_UI_FOCUS_NEXT"
+msgstr "Następne pole"
+
+msgid "SESSION_KEY_HUD_PREVIOUS"
+msgstr "Poprzednia ikona HUD"
+
+msgid "SESSION_KEY_UI_FOCUS_PREVIOUS"
+msgstr "Poprzednie pole"
+
+msgid "SESSION_KEY_HUD_EXPAND"
+msgstr "Rozwiń grupę"
+
+msgid "SESSION_KEY_HUD_COLLAPSE"
+msgstr "Zwiń listę do ikony"
+
+msgid "SESSION_KEY_CLOCK_PAUSE"
+msgstr "Wstrzymaj lub wznów symulację"
+
+msgid "SESSION_KEY_CLOCK_SLOWER"
+msgstr "Zwolnij czas"
+
+msgid "SESSION_KEY_CLOCK_FASTER"
+msgstr "Przyspiesz czas"
+
+msgid "SESSION_KEY_CAMERA_VIEW_1"
+msgstr "Kokpit"
+
+msgid "SESSION_KEY_CAMERA_VIEW_2"
+msgstr "Dokowanie"
+
+msgid "SESSION_KEY_CAMERA_VIEW_3"
+msgstr "Stacja lub widok orbitalny"
+
+msgid "SESSION_KEY_CAMERA_VIEW_4"
+msgstr "Pościg lub zbliżenie sprzęgu"
+
+msgid "SESSION_KEY_CAMERA_VIEW_5"
+msgstr "Księżyc"
+
+msgid "SESSION_KEY_AXIS_FORWARD"
+msgstr "Naprzód"
+
+msgid "SESSION_KEY_AXIS_BACKWARD"
+msgstr "Wstecz"
+
+msgid "SESSION_KEY_AXIS_LEFT"
+msgstr "W lewo"
+
+msgid "SESSION_KEY_AXIS_RIGHT"
+msgstr "W prawo"
+
+msgid "SESSION_KEY_AXIS_UP"
+msgstr "W górę"
+
+msgid "SESSION_KEY_AXIS_DOWN"
+msgstr "W dół"
+
+msgid "SESSION_KEY_AXIS_PITCH_UP"
+msgstr "Nos w górę"
+
+msgid "SESSION_KEY_AXIS_PITCH_DOWN"
+msgstr "Nos w dół"
+
+msgid "SESSION_KEY_AXIS_YAW_LEFT"
+msgstr "Odchylenie w lewo"
+
+msgid "SESSION_KEY_AXIS_YAW_RIGHT"
+msgstr "Odchylenie w prawo"
+
+msgid "SESSION_KEY_AXIS_ROLL_LEFT"
+msgstr "Przechylenie w lewo"
+
+msgid "SESSION_KEY_AXIS_ROLL_RIGHT"
+msgstr "Przechylenie w prawo"
+
+msgid "SESSION_KEY_AXIS_PRECISION"
+msgstr "Precyzja · 10% siły i momentu"
+
+msgid "SESSION_KEY_PILOT_ASSIST"
+msgstr "Przejmij sterowanie lub przywróć prowadzenie"
+
+msgid "SESSION_KEY_SUIT_ASSIST"
+msgstr "Włącz lub wyłącz asystę"
+
+msgid "SESSION_KEY_DOCK_PROCEED"
+msgstr "Kontynuuj dokowanie"
+
+msgid "SESSION_KEY_ORBIT_CONTINUE"
+msgstr "Kontynuuj trasę bez korekty"
+
+msgid "SESSION_KEY_ORBIT_APPLY"
+msgstr "Wykonaj wyświetloną korektę"
+
+msgid "SESSION_KEY_ORBIT_RAISE"
+msgstr "Zwiększ przesunięcie orbity o 25 km"
+
+msgid "SESSION_KEY_ORBIT_LOWER"
+msgstr "Zmniejsz przesunięcie orbity o 25 km"
+
+msgid "SESSION_KEY_WORLD_INTERACT"
+msgstr "Wykonaj widoczną interakcję"
+
+msgid "SESSION_KEY_DOCK_UNDOCK"
+msgstr "Oddokuj ręcznie"
+
+msgid "SESSION_KEY_FLIGHT_LAND"
+msgstr "Rozpocznij lądowanie"
+
+msgid "SESSION_KEY_FLIGHT_ASCENT"
+msgstr "Wystartuj"
+
+msgid "SESSION_KEY_FLIGHT_RELATIVE_SPEED"
+msgstr "Pokaż lub ukryj prędkość względną"
+
+msgid "SESSION_KEY_FLIGHT_CANCEL_RETURN"
+msgstr "Anuluj zaplanowany powrót"
+
+msgid "SESSION_KEY_TRANSIT_START"
+msgstr "Rozpocznij transport"
+
+msgid "SESSION_KEY_TRANSIT_FORWARD"
+msgstr "Zatrzymaj lub wznów ruch do przodu"
+
+msgid "SESSION_KEY_TRANSIT_REVERSE"
+msgstr "Włącz ruch wstecz"
+
+msgid "SESSION_KEY_INFO_TOGGLE"
+msgstr "Otwórz lub zamknij Informacje"
+
+msgid "SESSION_KEY_CATALOG_TOGGLE"
+msgstr "Otwórz lub zamknij Katalog"
+
+msgid "SESSION_KEY_NAV_TOGGLE"
+msgstr "Otwórz lub zamknij Nawigację"
+
+msgid "SESSION_KEY_NAV_TARGET"
+msgstr "Planuj do obiektu · preferuj stację"
+
+msgid "SESSION_KEY_NAV_ORBIT_TARGET"
+msgstr "Planuj do obiektu · wymuś orbitę"
+
+msgid "SESSION_KEY_NAV_LEFT"
+msgstr "Poprzednia wartość pola lub stacja"
+
+msgid "SESSION_KEY_NAV_RIGHT"
+msgstr "Następna wartość pola lub stacja"
+
+msgid "SESSION_KEY_NAV_PORT_UP"
+msgstr "Poprzedni port"
+
+msgid "SESSION_KEY_NAV_PORT_DOWN"
+msgstr "Następny port"
+
+msgid "SESSION_KEY_NAV_ACTIVATE"
+msgstr "Aktywuj pole lub pokaż podgląd dla wybranego celu"
+
+msgid "SESSION_KEY_NAV_PREVIEW"
+msgstr "Pokaż podgląd trasy"
+
+msgid "SESSION_KEY_NAV_COMMIT"
+msgstr "Zatwierdź wyświetloną trasę"
+
+msgid "SESSION_KEY_NAV_HOLD"
+msgstr "Dokowanie automatyczne lub postój 20 m"
+
+msgid "SESSION_KEY_NAV_PORT"
+msgstr "Zamknij lub otwórz port"
+
+msgid "SESSION_KEY_NAV_RETURN"
+msgstr "Ustaw lub anuluj powrót"
+
+msgid "SESSION_KEY_NAV_REVIEW"
+msgstr "Włącz lub wyłącz przegląd orbity"
+
+msgid "SESSION_KEY_NAV_DURATION"
+msgstr "Zmień czas przelotu"
+
+msgid "SESSION_KEY_INFO_PREVIOUS"
+msgstr "Poprzedni artykuł"
+
+msgid "SESSION_KEY_INFO_NEXT"
+msgstr "Następny artykuł"
+
+msgid "SESSION_KEY_INFO_LEFT"
+msgstr "Poprzedni biuletyn lub artykuł"
+
+msgid "SESSION_KEY_INFO_RIGHT"
+msgstr "Następny biuletyn lub artykuł"
+
+msgid "SESSION_KEY_INFO_PAGE_UP"
+msgstr "Poprzednia strona dziennika"
+
+msgid "SESSION_KEY_INFO_PAGE_DOWN"
+msgstr "Następna strona dziennika"
+
+msgid "SESSION_KEY_SCOPE_OPEN"
+msgstr "Otwórz teleskop dla obiektu"
+
+msgid "SESSION_KEY_SCOPE_PREVIOUS"
+msgstr "Poprzedni obiekt"
+
+msgid "SESSION_KEY_SCOPE_NEXT"
+msgstr "Następny obiekt"
+
+msgid "SESSION_KEY_SCOPE_RECORD"
+msgstr "Zapisz obserwację"
+
+msgid "SESSION_KEY_CATALOG_UP"
+msgstr "Poprzedni wynik"
+
+msgid "SESSION_KEY_CATALOG_DOWN"
+msgstr "Następny wynik"
+
+msgid "SESSION_KEY_CATALOG_LEFT"
+msgstr "Zwiń lub przejdź do rodzica"
+
+msgid "SESSION_KEY_CATALOG_RIGHT"
+msgstr "Rozwiń lub przejdź do dziecka"
+
+msgid "SESSION_KEY_CATALOG_ERASE"
+msgstr "Usuń ostatni znak zapytania"
+
+msgid "SESSION_KEY_CATALOG_CLEAR"
+msgstr "Wyczyść filtry i wybierz pierwszy obiekt"
+
+msgid "SESSION_KEY_CATALOG_CATEGORY_PREVIOUS"
+msgstr "Poprzednia kategoria"
+
+msgid "SESSION_KEY_CATALOG_CATEGORY_NEXT"
+msgstr "Następna kategoria"
+
+msgid "SESSION_CONTEXT_MAIN"
+msgstr "Menu główne"
+
+msgid "SESSION_CONTEXT_HANGAR"
+msgstr "Hangar"
+
+msgid "SESSION_CONTEXT_DOCKED"
+msgstr "Postój"
+
+msgid "SESSION_CONTEXT_LOCAL"
+msgstr "Lot lokalny"
+
+msgid "SESSION_CONTEXT_HOLD"
+msgstr "Postój 20 m"
+
+msgid "SESSION_CONTEXT_TRANSFER"
+msgstr "Przelot"
+
+msgid "SESSION_CONTEXT_REVIEW"
+msgstr "Przegląd orbity"
+
+msgid "SESSION_CONTEXT_ADJUST"
+msgstr "Korekta"
+
+msgid "SESSION_CONTEXT_COUPLING"
+msgstr "Sprzęg"
+
+msgid "SESSION_CONTEXT_ORBIT"
+msgstr "Orbita"
+
+msgid "SESSION_CONTEXT_LANDED"
+msgstr "Na powierzchni"
+
+msgid "SESSION_CONTEXT_VERTICAL"
+msgstr "Lot pionowy"
+
+msgid "SESSION_CONTEXT_EVA"
+msgstr "EVA"
+
+msgid "SESSION_CONTEXT_WALK"
+msgstr "Spacer"
+
+msgid "SESSION_CONTEXT_TRANSPORT"
+msgstr "Transport"
+
+msgid "SESSION_CONTEXT_HUD"
+msgstr "HUD"
+
+msgid "SESSION_CONTEXT_LIST"
+msgstr "Lista HUD"
+
+msgid "SESSION_CONTEXT_NAV"
+msgstr "Nawigacja"
+
+msgid "SESSION_CONTEXT_PREVIEW"
+msgstr "Podgląd"
+
+msgid "SESSION_CONTEXT_INFO"
+msgstr "Informacje"
+
+msgid "SESSION_CONTEXT_CATALOG"
+msgstr "Katalog"
+
+msgid "SESSION_CONTEXT_SCOPE"
+msgstr "Teleskop"
+
+msgid "SESSION_CONTEXT_HELP"
+msgstr "Pomoc"
+
+msgid "SESSION_CONTEXT_MENU"
+msgstr "Menu"
+
+msgid "SESSION_CONTEXT_SETTINGS"
+msgstr "Ustawienia"
+
+msgid "SESSION_CONTEXT_SLOTS"
+msgstr "Zapisy"
+
+msgid "SESSION_CONTEXT_CONFIRM"
+msgstr "Pytanie"
+
+msgid "SESSION_BINDINGS"
+msgstr "Sterowanie"
+
+msgid "SESSION_BIND_REPLACE"
+msgstr "Zmień przypisanie"
+
+msgid "SESSION_BIND_ADD"
+msgstr "Dodaj kolejne przypisanie"
+
+msgid "SESSION_BIND_CLEAR"
+msgstr "Usuń wszystkie skróty tej czynności"
+
+msgid "SESSION_BIND_RESET"
+msgstr "Przywróć domyślne przypisania"
+
+msgid "SESSION_PROFILE_READ"
+msgstr "Błąd odczytu controls.json. Użyto ustawień domyślnych."
+
+msgid "SESSION_PROFILE_INVALID"
+msgstr "Skrót zastrzeżony, powtórzony lub zajęty. Zachowano poprzednie przypisanie."
+
+msgid "SESSION_PROFILE_CONFLICT"
+msgstr "Konflikt skrótów · zobacz Sterowanie"
+
+msgid "SESSION_CONFLICT_WITH"
+msgstr "Pierwszeństwo ma Twój skrót do"
+
+msgid "SESSION_TARGET_MISSING"
+msgstr "Cel niedostępny. Wybierz go ponownie."
+
+msgid "SESSION_STALE"
+msgstr "Warunki się zmieniły. Ponownie sprawdź trasę."
+
+msgid "SESSION_SELECT_ROW"
+msgstr "Wybierz"
+
+msgid "SESSION_CLEAR_FILTERS"
+msgstr "Wyczyść"
+
+msgid "SESSION_CATEGORY"
+msgstr "Kategoria"
+
+msgid "SESSION_TREE"
+msgstr "Drzewo"
+
+msgid "SESSION_STATION"
+msgstr "Stacja"
+
+msgid "SESSION_BERTH"
+msgstr "Port"
+
+msgid "SESSION_INSERT"
+msgstr "Wstaw do szkicu"
+
+msgid "SESSION_PLAN_TO"
+msgstr "Planuj"
+
+msgid "SESSION_DESTINATION_TYPE"
+msgstr "Rodzaj celu"
+
+msgid "SESSION_DURATION"
+msgstr "Czas lotu"
+
+msgid "SESSION_VIA_REVIEW"
+msgstr "Przez orbitę · przegląd"
+
+msgid "SESSION_FIELDS"
+msgstr "Pola"
+
+msgid "SESSION_IMMEDIATE"
+msgstr "Polecenia natychmiastowe · cofnięcie ekranu nie anuluje zmian"
+
+msgid "SESSION_CLOSE_EFFECT"
+msgstr "Zamknięcie portu blokuje dokowanie i zatrzymuje podejście na 20 m."
+
+msgid "SESSION_AUTO_RELEASE"
+msgstr "Start obejmuje automatyczne odłączenie"
+
+msgid "SESSION_READY_LIVE"
+msgstr "Po zatwierdzeniu czas ruszy."
+
+msgid "SESSION_HUD_LIVE"
+msgstr "HUD · czas płynie"
+
+msgid "SESSION_APPLY_ORBIT"
+msgstr "Wykonaj korektę"
+
+msgid "SESSION_KEEP_ORBIT"
+msgstr "Kontynuuj bez korekty"
+
+msgid "SESSION_UNDO"
+msgstr "Anuluj korektę"
+
+msgid "SESSION_FORWARD"
+msgstr "Wznów ruch do przodu"
+
+msgid "SESSION_CHANGES"
+msgstr "Sterowanie v1   /   Co się zmieniło"
+
+msgid "SESSION_NEW_PAUSE"
+msgstr "Pauza w każdej fazie lotu, także podczas przelotu"
+
+msgid "SESSION_NEW_ASSIST"
+msgstr "Tylko prowadzenie lokalne lub asysta skafandra"
+
+msgid "SESSION_NEW_ENTER"
+msgstr "Kontynuuj po postoju lub przeglądzie orbity"
+
+msgid "SESSION_NEW_REVIEW"
+msgstr "Edytuj orbitę przed zatwierdzeniem"
+
+msgid "SESSION_NEW_NAV"
+msgstr "Planuj lot do obiektu"
+
+msgid "SESSION_NEW_FIELDS"
+msgstr "Wybierz rodzaj celu lub typ orbity"
+
+msgid "SESSION_NEW_BACK"
+msgstr "Powrót z teleskopu"
+
+msgid "SESSION_NEW_MENU"
+msgstr "Wstecz o poziom menu"
+
+msgid "SESSION_HUD_RULE"
+msgstr "Czas zależy od pauzy. Przy fokusie HUD ręczne sterowanie ciągiem i obrotem jest wyłączone."
+
+msgid "SESSION_TREE_RULE"
+msgstr "Wpisz tekst, aby filtrować. Pierwsza strzałka drzewa odsłania wynik. Wskaż pole kategorii, aby ją zmienić."
+
+msgid "SESSION_SCOPE_RULE"
+msgstr "Zapis wymaga widocznego obiektu. Planowanie wymaga dostępnego celu i gotowego statku."
+
+msgid "SESSION_PREVIEW_RULE"
+msgstr "Zatwierdź po obliczeniach. Wróć, aby zmienić szkic lub przerwać oczekiwanie."
+
+msgid "SESSION_PLAN_RULE"
+msgstr "Aktywne są widoczne pola. Polecenia portu i zaplanowanego powrotu działają od razu."
+
+msgid "SESSION_HOLD_RULE"
+msgstr "Kontynuuj przy otwartym porcie. Zgodę na podejście zmienisz w Nawigacji."
+
+msgid "SESSION_REVIEW_RULE"
+msgstr "Krok zmiany wynosi 25 km, zakres 20–500 km. Anuluj korektę, aby kontynuować na planowanej orbicie."
+
+msgid "SESSION_EVA_RULE"
+msgstr "Zbliż się do wskazanego punktu i zwolnij. Czynność pojawi się po osiągnięciu właściwej pozycji."
+
+msgid "SESSION_PORT_RULE"
+msgstr "Przygaszone opcje zależą od portu, misji lub celu. Lądowanie jest dostępne ze stacji przy Księżycu lub Marsie."
+
+msgid "SESSION_FLIGHT_RULE"
+msgstr "Przygaszone opcje są niedostępne w tej fazie. Po pauzie lub zamknięciu panelu naciśnij klawisz sterowania ponownie."
+
+msgid "SESSION_BIND_CAPTURE"
+msgstr "Naciśnij klawisz lub kombinację. Aby przypisać sam Shift, zwolnij go."
+
+msgid "SESSION_INTERACT_CHOICE"
+msgstr "Wybierz czynność"

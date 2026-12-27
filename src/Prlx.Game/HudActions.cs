@@ -1,68 +1,146 @@
 // SPDX-License-Identifier: MIT
-using Godot;
 using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal readonly record struct HudAction(Key Key, string Label, bool Primary = false);
+internal readonly record struct HudAction(string Id, string Label, bool Primary = false, string? Operation = null, Berth? Target = null);
 
 public partial class SessionScene
 {
-    internal bool CanOpenNavigation => !Flight.Cycling && Flight.Cargo == null && Flight.Control == Activity.Cabin && !Flight.Landed;
+    private int? _correction;
+    internal int Proposed => _correction ?? Flight.OrbitOffsetKm;
+    internal HudAction[] Interactions => Top.Interactions;
 
-    // Both the quick actions and the operations list dispatch the same keys as the pilot.
+    // Include the concrete operation and target in the identity of a live HUD row.
     internal IEnumerable<HudAction> Operations()
     {
         if (Flight.Cycling || Flight.Failed || Flight.EndOfData) yield break;
+        var site = Flight.Attached ?? Flight.Target;
         if (Flight.Control != Activity.Cabin)
         {
             if (Flight.ReadyForTask)
-                yield return new(Key.G, Flight.Returning ? "EMBARK" : Flight.Control == Activity.Walk ? "COLLECT" : "INSPECT", true);
-            yield return new(Key.P, Flight.Assist ? "ASSIST_OFF" : "ASSIST_ON");
+                yield return Flight.Returning ? new("world.interact", "EMBARK", true, "ship.board", site) :
+                    Flight.Control == Activity.Walk ? new("world.interact", "COLLECT", true, "sample.collect", site)
+                    : new("world.interact", "INSPECT", true, "nozzle.inspect", site);
+            yield return new("suit.assist", Flight.Assist ? "ASSIST_OFF" : "ASSIST_ON", !Flight.ReadyForTask);
             yield break;
         }
-
         if (Flight.Cargo is { } cargo)
         {
-            yield return new(Key.J, cargo.Direction == 0 ? "RESUME" : "BRAKE", true);
-            yield return new(Key.K, "REVERSE", true);
+            yield return new("transit.forward", cargo.Direction == 0 ? "FORWARD" : "BRAKE", true);
+            yield return new("transit.reverse", "REVERSE", true);
             yield break;
         }
-
         if (Flight.ReturnPort != null)
-            yield return new(Key.Y, "CANCEL_TRIP", Flight.DepartureTick != null);
-
+            yield return new("flight.cancel_return", "CANCEL_TRIP", Flight.DepartureTick != null, Target: Flight.ReturnPort);
         if (Flight.Review)
         {
-            yield return new(Key.P, "CONTINUE_DOCK", true);
-            if (Flight.OrbitOffsetKm > 20) yield return new(Key.Pagedown, "LOWER");
-            if (Flight.OrbitOffsetKm < 500) yield return new(Key.Pageup, "RAISE");
-            yield return new(Key.Enter, "CORRECTION");
+            yield return _correction == null ? new("orbit.continue", "KEEP_ORBIT", true) : new("orbit.apply", "APPLY_ORBIT", true);
+            if (Proposed > 20) yield return new("orbit.lower", "LOWER");
+            if (Proposed < 500) yield return new("orbit.raise", "RAISE");
+            if (_correction != null) yield return new("ui.back", "UNDO");
         }
         if (Flight.Landed || Flight.Attached != null)
         {
-            bool scan = Flight.Attached?.StationId == World.Relay && Flight.Located && !Flight.Identified;
-            yield return new(Key.G, scan ? "SCAN" : Flight.Landed ? "EXIT" : "SUIT", scan || Flight.Landed);
-            if (Flight.AtGate) yield return new(Key.J, "CARGO", true);
+            if (Flight.Attached?.StationId == World.Relay && Flight.Located && !Flight.Identified)
+                yield return new("world.interact", "SCAN", true, "relay.scan", site);
+            yield return new("world.interact", Flight.Landed ? "EXIT" : "SUIT", true, "ship.exit", site);
+            if (Flight.AtGate) yield return new("transit.start", "CARGO", true, Target: site);
             if (Flight.Attached != null && Flight.Closed != Flight.Target && !Flight.LongRoute(Flight.Target))
-                yield return new(Key.U, "RELEASE");
+                yield return new("dock.undock", "RELEASE", Target: site);
         }
         if (Flight.Review || Flight.Landed || Flight.Attached != null)
         {
-            if ((Flight.Attached?.StationId ?? Flight.Target.StationId) is World.Moon or World.Mars
-                && Flight.Seconds + 12000 <= World.Duration)
-                yield return new(Key.L, Flight.Landed ? "LIFT_OFF" : "LAND_NOW", true);
+            if (_correction == null && site.StationId is World.Moon or World.Mars && Flight.Seconds + 12000 <= World.Duration)
+                yield return Flight.Landed ? new("flight.ascent", "LIFT_OFF", true, Target: site) : new("flight.land", "LAND_NOW", true, Target: site);
             yield break;
         }
-
         if (Flight.Orbiting) yield break;
-        if (Flight.Powered)
-            yield return new(Key.P, Paused ? "RESUME" : "PAUSE_FLIGHT");
-        else if (Flight.Leg == StationLeg.Hold)
+        if (WorldContext == "hold" && Flight.Target != Flight.Closed)
+            yield return new("dock.proceed", "CONTINUE_DOCK", true, Target: Flight.Target);
+        if (WorldContext == "local") yield return new("pilot.assist", Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO", true);
+        if (Flight.Orbit == null) yield return new("flight.relative_speed", Relative ? "HIDE_SPEED" : "SHOW_SPEED");
+    }
+
+    internal bool CanChangeSpeed => !Flight.Failed && !Flight.EndOfData && !Flight.Review && Flight.Control == Activity.Cabin;
+
+    private void WorldAction(string id)
+    {
+        if (id.StartsWith("camera.view_")) { Camera = id[^1] - '0'; return; }
+        if (id is "clock.faster" or "clock.slower")
         {
-            if (Flight.Closed != Flight.Target) yield return new(Key.P, "CONTINUE_DOCK", true);
+            if (CanChangeSpeed)
+                _scale = Math.Clamp(_scale + (id == "clock.faster" ? 1 : -1), 0, Scales.Length - 1);
+            return;
         }
-        else yield return new(Key.P, Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO", true);
-        if (Flight.Orbit == null) yield return new(Key.V, Relative ? "HIDE_SPEED" : "SHOW_SPEED");
+        var actions = Operations().Where(a => a.Id == id).ToArray();
+        if (actions.Length > 1)
+        {
+            Open(Screen.Interaction);
+            Top.Interactions = actions;
+        }
+        else if (actions.Length == 1) RunOperation(actions[0]);
+    }
+
+    internal void RunOperation(HudAction action)
+    {
+        if (Page != Screen.Flight || !Controls.Applies(action.Id, WorldContext) || !Operations().Contains(action))
+        { Notice = "TARGET_MISSING"; return; }
+        Notice = null;
+        switch (action.Id)
+        {
+            case "ui.back": _correction = null; break;
+            case "pilot.assist":
+                if (!Flight.Automatic) Flight.ResumeGuidance();
+                else { Flight.TakeControl(); _scale = 0; }
+                break;
+            case "dock.proceed":
+            case "orbit.continue":
+                if (!Flight.ResumeGuidance()) Notice = "NO_ROUTE";
+                break;
+            case "suit.assist": Flight.ToggleAssist(); break;
+            case "orbit.raise":
+            case "orbit.lower":
+                int height = Math.Clamp(Proposed + (action.Id == "orbit.raise" ? 25 : -25), 20, 500);
+                _correction = height == Flight.OrbitOffsetKm ? null : height;
+                break;
+            case "orbit.apply":
+                var copy = Flight.CopyForPlanning();
+                if (copy.Configure(Proposed, Flight.DurationPercent, true) && copy.Correct()) { Flight = copy; _correction = null; }
+                else Notice = RouteFailure(copy.Issue);
+                break;
+            case "flight.cancel_return": Flight.CancelReturn(); Notice = "DELAYED"; break;
+            case "flight.relative_speed": Relative = !Relative; break;
+            case "transit.start":
+                if (Flight.OpenTransit(new TransitHull(1600, 3000, 0, 0))) { Camera = 3; Paused = false; _scale = 2; }
+                break;
+            case "transit.forward":
+            case "transit.reverse":
+                Flight.CargoDirection(action.Id == "transit.reverse" ? 1 : Flight.Cargo!.Direction == 0 ? -1 : 0);
+                Paused = false;
+                _scale = 2;
+                break;
+            case "world.interact" when action.Operation == "relay.scan":
+                if (Flight.InspectRelay()) { Camera = 3; if (Store(_checkpoint)) Notice = "LINK"; }
+                break;
+            case "world.interact":
+                if (Flight.Airlock())
+                {
+                    _scale = 0;
+                    Camera = 4;
+                    Paused = Flight.Control == Activity.Cabin;
+                    if (Paused) Store(_checkpoint);
+                }
+                break;
+            case "flight.land":
+            case "flight.ascent":
+                if (Flight.SurfaceFlight()) { _draft = null; Camera = 4; Paused = false; _scale = 2; }
+                else Notice = "NO_ROUTE";
+                break;
+            case "dock.undock":
+                if (Flight.Release()) { _draft = null; Paused = false; _scale = 0; Camera = 4; }
+                break;
+        }
+        CheckOwner();
     }
 }

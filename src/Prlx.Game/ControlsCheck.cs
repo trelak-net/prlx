@@ -1,0 +1,335 @@
+// SPDX-License-Identifier: MIT
+using Godot;
+using Prlx.Simulation;
+using static Godot.Key;
+
+namespace Prlx.Game;
+
+/// <summary>Exercise the session through the Godot viewport in a disposable user directory.</summary>
+public partial class ControlsCheck : Node
+{
+    private SessionScene _game = null!;
+    private FlightSession Flight => _game.Flight;
+    private int _checks;
+
+    public override async void _Ready()
+    {
+        try
+        {
+            string root = OS.GetEnvironment("PRLX_CHECK_DATA");
+            string data = OS.GetUserDataDir();
+            if (root.Length < 5 || !data.StartsWith(root + "/", StringComparison.Ordinal) ||
+                Directory.EnumerateFiles(data, "*.json").Any() || Directory.EnumerateFiles(data, "*.cfg").Any())
+                throw new InvalidOperationException("Run the control checks with fresh XDG_DATA_HOME and PRLX_CHECK_DATA.");
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            _game = GD.Load<PackedScene>("res://Session.tscn").Instantiate<SessionScene>();
+            AddChild(_game);
+            await CheckMenus(data);
+            CheckSources();
+            await CheckFocus();
+            CheckSaves(data);
+            await CheckJourney();
+            // The accelerated walk and ascent checks can consume a full frame.
+            // Let the mixer see a normal frame before testing desktop exit.
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print($"Verified session controls. {_checks} assertions.");
+            Keys(F10, Up, Enter, Up, Enter, Up, Enter, Up, Enter);
+            await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+            throw new InvalidOperationException("Desktop exit failed.");
+        }
+        catch (Exception ex)
+        {
+            GD.PushError(ex.ToString());
+            GetTree().Quit(1);
+        }
+    }
+
+    private void Check(bool success, string reason)
+    {
+        if (!success) throw new InvalidOperationException($"{reason} at {_game.Page}, {_game.Context}, {_game.Choice}, {_game.Notice}.");
+        _checks++;
+    }
+
+    private void Send(Key key, bool pressed, bool shift = false, bool ctrl = false, bool alt = false,
+        uint unicode = 0, bool echo = false, KeyLocation location = KeyLocation.Unspecified)
+    {
+        using var e = new InputEventKey
+        {
+            PhysicalKeycode = key,
+            Keycode = key,
+            Pressed = pressed,
+            ShiftPressed = shift,
+            CtrlPressed = ctrl,
+            AltPressed = alt,
+            Unicode = unicode,
+            Echo = echo,
+            Location = location
+        };
+        GetViewport().PushInput(e, true);
+    }
+
+    private void Keys(params Key[] keys)
+    {
+        foreach (var key in keys) { Send(key, true); Send(key, false); }
+    }
+
+    private static bool Graphics => DisplayServer.GetName() != "headless";
+
+    private async Task Click(int x, int y)
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        foreach (bool down in new[] { true, false })
+        {
+            using var mouse = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = new(x, y) };
+            GetViewport().PushInput(mouse, true);
+        }
+    }
+
+    private async Task Operate(Key key, string id)
+    {
+        if (!Graphics) { Keys(key); return; }
+        await Click(32, 116);
+        Check(_game.Context == "list", "Click operations icon");
+        int row = Array.FindIndex(_game.Operations().ToArray(), item => item.Id == id);
+        Check(row >= 0, "Visible operation " + id);
+        await Click(94, 143 + row * 26);
+        Check(_game.Context != "list", "Click operation " + id);
+    }
+
+    private async Task CheckMenus(string data)
+    {
+        Keys(Down, Enter, F10);
+        Check(_game.Page == Screen.Settings, "Main menu settings ignore F10");
+        Keys(Up, Up, Enter, Pagedown, Pagedown, Down, Down, Down, Down, Down);
+        Check(_game.BindingId == "clock.pause", "Profile paging");
+        Keys(Enter, Enter, F2);
+        Check(_game.Notice == "PROFILE_INVALID", "Reserved key");
+        Keys(Enter, Enter, M);
+        Check(_game.Shortcut("clock.pause") == "M" && _game.Controls.Find("docked", "Space") == null, "Replaced key and hint");
+        Keys(Enter, Down, Down, Enter);
+        Check(_game.Controls.Keys("clock.pause").Length == 0, "Remove all bindings");
+        Keys(Enter, Down, Down, Down, Enter);
+        Check(_game.Controls.Keys("clock.pause").Length == 2, "Inherit defaults again");
+        Keys(Enter, Down, Enter, M);
+        var profile = new ControlMap(InputProfile.Read(Path.Combine(data, "controls.json")));
+        Check(profile.Find("local", "KeyM")?.Id == "clock.pause" && profile.Find("local", "Space") != null, "Persistent secondary key");
+        Keys(Escape, Escape, Up, Enter, Key4, Left, Key1);
+        Check(_game.Page == Screen.Hangar && _game.Choice == 0, "Select a ship before boarding");
+        if (Graphics)
+        {
+            await Click(185, 324);
+            Check(_game.Page == Screen.Hangar && _game.Choice == 1, "Click selects without boarding");
+            await Click(185, 259);
+            await Click(1040, 636);
+        }
+        else Keys(KpEnter);
+        Check(_game.Page == Screen.Help, "First-run help");
+        Keys(F1, M);
+        Check(_game.Running, "Rebound key");
+        Keys(F10, Escape);
+        Check(_game.Running, "Menu preserves running clock");
+        Keys(Space, F10, Enter);
+        Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
+    }
+
+    private void CheckSources()
+    {
+        Keys(F4, Right, Right, Down, T, I, Escape);
+        Check(_game.Page == Screen.Navigation && _game.Duration == 120 && _game.Draft == new Berth(World.Mars, 2), "Planner return");
+        Check(Flight.Target == EarthStations.Outpost && Flight.DurationPercent == 100, "Draft isolation");
+        Keys(Tab, Right);
+        Check(_game.Field == PlanField.Mode && _game.DraftOrbit?.BodyId == "primary/mars", "Orbit mode");
+        Keys(Left);
+        Check(_game.Field == PlanField.Mode && _game.Draft.Number == 2, "Restore compatible port");
+        Send(Tab, true, shift: true); Send(Tab, false);
+        Check(_game.Field == PlanField.Target, "Previous field");
+        Keys(I, Down, Enter, Down);
+        Check(_game.Page == Screen.Telescope && _game.Article == World.Moon && Flight.Log.Count == 0, "Information scope snapshot");
+        Keys(F10, Up, Up, Enter, F10);
+        Check(_game.Page == Screen.Menu, "Settings parent");
+        Keys(F10, F1, F10, Escape, F1);
+        Check(_game.Page == Screen.Telescope && _game.Article == World.Moon && _game.Paused, "Nested modal return");
+        Keys(Escape);
+        Check(_game.Article == World.Phobos, "Preserve article");
+        Keys(F3, Tab);
+        Send(Pageup, true, ctrl: true); Send(Pageup, false);
+        Check(_game.Categories && _game.FilterType == BodyType.Comet, "Previous category");
+        Keys(Right);
+        Send(A, true, ctrl: true, alt: true, unicode: 'ą'); Send(A, false);
+        Keys(Left);
+        Check(_game.Query == "ą" && !_game.Categories, "Polish text and empty search");
+        Send(Home, true, ctrl: true); Send(Home, false);
+        foreach (char c in "deimos") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
+        Check(_game.Selected?.Name == "Deimos", "Catalog search");
+        Keys(Enter, Down);
+        Check(_game.Page == Screen.Telescope && _game.Article == "sat/mars-II" && Flight.Log.Count == 0, "One telescope and no leaked Enter");
+        Keys(Escape);
+        Check(_game.Query == "deimos" && _game.Selected?.Name == "Deimos", "Preserve query");
+        Keys(Right);
+        Check(!_game.Searching && _game.Selected?.Name == "Deimos", "Reveal result before branch");
+        Keys(Enter, Escape, Escape, Escape);
+        Check(_game.Page == Screen.Navigation && _game.Duration == 120, "Restore planner from both sources");
+        Keys(F3, Right, Down, Down, Down, Down, Right, Down, Enter, Down, F4);
+        Check(_game.Depth == 2 && _game.DraftOrbit?.BodyId == "sat/mars-II" && _game.Duration == 120, "Insert current scope object");
+        Keys(F4, F3, Right, Down, Down, Down, Down);
+        Send(F4, true, shift: true); Send(F4, false);
+        Check(_game.Depth == 3 && _game.DraftOrbit?.BodyId == "primary/mars", "Shift forces orbit");
+        Keys(F3, F4);
+        Check(_game.Depth == 3 && _game.DraftOrbit?.BodyId == "primary/sun", "Single waiting planner");
+        Keys(Escape);
+        Check(_game.Page == Screen.Catalog && _game.Selected?.Id == "primary/mars", "Independent parent catalog");
+        Keys(F3, I, F4);
+        Check(_game.Page == Screen.Information && _game.Notice != null, "Non-destination stays in source");
+        Keys(I);
+        while (!Flight.Visible(World.Mars) && Flight.Seconds < 6000) Flight.Advance(Flight.Rate * 15);
+        Check(Flight.Visible(World.Mars), "Mars visible for both instruments");
+        Keys(I);
+        for (int i = 0; i < _game.Articles.Length && _game.Article != World.Mars; i++) Keys(Down);
+        Keys(Enter, Enter);
+        Check(_game.Notice == "RECORDED" && Flight.Log[^1].Id == World.Mars, "Record Mars from Information");
+        Keys(Escape, F3, Right, Down, Down, Down, Down, Enter, Enter);
+        Check(_game.Notice == "RECORDED" && Flight.Log[^1] == Flight.Log[^2], "Record the same Mars observation from Catalog");
+        Keys(F4);
+        Check(_game.Draft.StationId == World.Mars, "Plan from telescope");
+        Keys(Escape, Escape, Escape, Escape);
+        Check(_game.Depth == 1, "Restore flight after nested planning");
+    }
+
+    private async Task CheckFocus()
+    {
+        if (Graphics)
+        {
+            await Click(32, 116);
+            await Click(1240, 690);
+            Check(_game.Paused && _game.Context == "docked", "Outside click is consumed");
+        }
+        await Operate(G, "world.interact");
+        Check(_game.WorldContext == "eva" && _game.Running, "Start EVA");
+        Send(Shift, true, location: KeyLocation.Left);
+        Send(Shift, true, location: KeyLocation.Right);
+        Send(Shift, false, location: KeyLocation.Left);
+        Check(_game.PilotCommand() == default, "Shift alone");
+        Send(W, true, shift: true);
+        Check(Math.Abs(_game.PilotCommand().Force.Length - Spacewalk.Pack.ForceLimit.Z * .1) < 1e-6, "Two shifts");
+        Send(Space, true, shift: true); Send(Space, false);
+        Send(Shift, false, location: KeyLocation.Right);
+        Check(_game.Paused && _game.PilotCommand() == default, "Precision pause");
+        Keys(Space);
+        Check(_game.PilotCommand() == default, "No thrust after resume");
+        Send(W, false); Send(W, true);
+        Keys(Tab, Right, P, F4, G, Up);
+        Check(_game.Context == "list" && _game.PilotCommand() == default && Flight.Assist && _game.Running, "HUD shields all flight actions");
+        Keys(F10, F10, F1, F1);
+        Check(_game.Context == "list", "Modal over HUD");
+        Keys(Escape, Escape);
+        Send(W, true, echo: true);
+        Check(_game.Context == "eva" && _game.PilotCommand() == default, "Held through HUD");
+        Send(W, false); Send(W, true);
+        Check(_game.PilotCommand() != default, "Fresh press");
+        GetWindow().EmitSignal(Window.SignalName.FocusExited);
+        Check(_game.PilotCommand() == default, "Window blur");
+        Send(W, false);
+        for (int i = 0; i < 2; i++)
+        {
+            Until(() => Flight.ReadyForTask);
+            await Operate(G, "world.interact");
+        }
+        Check(Flight.Control == Activity.Cabin && _game.Paused, "Inspect nozzle and board");
+    }
+
+    private void Until(Func<bool> done)
+    {
+        for (int i = 0; i < 240000 && !done() && !Flight.Failed; i++)
+            if (Flight.Advance(Flight.Cycling ? 1 : 100000000) == 0) break;
+        Check(done(), "Simulation progression " + Flight.Leg);
+    }
+
+
+    private void CheckSaves(string data)
+    {
+        Keys(F10, Down, Enter, Home, Enter);
+        Check(_game.Page == Screen.Menu && File.Exists(Path.Combine(data, "earth.json")), "Manual save");
+        Keys(Escape, Space);
+        Flight.Advance(10);
+        GetWindow().EmitSignal(Window.SignalName.CloseRequested);
+        Check(_game.Page == Screen.Confirm && _game.Choice == 0 && !_game.ReturningToMenu && _game.Unsaved, "Window confirmation");
+        Keys(Escape, F10, Up, Enter, Down, Enter, Home, Enter);
+        Check(_game.Page == Screen.Overwrite && _game.Choice == 0, "Overwrite defaults to cancel");
+        Keys(F10, Escape);
+        Check(_game.Page == Screen.Confirm && _game.ReturningToMenu && _game.Choice == 1, "Preserve exit intent");
+        Directory.CreateDirectory(Path.Combine(data, "flight-30.json"));
+        Keys(Enter, End, Enter);
+        Check(_game.Page == Screen.Save && _game.ReturningToMenu && _game.Notice == "SAVE_ERROR", "Write failure preserves session and exit");
+        Keys(Home, Enter, Down, Enter);
+        Check(_game.Page == Screen.Title, "Save and return");
+        Keys(Enter);
+        Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Continue paused");
+        Keys(F4, Right, T, I, F10, Down, Down, Enter, Home, Enter);
+        Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Load clears stack");
+        Keys(F4);
+        Check(_game.Duration == 100 && _game.Draft == EarthStations.Outpost, "Load clears draft");
+    }
+
+    private async Task Commit()
+    {
+        Check(_game.Page == Screen.Preview && _game.Plan == null, "Pending preview");
+        Keys(Enter);
+        Check(_game.Page == Screen.Preview, "No commit before ready");
+        ulong limit = Time.GetTicksMsec() + 25000;
+        while (_game.Page == Screen.Preview && _game.Plan == null && Time.GetTicksMsec() < limit)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(_game.Plan != null, "Calculated preview");
+        if (Graphics) await Click(825, 610);
+        else Keys(Enter);
+        Check(_game.Depth == 1 && _game.Page == Screen.Flight && _game.Paused, "Commit preserves pause");
+    }
+
+    private async Task CheckJourney()
+    {
+        Keys(H, B, Escape, O, T);
+        Check(_game.Page == Screen.Navigation && _game.Plan == null && _game.Duration == 120, "Edit after pending calculation");
+        Keys(O, C, B);
+        Check(Flight.Closed == EarthStations.Outpost && _game.Page == Screen.Navigation, "Closed port blocks preview");
+        Keys(C, B);
+        await Commit();
+        Until(() => Flight.Leg == StationLeg.Hold);
+        Keys(F4, C, Escape, P, Enter);
+        Check(Flight.Leg == StationLeg.Hold && Flight.Closed == Flight.Target, "No fallback under closed hold");
+        Keys(F4, C, Escape, P);
+        Check(Flight.Leg == StationLeg.Hold, "P cannot leave hold");
+        await Operate(Enter, "dock.proceed");
+        Check(Flight.Leg == StationLeg.Approach, "Continue docking");
+        Until(() => Flight.Attached != null);
+        Keys(I);
+        for (int i = 0; i < _game.Articles.Length && _game.Article != World.Moon; i++) Keys(Down);
+        Keys(F4, O, Enter);
+        await Commit();
+        Until(() => !Flight.Cycling);
+        Keys(P);
+        Check(_game.Context == "transfer" && _game.Paused, "P is inactive on a transfer");
+        Until(() => Flight.Review);
+        Keys(P, Pageup, Tab, Right, Enter);
+        Check(Flight.Review && Flight.OrbitOffsetKm == 120 && _game.Proposed == 145, "HUD cannot apply correction");
+        Keys(Escape, Escape, Escape);
+        Check(_game.Context == "review" && _game.Proposed == 120, "Discard correction");
+        Keys(Pageup, Pagedown);
+        Check(_game.Context == "review", "Return to baseline");
+        await Operate(Pagedown, "orbit.lower");
+        await Operate(Enter, "orbit.apply");
+        Check(!Flight.Review && Flight.OrbitOffsetKm == 95, "Apply correction");
+        Until(() => Flight.Review);
+        await Operate(L, "flight.land");
+        Check(Flight.Landing, "Land after review");
+        Until(() => Flight.Landed);
+        await Operate(G, "world.interact");
+        Check(Flight.Control == Activity.Walk, "Leave for sample");
+        Until(() => Flight.ReadyForTask);
+        await Operate(G, "world.interact");
+        Until(() => Flight.ReadyForTask);
+        await Operate(G, "world.interact");
+        await Operate(L, "flight.ascent");
+        Check(Flight.Control == Activity.Cabin && Flight.OnSite && !Flight.Landed, "Board and lift off");
+    }
+}

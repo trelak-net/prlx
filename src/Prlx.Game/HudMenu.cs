@@ -13,14 +13,15 @@ internal partial class SessionPanel
     private static readonly float[] IconY = [36, 81.333f, 116, 150.667f, 185.333f, 220, 265.333f];
     private readonly Dictionary<Group, (Texture2D Shape, Texture2D Outline)> _icons = [];
     private readonly List<(Rect2 Area, HudAction Action)> _rows = [], _hints = [];
-    private readonly HashSet<Key> _steeringKeys = [];
     private Group? _open, _focus;
     private Vector2 _pointer = new(-1, -1);
-    private int _row = -1;
+    private HudAction? _selectedRow;
     private bool _keyboard, _showingTask;
 
     private void LoadHudIcons()
     {
+        if (!Scene.Controls.Spec.HudOrder.SequenceEqual(Enum.GetNames<Group>().Select(n => n.ToLowerInvariant())))
+            throw new InvalidDataException("HUD order differs from control profile.");
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         foreach (Group group in Enum.GetValues<Group>())
         {
@@ -52,64 +53,66 @@ internal partial class SessionPanel
 
     internal void ResetHudInput()
     {
-        _buttons.Clear();
-        _rows.Clear();
-        _hints.Clear();
+        ClearButtons();
         _focus = _open = null;
-        _row = -1;
+        _selectedRow = null;
         _keyboard = false;
         _pointer = new(-1, -1);
     }
 
-    internal void HoverHud(Vector2 point)
+    internal string? HudContext => _open != null ? "list" : _focus != null ? "hud" : null;
+
+    internal void ClearButtons()
     {
-        _pointer = point;
-        _keyboard = false;
-        _focus = IconAt(point);
-        _row = _rows.FindIndex(row => row.Area.HasPoint(point));
+        _buttons.Clear();
+        _rows.Clear();
+        _hints.Clear();
     }
+
+    internal void HoverHud(Vector2 point) => _pointer = point;
 
     private void CloseGroup(bool keyboard)
     {
-        _focus = keyboard ? _open : IconAt(_pointer);
+        _focus = keyboard ? _open : null;
         _keyboard = keyboard;
         _open = null;
-        _row = -1;
+        _selectedRow = null;
         _rows.Clear();
     }
 
     private void SelectGroup(Group group, bool keyboard)
     {
-        if (_open == group)
+        if (_open == group) { CloseGroup(keyboard); return; }
+        if (group == Group.Information || group == Group.Navigation && Scene.CanOpenNavigation)
         {
-            CloseGroup(keyboard);
+            ResetHudInput();
+            Scene.Dispatch(group == Group.Information ? "info.toggle" : "nav.toggle");
             return;
         }
         _rows.Clear();
         _keyboard = keyboard;
         _open = _focus = group;
-        _row = keyboard ? 0 : -1;
-        if (group == Group.Navigation && Scene.CanOpenNavigation) Scene.Press(Key.F4);
-        if (group == Group.Information) Scene.Press(Key.I);
+        _selectedRow = GroupActions(group).Select(a => (HudAction?)a).FirstOrDefault();
     }
 
     private void Invoke(HudAction action)
     {
-        // A live flight can change phase between drawing a row and accepting the click.
         if (_open.HasValue ? !GroupActions(_open.Value).Contains(action) :
             !PrimaryActions().Contains(action) && !Scene.Operations().Contains(action)) return;
         ResetHudInput();
-        Scene.Press(action.Key);
+        if (action.Operation != null) Scene.RunOperation(action);
+        else Scene.Dispatch(action.Id);
     }
 
     internal bool ClickHud(Vector2 point)
     {
         HoverHud(point);
-        if (_focus is { } icon) SelectGroup(icon, false);
-        else if (_open != null)
+        if (IconAt(point) is { } icon) SelectGroup(icon, false);
+        else if (_open != null || _focus != null)
         {
-            if (_row >= 0) Invoke(_rows[_row].Action);
-            else CloseGroup(false);
+            int row = _rows.FindIndex(item => item.Area.HasPoint(point));
+            if (row >= 0) Invoke(_rows[row].Action);
+            else ResetHudInput();
         }
         else
         {
@@ -120,60 +123,40 @@ internal partial class SessionPanel
         return true;
     }
 
-    internal void ReleaseHudKey(Key key) => _steeringKeys.Remove(key);
-
-    internal bool HandleHudKey(Key key, bool shift)
+    internal void HandleHud(string id)
     {
-        if (key == Key.Tab)
+        _keyboard = true;
+        if (id is "hud.next" or "hud.previous")
         {
-            int move = shift ? -1 : 1;
-            int current = (int)(_open ?? _focus ?? (shift ? Group.Mission : Group.Menu));
+            int move = id == "hud.next" ? 1 : -1;
+            int current = (int)(_open ?? _focus ?? (move == 1 ? Group.Menu : Group.Mission));
             CloseGroup(true);
             _focus = (Group)((current + move + IconY.Length) % IconY.Length);
-            return true;
         }
-        if (_open == null && (!_keyboard || _focus == null)) return false;
-        if (key == Key.Escape)
+        else if (id is "ui.back" or "hud.collapse") CloseGroup(true);
+        else if (id is "ui.previous" or "ui.next")
         {
-            CloseGroup(true);
-            return true;
-        }
-        if (key is Key.Up or Key.Down or Key.Left or Key.Right)
-        {
-            _steeringKeys.Add(key);
-            _keyboard = true;
-            if (key == Key.Left && _open != null) CloseGroup(true);
-            else if (key == Key.Right && _open == null && _focus is { } focus) SelectGroup(focus, true);
-            else if (key is Key.Up or Key.Down)
+            int move = id == "ui.next" ? 1 : -1;
+            if (_open == null) _focus = (Group)(((int)_focus!.Value + move + IconY.Length) % IconY.Length);
+            else
             {
-                int move = key == Key.Down ? 1 : -1;
-                if (_open == null)
-                    _focus = (Group)(((int)_focus!.Value + move + IconY.Length) % IconY.Length);
-                else if (_rows.Count > 0)
-                    _row = _row < 0 ? (move > 0 ? 0 : _rows.Count - 1) : (_row + move + _rows.Count) % _rows.Count;
+                var actions = GroupActions(_open.Value).ToArray();
+                if (actions.Length == 0) return;
+                int index = Array.FindIndex(actions, a => a == _selectedRow);
+                if (index < 0 && move < 0) index = 0;
+                _selectedRow = actions[(index + move + actions.Length) % actions.Length];
             }
-            return true;
         }
-        if (key == Key.Enter)
+        else if (id is "ui.activate" or "hud.expand")
         {
-            if (_open != null && _row >= 0 && _row < _rows.Count) Invoke(_rows[_row].Action);
-            else if ((_open ?? _focus) is { } group) SelectGroup(group, true);
-            return true;
+            if (_open == null && _focus is { } group) SelectGroup(group, true);
+            else if (_selectedRow is { } selected) Invoke(selected);
         }
-        return false;
     }
 
-    // Godot polls the flight axes independently of handled UI events. Only suppress a
-    // direction pressed for keyboard navigation, until that particular key is released.
-    internal Command ExcludeHudKeys(Command pilot)
-    {
-        if (_steeringKeys.Count == 0) return pilot;
-        _steeringKeys.RemoveWhere(key => !Input.IsPhysicalKeyPressed(key));
-        Vec3 torque = pilot.Torque;
-        if (_steeringKeys.Contains(torque.X > 0 ? Key.Up : Key.Down)) torque = torque with { X = 0 };
-        if (_steeringKeys.Contains(torque.Y > 0 ? Key.Left : Key.Right)) torque = torque with { Y = 0 };
-        return pilot with { Torque = torque };
-    }
+    private string Shortcut(string id) => Scene.Shortcut(id);
+    private string ActionLabel(HudAction action) => T(action.Label) + (action.Id == "orbit.apply" ?
+        $" {Scene.Proposed - Flight.OrbitOffsetKm:+#;-#;0} km" : "");
 
     private IEnumerable<HudAction> GroupActions(Group group)
     {
@@ -184,34 +167,25 @@ internal partial class SessionPanel
                 break;
             case Group.Cameras:
                 for (int n = 1; n <= 5; n++)
-                    yield return new(Key.Key1 + (n - 1), Flight.Orbiting && n == 3 ? "ORBIT_CAM" : "CAM" + n);
+                    yield return new("camera.view_" + n, Flight.Orbiting && n == 3 ? "ORBIT_CAM" : "CAM" + n);
                 break;
             case Group.Time:
-                if (!Flight.Failed && !Flight.EndOfData && !Flight.Review)
+                if (!Flight.Failed && !Flight.EndOfData)
                 {
-                    yield return new(Key.Space, Scene.Paused ? "RESUME" : "HALT");
-                    if (Flight.Control == Activity.Cabin)
+                    yield return new("clock.pause", Scene.Paused ? "RESUME" : "HALT");
+                    if (Scene.CanChangeSpeed)
                     {
-                        yield return new(Key.Z, "SLOWER");
-                        yield return new(Key.X, "FASTER");
+                        yield return new("clock.slower", "SLOWER");
+                        yield return new("clock.faster", "FASTER");
                     }
                 }
                 break;
             case Group.Menu:
-                yield return new(Key.F1, "HELP");
-                yield return new(Key.F10, "GAME_MENU");
+                yield return new("ui.help", "HELP");
+                yield return new("ui.menu", "GAME_MENU");
                 break;
         }
     }
-
-    private string Shortcut(Key key) => key switch
-    {
-        Key.Space => T("SPACE"),
-        Key.Pageup => "PgUp",
-        Key.Pagedown => "PgDn",
-        >= Key.Key1 and <= Key.Key5 => (1 + key - Key.Key1).ToString(),
-        _ => key.ToString()
-    };
 
     private bool HasTask => Flight.Control != Activity.Cabin;
 
@@ -219,7 +193,7 @@ internal partial class SessionPanel
     {
         if (_showingTask && !HasTask && _open == Group.Mission) CloseGroup(false);
         _showingTask = HasTask;
-        Group? active = _open ?? _focus;
+        Group? active = _open ?? _focus ?? IconAt(_pointer);
         foreach (var (group, icon) in _icons)
         {
             float y = IconY[(int)group];
@@ -249,13 +223,15 @@ internal partial class SessionPanel
             Group.Time => "HUD_TIME",
             _ => "HUD_MENU"
         });
-        string shortcut = g switch { Group.Navigation => "F4", Group.Information => "I", _ => "" };
+        string shortcut = g switch { Group.Navigation when Scene.CanOpenNavigation => Shortcut("nav.toggle"), Group.Information => Shortcut("info.toggle"), _ => "" };
         HudAction[] actions = _open.HasValue ? GroupActions(g).ToArray() : [];
         float titleY = Math.Min(IconY[(int)g] + 5, 490 - 26 * actions.Length);
         float end = LabelAt(CaptionX, titleY, name, _open == g ? Accent : Snow);
         if (shortcut != "") Mono(end + 10, titleY, shortcut, Accent);
         if (_open == null) return;
         if (actions.Length == 0) LabelAt(CaptionX, titleY + 26, T("UNAVAILABLE"), Muted);
+        else if (_keyboard && _selectedRow is { } selectedAction && !actions.Contains(selectedAction))
+            LabelAt(CaptionX, titleY + 26 * (actions.Length + 1), T("TARGET_MISSING"), Amber);
         if (g == Group.Time)
         {
             float y = titleY + 26 * (Math.Max(1, actions.Length) + 1);
@@ -263,7 +239,7 @@ internal partial class SessionPanel
             LabelAt(CaptionX, y + 24, T(Flight.FarSide ? "CENTAURI" : "SOL") + " / " + (Flight.Profile == null ? FlightSession.VehicleId : Flight.Hull.ToString()).ToUpperInvariant(), Muted);
         }
 
-        float right = CaptionX + Math.Max(212, actions.Select(a => Width(T(a.Label)) + Width(Shortcut(a.Key), Digits) + 52).DefaultIfEmpty().Max());
+        float right = CaptionX + Math.Max(212, actions.Select(a => Width(ActionLabel(a)) + Width(Shortcut(a.Id), Digits) + 52).DefaultIfEmpty().Max());
         for (int i = 0; i < actions.Length; i++)
         {
             var action = actions[i];
@@ -271,16 +247,16 @@ internal partial class SessionPanel
             Rect2 area = new(CaptionX - 4, y - 17, right - CaptionX + 8, 26);
             _rows.Add((area, action));
             bool current = g == Group.Cameras && i + 1 == Scene.Camera;
-            bool selected = _keyboard ? _row == i : area.HasPoint(_pointer);
+            bool selected = _keyboard ? _selectedRow == action : area.HasPoint(_pointer);
             if (current)
             {
                 foreach (float w in new[] { 4f, 2f })
                     DrawPolyline([new(CaptionX, y - 5), new(CaptionX + 4, y - 1), new(CaptionX + 11, y - 10)],
                         w == 4 ? Shadow : Accent, w, true);
             }
-            float last = LabelAt(CaptionX + 19, y, T(action.Label), current || selected ? Accent : Snow);
+            float last = LabelAt(CaptionX + 19, y, ActionLabel(action), current || selected ? Accent : Snow);
             if (selected) Line(CaptionX + 19, y + 4, last, y + 4, Accent);
-            Mono(right, y, Shortcut(action.Key), current || selected ? Accent : Muted, rightAlign: true);
+            Mono(right, y, Shortcut(action.Id), current || selected ? Accent : Muted, rightAlign: true);
         }
     }
 

@@ -19,12 +19,17 @@ public sealed partial class FlightSession
         }
     }
 
-    public bool ChangeClearance()
+    public bool CanChangeClearance(Berth port) => !Cycling && Orbit == null && !Failed && !Landed && !InTransit &&
+        port != Attached && Control == Activity.Cabin && (port == Target || CanPlan && CanVisit(port));
+
+    public bool ChangeClearance() => ChangeClearance(Target);
+
+    public bool ChangeClearance(Berth port)
     {
-        if (Cycling || Orbit != null || Failed || Landed || InTransit || Target == Attached || Control != Activity.Cabin) return false;
-        if (Closed == Target) { Closed = null; return true; }
-        Closed = Target;
-        if (Leg == StationLeg.Approach)
+        if (!CanChangeClearance(port)) return false;
+        if (Closed == port) { Closed = null; return true; }
+        Closed = port;
+        if (port == Target && Leg == StationLeg.Approach)
         {
             Leg = StationLeg.Hold;
             Automatic = true;

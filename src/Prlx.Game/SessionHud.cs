@@ -175,10 +175,10 @@ internal partial class SessionPanel
         var end = LabelAt(Margin, Bottom - 2 * Step, T("REVIEW") + " / " + NameOf(Flight.Target.StationId), Accent);
         Value(end + 85, Bottom - 2 * Step, Number(Flight.OrbitHeight / 1000, 1), "km");
         end = Caption(Margin, Bottom - Step, T("HEIGHT"), Muted);
-        Value(end + 60, Bottom - Step, "+" + Flight.OrbitOffsetKm, "km");
+        Value(end + 60, Bottom - Step, "+" + Scene.Proposed, "km");
         float x = Margin;
         foreach (var action in Scene.Operations())
-            if (action.Key is Key.Pageup or Key.Pagedown or Key.Enter)
+            if (action.Id is "orbit.raise" or "orbit.lower" or "ui.back" && HudContext == null)
                 x = Hint(x, Bottom, action) + 24;
     }
 
@@ -201,27 +201,30 @@ internal partial class SessionPanel
 
     private IEnumerable<HudAction> PrimaryActions()
     {
+        if (HudContext != null) yield break;
         if (Flight.Failed || Flight.EndOfData)
-            yield return new(Key.F10, "GAME_MENU");
+            yield return new("ui.menu", "GAME_MENU");
         else if (Scene.Paused && !Flight.Review)
         {
-            yield return new(Key.Space, "RESUME");
-            yield return new(Key.F10, "HUD_MENU");
+            yield return new("clock.pause", "RESUME");
+            yield return new("ui.menu", "HUD_MENU");
         }
         else
         {
-            foreach (var action in Scene.Operations().Where(action => action.Primary).Take(2)) yield return action;
+            var primary = Scene.Operations().Where(a => a.Primary).ToLookup(a => a.Id);
+            foreach (var group in primary.Take(2))
+                yield return group.Count() > 1 ? new(group.Key, "INTERACT_CHOICE", true) : group.First();
         }
     }
 
-    private float HintWidth(HudAction action) => Width(Shortcut(action.Key), Digits) + 9 + Width(T(action.Label));
+    private float HintWidth(HudAction action) => Width(Shortcut(action.Id), Digits) + 9 + Width(ActionLabel(action));
 
     private float Hint(float x, float y, HudAction action)
     {
-        float last = Mono(x, y, Shortcut(action.Key), Accent);
+        float last = Mono(x, y, Shortcut(action.Id), Accent);
         Rect2 area = new(x - 5, y - 17, HintWidth(action) + 10, 23);
         _hints.Add((area, action));
-        last = LabelAt(last + 9, y, T(action.Label), !_keyboard && _open == null && area.HasPoint(_pointer) ? Accent : Snow);
+        last = LabelAt(last + 9, y, ActionLabel(action), !_keyboard && _open == null && area.HasPoint(_pointer) ? Accent : Snow);
         return last;
     }
 
@@ -243,6 +246,7 @@ internal partial class SessionPanel
             y -= Step;
         }
 
+        if (HudContext != null && Scene.Running) Status(T("HUD_LIVE") + "   " + Shortcut("clock.pause") + " " + T("HALT"), Accent);
         if (Scene.Paused && !Flight.Failed && !Flight.EndOfData) Status(T("PAUSED"), Amber);
         else if (Scene.Speed > 1 && !Flight.Failed && !Flight.EndOfData)
         {
