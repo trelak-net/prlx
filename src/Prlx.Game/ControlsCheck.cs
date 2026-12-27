@@ -422,7 +422,7 @@ public partial class ControlsCheck : Node
         await Commit();
         Until(() => !Flight.Cycling);
         Keys(F4);
-        Check(_game.ActiveRoute && !_game.CanEdit && Flight.Reserved == Flight.Target, "Read active transfer without a diversion");
+        Check(_game.ActiveRoute && _game.CanEdit && Flight.Reserved == Flight.Target, "Keep the active transfer while offering a diversion");
         Keys(Escape, P);
         Check(_game.Context == "transfer" && _game.Paused, "P is inactive on a transfer");
         Until(() => Flight.Review);
@@ -450,5 +450,40 @@ public partial class ControlsCheck : Node
         await Operate(G, "world.interact");
         await Operate(L, "flight.ascent");
         Check(Flight.Control == Activity.Cabin && Flight.OnSite && !Flight.Landed, "Board and lift off");
+        Until(() => Flight.Attached != null);
+        Check(Flight.Attached?.StationId == World.Moon && Flight.CanUndock, "Ready to leave lunar D01");
+        _game._Process(0);
+        var lines = new[] { "FeedA", "FeedB", "ElbowA", "ElbowB" }
+            .Select(name => (Node3D)_game.FindChild(name, true, false)).ToArray();
+        var parked = lines.Select(n => n.Transform).ToArray();
+        Flight.Advance(13 * Flight.Rate);
+        _game._Process(0);
+        Check(parked.SequenceEqual(lines.Select(n => n.Transform)), "Keep lunar transfer lines stationary");
+        Keys(U);
+        Check(Flight.Cycling && _game.Running && _game.Speed == 1, "Manual release from the lunar station");
+        Until(() => !Flight.Cycling);
+        Keys(Space, F4);
+        Check(Flight.FreeFlight && !_game.ActiveRoute && _game.CanEdit, "Open destinations after release");
+        Keys(F3);
+        foreach (char c in "mars") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
+        Keys(F4, B);
+        await Commit();
+        Check(Flight.Powered && !Flight.Cycling && Flight.Target.StationId == World.Mars, "Start a new transfer without another release");
+        Until(() => Flight.Leg == StationLeg.Transfer);
+        Keys(F4, F3);
+        foreach (char c in "deimos") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
+        Keys(F4, B);
+        await WaitForPreview();
+        Check(_game.Plan?.Orbit?.BodyId == "sat/mars-II" && Flight.Target.StationId == World.Mars &&
+            Flight.Leg == StationLeg.Transfer, "Inspect a new orbit without changing the transfer");
+        Keys(Escape, Escape);
+        Check(_game.ActiveRoute && Flight.Target.StationId == World.Mars, "Keep flying the approved route after Esc");
+        Keys(Tab);
+        Check(_game.Field == PlanField.CancelRoute, "Reach route cancellation from the keyboard");
+        var ship = Flight.Ship;
+        Keys(Enter);
+        Check(_game.Page == Screen.Flight && _game.Running && _game.Speed == 1 && Flight.Ship == ship &&
+            Flight.FreeFlight && Flight.Reserved == null, "Cancel into free flight at normal speed");
+        Keys(Space);
     }
 }

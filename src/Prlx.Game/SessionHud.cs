@@ -66,7 +66,7 @@ internal partial class SessionPanel
 
     private void PortMarker()
     {
-        if (Flight.Cycling || Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
+        if (Flight.Cycling || Flight.FreeFlight || Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
             Scene.Camera == 5 || Scene.Camera == 3 && Scene.View.ViewedStation != Flight.Target.StationId ||
             Flight.Distance <= 5 || Scene.View.Marker is not { X: > 26 and < 1254, Y: > 22 and < 590 } p) return;
         if (p.X < 400 && p.Y < (_open == null ? 68 : 500) || p.X < 56 && p.Y < 286) return;
@@ -129,6 +129,11 @@ internal partial class SessionPanel
         }
         else if (Flight.Landed)
             LabelAt(Margin, Bottom, NameOf(Flight.Target.StationId), Snow);
+        else if (Flight.FreeFlight)
+        {
+            Caption(Margin, Bottom - Step, T("COAST"), Accent);
+            Mono(Margin, Bottom, Shortcut("nav.toggle") + "   " + T("TRAVEL"), Snow);
+        }
         else if (Flight.Review)
             OrbitReview();
         else if (Flight.Orbiting)

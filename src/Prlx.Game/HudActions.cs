@@ -46,7 +46,7 @@ public partial class SessionScene
                 yield return new("world.interact", "SCAN", true, "relay.scan", site);
             yield return new("world.interact", Flight.Landed ? "EXIT" : "SUIT", true, "ship.exit", site);
             if (Flight.AtGate) yield return new("transit.start", "CARGO", true, Target: site);
-            if (Flight.Attached != null && Flight.Closed != Flight.Target && !Flight.LongRoute(Flight.Target))
+            if (Flight.CanUndock)
                 yield return new("dock.undock", "RELEASE", Target: site);
         }
         if (Flight.Review || Flight.Landed || Flight.Attached != null)
@@ -58,7 +58,7 @@ public partial class SessionScene
         if (Flight.Orbiting) yield break;
         if (WorldContext == "hold" && Flight.Target != Flight.Closed)
             yield return new("dock.proceed", "CONTINUE_DOCK", true, Target: Flight.Target);
-        if (WorldContext == "local") yield return new("pilot.assist", Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO", true);
+        if (WorldContext == "local" && !Flight.FreeFlight) yield return new("pilot.assist", Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO", true);
         if (Flight.Orbit == null) yield return new("flight.relative_speed", Relative ? "HIDE_SPEED" : "SHOW_SPEED");
     }
 
@@ -139,6 +139,7 @@ public partial class SessionScene
                 break;
             case "dock.undock":
                 if (Flight.Release()) { _draft = null; Paused = false; _scale = 0; Camera = 4; }
+                else Notice = "ROUTE_DEPARTURE";
                 break;
         }
         CheckOwner();

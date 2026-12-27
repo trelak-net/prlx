@@ -1144,7 +1144,16 @@ msgid "SESSION_DOCKED"
 msgstr "Zadokowano"
 
 msgid "SESSION_DEPART"
-msgstr "Odłączenie od stacji"
+msgstr "Zwiększenie odstępu do 350 m"
+
+msgid "SESSION_COAST"
+msgstr "Lot swobodny"
+
+msgid "SESSION_CANCEL_ROUTE"
+msgstr "Anuluj trasę"
+
+msgid "SESSION_CANCEL_EFFECT"
+msgstr "Po anulowaniu statek kontynuuje lot bez autopilota w czasie ×1."
 
 msgid "SESSION_CLIMB"
 msgstr "Wznoszenie"
@@ -1177,7 +1186,7 @@ msgid "SESSION_CLOSE"
 msgstr "Zamknij"
 
 msgid "SESSION_LOCKED"
-msgstr "Planuj ze stacji lub po wejściu na orbitę."
+msgstr "Poczekaj na zakończenie bieżącego manewru."
 
 msgid "SESSION_AUTO"
 msgstr "Autopilot"
@@ -1195,7 +1204,7 @@ msgid "SESSION_SAME"
 msgstr "To Twój obecny port. Wybierz inny."
 
 msgid "SESSION_EXPLAIN"
-msgstr "Sprawdź przebieg trasy i czas lotu przed odłączeniem."
+msgstr "Sprawdź przebieg trasy i czas lotu przed zatwierdzeniem."
 
 msgid "SESSION_STOP"
 msgstr "Zatrzymaj się 20 m przed portem"
@@ -1735,7 +1744,7 @@ msgid "SESSION_ORBIT_ELEMENTS"
 msgstr "Orbita przybliżona na podstawie danych JPL"
 
 msgid "SESSION_ROUTE_DEPARTURE"
-msgstr "Zaplanuj lot ze stacji lub po wejściu na orbitę."
+msgstr "Ta trasa jest niedostępna w bieżącej fazie lotu."
 
 msgid "SESSION_ROUTE_CLOSED"
 msgstr "Port zamknięty. Otwórz go lub wybierz inny."
@@ -2584,7 +2593,7 @@ msgid "SESSION_ACTIVE_ROUTE"
 msgstr "Obecna trasa"
 
 msgid "SESSION_CAN_REDIRECT"
-msgstr "Wybierz inne miejsce po lewej, aby sprawdzić zmianę trasy."
+msgstr "Wybierz nowy cel z listy lub katalogu i sprawdź trasę przed zatwierdzeniem."
 
 msgid "SESSION_LIVE_ACTION"
 msgstr "OBSŁUGA PORTU"

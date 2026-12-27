@@ -71,9 +71,10 @@ public sealed partial class FlightSession
         string? at = Attached?.StationId;
         string? area = Orbiting ? Orbit!.Body.Destination : at ?? Leg switch
         {
+            StationLeg.Coast => Distance <= StationVicinity ? Origin.StationId : null,
             StationLeg.Depart => Origin.StationId,
             StationLeg.Hold or StationLeg.Approach or StationLeg.Rendezvous or StationLeg.Descend => Target.StationId,
-            _ when CanDivert => Target.StationId,
+            _ when CanDivert && !Powered => Target.StationId,
             _ => null
         };
         if (area is EarthStations.A or EarthStations.B)

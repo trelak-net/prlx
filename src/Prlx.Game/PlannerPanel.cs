@@ -12,7 +12,7 @@ internal partial class SessionPanel
 
     private string FlightEndpoint => Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) + " · " + OrbitLabel(orbit) :
         Flight.Landing ? NameOf(Flight.Target.StationId) + " · " + T("LAND") : Id(Flight.Target);
-    private string FlightLocation => Flight.Attached is { } port ? Id(port) : Flight.Orbiting ?
+    private string FlightLocation => Flight.FreeFlight ? Leg(Flight.Leg) : Flight.Attached is { } port ? Id(port) : Flight.Orbiting ?
         NameOf(Flight.Orbit!.BodyId) + " · " + OrbitLabel(Flight.Orbit) :
         Leg(Flight.Leg) + "   →   " + FlightEndpoint;
     private string PlaceName(TravelPlace place) => place.Missing ? T("TARGET_MISSING") :
@@ -46,6 +46,7 @@ internal partial class SessionPanel
             PlanField.Review => Key("nav.review") + T(Scene.ReviewRoute ? "VIA_REVIEW" : "NO_REVIEW"),
             PlanField.Hold => Key("nav.hold") + T(Scene.Hold ? "STOP" : "DIRECT"),
             PlanField.Return => Key("nav.return") + T(Scene.RoundTrip ? "STOP_OVER" : "SINGLE_TRIP"),
+            PlanField.CancelRoute => T("CANCEL_ROUTE"),
             PlanField.CancelReturn => Key("nav.return") + T("CANCEL_TRIP"),
             PlanField.Clearance when Scene.OperationalPort is { } port =>
                 Key("nav.port") + T(port == Flight.Closed ? "REOPEN" : "CLOSE_PORT") + "   " + Id(port),
@@ -149,13 +150,10 @@ internal partial class SessionPanel
             () => Scene.Dispatch("nav.pin"), false, 32);
         if (place.Missing) { Text(DetailX, 267, place.Id, 18, Soft, false, DetailWidth); return; }
         Styled(DetailX, 236, T("PURPOSE"), TextRole.HudLabel, Soft);
-        if (Scene.Fields().Contains(PlanField.Mode)) FieldButton(PlanField.Mode, DetailX, 246, DetailWidth, Intent(Scene.Purpose));
-        else
-        {
-            Text(DetailX, 270, Intent(Scene.Purpose), 19, White, true, Scene.CanSeeRoute ? 390 : DetailWidth);
-            if (Scene.CanSeeRoute)
-                ButtonAt(910, 246, 302, T("ACTIVE_ROUTE"), Scene.ShowActiveRoute, false, 36);
-        }
+        if (Scene.Fields().Contains(PlanField.Mode)) FieldButton(PlanField.Mode, DetailX, 246, Scene.CanSeeRoute ? 385 : DetailWidth, Intent(Scene.Purpose));
+        else Text(DetailX, 270, Intent(Scene.Purpose), 19, White, true, Scene.CanSeeRoute ? 390 : DetailWidth);
+        if (Scene.CanSeeRoute)
+            ButtonAt(910, 246, 302, T("ACTIVE_ROUTE"), Scene.ShowActiveRoute, false, 36);
 
         string end = Scene.DraftOrbit is { } orbit ? OrbitLabel(orbit) + "   ·   " + FormatRange(orbit.Altitude) :
             Scene.DraftStation is { } station ? Station(station) + (Scene.ManualPort is { } p ? " / " + p.Code : "") : "";
@@ -214,10 +212,10 @@ internal partial class SessionPanel
 
     private void ImmediateActions()
     {
-        var commands = Scene.Fields().Where(f => f is PlanField.Clearance or PlanField.CancelReturn).ToArray();
+        var commands = Scene.Fields().Where(f => f is PlanField.Clearance or PlanField.CancelReturn or PlanField.CancelRoute).ToArray();
         if (commands.Length == 0) return;
         float y = Scene.ActiveRoute ? 614 : 565;
-        Styled(DetailX, y + 23, T("LIVE_ACTION"), TextRole.Diagnostics, Warn, 142);
+        Styled(DetailX, y + 23, T(Scene.ActiveRoute ? "OPERATIONS" : "LIVE_ACTION"), TextRole.Diagnostics, Warn, 142);
         for (int i = 0; i < commands.Length; i++)
         {
             float w = 555f / commands.Length;
@@ -253,7 +251,7 @@ internal partial class SessionPanel
     private void CurrentFlight()
     {
         Styled(DetailX, 136, T("ACTIVE_ROUTE"), TextRole.HudLabel, Aqua);
-        if (Flight.CanDivert || Flight.Route.FirstOrDefault()?.Phase == StationLeg.Depart)
+        if (Flight.LocalGuidance || Flight.Route.FirstOrDefault()?.Phase == StationLeg.Depart)
             Styled(697, 136, Id(Flight.Origin) + "   →", TextRole.Telemetry, Soft, 506, HorizontalAlignment.Right);
         Text(DetailX, 182, FlightEndpoint, 30, White, true, DetailWidth);
         string status = Flight.Review ? T("REVIEW") : Leg(Flight.Leg);
@@ -276,6 +274,7 @@ internal partial class SessionPanel
                 Flight.StopBeforeDocking || Flight.Leg == StationLeg.Hold ? "STOP" : "DIRECT"), 17, Soft, false, DetailWidth);
         Text(DetailX, 558, T(Flight.CanDivert ? "CAN_REDIRECT" : "LOCKED"), 17, Soft, false, DetailWidth);
         if (Scene.Notice != null) Text(DetailX, 589, T(Scene.Notice), 16, Warn, false, DetailWidth);
+        else if (Flight.CanCancelRoute) Text(DetailX, 589, T("CANCEL_EFFECT"), 16, Warn, false, DetailWidth);
     }
 
     private void PreviewPanel()
@@ -304,7 +303,7 @@ internal partial class SessionPanel
             Text(130, 478, KeyLabel("flight.land", "LAND_SEPARATE"), 17, White, false, 445);
         }
         if (Flight.Attached != null) Text(130, 515, T("AUTO_RELEASE"), 16, Warn, true, 445);
-        else if (Flight.CanDivert) Text(130, 515, T("DIVERT_EFFECT"), 16, Warn, true, 445);
+        else if (Flight.ReturnPort != null) Text(130, 515, T("DIVERT_EFFECT"), 16, Warn, true, 445);
         Line(591, 155, 591, 554, Frame);
         if (Scene.Plan is { } plan)
         {

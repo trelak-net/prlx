@@ -97,7 +97,8 @@ internal partial class SessionPanel : PilotPanel
 
     private string SaveLabel(FlightSession game)
     {
-        string location = game.Orbit is { } orbit ? T(game.Orbiting ? "ORBIT_KEY" : "EN_ROUTE") + " " + NameOf(orbit.BodyId) : game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
+        string location = game.FreeFlight ? T("COAST") :
+            game.Orbit is { } orbit ? T(game.Orbiting ? "ORBIT_KEY" : "EN_ROUTE") + " " + NameOf(orbit.BodyId) : game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
             T("EN_ROUTE") + " " + Station(game.Target.StationId);
         return $"{T("PLAYTHROUGH")} {game.Playthrough} - {location} - {Clock(game.PlaySeconds)}";
     }

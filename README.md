@@ -42,6 +42,20 @@ Press **F3** to search the full catalog. Type `Mars` to replace the prompt with 
 
 Use **Tab / Shift+Tab** to move between fields. **Enter** on a field edits it. **B** opens the timeline. A fresh **Enter** on the ready preview approves departure. If a port closes, check the new preview. A manual selection stays on that port until you change it. In flight, **F4** shows the current phase and destination. See the [F4 checks and screenshots](docs/f4-review.md) and [keyboard map](docs/keyboard-map.md#navigation).
 
+## Change or cancel a flight
+
+Press **U** from the cabin at a station to undock manually. This also works on pause. Wait for the hatches and latches to finish their six-second sequence. The ship enters free flight at ×1. Press **F4** to select a destination.
+
+| Action | Steps |
+| --- | --- |
+| Replace the approved route | In **F4**, select a different place or press **F3**, type `Deimos` and press **F4**. Press **B** for the preview. Check the new orbit and press **Enter** to approve. |
+| Keep the current flight | Press **Esc** to leave the preview. Return to **Current route** to inspect the remaining maneuvers. |
+| Stop guidance and keep moving | From flight, press **F4 → Tab → Enter** or click **Cancel route**. The ship keeps its velocity and spin. The clock runs at ×1, even if the flight was paused. |
+
+The planner uses the current ship state. Near a port, the first maneuver can increase separation to 350 m. Farther away, the transfer can start directly. The planner checks drive limits, clearance and arrival conditions. A rejected preview leaves the current flight intact.
+
+Cancellation releases the destination berth and removes a scheduled return. Use **Y** to cancel only the return. During coupling, surface maneuvers, EVA, cargo handling or passage, finish the operation before changing the route.
+
 ## Plan a flight to Mars
 
 1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **For later**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The route leads to Mars Orbital Station. You decide when to start the landing.
@@ -54,7 +68,7 @@ Use **Tab / Shift+Tab** to move between fields. **Enter** on a field edits it. *
 
 After docking at Mars D01, press **3** and increase time with **X**. At ×1000 a quarter orbit takes about 1.8 seconds. The horizon stays level as the stars move. Each orbital station keeps the same side toward its host. The port and the docked ship turn together. At release the ship retains that rotation and moves away from the port at 0.4 m/s.
 
-Use the same procedure to land on the Moon. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a direct Earth flight, open **F4** and select another Earth port to preview a diversion. The clock stops while the panel is open.
+Use the same procedure to land on the Moon. At either orbital station **L** starts descent. For an Earth trip **O** adds a 420 km parking orbit. Review and change the orbit before you approach the destination station. During a transfer, open **F4** to [change or cancel the route](#change-or-cancel-a-flight). The clock stops while the panel is open.
 
 ## Look up a destination
 
@@ -104,7 +118,7 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | P | Take control or resume local guidance. Toggle suit assistance outside the ship |
 | Enter | Continue from the 20 m hold or orbit review. Apply a pending correction |
 | J / K | Start, stop or resume forward transport / reverse |
-| U | Undock under manual control on a direct Earth route |
+| U | Undock manually from the occupied berth |
 | W S / A D / R F | Forward and back / left and right / up and down |
 | Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
 | F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and End game |

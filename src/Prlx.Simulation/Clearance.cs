@@ -4,14 +4,15 @@ namespace Prlx.Simulation;
 public sealed partial class FlightSession
 {
     public Berth? Closed { get; private set; }
-    public Berth? Reserved => Orbit == null && Attached == null && !Landed && !Failed && Closed != Target ? Target : null;
+    public Berth? Reserved => Orbit == null && Attached == null && !Landed && !Failed && Closed != Target &&
+        !FreeFlight && !(Leg == StationLeg.Unlocking && !Automatic) ? Target : null;
     public Limits Limits => _basis.Limits;
     public ContactResult ApproachAlarm
     {
         get
         {
             if (Failed) return LastContact?.Result ?? ContactResult.Captured;
-            if (Cycling || Orbit != null || Powered || Attached != null || Landed) return ContactResult.Captured;
+            if (Cycling || FreeFlight && Distance > StationVicinity || Orbit != null || Powered || Attached != null || Landed) return ContactResult.Captured;
             var r = Approach;
             if (r.Closing <= 0 || r.Gap <= ContactGap || (r.Gap - ContactGap) / r.Closing > 10 || r.Lateral > 3) return ContactResult.Captured;
             double time = (r.Gap - ContactGap) / r.Closing;
@@ -37,34 +38,45 @@ public sealed partial class FlightSession
         return true;
     }
 
-    public bool CanDivert => !Cycling && Orbit == null && !Powered && !Failed && !Landed && Attached == null && IsEarth(Target) &&
-        _relative == null && !EndOfData;
-    private bool Redirect(Berth b)
+    public bool CanDivert => CanNavigate && Attached == null && !Orbiting && !OnSite &&
+        !InTransit && !Failed && !EndOfData;
+
+    public bool LocalGuidance => CanDivert && !Powered && _relative == null && IsEarth(Target) &&
+        (!FreeFlight || Distance <= StationVicinity);
+
+    private bool Redirect(Berth b, bool stop)
     {
-        if (!CanDivert || !IsEarth(b) || !ValidBerth(b) || b == Closed || b == Target) return false;
-        CancelReturn();
+        if (!CanDivert || !CanAssign(b)) return false;
         var old = Target;
-        bool atPort = Leg is StationLeg.Approach or StationLeg.Hold;
-        Target = b;
-        _destination = _basis with { StationPort = Socket(b) };
-        if (atPort) _origin = old;
-        Leg = atPort || Leg == StationLeg.Depart ? StationLeg.Depart : StationLeg.Climb;
+        if (!LocalGuidance || !IsEarth(b) || ReviewCapture)
+        {
+            var reference = ReferenceBerth();
+            SetTarget(b);
+            if (BeginCatalogTransfer(null, stop, reference)) return true;
+            SetTarget(old);
+            return false;
+        }
+        CancelReturn();
+        _origin = ReferenceBerth();
+        SetTarget(b);
+        double gap = RangeTo(_origin);
+        Leg = gap < 350 ? StationLeg.Depart : gap < StationVicinity ? StationLeg.Climb : StationLeg.Transfer;
         Automatic = true;
+        StopBeforeDocking = stop;
         return true;
     }
 
     public StationPreview? Diversion(Berth b, bool stop = false)
     {
         var copy = (FlightSession)MemberwiseClone();
-        if (!copy.Redirect(b)) return null;
-        copy.StopBeforeDocking = stop;
-        return copy.LocalPreview();
+        if (!copy.Redirect(b, stop)) { Issue = copy.Issue; return null; }
+        var preview = copy.Powered ? copy.LongPreview() : copy.LocalPreview();
+        Issue = preview == null ? RouteIssue.Approach : RouteIssue.None;
+        return preview;
     }
 
     public bool Divert(Berth b, bool stop = false)
     {
-        if (Diversion(b, stop) == null || !Redirect(b)) return false;
-        StopBeforeDocking = stop;
-        return true;
+        return Diversion(b, stop) != null && Redirect(b, stop);
     }
 }

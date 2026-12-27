@@ -1144,7 +1144,16 @@ msgid "SESSION_DOCKED"
 msgstr "Docked"
 
 msgid "SESSION_DEPART"
-msgstr "Undocking"
+msgstr "Increase separation to 350 m"
+
+msgid "SESSION_COAST"
+msgstr "Free flight"
+
+msgid "SESSION_CANCEL_ROUTE"
+msgstr "Cancel route"
+
+msgid "SESSION_CANCEL_EFFECT"
+msgstr "After cancellation the ship continues in free flight at ×1 with the autopilot off."
 
 msgid "SESSION_CLIMB"
 msgstr "Climb"
@@ -1177,7 +1186,7 @@ msgid "SESSION_CLOSE"
 msgstr "Close"
 
 msgid "SESSION_LOCKED"
-msgstr "Plan from a station or after orbital insertion."
+msgstr "Wait for the current maneuver to finish."
 
 msgid "SESSION_AUTO"
 msgstr "Autopilot"
@@ -1195,7 +1204,7 @@ msgid "SESSION_SAME"
 msgstr "You are docked here. Select a different port."
 
 msgid "SESSION_EXPLAIN"
-msgstr "Check the route and flight time before departure."
+msgstr "Check the route and flight time before approval."
 
 msgid "SESSION_STOP"
 msgstr "Hold 20 m from the port"
@@ -1735,7 +1744,7 @@ msgid "SESSION_ORBIT_ELEMENTS"
 msgstr "Approximate orbit from JPL elements"
 
 msgid "SESSION_ROUTE_DEPARTURE"
-msgstr "Plan a new flight from a station or a completed orbit."
+msgstr "This route is unavailable in the current flight phase."
 
 msgid "SESSION_ROUTE_CLOSED"
 msgstr "This port is closed. Reopen it or choose another."
@@ -2584,7 +2593,7 @@ msgid "SESSION_ACTIVE_ROUTE"
 msgstr "Current route"
 
 msgid "SESSION_CAN_REDIRECT"
-msgstr "Choose a different destination on the left to preview a diversion."
+msgstr "Select a new destination from the list or catalog and preview the route before approval."
 
 msgid "SESSION_LIVE_ACTION"
 msgstr "PORT CONTROL"

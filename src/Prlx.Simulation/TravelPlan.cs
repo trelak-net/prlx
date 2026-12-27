@@ -12,10 +12,10 @@ public sealed partial class FlightSession
     public bool CanNavigate => !Cycling && Cargo == null && Control == Activity.Cabin && !Landed;
 
     public bool CanRouteTo(string station) => CanNavigate && CanVisit(new(station, 1)) &&
-        (CanPlan || CanDivert && IsEarth(new(station, 1)));
+        (CanPlan || CanDivert && (station == World.Far) == FarSide);
 
     public bool CanAssign(Berth berth) => CanRouteTo(berth.StationId) && ValidBerth(berth) &&
-        berth != Closed && berth != Attached && (!CanDivert || berth != Target);
+        berth != Closed && berth != Attached && (!CanDivert || berth != Reserved);
 
     public Berth? SuggestedBerth(string station) => CanRouteTo(station)
         ? Berths(station).Where(CanAssign).Cast<Berth?>().FirstOrDefault() : null;
@@ -26,14 +26,17 @@ public sealed partial class FlightSession
         var copy = CopyForPlanning();
         if (request is OrbitRequest orbit)
         {
-            if (assigned != null || !CanPlan || FarSide || !orbit.Orbit.Valid || Orbit == orbit.Orbit) return null;
+            if (assigned != null || !CanPlan && !CanDivert || FarSide || !orbit.Orbit.Valid || Orbit == orbit.Orbit) return null;
             return copy.Configure(120, orbit.Duration, false) ? copy : null;
         }
         if (request is not DockRequest dock) return null;
         if (assigned is not { } berth || berth.StationId != dock.Station ||
             dock.Manual != null && dock.Manual != berth || !CanAssign(berth)) return null;
-        if (CanDivert) return dock.Return ? null : copy;
-        if (!copy.Select(berth) || dock.Return && !copy.LocalTrip) return null;
+        if (CanDivert)
+        {
+            if (dock.Return) return null;
+        }
+        else if (!copy.Select(berth) || dock.Return && !copy.LocalTrip) return null;
         return copy.Configure(dock.Height, dock.Duration, dock.Review) ? copy : null;
     }
 

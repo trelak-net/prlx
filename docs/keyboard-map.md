@@ -51,7 +51,7 @@ Instrument screens, help, menus and dialogs stop the clock. Closing the top scre
 | Enter at orbit review | Continue without correction, or apply the displayed change |
 | PgUp / PgDn at review | Edit the offset in 25 km steps within 20–500 km. Esc discards the change |
 | G | Leave the ship, inspect, collect or board. Select a row if two tasks are available |
-| U | Undock manually on an eligible local route |
+| U | Undock manually from the cabin at any station |
 | L | Begin descent at a lunar or Martian station or orbit review. Lift off after boarding on the surface |
 | V / Y | Show relative speed at the port / cancel an active scheduled return |
 | J / K | Start transport, stop or resume forward motion / reverse |
@@ -102,7 +102,9 @@ The HUD follows the player's pause setting. With HUD focus, **Space**, **F1** an
 
 **F4** on the main planner returns to its source. Changing clearance or canceling a scheduled return has an immediate effect. **Esc** leaves that change in place. Other edits stay in the draft. The preview shows the destination, parameters, timeline, Δv and automatic release when applicable. Return with **Esc** to edit even during calculation. A late result cannot approve a different draft. The simulation checks the route again before departure.
 
-During flight, **F4** opens **Current route**. A powered flight shows remaining phases up to the next decision. A local approach shows the target, guidance and hold setting. Select a different place to inspect it. During a local diversion, **B** previews a change. Approve with **Enter** to replace the route. Use **Esc** to return to the current route. Coupling, EVA and cargo handling lock the planner.
+With an active route, **F4** opens **Current route**. A powered flight shows remaining phases up to the next decision. A local approach shows the target, guidance and hold setting. Select a different place from the list or catalog. Press **B** to preview a change from the current ship state. **Enter** approves the replacement. **Esc** leaves one layer at a time and keeps the approved route.
+
+On **Current route**, the first **Tab** selects **Cancel route** when available. Press **Enter** or click the button to resume free flight immediately at ×1. This also releases the berth reservation and clears the scheduled return. Press **F4** again to open **Destinations**. Coupling, EVA and cargo handling lock the planner. Landing, ascent and passage keep the active route available for inspection.
 
 ## Information, Catalog and Telescope
 

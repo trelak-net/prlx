@@ -2,11 +2,17 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-030, FIX-031 and FIX-033
+
+**Flight controls.** Use **U** at an occupied berth, then **F4** to [choose a destination in free flight](README.md#change-or-cancel-a-flight). In a transfer, inspect another station or orbit with **B**. Approval replaces guidance. **F4 → Tab → Enter** cancels the active route and runs the clock at ×1. The [flight model](docs/02-flight-model.md#route-changes-in-flight) keeps the ship's motion through both changes.
+
+**Checks.** `tools/check.sh --atlas` passed 194 simulation tests, the independent M1 comparison and 146 headless session assertions. The [rendered control checks](docs/keyboard-map.md#menus-slots-and-profiles) passed 182 assertions on the RTX 4060 Laptop GPU. At 1280 × 720, Kepler left lunar D01 manually, started a Mars flight, changed to a Deimos orbit request and canceled into free flight. [Simulation tests](tests/Prlx.Simulation.Tests/TravelTests.cs) also cover release at Mars and Neptune, a change halfway to Mars, docking at the Moon and a new flight from a saved coast.
+
+**Remaining checks.** The short headless title run still reports 24 ObjectDB instances on exit. The next performance check covers departure with a fresh shader cache. [FIX-028](docs/06-roadmap.md#camera-review) remains open for review.
+
 ## 2026-12-27 — FIX-029 and FIX-032
 
 **Catalog and station checks.** At lunar D01 on the RTX 4060 Laptop GPU, the [catalog](README.md#keep-a-list-of-destinations) showed the prompt, then `mars` with alternating caret frames on pause. **Insert** selected Mars under **For later**. Both Nereus feed joints and both elbows kept the same local transforms while the clock advanced at ×10. The isolated headless controls run passed 129 assertions. The game build with warnings as errors and C# format checks passed. Both message catalogs compiled with existing header warnings.
-
-**Next.** Check [manual release and in-flight planning](docs/06-roadmap.md#playtest-fixes) away from Earth.
 
 ## 2026-12-27 — FIX-028 camera review
 

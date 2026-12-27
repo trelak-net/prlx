@@ -47,6 +47,13 @@ public class WorldTests
         Assert.Equal(b, f.Attached);
         if (!review) Assert.Equal(preview!.ArrivalTick, f.Tick);
         Assert.Equal(ContactResult.Captured, f.LastContact!.Value.Result);
+        var manual = f.CopyForPlanning();
+        Assert.True(manual.CanUndock);
+        Assert.True(manual.Release());
+        manual.Step();
+        Assert.True(manual.FreeFlight);
+        Assert.Null(manual.Reserved);
+        Assert.Equal(b, manual.Origin);
         return Reload(f);
     }
 

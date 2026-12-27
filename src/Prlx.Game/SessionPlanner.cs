@@ -3,7 +3,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum PlanField { Target, Mode, Parameters, Station, Berth, Orbit, Review, Duration, Height, Hold, Return, Preview, Clearance, CancelReturn }
+internal enum PlanField { Target, Mode, Parameters, Station, Berth, Orbit, Review, Duration, Height, Hold, Return, Preview, Clearance, CancelReturn, CancelRoute }
 
 public partial class SessionScene
 {
@@ -55,11 +55,12 @@ public partial class SessionScene
     internal bool WaitingPlanner => _layers.Any(l => l.Page == Screen.Navigation);
     internal bool CanOpenNavigation => Flight.CanNavigate;
     internal bool CanEdit => Flight.CanPlan || Flight.CanDivert;
-    internal bool CanSeeRoute => !Flight.CanPlan && Flight.Attached == null;
+    internal bool CanSeeRoute => !Flight.CanPlan && Flight.Attached == null && !Flight.FreeFlight;
     internal bool LocalRoute => Flight.Attached is { } origin && IsEarth(origin.StationId) && IsEarth(DraftStation);
     private static bool IsEarth(string? id) => id is EarthStations.A or EarthStations.B;
-    private bool CanReview => Flight.CanPlan && DraftStation is not (null or World.Relay or World.Far);
-    private bool Timed => DraftOrbit != null || CanReview && (!LocalRoute || ReviewRoute);
+    private bool CanReview => CanEdit && DraftStation is not (null or World.Relay or World.Far);
+    private bool DirectEarthRoute => LocalRoute || Flight.LocalGuidance && IsEarth(DraftStation);
+    private bool Timed => DraftOrbit != null || CanReview && (!DirectEarthRoute || ReviewRoute);
     internal bool Here => Purpose == VisitPurpose.Land && Flight.Attached?.StationId == DraftStation ||
         DraftOrbit != null && Flight.Orbiting && DraftOrbit == Flight.Orbit || ManualPort != null && ManualPort == Flight.Attached;
 
@@ -74,12 +75,13 @@ public partial class SessionScene
             if (Place.Missing) return "TARGET_MISSING";
             if (Here) return "ALREADY_HERE";
             if (Flight.EndOfData) return "ROUTE_TIMELIMIT";
-            if (!CanEdit || ActiveRoute) return "ROUTE_DEPARTURE";
-            if (DraftOrbit != null) return Flight.CanPlan && !Flight.FarSide ? null : "ROUTE_DEPARTURE";
+            if (ActiveRoute) return Flight.CanDivert ? "CAN_REDIRECT" : "LOCKED";
+            if (!CanEdit) return "ROUTE_DEPARTURE";
+            if (DraftOrbit != null) return !Flight.FarSide ? null : "ROUTE_DEPARTURE";
             if (DraftStation == null || !Flight.CanRouteTo(DraftStation)) return "ROUTE_DEPARTURE";
             if (ProposedPort is not { } berth) return "NO_BERTH";
             if (berth == Flight.Closed) return "ROUTE_CLOSED";
-            if (Flight.CanDivert && berth == Flight.Target) return "CURRENT_BERTH";
+            if (Flight.CanDivert && berth == Flight.Reserved) return "CURRENT_BERTH";
             return Flight.CanAssign(berth) ? null : "NO_BERTH";
         }
     }
@@ -109,12 +111,13 @@ public partial class SessionScene
         yield return PlanField.Target;
         if (!ActiveRoute && Place is { Missing: false } place && CanEdit)
         {
-            if (place.Purposes.Length > 1 && !Flight.CanDivert) yield return PlanField.Mode;
+            if (place.Purposes.Length > 1) yield return PlanField.Mode;
             yield return PlanField.Parameters;
             if (Expanded)
                 foreach (var field in Parameters()) yield return field;
             yield return PlanField.Preview;
         }
+        if (ActiveRoute && Flight.CanCancelRoute) yield return PlanField.CancelRoute;
         if (OperationalPort is { } port && Flight.CanChangeClearance(port)) yield return PlanField.Clearance;
         if (Flight.ReturnPort != null) yield return PlanField.CancelReturn;
     }
@@ -122,11 +125,10 @@ public partial class SessionScene
     private void OpenPlanner()
     {
         if (!CanOpenNavigation) { Notice = "ROUTE_DEPARTURE"; return; }
-        bool fresh = _draft == null;
-        _draft ??= new() { Active = !Flight.CanPlan };
+        _draft ??= new();
         Open(Screen.Navigation);
         RefreshPlaces(Place?.Id);
-        if (!CanEdit || fresh && Flight.CanDivert) Editor.Active = true;
+        if (CanSeeRoute) ShowActiveRoute();
         if (!Fields().Contains(Field)) Editor.Field = PlanField.Target;
     }
 
@@ -137,7 +139,7 @@ public partial class SessionScene
         if (selected == null && id != null && Flight.ResolvePlace(id) is { Missing: false } temporary)
             selected = temporary;
         selected ??= Places.FirstOrDefault(p => p.Stations.Any(id => id != Flight.Attached?.StationId && Flight.SuggestedBerth(id) != null)
-            || p.Body != null && !Flight.FarSide && Flight.CanPlan && p.Id != Flight.Orbit?.BodyId) ??
+            || p.Body != null && !Flight.FarSide && CanEdit && p.Id != Flight.Orbit?.BodyId) ??
             Places.FirstOrDefault(p => !p.Missing) ?? Places.FirstOrDefault();
         SelectPlace(selected);
     }
@@ -183,7 +185,7 @@ public partial class SessionScene
         if (Flight.EndOfData) return "ROUTE_TIMELIMIT";
         if (!CanOpenNavigation || !CanEdit) return "ROUTE_DEPARTURE";
         if (SourcePlace == null || forceOrbit && SourceBody == null) return "NO_ROUTE";
-        if (Flight.FarSide || Flight.CanDivert && (forceOrbit || !IsEarth(SourceBody?.Destination))) return "ROUTE_DEPARTURE";
+        if (Flight.FarSide) return "ROUTE_DEPARTURE";
         return null;
     }
 
@@ -197,7 +199,6 @@ public partial class SessionScene
         RefreshPlaces(id);
         Editor.Active = false;
         if (forceOrbit) Settings.Purpose = VisitPurpose.Orbit;
-        else if (Flight.CanDivert && IsEarth(Settings.Station)) Settings.Purpose = VisitPurpose.Dock;
         Edit(PlanField.Target);
     }
 
@@ -290,6 +291,14 @@ public partial class SessionScene
             case PlanField.Return: Settings.Return = !Settings.Return; break;
             case PlanField.Clearance: Flight.ChangeClearance(OperationalPort!.Value); break;
             case PlanField.CancelReturn: Flight.CancelReturn(); break;
+            case PlanField.CancelRoute:
+                if (!ActiveRoute || !Flight.CancelRoute()) { Notice = "STALE"; return; }
+                _scale = 0;
+                _budget = 0;
+                Paused = false;
+                Relative = false;
+                Reset(Screen.Flight);
+                return;
             case PlanField.Preview: Preview(); return;
         }
         Edit(Field);
@@ -315,11 +324,11 @@ public partial class SessionScene
                 SuspendInput();
                 break;
             case "nav.left" or "nav.right" or "nav.port_up" or "nav.port_down":
-                if (Field is not (PlanField.Clearance or PlanField.CancelReturn or PlanField.Preview))
+                if (Field is not (PlanField.Clearance or PlanField.CancelReturn or PlanField.CancelRoute or PlanField.Preview))
                     ChangeField(Field, delta);
                 break;
             case "nav.activate":
-                if (Field == PlanField.Target && !CanEdit) ShowActiveRoute();
+                if (Field == PlanField.Target && (!CanEdit || ActiveRoute)) ShowActiveRoute();
                 else if (Field == PlanField.Target) Preview();
                 else if (OptionCount(Field) > 0) { Editor.Option = FieldValue(Field); Editor.Choosing = true; SuspendInput(); }
                 else ChangeField(Field);

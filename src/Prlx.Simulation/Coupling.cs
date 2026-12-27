@@ -100,8 +100,9 @@ public sealed partial class FlightSession
             }
             else
             {
-                Leg = Powered ? Route[0].Phase : StationLeg.Depart;
+                Leg = Powered ? Route[0].Phase : Automatic ? StationLeg.Depart : StationLeg.Coast;
                 Ship = Powered ? Route[0].From : Ship with { Velocity = Ship.Velocity + PortAt(berth, Seconds).Normal * Limits.Release };
+                if (FreeFlight && !IsEarth(berth)) BeginRelative();
                 _roll = 0;
             }
         }

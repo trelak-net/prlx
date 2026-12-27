@@ -64,7 +64,7 @@ public sealed partial class FlightSession
     private static bool IsEarth(Berth b) => b.StationId is EarthStations.A or EarthStations.B;
     public bool Configure(int altitudeKm, int percent, bool review)
     {
-        if (Attached == null && !Review && !Orbiting || altitudeKm is < 20 or > 500 || percent is < 80 or > 160) return false;
+        if (!CanPlan && !CanDivert || altitudeKm is < 20 or > 500 || percent is < 80 or > 160) return false;
         OrbitOffsetKm = altitudeKm;
         DurationPercent = percent;
         ReviewCapture = review;
@@ -171,9 +171,9 @@ public sealed partial class FlightSession
 
     // A transfer can reach the back of a port. Try a lateral approach to the same
     // 350 m waypoint before rejecting the route. Keep its time and the 20 m hold fixed.
-    private (Arc[] Arcs, double DeltaV) CheckApproachRoute(Arc[] arcs, CatalogOrbit? goal = null, CatalogOrbit? origin = null)
+    private (Arc[] Arcs, double DeltaV) CheckApproachRoute(Arc[] arcs, CatalogOrbit? goal = null, CatalogOrbit? origin = null, Berth? reference = null)
     {
-        try { return (arcs, Check(arcs, goal, origin)); }
+        try { return (arcs, Check(arcs, goal, origin, reference)); }
         catch (InvalidDataException ex) when (ex.Message == StationConflict && arcs.Length >= 2 &&
             arcs[^2].Phase == StationLeg.Descend && arcs[^1].Phase == StationLeg.Rendezvous)
         {
@@ -189,7 +189,7 @@ public sealed partial class FlightSession
                 var waypoint = point with { Position = point.Position + offset, Velocity = point.Velocity + pose.Spin.Cross(offset) };
                 Arc[] candidate = [..arcs[..^2], approach with { End=tick,To=waypoint },
                     approach with { Start=tick,From=waypoint },arcs[^1]];
-                try { return (candidate, Check(candidate, goal, origin)); }
+                try { return (candidate, Check(candidate, goal, origin, reference)); }
                 catch (InvalidDataException) { /* Check the next side with the same limits. */ }
             }
             throw;
@@ -198,7 +198,7 @@ public sealed partial class FlightSession
 
     private const string StationConflict = "Trajectory intersects a station.";
 
-    private double Check(Arc[] arcs, CatalogOrbit? goal = null, CatalogOrbit? origin = null)
+    private double Check(Arc[] arcs, CatalogOrbit? goal = null, CatalogOrbit? origin = null, Berth? reference = null)
     {
         double dv = 0; bool far = FarSide;
         foreach (var arc in arcs)
@@ -208,7 +208,7 @@ public sealed partial class FlightSession
             // departure arcs here so time acceleration cannot skip a station structure.
             string? station = Profile == null ? null : arc.Phase switch
             {
-                StationLeg.Depart => (Attached ?? _origin).StationId,
+                StationLeg.Depart => (Attached ?? reference ?? _origin).StationId,
                 StationLeg.Rendezvous when arc == arcs[^1] => Target.StationId,
                 StationLeg.Rendezvous => Attached?.StationId,
                 StationLeg.Descend => Target.StationId,

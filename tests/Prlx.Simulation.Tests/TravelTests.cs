@@ -166,6 +166,114 @@ public class TravelTests
     }
 
     [Fact]
+    public void ManualReleaseIgnoresTheLastRouteAndOtherPortClosures()
+    {
+        var f = Start();
+        Assert.True(f.Configure(120, 100, true));
+        Assert.True(f.ChangeClearance(EarthStations.Outpost));
+        Assert.True(f.CanUndock);
+        Assert.True(f.Release());
+        Assert.False(f.CanUndock);
+        Assert.Null(f.Reserved);
+        Assert.False(f.CancelRoute());
+        f = Reload(f);
+        f.Advance(long.MaxValue);
+        Assert.True(f.FreeFlight);
+        Assert.False(f.Automatic);
+        Assert.Equal(EarthStations.Outpost, f.Closed);
+        Assert.Null(f.Reserved);
+        var orbit = new OrbitRequest(new(Deimos, OrbitKind.Low), 100);
+        var preview = f.PlanTravel(orbit);
+        Assert.True(preview.Plan != null, preview.Issue.ToString());
+        Assert.DoesNotContain(preview.Plan.Events, e => e.Leg == StationLeg.Unlocking);
+        var transfer = f.StartTravel(orbit, preview.Plan)!;
+        Assert.Equal(f.Ship, transfer.Route[0].From);
+        Assert.Equal(f.Tick, transfer.Route[0].Start);
+        Arrive(transfer);
+        Assert.Equal(orbit.Orbit, transfer.Orbit);
+    }
+
+    [Theory]
+    [InlineData(World.Moon)]
+    [InlineData(World.Mars)]
+    [InlineData("neptune")]
+    public void UndockAwayFromEarthAndChooseANewOrbit(string id)
+    {
+        var start = Start();
+        var request = Dock(id);
+        var f = start.StartTravel(request, start.PlanTravel(request).Plan!)!;
+        Arrive(f);
+        var berth = f.Attached!.Value;
+        Assert.True(f.Release());
+        f.Advance(f.Rate);
+        f = Reload(f);
+        f.Advance(long.MaxValue);
+        Assert.True(f.FreeFlight);
+        Assert.Null(f.Reserved);
+        var port = f.PortAt(berth, f.Seconds);
+        var receiver = f.Receiver.At(f.Ship);
+        Assert.InRange((receiver.Velocity - port.Velocity).Dot(port.Normal), f.Limits.Release - .001, f.Limits.Release + .001);
+        Assert.InRange((receiver.Spin - port.Spin).Length, 0, 1e-10);
+        for (int i = 0; i < 15 * f.Rate; i++) f.Step();
+        Assert.InRange(f.Distance, 5, 8);
+        f = Reload(f);
+        var divert = new OrbitRequest(new(Deimos, OrbitKind.Low), 100);
+        var result = f.PlanTravel(divert);
+        Assert.True(result.Plan != null, result.Issue.ToString());
+        var next = f.StartTravel(divert, result.Plan)!;
+        Assert.Equal(f.Tick, next.Tick);
+        Assert.Equal(f.Ship, next.Ship);
+        Assert.False(next.Cycling);
+        Arrive(next);
+        Assert.Equal(divert.Orbit, next.Orbit);
+    }
+
+    [Fact]
+    public void ReplanDuringCruiseAndAfterCoastingWithoutRestartingTheFlight()
+    {
+        var start = Start();
+        var outbound = Dock(World.Mars);
+        var f = start.StartTravel(outbound, start.PlanTravel(outbound).Plan!)!;
+        while (f.Leg != StationLeg.Transfer) Assert.True(f.Advance(long.MaxValue) > 0);
+        f.Advance(f.UntilEvent / 2);
+        var before = f.Ship;
+        long tick = f.Tick;
+        var newGoal = Dock(World.Moon);
+        var preview = f.PlanTravel(newGoal);
+        Assert.True(preview.Plan != null, preview.Issue.ToString());
+        Assert.Equal(before, f.Ship);
+        Assert.Equal(World.Mars, f.Reserved?.StationId);
+        Assert.Equal(tick, preview.Plan.DepartureTick);
+        Assert.DoesNotContain(preview.Plan.Events, e => e.Leg is StationLeg.Depart or StationLeg.Unlocking);
+        var redirected = f.StartTravel(newGoal, preview.Plan)!;
+        Assert.Equal(before, redirected.Route[0].From);
+        Assert.Equal(tick, redirected.Route[0].Start);
+        Assert.Equal(World.Moon, redirected.Reserved?.StationId);
+        Arrive(redirected);
+        Assert.Equal(World.Moon, redirected.Attached?.StationId);
+        Assert.True(f.CancelRoute());
+        Assert.Null(f.Reserved);
+        Assert.False(f.Automatic);
+        Assert.Empty(f.Route);
+        Assert.Equal(before, f.Ship);
+        Assert.Equal(tick, f.Tick);
+        Assert.False(f.CancelRoute());
+        f = Reload(f);
+        f.Step();
+        Assert.Equal(tick + 1, f.Tick);
+        Assert.Equal(default, f.LastCommand);
+        Assert.InRange((f.Ship.Position - before.Position - before.Velocity / f.Rate).Length, 0, .001);
+        Assert.Null(f.StartTravel(newGoal, preview.Plan));
+        var orbit = new OrbitRequest(new(Deimos, OrbitKind.Low), 120);
+        var result = f.PlanTravel(orbit);
+        Assert.True(result.Plan != null, result.Issue.ToString());
+        var resumed = f.StartTravel(orbit, result.Plan)!;
+        Assert.Equal(f.Ship, resumed.Route[0].From);
+        Arrive(resumed);
+        Assert.Equal(orbit.Orbit, resumed.Orbit);
+    }
+
+    [Fact]
     public void LookingAtADiversionPreservesTheReservationAndReturn()
     {
         var f = Start();
@@ -185,5 +293,10 @@ public class TravelTests
         Assert.Equal(request.Manual, redirected.Target);
         Assert.Null(redirected.ReturnPort);
         Assert.Equal(EarthStations.Home, trip.ReturnPort);
+        Assert.True(trip.CancelRoute());
+        Assert.Null(trip.ReturnPort);
+        Assert.Null(trip.Reserved);
+        Assert.True(trip.FreeFlight);
+        Assert.NotNull(trip.PlanTravel(Dock(EarthStations.B)).Plan);
     }
 }

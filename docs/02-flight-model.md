@@ -57,6 +57,14 @@ Detect `s0 > 0` and `s1 ≤ 0`. Find the crossing within the step. For constant 
 
 A successful latch stores a rigid relative pose with the correct velocity. The station follows its prescribed orbit without recoil in M1. On release the ship inherits rigid motion at its center of mass plus the specified outward speed along `+n`. Arm capture again after the gap exceeds 1 m.
 
+## Route changes in flight
+
+[Manual release](../src/Prlx.Simulation/FlightSession.cs) uses the occupied berth. The six-second coupling cycle on the current hulls ends at a gap of 0.12 m. The velocity includes port rotation and the outward release speed. A diversion starts at the current simulation tick and preserves the full ship state. Only a docked start adds a release impulse.
+
+The [planner](../src/Prlx.Simulation/TravelPlan.cs) checks a private copy. Close to a port, the ship first clears the approach corridor. During cruise the initial velocity enters the new transfer curve. Long transfers allow additional braking time and check thrust, torque, clearance and arrival geometry. Approval replaces guidance. Discarding a draft leaves the reservation and return schedule in place.
+
+[Cancellation](../src/Prlx.Simulation/Coasting.cs) clears the route, reservation and return schedule. At up to 2 km from the reference port, the ship uses the local contact solver. Beyond that distance, each free flight step samples the same gravity field as a powered flight at the midpoint of the step. The pilot can apply thrust and torque or plan another transfer.
+
 ## Clock and prediction
 
 Use an accumulator, fixed steps and tick-addressed inputs. Interpolate rendering between consecutive states. Do not decide a collision from rendered frames. Pausing discards incoming wall time. Under load slow simulated progress and report it rather than silently skipping physics.

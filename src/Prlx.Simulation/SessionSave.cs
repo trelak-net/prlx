@@ -162,6 +162,9 @@ public sealed partial class FlightSession
         }
         else if (data.DepartureTick.HasValue) throw new InvalidDataException("Missing return berth.");
         flight.Orbit = data.Orbit;
+        if (flight.FreeFlight && (flight.Automatic || flight.Route.Length != 0 || flight.Orbit != null ||
+            flight.ReturnPort != null || flight.Control != Activity.Cabin || flight.Target != flight.Origin))
+            throw new InvalidDataException("Invalid free flight state.");
         if (flight.Orbiting && flight.Orbit == null) throw new InvalidDataException("Missing orbital destination.");
         if (data.Orbit is { } orbit)
         {

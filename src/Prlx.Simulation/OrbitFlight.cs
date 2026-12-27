@@ -24,24 +24,26 @@ public sealed partial class FlightSession
 
     public bool StartOrbit(CatalogOrbit goal) => AfterRelease(() => BeginCatalogTransfer(goal, false));
 
-    private bool BeginCatalogTransfer(CatalogOrbit? goal, bool hold)
+    private bool BeginCatalogTransfer(CatalogOrbit? goal, bool hold, Berth? reference = null)
     {
         Issue = RouteIssue.Departure;
-        if (!CanPlan || FarSide || goal is { Valid: false } ||
-            goal == null && (!Orbiting || Closed == Target || !CanVisit(Target))) return false;
+        if (!CanPlan && !CanDivert || FarSide && goal != null || goal is { Valid: false } ||
+            goal == null && (!Orbiting && !CanDivert || Closed == Target || !CanVisit(Target))) return false;
+        if (CanDivert) reference ??= ReferenceBerth();
 
         // Vary the duration to avoid obstructed arrival geometries. Check each whole candidate before release.
         foreach (double factor in new[] { 1.0, 1.12, 1.35, 1.62, 2.0, 2.7 })
         {
             try
             {
-                var (arcs, dv) = CheckApproachRoute(CatalogTransfer(goal, factor), goal, Orbit);
-                if (Attached is { } departure) _origin = departure;
+                var (arcs, dv) = CheckApproachRoute(CatalogTransfer(goal, factor, reference), goal, Orbit, reference);
+                if ((Attached ?? reference) is { } departure) _origin = departure;
                 CancelReturn();
                 Attached = null;
                 LastContact = null;
                 LastCommand = default;
                 _relative = null;
+                Review = false;
                 Orbit = goal;
                 ReviewCapture = goal == null && ReviewCapture;
                 StopBeforeDocking = hold;
@@ -71,7 +73,7 @@ public sealed partial class FlightSession
         _ => RouteIssue.Drive
     };
 
-    private Arc[] CatalogTransfer(CatalogOrbit? goal, double factor)
+    private Arc[] CatalogTransfer(CatalogOrbit? goal, double factor, Berth? reference)
     {
         long tick = Tick;
         Body current = Ship;
@@ -106,13 +108,26 @@ public sealed partial class FlightSession
             Add(StationLeg.Depart, 95, t => Ahead(start, t, 350));
             Add(StationLeg.Climb, LiftTime(start), t => Anchor(start, t, direction, face));
         }
-        else
+        else if (Orbiting)
         {
             var origin = Orbit!;
             Add(StationLeg.Climb, Lift(origin), t => Above(origin, t, direction));
         }
+        else if (reference is { } port)
+        {
+            // Start at the current state. Only clear a docking corridor if still inside it.
+            if (RangeTo(port) < 350)
+                Add(StationLeg.Depart, 95, t => Ahead(port, t, 350));
+            var host = World.Host(port.StationId);
+            if (host.GM > 0 && !FarSide && (Ship.Position - World.Center(host, Seconds).Position).Length < 2 * Radius(port))
+                Add(StationLeg.Climb, LiftTime(port), t => Anchor(port, t, direction, face));
+        }
         double cruise = Math.Max(3000, Math.Max(Math.Sqrt(2.2 * distance), distance / 1.8e6)) * factor * DurationPercent / 100;
-        Vec3 incoming = (current.Position - Destination(tick / (double)Rate).Position).Unit();
+        var destination = Destination(tick / (double)Rate);
+        if (reference != null)
+            cruise = Math.Max(cruise, 4.5 * (current.Velocity - destination.Velocity).Length / DriveAcceleration * factor);
+        var separation = current.Position - destination.Position;
+        Vec3 incoming = separation.Length > 1 ? separation.Unit() : -direction;
         if (goal != null)
         {
             Add(StationLeg.Transfer, cruise, t => Above(goal, t, incoming));
@@ -120,10 +135,13 @@ public sealed partial class FlightSession
         }
         else
         {
-            Add(StationLeg.Transfer, cruise, t => Anchor(Target, t, incoming, face));
-            if (Target.StationId != World.Relay)
-                Add(StationLeg.Capture, LiftTime(Target), t => Parking(Target, t, OrbitOffsetKm * 1000));
-            Add(StationLeg.Descend, Target.StationId == World.Relay ? 3200 : 520, t => Ahead(Target, t, 350));
+            if (!FarSide)
+            {
+                Add(StationLeg.Transfer, cruise, t => Anchor(Target, t, incoming, face));
+                if (Target.StationId != World.Relay)
+                    Add(StationLeg.Capture, LiftTime(Target), t => Parking(Target, t, OrbitOffsetKm * 1000));
+            }
+            Add(StationLeg.Descend, Target.StationId == World.Relay ? 3200 : FarSide ? 180 : 520, t => Ahead(Target, t, 350));
             Add(StationLeg.Rendezvous, 100, t => Ahead(Target, t, HoldingGap));
         }
         return arcs.ToArray();

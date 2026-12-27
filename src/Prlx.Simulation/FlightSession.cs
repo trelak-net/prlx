@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 namespace Prlx.Simulation;
 
-public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed, Orbiting, Locking, Unlocking }
+public enum StationLeg { Docked, Depart, Climb, Transfer, Descend, Rendezvous, Hold, Approach, Rejected, Impact, Capture, Correction, Review, Passage, Landing, Ascent, Landed, Orbiting, Locking, Unlocking, Coast }
 
 public readonly record struct RouteEvent(StationLeg Leg, long Tick);
 public sealed record StationPreview(Berth? Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
@@ -74,34 +74,51 @@ public sealed partial class FlightSession
     {
         if (!CanPlan || !CanVisit(destination)) return false;
         if (ReturnPort != destination) CancelReturn();
-        Target = destination;
-        _destination = _basis with { StationPort = Socket(Target) };
+        SetTarget(destination);
         return true;
     }
 
+    private void SetTarget(Berth destination)
+    {
+        Target = destination;
+        _destination = _basis with { StationPort = Socket(Target) };
+    }
+
+    public bool CanUndock => Attached != null && Control == Activity.Cabin && Cargo == null &&
+        !EndOfData && (Profile == null || Tick + CycleTicks < (long)World.Duration * Rate);
+
+    public bool FreeFlight => Leg == StationLeg.Coast;
+
     public bool Release(bool automatic = false, bool stopBeforeDocking = false) =>
-        AfterRelease(() => ReleaseCore(automatic, stopBeforeDocking));
+        (automatic || CanUndock) && AfterRelease(() => ReleaseCore(automatic, stopBeforeDocking));
 
     private bool ReleaseCore(bool automatic, bool stopBeforeDocking)
     {
         if (Orbiting) return automatic && BeginCatalogTransfer(null, stopBeforeDocking);
-        if (Cargo != null || Closed == Target || Control != Activity.Cabin || Attached is not { } berth || (automatic && berth == Target)) return false;
+        if (Cargo != null || Control != Activity.Cabin || Attached is not { } berth || EndOfData ||
+            automatic && (Closed == Target || berth == Target)) return false;
         var released = Ship with { Velocity = Ship.Velocity + PortAt(berth, Seconds).Normal * _basis.Limits.Release };
         Route = [];
         ArcIndex = 0;
-        if (LongRoute(Target))
+        if (!automatic)
         {
-            if (!automatic || !CanVisit(Target) || !Prepare(berth, released, out _plannedDeltaV)) return false;
+            SetTarget(berth);
+            ReviewCapture = false;
+        }
+        else if (LongRoute(Target))
+        {
+            if (!CanVisit(Target) || !Prepare(berth, released, out _plannedDeltaV)) return false;
         }
         CancelReturn();
         _origin = berth;
         _cleared = false;
         Ship = released;
         Attached = null;
-        Leg = StationLeg.Depart;
+        Leg = automatic ? StationLeg.Depart : StationLeg.Coast;
         LastContact = null;
         Automatic = automatic;
         StopBeforeDocking = stopBeforeDocking;
+        if (Profile == null && !automatic && !IsEarth(berth)) BeginRelative();
         return true;
     }
 
@@ -111,7 +128,7 @@ public sealed partial class FlightSession
     {
         if (Cycling || Failed || Landed || Orbiting || Attached != null) return false;
         if (Review) { Review = false; Leg = Route[ArcIndex].Phase; return true; }
-        if (Leg == StationLeg.Hold && Target == Closed) return false;
+        if (FreeFlight || Leg == StationLeg.Hold && Target == Closed) return false;
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
         return true;
@@ -239,6 +256,11 @@ public sealed partial class FlightSession
         if (Cargo != null) StepCargo();
         if (Control != Activity.Cabin) StepPilot(pilot);
         if (Landed) { Tick++; Ship = Pad(Seconds, GroundHeight); return; }
+        if (FreeFlight && Distance > StationVicinity)
+        {
+            Coast(pilot);
+            return;
+        }
         if (_relative != null)
         {
             if (pilot != default) TakeControl();

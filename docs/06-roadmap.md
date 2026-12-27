@@ -37,9 +37,10 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [ ] **FIX-028 — Clarify what each flight view shows** (2026-12-27, [camera review](#camera-review)). Make the pilot's position clear at a berth. Review adjustable exterior cameras, a telescope shortcut to the flight destination and images from deployed probes.
 
 - [x] **FIX-029 — Clarify saved destinations and catalog search** (2026-12-27). [Save for later](../README.md#keep-a-list-of-destinations) pins a place in F4. The typed query replaces the prompt and the caret blinks while the simulation is paused.
-- [ ] **FIX-030 — Release the ship at any berth.** Allow manual undocking from the cabin at every occupied station regardless of the previous route or the destination port clearance. Keep the hatch and latch sequence and inherit the moving port velocity.
-- [ ] **FIX-031 — Plan from the ship in flight.** Use the current time, position, velocity and attitude when the pilot selects another station or orbit. Show only remaining maneuvers. Keep the current flight until approval. Check a local diversion, departure from lunar orbit and a change of destination during a transfer.
+- [x] **FIX-030 — Release the ship at any berth** (2026-12-27). [Manual release](../README.md#change-or-cancel-a-flight) works at every station with the pilot aboard and cargo operations complete. The ship inherits the moving port velocity and spin.
+- [x] **FIX-031 — Plan from the ship in flight** (2026-12-27). [Diversions](02-flight-model.md#route-changes-in-flight) start from the current time, position, velocity, attitude and spin. The approved flight remains active until the pilot accepts a new preview.
 - [x] **FIX-032 — Park idle transfer lines on Nereus** (2026-12-27). Both lines stay folded beside the tanks. The [docking mechanisms](../tasks/M17.md#flight-hardware) follow the latch and hatch sequence independently.
+- [x] **FIX-033 — Cancel an approved route** (2026-12-27). [Cancel route](keyboard-map.md#navigation) in F4 resumes free flight at ×1, releases the destination berth and clears a scheduled return. The ship keeps its motion.
 
 ### Camera review
 
