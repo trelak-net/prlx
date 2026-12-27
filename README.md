@@ -99,7 +99,7 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | V | Show speed relative to the selected port |
 | G | Inspect a site, leave the ship, do the task or board |
 | L | Land or lift off on the Moon or Mars |
-| 1 / 2 / 3 / 4 / 5 | Cockpit / docking / nearest station / chase or coupling / Moon |
+| 1 / 2 / 3 / 4 / 5 | Pilot's eye / docking axis / station or orbit / chase or coupling / Moon |
 | Space / Z / X | Pause or resume / decrease or increase the time scale |
 | P | Take control or resume local guidance. Toggle suit assistance outside the ship |
 | Enter | Continue from the 20 m hold or orbit review. Apply a pending correction |
@@ -108,6 +108,10 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | W S / A D / R F | Forward and back / left and right / up and down |
 | Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
 | F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and End game |
+
+At Atlas A / D01, keep the clock paused and press **4** to see your ship at the berth. Compare **1** and **2**. Both hide the ship's exterior. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
+
+To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. See the [camera review](docs/06-roadmap.md#camera-review) for the proposed changes.
 
 Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **Space** and **X** twice to watch at ×100.
 

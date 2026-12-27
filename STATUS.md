@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-028 camera review
+
+**Open for design review.** The [camera proposal](docs/06-roadmap.md#camera-review) covers the cabin, exterior cameras, telescope and received images. The game and [flight controls](README.md#fly-between-earth-stations) are unchanged.
+
+**Rendered checks.** The check covered views **1–5** on Kepler, Polaris, Manta and Gemini at Atlas D01, at 1280 × 720 on the RTX 4060 Laptop GPU. View **4** showed each ship attached. Enabling the exterior for one diagnostic frame in **1** blocked the view outside on all four ships. Review the cabin geometry before choosing camera positions.
+
+On Kepler, **F3 → Mars → Enter** opened the telescope. Two presses of **Esc** restored the exact frame from **4** while paused. After **U** and release, **3** still showed Atlas while the HUD identified Zenith B / D01. Check both the image source and the destination in the next HUD review.
+
 ## 2026-12-27 — FIX-027
 
 The [hangar](README.md#fly-between-earth-stations) types the ship name, dimensions, mass and port position at 34 characters per second. The cursor blinks once a second. Selecting a different ship restarts the text. **Enter** and a double-click on the ship name work during typing. Gemini keeps the EU flag with every paint scheme. The same rule applies to existing saves.

@@ -34,6 +34,32 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-026 — Stop hull and station flicker** (2026-12-27). The game disables the depth prepass and retains the original surface maps and lights. [Frame comparisons](hull-flicker.md) on Intel Iris Xe show 96.9–99.8% fewer large color changes on the four hulls. The flight to Zenith maintained at least 57 FPS at 1280 × 800.
   - [x] Repeat the [frame comparison](hull-flicker.md#other-renderers) on a second hardware GPU. On the RTX 4060 Laptop GPU, the two settings gave identical pixel counts for all 236 running pairs.
 - [x] **FIX-027 — Simplify ship selection** (2026-12-27). The [hangar](../README.md#fly-between-earth-stations) types the ship name, dimensions, mass and port position over the scene with a blinking cursor. The ship list omits the shortcut footer. Press **Enter** or double-click the ship name to board at any time. Gemini uses the [EU flag](../tasks/M17.md#finishes-and-lights) in the hangar and in flight.
+- [ ] **FIX-028 — Clarify what each flight view shows** (2026-12-27, [camera review](#camera-review)). Make the pilot's position clear at a berth. Review adjustable exterior cameras, a telescope shortcut to the flight destination and images from deployed probes.
+
+### Camera review
+
+**Current behavior.** At Atlas D01, **1** puts the eye inside the ship. The [renderer](../src/Prlx.Game/SessionView.cs) hides the exterior and draws no window frame. The berth can look empty even with the ship attached. **2** looks along the docking axis. **4** shows the ship at the berth and moves in for capture or release.
+
+**3** gives a virtual overview of the connected or nearest station during local flight. After release it can still show Atlas while the HUD gives guidance to Zenith. **5** tracks the Moon even when Earth blocks the view. Neither view identifies the active destination reliably.
+
+**Proposal for review.** Label the image source and the object in view separately from the flight destination. For example, a probe near Mars can show Phobos while the ship flies to Deimos.
+
+| View | What the pilot should be able to do |
+| --- | --- |
+| Cabin | Look forward past the window frame and visible parts of the ship. Identify the occupied berth and latch state even when the port is overhead on Polaris. |
+| Exterior cameras | Select a camera on the ship, pan, tilt, zoom and reset its aim. Inspect the sides and stern. Keep a fixed view along the docking axis for alignment. |
+| Telescope | Point the [existing telescope](keyboard-map.md#information-catalog-and-telescope) at the approved destination. Keep the Moon available through the catalog. Identify any body that blocks the target. If the instrument cannot track a station or port, offer its host body as a separate choice. |
+| Received images | Select a station instrument or a [probe deployed by the pilot](10-field-science.md#equipment-in-the-field). Show the instrument, target, acquisition time, receipt time and image age. Keep the last frame visible and update its age until the next one arrives. |
+
+Use the [M18 request and return times](../tasks/M18.md) for remote images. Start with Atlas. Extend the same display to [probe observations and recordings](#field-science-and-exploration) in M20–M22.
+
+**Checks for the design**
+
+- Compare the four ships at Atlas D01, during release and at the 20 m hold. Verify that changing the view or adjusting a camera leaves the ship's motion and guidance unchanged.
+- Open a different draft in F4. The destination shortcut must still use the approved route. Use the same observer position for the telescope image, visibility test and observation record. Restore the previous view and aim on exit.
+- Check a probe before the first image arrives, after receipt and during a signal gap. Only show frames that have reached the ship.
+
+**Open decisions.** Review which virtual views to keep as pilot aids, where to mount the cameras, and whether probes send individual exposures or image sequences. Choose controls after this review. The [current bindings](keyboard-map.md#flight-and-hud) stay in effect.
 
 ### Navigation review
 

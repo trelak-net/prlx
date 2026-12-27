@@ -121,7 +121,7 @@ The following checks also cover future traffic.
 | Enter / Esc | Select the highlighted action or go back one level |
 | U | Request manual undocking from the attached port. Use a separate labeled airlock action for the suit |
 | P | Take over from the autopilot or request a checked resumption of the approved plan |
-| 1–4 | Cockpit, docking camera, station camera, chase camera. Show the reason when a view is unavailable |
+| Views (keys under review) | Select the [image source](06-roadmap.md#camera-review) independently of the flight destination. Show the reason when a view is unavailable |
 | Space, Z / X | Pause or resume, reduce or increase the requested time scale |
 | F1 | Show help |
 | F10 | Open the [flight menu](#menus-and-settings) to save, load or change settings |
