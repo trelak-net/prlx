@@ -559,3 +559,7 @@ The tests cover inertia, torque, free spin, validation, pause, reset, rigid capt
 Software rendering sometimes triggered the slow simulation indicator. The clock caps catch-up at 100 ms per rendered frame and keeps each physics step at 1/120 s. The keyboard flight used a virtual X11 display, with a smaller window for the final corrections. The hardware run measured the Ready scene only. Sustained hardware performance during a full flight and a packaged desktop export remain unverified.
 
 For T1, run the M1 checks first. Keep this scene available and start a separate terrain scene with a small, documented Atlas elevation crop. [M2](tasks/M2.md) covers navigation.
+
+## Encyclopedia content draft 1.1
+
+`python3 encyclopedia/check.py` verified 137 Polish entries and 283 links. The content is separate from the running game. Review proposals, translations and discovery visibility before implementing an importer.

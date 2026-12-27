@@ -366,3 +366,7 @@ Build your own game, classroom demonstrator, flight computer or simulator with p
 The original software, associated documentation and reference fixtures in this package are released under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software. Contributions back are welcome and optional. External datasets, engine binaries and assets retain their own terms. See [Third-party notices](THIRD_PARTY.md).
 
 All repository documentation, comments and developer instructions are written in English. The language of the player's interface is a separate choice.
+
+## Onboard encyclopedia sources
+
+Browse the [Polish articles](encyclopedia/README.md). Run `python3 encyclopedia/check.py` to validate the records and links.
