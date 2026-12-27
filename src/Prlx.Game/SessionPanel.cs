@@ -8,6 +8,7 @@ internal partial class SessionPanel : PilotPanel
 {
     internal SessionScene Scene { get; init; } = null!;
     private readonly List<(Rect2 Area, Action Select)> _buttons = [];
+    private readonly Dictionary<PlayerAffiliation, Texture2D> _affiliationMarks = [];
     private FlightSession Flight => Scene.Flight;
     private string T(string key) => Tr("SESSION_" + key);
     private string Leg(StationLeg leg) => T(leg.ToString().ToUpperInvariant());
@@ -44,6 +45,11 @@ internal partial class SessionPanel : PilotPanel
         base._Ready();
         HideLanguageButtons();
         LoadHudIcons();
+        foreach (var affiliation in FleetFinish.Choices)
+        {
+            var mark = FleetFinish.Ship(1, HullType.Kepler, affiliation).Badge;
+            _affiliationMarks[affiliation] = GD.Load<Texture2D>($"res://marks/{mark}.png");
+        }
     }
 
     internal bool Click(InputEventMouseButton click)
@@ -95,12 +101,15 @@ internal partial class SessionPanel : PilotPanel
         _buttons.Add((area, click));
     }
 
+    private string AffiliationName(PlayerAffiliation affiliation) => T("AFFILIATION_" + affiliation.ToString().ToUpperInvariant());
+
     private string SaveLabel(FlightSession game)
     {
         string location = game.FreeFlight ? T("COAST") :
             game.Orbit is { } orbit ? T(game.Orbiting ? "ORBIT_KEY" : "EN_ROUTE") + " " + NameOf(orbit.BodyId) : game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
             T("EN_ROUTE") + " " + Station(game.Target.StationId);
-        return $"{T("PLAYTHROUGH")} {game.Playthrough} - {location} - {Clock(game.PlaySeconds)}";
+        string identity = game.Affiliation == PlayerAffiliation.Legacy ? "" : $" · {AffiliationName(game.Affiliation)}";
+        return $"{T("PLAYTHROUGH")} {game.Playthrough}{identity} - {location} - {Clock(game.PlaySeconds)}";
     }
 
     private string KeyLabel(string id, string label) => Shortcut(id) + "   " + T(label);
@@ -179,6 +188,7 @@ internal partial class SessionPanel : PilotPanel
         if ((Scene.Notice ?? (Scene.Page == Screen.Title ? Scene.BindingWarning : null)) is { } notice) Text(81, 599, T(notice), 16, notice == "SAVED" ? Aqua : Warn, true, 325);
         if (Scene.Page == Screen.Hangar)
         {
+            HangarAffiliation();
             HangarReadout();
             return;
         }
@@ -213,6 +223,21 @@ internal partial class SessionPanel : PilotPanel
             _buttons.Add((area, () => Scene.SelectTimeControl(mode)));
             y += 84;
         }
+    }
+
+    private void HangarAffiliation()
+    {
+        const string previous = "hangar.affiliation_previous", next = "hangar.affiliation_next";
+        Line(82, 469, 404, 469, Frame);
+        Styled(82, 493, T("AFFILIATION"), TextRole.HudLabel, Aqua, 322);
+        ButtonAt(82, 503, 48, "‹", () => Scene.Dispatch(previous));
+        DrawRect(new Rect2(136, 503, 214, 40), new Color("142d41"));
+        DrawTextureRect(_affiliationMarks[Scene.SelectedAffiliation], new Rect2(144, 511, 48, 24), false);
+        Text(199, 529, AffiliationName(Scene.SelectedAffiliation), 18, White, true, 143, HorizontalAlignment.Center);
+        ButtonAt(356, 503, 48, "›", () => Scene.Dispatch(next));
+        Text(82, 564, Pair(previous, next) + "   " + T("CHANGE_AFFILIATION"), 15, Soft, false, 322);
+        ButtonAt(82, 579, 322, KeyLabel("ui.activate", "START_FLIGHT"), () => Scene.Dispatch("ui.activate"), true);
+        Text(82, 650, MenuKeys, 15, Soft, false, 322);
     }
 
     private void HangarReadout()

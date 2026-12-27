@@ -2750,3 +2750,36 @@ msgstr "Prędkość pozioma"
 
 msgid "SESSION_GEAR_GAP"
 msgstr "Prześwit podwozia"
+
+msgid "SESSION_AFFILIATION"
+msgstr "Przynależność"
+
+msgid "SESSION_AFFILIATION_ESA"
+msgstr "ESA"
+
+msgid "SESSION_AFFILIATION_NASA"
+msgstr "NASA"
+
+msgid "SESSION_AFFILIATION_POLSA"
+msgstr "POLSA"
+
+msgid "SESSION_AFFILIATION_ASTERION"
+msgstr "Asterion"
+
+msgid "SESSION_AFFILIATION_TETHYS"
+msgstr "Tethys"
+
+msgid "SESSION_AFFILIATION_INDEPENDENT"
+msgstr "Niezależny"
+
+msgid "SESSION_CHANGE_AFFILIATION"
+msgstr "Zmień przynależność"
+
+msgid "SESSION_START_FLIGHT"
+msgstr "Rozpocznij lot"
+
+msgid "SESSION_KEY_HANGAR_AFFILIATION_PREVIOUS"
+msgstr "Poprzednia organizacja"
+
+msgid "SESSION_KEY_HANGAR_AFFILIATION_NEXT"
+msgstr "Następna organizacja"

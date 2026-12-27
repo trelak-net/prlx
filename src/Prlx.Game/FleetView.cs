@@ -264,19 +264,19 @@ internal sealed class FleetView(SurveyView view)
     }
     private readonly HashSet<string> _nearby = [];
 
-    private Vessel Place(HullType hull, Body body, int playthrough)
+    private Vessel Place(HullType hull, Body body, int playthrough, PlayerAffiliation affiliation)
     {
         if (!_ships.TryGetValue(hull, out var vessel)) _ships[hull] = vessel = new(view, hull);
-        vessel.Paint(FleetFinish.Ship(playthrough, hull));
+        vessel.Paint(FleetFinish.Ship(playthrough, hull, affiliation));
         vessel.Model.Visible = true;
         view.Place(vessel.Model, body.Position, body.Attitude);
         return vessel;
     }
 
-    public void Inspect(HullType hull, Body body, double time, int playthrough, bool steady)
+    public void Inspect(HullType hull, Body body, double time, int playthrough, PlayerAffiliation affiliation, bool steady)
     {
         view.Camera.SetCullMaskValue(ExteriorLayer, true);
-        Place(hull, body, playthrough).Inspect(time, steady);
+        Place(hull, body, playthrough, affiliation).Inspect(time, steady);
     }
 
     public void Render(FlightSession f, bool visible, bool steady, string? instrument)
@@ -287,7 +287,7 @@ internal sealed class FleetView(SurveyView view)
         view.Camera.SetCullMaskValue(ExteriorLayer, visible);
         bool nearby = visible || (f.Ship.Position - view.Eye).Length < 400;
         HideOtherShips(nearby ? f.Hull : HullType.Legacy);
-        if (nearby) Place(f.Hull, f.Ship, f.Playthrough).Fly(f, steady, instrument);
+        if (nearby) Place(f.Hull, f.Ship, f.Playthrough, f.Affiliation).Fly(f, steady, instrument);
         foreach (var id in f.AvailableStations.Append(f.Connected?.StationId).Distinct())
         {
             if (id == null || (id == World.Far) != f.FarSide) continue;

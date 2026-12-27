@@ -275,6 +275,14 @@ public partial class SessionScene
             Notice = null;
             return;
         }
+        if (Page == Screen.Hangar && (id is "hangar.affiliation_previous" or "hangar.affiliation_next"))
+        {
+            var choices = FleetFinish.Choices;
+            int index = Array.IndexOf(choices, SelectedAffiliation);
+            int step = id == "hangar.affiliation_next" ? 1 : -1;
+            SelectedAffiliation = choices[(index + choices.Length + step) % choices.Length];
+            return;
+        }
         if (id.StartsWith("hangar.ship_")) { SelectRow(id[^1] - '1', false); return; }
         string[] options = Options;
         int count = Page == Screen.Interaction ? Top.Interactions.Length : options.Length;

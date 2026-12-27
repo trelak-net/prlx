@@ -88,7 +88,7 @@ Propose editable templates for repeated observations and local triggers. Use [st
 
 ## Affiliation and other researchers
 
-At New Game, compare policies, available instruments and starting resources before choosing. Keep the same flight controls, navigation, basic research tools and optional investigation for everyone.
+At New Game, the hangar already lets players choose ESA, NASA, POLSA, Asterion, Tethys or Independent alongside their ship. The choice sets the live finish and persistent affiliation identity. In a later milestone, compare policies, available instruments and starting resources before choosing. Keep the same flight controls, navigation, basic research tools and optional investigation for everyone.
 
 These are examples of fictional future programs. The roster and specialties are open.
 

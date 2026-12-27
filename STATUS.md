@@ -109,6 +109,16 @@ The [camera controls](README.md#fly-between-earth-stations) preserve the pilot's
 
 **Remaining checks.** No graphical display was available. Review the [rendered sequence](docs/06-roadmap.md#m15--continuous-landing-sequence) on both bodies, including frame pacing, terrain shading, shadow distance and cabin audio. The separate measured Atlas terrain test was skipped because its offline data pack was unavailable. Next engineering work remains the M10 editor and replay checks.
 
+## 2026-12-27 — Player affiliation
+
+**New game.** [The hangar](README.md#fly-between-earth-stations) now selects an organizational affiliation alongside the ship. Use **Q / E** or the chevrons to preview ESA (default), NASA, POLSA, Asterion, Tethys or Independent. Each of the four hulls uses the selected paint and all affiliation decals immediately. Selecting a different hull retains affiliation. **Start flight**, Enter and a double-click on the ship still board. The agency markings use the existing regional flags; the fictional/independent choices use existing emblems.
+
+**Persistence.** The affiliation is part of the flight session and version 6 save, including checkpoint and numbered slots. Old saves without this optional field retain the previous deterministic finishes, including the legacy Gemini EU flag. The saved identity is shown in the slot list and the ship's time panel. Flight, station operators, starting resources and story are otherwise unchanged.
+
+**Checks.** On .NET 10.0.405, `dotnet build src/Prlx.Game/Prlx.Game.csproj -warnaserror --no-restore` succeeded without warnings. `dotnet test tests/Prlx.Simulation.Tests/Prlx.Simulation.Tests.csproj --no-restore` passed 212 tests, with the optional measured Atlas case skipped. The Godot 4.8 .NET headless ControlsCheck passed 183 assertions, including the live selected textures on every badge material of the sampled ships, starting checkpoint, continue and load. The headless `tools/check_exteriors.gd` passed its 144 finish combinations and 40 lamp fixtures. Both translation catalogs contain the same 889 unique message IDs, including all control labels. The actual graphical window and mouse path are not verified; this execution environment has no usable display server. Whitespace formatting passed for the changed C# files; full project formatting could not connect to its MSBuild host pipe.
+
+**Next review.** Inspect the new hangar selector and markings on the player's desktop. Profiles, organization-specific resources, policies and missions remain open under [field science](docs/10-field-science.md#affiliation-and-other-researchers).
+
 ## 2026-12-27 — FIX-034
 
 **Manual flight.** After **U** completes, press **B** for a single stop or **Shift+B** for continuous assistance. The [manual controller](docs/02-flight-model.md#manual-flight-assistance) tracks the nearest station within 20 km. Outside this range it uses a free-fall reference with fixed axes. **W** brakes backward motion and **S** brakes forward motion. At zero speed, press the same key again or hold it for two more seconds to change direction.

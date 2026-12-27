@@ -7,7 +7,7 @@ Desktop controls v1 apply to [Session.tscn](../src/Prlx.Game/Session.tscn). Run 
 ```text
 Main menu
   Continue → Resume at ×1
-  New game → Hangar → Enter or double-click ship name → Cockpit at Atlas D01, running at ×1
+  New game → Hangar (ship + affiliation) → Enter, Start flight or double-click ship name → Cockpit at Atlas D01, running at ×1
   Load game → Checkpoint or manual slot → Resume at ×1
   Settings → Language, display, four audio levels, beacons, keyboard controls, back
   Quit prlx → Confirm → Desktop
@@ -145,13 +145,13 @@ From a new flight press **F4 → F3**, type `Mars` and press **F4**. Press **Tab
 
 ## Menus, slots and profiles
 
-Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. Press **Enter** or double-click the ship name to start the game. Both controls work while the specifications appear.
+Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. **Q / E** or the affiliation chevrons cycle the organization independently of the hull and immediately update its finish. Press **Start flight**, **Enter** or double-click the ship name to start the game. These controls work while the specifications appear.
 
 **Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 
 Settings include language, window mode, master volume, ventilation, engines, alerts, time acceleration, beacons and keyboard controls. Select **Time** and use **← / →**, **Enter** or a click to choose a [time mode](../README.md#time-acceleration). Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
-The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 103 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
+The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 105 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 
 Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ControlMapTests` for the registry and migration checks. Run `tools/check.sh --game` for the session checks with disposable data. To exercise rendered buttons and HUD rows, run the following in a graphical desktop session.
 
