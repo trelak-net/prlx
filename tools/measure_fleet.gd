@@ -2,9 +2,9 @@
 extends SceneTree
 ## Runs the normal flight scene with isolated user data. See tasks/M17.md.
 
+const CHECKPOINT := "user://earth-checkpoint.json"
 var worst := 10000
 var scene: Node
-const CHECKPOINT := "user://earth-checkpoint.json"
 
 
 func _initialize() -> void:
@@ -60,8 +60,14 @@ func check(condition: bool, message: String) -> bool:
 
 func run() -> void:
     var path := OS.get_environment("PRLX_BENCH_DATA")
-    if not check(path != "" and OS.get_user_data_dir().begins_with(path + "/") and
-            not FileAccess.file_exists(CHECKPOINT), "Use a fresh benchmark directory."):
+    if not check(
+        (
+            path != ""
+            and OS.get_user_data_dir().begins_with(path + "/")
+            and not FileAccess.file_exists(CHECKPOINT)
+        ),
+        "Use a fresh benchmark directory."
+    ):
         return
     print("M17 ", RenderingServer.get_video_adapter_name(), " ", root.size)
     scene = load("res://Session.tscn").instantiate()
@@ -69,9 +75,30 @@ func run() -> void:
     for i in 5:
         await process_frame
     await press([KEY_ENTER])
+    var finishes := {}
+    var fixtures := 0
+    var names := ["kepler", "polaris", "manta", "gemini"]
     for key in [KEY_1, KEY_2, KEY_3, KEY_4]:
         await press([key])
         await measure("hangar-" + OS.get_keycode_string(key))
+        var ship = scene.find_child(names[key - KEY_1], true, false)
+        var finish = ship.get_node("Exterior")
+        if not check(
+            (
+                finish.mode == "approach"
+                and finish.coats.Badge.albedo_texture != null
+                and finish.coats.Hull.albedo_texture != null
+                and finish.coats.Hull.normal_enabled
+            ),
+            "Missing hangar lights, markings or surface maps."
+        ):
+            return
+        fixtures += finish.lamps.size()
+        finishes[finish.preset] = finish.badge
+    if not check(
+        fixtures == 40 and finishes.size() == 4, "Expected 40 lamps and four distinct finishes."
+    ):
+        return
     await press([KEY_1, KEY_ENTER, KEY_ESCAPE, KEY_SPACE])
     if not check(FileAccess.file_exists(CHECKPOINT), "No game checkpoint."):
         return
@@ -81,6 +108,24 @@ func run() -> void:
     var origin = scene.find_child("Hestia", true, false).get_dock("D01")
     var target = scene.find_child("Vulcan", true, false).get_dock("D01")
     var adapter = scene.find_child("kepler", true, false).get_node("ShipAdapter")
+    var exterior = adapter.get_parent().get_node("Exterior")
+    if not check(
+        (
+            finishes.get(exterior.preset) == exterior.badge
+            and origin.lights.state == "LOCK"
+            and target.lights.state == "IDLE"
+        ),
+        "Unexpected paint or initial berth signal."
+    ):
+        return
+    await transfer(origin, target, adapter)
+
+
+func transfer(origin: Node3D, target: Node3D, adapter: Node3D) -> void:
+    var exterior = adapter.get_parent().get_node("Exterior")
+    var hatch = adapter.get_parent().find_child("KE_DockHatch", true, false)
+    var opposite = adapter.get_parent().find_child("KE_DockHatchLeft", true, false)
+    var opened := [hatch.position, opposite.position]
     await press([KEY_F4, KEY_H, KEY_ENTER])
     var deadline := Time.get_ticks_msec() + 20000
     while origin.aperture == 1 and Time.get_ticks_msec() < deadline:
@@ -93,13 +138,30 @@ func run() -> void:
     await measure("departure")
     await measure("transfer")
     deadline = Time.get_ticks_msec() + 35000
-    while adapter.global_position.distance_to(target.global_position) > 20.05 and Time.get_ticks_msec() < deadline:
+    while (
+        adapter.global_position.distance_to(target.global_position) > 20.05
+        and Time.get_ticks_msec() < deadline
+    ):
         await process_frame
     await create_timer(0.8).timeout
-    if not check(adapter.global_position.distance_to(target.get_node("Hold20").global_position) < 0.1, "Missed Hold20."):
+    if not check(
+        adapter.global_position.distance_to(target.get_node("Hold20").global_position) < 0.1,
+        "Missed Hold20."
+    ):
         return
     await press([KEY_2])
     await measure("hold")
+    if not check(
+        (
+            target.lights.state == "GUIDE"
+            and origin.lights.state == "IDLE"
+            and exterior.mode == "dock"
+            and hatch.position.distance_to(opened[0]) > 0.8
+            and opposite.position.distance_to(opened[1]) > 0.8
+        ),
+        "Check guidance, lamps and both hatch leaves."
+    ):
+        return
     await press([KEY_ENTER, KEY_X, KEY_X])
     await measure("final-metre")
     deadline = Time.get_ticks_msec() + 15000
@@ -107,23 +169,43 @@ func run() -> void:
         await process_frame
     if not check(target.closure > 0, "No capture."):
         return
+    if not check(target.lights.state == "GRIP", "The latch signal must follow contact."):
+        return
     await measure("capture", 4.8)
     await create_timer(1.0).timeout
     var checkpoint := FileAccess.get_file_as_string(CHECKPOINT)
     var data = JSON.parse_string(checkpoint)
-    if not check(data.Attached.StationId == "leo-02" and data.Attached.Number == 1 and
-            target.aperture == 1 and adapter.global_position.distance_to(target.global_position) < 0.001,
-            "The vessel and the checkpoint must both be at Zenith D01."):
+    if not check(
+        (
+            data.Attached.StationId == "leo-02"
+            and data.Attached.Number == 1
+            and target.aperture == 1
+            and target.lights.state == "LOCK"
+            and hatch.position.is_equal_approx(opened[0])
+            and opposite.position.is_equal_approx(opened[1])
+            and adapter.global_position.distance_to(target.global_position) < 0.001
+        ),
+        "The vessel and the checkpoint must both be at Zenith D01."
+    ):
         return
+    await finish(origin, checkpoint)
+
+
+func finish(origin: Node3D, checkpoint: String) -> void:
     await press([KEY_3])
     await measure("Zenith")
     if not check(worst >= 30, "The frame rate fell below 30 FPS."):
         return
     await press([KEY_F10, KEY_UP, KEY_ENTER, KEY_UP, KEY_ENTER])
     await process_frame
-    if not check(scene.is_processing() and origin.aperture == 1 and
-            FileAccess.get_file_as_string(CHECKPOINT) == checkpoint,
-            "End game must return to the main menu at Atlas and preserve the Zenith checkpoint."):
+    if not check(
+        (
+            scene.is_processing()
+            and origin.aperture == 1
+            and FileAccess.get_file_as_string(CHECKPOINT) == checkpoint
+        ),
+        "End game must return to the main menu at Atlas and preserve the Zenith checkpoint."
+    ):
         return
     print("M17 completed Zenith D01, minimum ", worst)
     await press([KEY_UP, KEY_ENTER, KEY_UP, KEY_ENTER])

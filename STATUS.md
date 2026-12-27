@@ -2,6 +2,18 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Board ship**. Close first-run help, then press **F4**, select Mars and press **O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — Orbital 2.1
+
+The [hangar and flight models](tasks/M17.md#finishes-and-lights) use the supplied Orbital 2.1 meshes, markings, materials and lamps. The hangar shows the same paint as the flight. The port signal follows its reservation and latch state. The ship wheel and two hatch leaves follow the coupling clock. Manta and Gemini have larger clearance envelopes. The save format stays at version 6.
+
+**Game checks.** `tools/check.sh --atlas` passed 184 simulation tests, the independent M1 comparison, 91 session assertions and the scene checks. The graphics run of `ControlsCheck.tscn` passed 126 assertions. A local sweep completed 400 automatic dockings and round trips for 737 older save files. A separate two-game check changed Kepler from Helios to Kopernik. Loading the second checkpoint restored the Polish flag and the Helix and Vector station markings.
+
+**Visual checks.** The [flight benchmark](tasks/M17.md#flight-benchmark) completed the Atlas D01 to Zenith D01 flight with the 20 m hold. The final run on Intel Iris Xe at 1280 × 800 reached a minimum of 52 completed frames in a rolling second after setup. The window tests used the dummy audio driver. The review covered the hangar, station, docking, chase and suit cameras and both settings languages.
+
+**Assets.** The supplier checks passed for all 112 hull and berth pairs. The game [exterior test](tools/check_exteriors.gd) passed in the checkout and with a Linux resource pack after a clean import. The test checks 144 paint and badge combinations, isolated operator markings and 40 lamp fixtures. The pack check uses the Godot .NET editor. Standalone executable distribution remains untested. Forced headless shutdown reports 24 Ogg audio objects. Normal menu exit completed without this warning.
+
+**Next review.** Decide when the story assigns an operator and when the player can choose the ship finish. See [M17](docs/06-roadmap.md#m17--spacecraft-and-orbital-station-design).
+
 ## 2026-12-27 — FIX-025
 
 All 16 orbital stations keep the same side toward the host. Their ports, attached ships and cameras use the same orbital frame. The autopilot tracks the rotation through release, transfer, hold and capture. The first Earth transfer test to Zenith X02 hit the station. Measuring velocity at the ship in rotating axes cleared the structure. A direct Kepler flight from Atlas D01 to Zenith D01 now takes 796.375 s at the initial epoch.

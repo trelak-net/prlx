@@ -37,6 +37,7 @@ if [[ ${1:-} == --game || ${1:-} == --atlas ]]; then
         grep -F "Verified session controls." "$log"
         if grep -Eq 'ERROR:|Unhandled exception' "$log"; then cat "$log"; exit 1; fi
     )
+    check_scene exteriors "Verified fleet finishes, lights and berth signals." --script "$PWD/tools/check_exteriors.gd"
     check_scene typography "Verified interface fonts and telemetry." res://TypographyCheck.tscn
     check_scene approach "Loaded M1-LEO-01 at 120 Hz." res://Main.tscn
     check_scene navigation "Loaded M2-LEO-01 at 120 Hz." res://Navigation.tscn

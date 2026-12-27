@@ -7,10 +7,12 @@ var deployment := 0.0
 var slides: Array[Node3D] = []
 var reserved := false
 
+
 func _ready() -> void:
 	for i in range(1, 5):
 		slides.append($Mechanism.find_child("Slide%d" % i, true, false))
 	set_extension(0.0)
+
 
 func set_extension(fraction: float) -> bool:
 	if reserved or not $Dock.can_depart():
@@ -19,16 +21,21 @@ func set_extension(fraction: float) -> bool:
 	for section in slides:
 		section.position.z = 1.0 + STROKE_M * deployment / 4.0
 	$Dock.position.z = RETRACTED_M + STROKE_M * deployment
+	$Dock.refresh_lights()
 	return true
 
+
 func reserve() -> bool:
-	if deployment < 1.0 or reserved:
+	if deployment < 1.0 or reserved or $Dock.inhibited:
 		return false
 	reserved = true
+	$Dock.refresh_lights()
 	return true
+
 
 func release_reservation() -> bool:
 	if not $Dock.can_depart():
 		return false
 	reserved = false
+	$Dock.refresh_lights()
 	return true

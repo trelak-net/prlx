@@ -14,9 +14,9 @@ public sealed record HullProfile(Port Receiver, Vec3 Eye, Vec3 Hatch, Vec3 Nozzl
         HullType.Polaris => new(new(new(0, 17.321, 0), Vec3.Up, Vec3.Back), new(0, 10.7, -6.2), new(-8.7, 3.02, 0), new(-5.63, -13.19, -5.63),
             new(-12.505, -13.6, -11.559), new(10.692, 15.04, 10.711), 68000),
         HullType.Manta => new(Nose(.08, 19.571), new(0, 2.94, -9.81), new(-9.984, -.061, -2.851), new(-10.64, .1, 16.765),
-            new(-14.64, -4.12, -17.29), new(14.64, 6.145, 16.766), 36000),
+            new(-14.823, -4.12, -17.29), new(14.823, 6.145, 16.766), 36000),
         HullType.Gemini => new(Nose(4.65, 21.251), new(0, 6.32, -14.61), new(-12.94, -1.07, -7.51), new(-9.86, -1.17, 19.202),
-            new(-16.412, -6.55, -18.97), new(13.64, 7.59, 19.202), 82000),
+            new(-16.412, -6.55, -18.97), new(13.64, 7.782, 19.202), 82000),
         _ => throw new ArgumentOutOfRangeException(nameof(hull))
     };
 

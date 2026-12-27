@@ -1,0 +1,6 @@
+{
+  "eu":     {"label":"EU",     "body":"e8f4ff", "stripe":"185ed8", "trim":"ffcb36", "badge":"eu",     "home":"Hestia"},
+  "usa":    {"label":"USA",    "body":"fff7eb", "stripe":"bc2c3b", "trim":"233d7b", "badge":"usa",    "home":"Vulcan"},
+  "helix":  {"label":"Helix",  "body":"c4eadf", "stripe":"007869", "trim":"c2ff76", "badge":"helix",  "home":"Argus"},
+  "vector": {"label":"Vector", "body":"8395b3", "stripe":"ff6821", "trim":"202e43", "badge":"vector", "home":"Nereus"}
+}

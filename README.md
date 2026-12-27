@@ -12,6 +12,10 @@ Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fed
 
 Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Press **Enter** or click **Board ship**. On the first flight with controls v1, read the changes and press **Esc**. The clock is paused. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B / D01**, about 10 km away.
 
+The hangar shows the paint and badge for this flight. The game assigns each station an operator. The same saved game restores the same markings. See [fleet finishes and lights](tasks/M17.md#finishes-and-lights).
+
+![Kepler in the hangar with the Helios paint and EU flag](docs/m17-hangar.png)
+
 ![Station camera at Atlas A, with the ship at D01 and the clock paused](docs/m17-atlas.png)
 
 1. Press **F4** to open Navigation. Click a port or use **← / →** to switch stations and **↑ / ↓** to select a port. Atlas D01–D06 and D07–D12 face opposite directions. Each station also has two extended ports, X01 and X02. The ship stays attached to its current port.
@@ -24,7 +28,7 @@ Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect 
 
 **Camera 4** shows the ship during flight and the coupling during capture and release. **Camera 2** looks along the adapter axis. On Polaris this axis points up through the roof. The other ships dock nose first. At a gap of 120 mm the station checks the approach, closes six latches and pulls the ship into its seat. The hatches open after seating. Release reverses these steps. Use **Space** to pause or **F10** to save during either sequence.
 
-![Six latches on the X01 coupling during capture](docs/m17-latches.png)
+![Zenith D01 during capture with the latches partly closed](docs/m17-latches.png)
 
 [Ship dimensions, station classes and docking limits](tasks/M17.md#flight-hardware) apply to new games. Loading an earlier save keeps its original ship and port layout. Choose **New game** to use the new hardware.
 
@@ -102,7 +106,7 @@ The flight menu stops the clock. **Resume** returns to the previous panel and pa
 
 Select **F10 → End game** and confirm to return to the main menu. If you have unsaved progress, **Save and return to menu** lets you select a slot. **Return without saving** keeps the last checkpoint and all manual saves unchanged. **Cancel** takes you back to the flight menu. To close the application, select **Quit prlx** in the main menu or use the window close button and confirm.
 
-Use **Settings → Keyboard controls** to change, add, remove or reset a binding. The session, HUD and help use the same [control profile](src/Prlx.Game/Controls/input.v1.json). **F10** backs out one level in the flight menu. Language, keyboard, display and sound settings persist across loads. In **Settings** use **← / →** to adjust master, ventilation, engine and alert levels. The fan continues during a pause. The different drive, braking, maneuvering, suit and landing sounds follow their commands. The instruments show flight events and unsafe approach readings when sound is off.
+Use **Settings → Keyboard controls** to change, add, remove or reset a binding. The session, HUD and help use the same [control profile](src/Prlx.Game/Controls/input.v1.json). **F10** backs out one level in the flight menu. Language, keyboard, display and sound settings persist across loads. Select **Settings → Beacons → Steady** to keep signal lights steady. Time acceleration also stops the pulses. The light color and strip length still show the port status. In **Settings** use **← / →** to adjust master, ventilation, engine and alert levels. The fan continues during a pause. The different drive, braking, maneuvering, suit and landing sounds follow their commands. The instruments show flight events and unsafe approach readings when sound is off.
 
 The shared flight uses a fictional high-thrust engine. Flight times and Δv differ from the separate reference exercises. The current build uses 730 days of orbital data starting on 2027-01-01 TDB. See [current limits and test results](STATUS.md).
 

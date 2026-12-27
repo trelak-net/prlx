@@ -140,19 +140,20 @@ internal partial class SessionPanel : PilotPanel
         int index = 0;
         foreach (string action in Scene.Options)
         {
-            var y = Scene.Page == Screen.Settings ? 231 + index * 43 : 240 + index * 55;
+            var y = Scene.Page == Screen.Settings ? 231 + index * 39 : 240 + index * 55;
             bool available = Scene.Available(action);
             bool focus = Scene.Choice == index;
-            Rect2 area = new(80, y, 326, Scene.Page == Screen.Settings ? 40 : 50);
+            Rect2 area = new(80, y, 326, Scene.Page == Screen.Settings ? 36 : 50);
             DrawRect(area, focus ? Aqua : new Color("102437"));
             Color color = focus ? Ink : available ? White : new("728494");
             string label = T(action);
             if (CabinAudio.Channels.Contains(action))
                 label += "   ‹ " + Scene.Sound.Level(action) + " % ›";
             if (action == "LANGUAGE") label += "    /    " + (Culture.Name == "pl" ? "Polski" : "English");
+            if (action == "LIGHTS") label += "    /    " + T(Scene.SteadyLights ? "STEADY" : "PULSE");
             if (action == "DISPLAY") label += "    /    " + T(Scene.Fullscreen ? "FULL" : "WINDOW");
-            Styled(99, y + (Scene.Page == Screen.Settings ? 27 : 32), label, TextRole.MainMenu, color, 262);
-            if (focus) Text(373, y + (Scene.Page == Screen.Settings ? 27 : 32), "→", 22, Ink, true);
+            Styled(99, y + (Scene.Page == Screen.Settings ? 25 : 32), label, TextRole.MainMenu, color, 262);
+            if (focus) Text(373, y + (Scene.Page == Screen.Settings ? 25 : 32), "→", 22, Ink, true);
             int row = index;
             if (available) _buttons.Add((area, () => Scene.SelectRow(row, Scene.Page != Screen.Hangar)));
             index++;

@@ -16,7 +16,9 @@ dotnet build "$game/Prlx.Game.csproj"
 # Refresh existing checkouts when a flight asset has not been imported yet.
 if [[ ! -e "$game/.godot/uid_cache.bin" ]] ||
     ! compgen -G "$game/.godot/imported/kepler.glb-*.scn" >/dev/null ||
-    ! compgen -G "$game/.godot/imported/Hestia.glb-*.scn" >/dev/null; then
+    ! compgen -G "$game/.godot/imported/Hestia.glb-*.scn" >/dev/null ||
+    ! compgen -G "$game/.godot/imported/service.png-*.ctex" >/dev/null ||
+    ! compgen -G "$game/.godot/imported/panels_normal.png-*.ctex" >/dev/null; then
     "$editor" --headless --path "$game" --import
 fi
 # Keep the original desktop renderer for the standalone engineering scenes.

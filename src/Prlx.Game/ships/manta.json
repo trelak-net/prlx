@@ -2,7 +2,8 @@
   "model": "manta",
   "channels": {
     "DockHatch": [
-      "MA_DockHatch"
+      "MA_DockHatch",
+      "MA_DockHatchLeft"
     ],
     "DockLock": [
       "MA_DockWheel"
@@ -103,14 +104,58 @@
     "GripCenter": "MA_REF_GripCenter"
   },
   "min": [
-    -14.640000343322754,
+    -14.822999954223633,
     -4.119999885559082,
     -17.290000915527344
   ],
   "max": [
-    14.640000343322754,
+    14.822999954223633,
     6.14437198638916,
     16.765199661254883
   ],
-  "feet_y": -4.119999885559082
+  "feet_y": -4.119999885559082,
+  "livery": "meridian",
+  "marks": {
+    "Identity": "MA_EXT_Identity",
+    "Service": "MA_EXT_Service",
+    "Sensor": "MA_EXT_Sensor"
+  },
+  "lights": [
+    {
+      "node": "MA_EXT_PortRed_0",
+      "role": "PortRed"
+    },
+    {
+      "node": "MA_EXT_StarboardGreen_1",
+      "role": "StarboardGreen"
+    },
+    {
+      "node": "MA_EXT_SternWhite_2",
+      "role": "SternWhite"
+    },
+    {
+      "node": "MA_EXT_SternWhite_3",
+      "role": "SternWhite"
+    },
+    {
+      "node": "MA_EXT_WarningBeacon_4",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "MA_EXT_WarningBeacon_5",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "MA_EXT_ApproachLamp_6",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "MA_EXT_ApproachLamp_7",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "MA_EXT_FloodLamp_8",
+      "role": "FloodLamp"
+    }
+  ]
 }

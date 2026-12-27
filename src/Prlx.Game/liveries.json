@@ -1,0 +1,102 @@
+{
+  "defaults": {
+    "kepler": "helios",
+    "polaris": "kopernik",
+    "manta": "meridian",
+    "gemini": "asterion"
+  },
+  "options": [
+    {
+      "id": "helios",
+      "name": "Helios",
+      "body": "fffdfa",
+      "band": "ed9c26",
+      "edge": "164aa3",
+      "badge": "eu"
+    },
+    {
+      "id": "kopernik",
+      "name": "Kopernik",
+      "body": "fdfcff",
+      "band": "cf2341",
+      "edge": "2a394f",
+      "badge": "pl"
+    },
+    {
+      "id": "meridian",
+      "name": "Meridian",
+      "body": "dfeef6",
+      "band": "16478c",
+      "edge": "ea5036",
+      "badge": "us"
+    },
+    {
+      "id": "asterion",
+      "name": "Asterion",
+      "body": "596e81",
+      "band": "ef8f24",
+      "edge": "64e5df",
+      "badge": "asterion"
+    },
+    {
+      "id": "prlx",
+      "name": "PRLX",
+      "body": "f3f5ef",
+      "band": "147579",
+      "edge": "51ebce",
+      "badge": "prlx"
+    },
+    {
+      "id": "tethys",
+      "name": "Tethys",
+      "body": "4a9695",
+      "band": "f3f5ef",
+      "edge": "ffbf39",
+      "badge": "tethys"
+    }
+  ],
+  "badges": [
+    {
+      "id": "eu",
+      "labels": [
+        "UE",
+        "EU"
+      ]
+    },
+    {
+      "id": "pl",
+      "labels": [
+        "Polska",
+        "Poland"
+      ]
+    },
+    {
+      "id": "us",
+      "labels": [
+        "USA",
+        "USA"
+      ]
+    },
+    {
+      "id": "prlx",
+      "labels": [
+        "PRLX",
+        "PRLX"
+      ]
+    },
+    {
+      "id": "asterion",
+      "labels": [
+        "Asterion",
+        "Asterion"
+      ]
+    },
+    {
+      "id": "tethys",
+      "labels": [
+        "Tethys",
+        "Tethys"
+      ]
+    }
+  ]
+}

@@ -102,7 +102,12 @@ public partial class ControlsCheck : Node
     {
         Keys(Down, Enter, F10);
         Check(_game.Page == Screen.Settings, "Main menu settings ignore F10");
-        Keys(Up, Up, Enter, Pagedown, Pagedown, Down, Down, Down, Down, Down);
+        Keys(Up, Up, Up, Enter);
+        var display = new ConfigFile();
+        Check(_game.SteadyLights && display.Load("user://display.cfg") == Error.Ok &&
+            display.GetValue("video", "steady_lights").AsBool(), "Store the steady beacon setting");
+        Keys(Enter, Down, Enter, Pagedown, Pagedown, Down, Down, Down, Down, Down);
+        Check(!_game.SteadyLights, "Restore pulsing beacons");
         Check(_game.BindingId == "clock.pause", "Profile paging");
         Keys(Enter, Enter, F2);
         Check(_game.Notice == "PROFILE_INVALID", "Reserved key");

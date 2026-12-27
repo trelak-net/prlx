@@ -8,6 +8,12 @@ internal sealed class SessionView
 {
     private readonly SurveyView _view;
     private readonly FleetView _fleet;
+    private readonly DirectionalLight3D _inspectionLight = new()
+    {
+        RotationDegrees = new(-28, 27, 0),
+        LightEnergy = .86f,
+        Visible = false
+    };
     private readonly Node _owner;
     private SurveyView? _other;
     private SubViewport? _window;
@@ -42,6 +48,7 @@ internal sealed class SessionView
         _view = new(owner, planetInFront: true);
         _fleet = new(_view);
         _view.UseLocalShadows();
+        _view.Camera.AddChild(_inspectionLight);
         _terminal = Models.Add(_view.Root);
         _outpost = Models.Add(_view.Root);
         _ship = Models.Add(_view.Root);
@@ -214,8 +221,9 @@ internal sealed class SessionView
         else { MoonClearAt = null; _forecast = null; }
     }
 
-    internal void Showcase(HullType hull, double time)
+    internal void Showcase(HullType hull, double time, int playthrough, bool steady)
     {
+        _inspectionLight.Visible = true;
         _fleet.Hide(hull);
         foreach (var model in _ports.Values) model.Visible = false;
         _ship.Visible = _gate.Visible = _suit.Body.Visible = false;
@@ -229,12 +237,13 @@ internal sealed class SessionView
         var pose = Frames.Look(body.Position - eye, station.Attitude.Apply(Vec3.Up));
         _view.Aim(eye, Frames.Look(body.Position - eye + pose.Apply(-Vec3.Up * 4 - Vec3.Right * (hull == HullType.Polaris ? 17 : 13)), station.Attitude.Apply(Vec3.Up)), 46);
         _view.Root.GetViewport().MeshLodThreshold = 1;
-        _fleet.Inspect(hull, body, time);
+        _fleet.Inspect(hull, body, time, playthrough, steady);
         Illuminate(_view, 0, false, null);
     }
 
-    internal void Render(FlightSession flight, int camera, string? instrument = null)
+    internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false)
     {
+        _inspectionLight.Visible = false;
         var a = EarthStations.At(EarthStations.A, flight.Seconds);
         var ship = flight.Ship;
         var moon = World.Center(World.Sites[1], flight.Seconds).Position;
@@ -364,7 +373,7 @@ internal sealed class SessionView
         _view.Place(_ship, ship.Position, ship.Attitude);
         bool visible = (camera is 3 or 4 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
         _ship.Visible = !modern && visible;
-        if (modern) _fleet.Render(flight, visible);
+        if (modern) _fleet.Render(flight, visible, steady, instrument);
         else _jets.Show(flight.LastCommand, flight.Powered ? flight.Craft with { ForceLimit = new(480000, 480000, 480000) } : null);
         Sky(flight, eye, moon, camera, instrument);
         Marker = (flight.Target.StationId == World.Far) == flight.FarSide ? _view.Project(target.Point - eye) : null;

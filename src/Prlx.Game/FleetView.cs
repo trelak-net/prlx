@@ -8,19 +8,26 @@ namespace Prlx.Game;
 /// <summary>Sample rigid joints from the flight clock. The imported players never run independently.</summary>
 internal sealed class FleetView(SurveyView view)
 {
+    // Hide the exterior in the pilot cameras without disabling its work lights.
+    private const int ExteriorLayer = 20;
+
     private sealed class Vessel
     {
+        private readonly Node _appearance;
+        private readonly Camera3D _camera;
+        private FleetFinish.Paint? _paint;
         private record Joint(Node3D Pivot, Animation Clip, int Index);
         private readonly Dictionary<string, List<Joint>> _tracks = [];
         private readonly Dictionary<string, double> _positions = [];
         private readonly Thrusters _jets;
         public Node3D Model { get; }
 
-        public Vessel(Node3D root, HullType hull)
+        public Vessel(SurveyView view, HullType hull)
         {
+            _camera = view.Camera;
             string id = hull.ToString().ToLowerInvariant();
             Model = GD.Load<PackedScene>($"res://ships/{id}.glb").Instantiate<Node3D>();
-            root.AddChild(Model);
+            view.Root.AddChild(Model);
             var player = (AnimationPlayer)Model.FindChild("AnimationPlayer", true, false);
             player.Active = false;
             using var stream = typeof(FleetView).Assembly.GetManifestResourceStream("ships." + id + ".json")!;
@@ -34,17 +41,35 @@ internal sealed class FleetView(SurveyView view)
                 for (int i = 0; i < clip.GetTrackCount(); i++)
                 {
                     if (clip.TrackGetKeyCount(i) < 2) continue;
+                    if (channel.Name == "DockHatch" && clip.TrackGetType(i) != Animation.TrackType.Position3D ||
+                        channel.Name == "DockLock" && clip.TrackGetType(i) != Animation.TrackType.Rotation3D) continue;
                     var pivot = basis.GetNode<Node3D>(clip.TrackGetPath(i));
                     if (names.Contains(pivot.Name.ToString())) joints.Add(new(pivot, clip, i));
                 }
-                if (joints.Count == 0) throw new InvalidDataException($"Missing {id} joint for {channel.Name}.");
+                if (joints.Count == 0 || channel.Name == "DockHatch" && joints.Select(j => j.Pivot).Distinct().Count() != 2)
+                    throw new InvalidDataException($"Missing {id} joint for {channel.Name}.");
             }
 
             var adapter = GD.Load<PackedScene>("res://stations/parts/ShipAdapter.tscn").Instantiate<Node3D>();
             Model.AddChild(adapter);
             if (!adapter.Call("mount_on", Model).AsBool()) throw new InvalidDataException($"Missing {id} receiver.");
-            var receiver = HullProfile.For(hull).Receiver;
-            CheckMarker(adapter.Transform, receiver, id);
+            var profile = HullProfile.For(hull);
+            CheckMarker(adapter.Transform, profile.Receiver, id);
+            var min = metadata.RootElement.GetProperty("min");
+            var max = metadata.RootElement.GetProperty("max");
+            // Allow for single precision in the exported vertex positions.
+            static bool Fits(JsonElement low, JsonElement high, double a, double b) =>
+                low.GetDouble() >= a - 1e-5 && high.GetDouble() <= b + 1e-5;
+            if (!Fits(min[0], max[0], profile.Min.X, profile.Max.X) ||
+                !Fits(min[1], max[1], profile.Min.Y, profile.Max.Y) ||
+                !Fits(min[2], max[2], profile.Min.Z, profile.Max.Z))
+                throw new InvalidDataException($"The {id} hull exceeds its clearance envelope.");
+            _appearance = GD.Load<GDScript>("res://ships/appearance.gd").New().As<Node>();
+            _appearance.Name = "Exterior";
+            Model.AddChild(_appearance);
+            using var description = Godot.Json.ParseString(metadata.RootElement.GetRawText());
+            if (!_appearance.Call("bind_model", Model, description).AsBool())
+                throw new InvalidDataException($"Missing {id} lamp or paint zone.");
             _jets = new(Model, default);
             foreach (Node3D marker in Model.FindChildren("*REF_*", "Node3D", true, false))
             {
@@ -53,6 +78,15 @@ internal sealed class FleetView(SurveyView view)
                 if (!main && !name.Contains("REF_Lift")) continue;
                 _jets.Add(Vector3.Zero, -marker.GlobalBasis.Z.Normalized(), main ? .72f : .45f, main ? 10 : 5, nozzle: marker);
             }
+            foreach (GeometryInstance3D part in Model.FindChildren("*", "GeometryInstance3D", true, false))
+                part.Layers = 1u << (ExteriorLayer - 1);
+        }
+
+        public void Paint(FleetFinish.Paint finish)
+        {
+            if (_paint == finish) return;
+            _appearance.Call("set_finish", finish.Preset, finish.Badge);
+            _paint = finish;
         }
 
         private void Pose(string key, double value)
@@ -71,7 +105,7 @@ internal sealed class FleetView(SurveyView view)
             }
         }
 
-        public void Inspect(double time)
+        public void Inspect(double time, bool steady)
         {
             double t = 5 - Math.Abs(time % 10 - 5);
             foreach (var channel in _tracks.Keys)
@@ -85,9 +119,16 @@ internal sealed class FleetView(SurveyView view)
                     _ => t / 4.55
                 });
             _jets.Hide();
+            _appearance.Call("update_lights", time, _camera, "approach", steady);
         }
 
-        public void Fly(FlightSession f)
+        private static double Ease(double fraction)
+        {
+            double u = Math.Clamp(fraction, 0, 1);
+            return u * u * (3 - 2 * u);
+        }
+
+        public void Fly(FlightSession f, bool steady, string? instrument)
         {
             var c = f.Mechanism;
             bool outside = f.Control != Activity.Cabin;
@@ -102,8 +143,8 @@ internal sealed class FleetView(SurveyView view)
                     "Locker" => 1,
                     "LiftGate" or "Lift" or "Boarding" => outside ? 0 : 1,
                     "Airlock" => outside ? 1 : 0,
-                    "DockLock" => c.Grip,
-                    "DockHatch" => c.Hatch,
+                    "DockLock" => Ease(c.Hatch * 4),
+                    "DockHatch" => Ease((c.Hatch - .25) / .75),
                     "Radiators" => f.Orbiting ? 1 : f.Leg == StationLeg.Transfer && f.Powered ?
                         Math.Min(f.Tick - f.Route[f.ArcIndex].Start, f.UntilEvent) / (8.0 * f.Rate) : 0,
                     "ScopeLift" => f.Orbiting ? 1 : 0,
@@ -112,6 +153,17 @@ internal sealed class FleetView(SurveyView view)
                     _ => 0
                 });
             _jets.Show(f.LastCommand, craft);
+            _appearance.Call("update_lights", f.Seconds, _camera, LightMode(f, instrument), steady);
+        }
+
+        private static string LightMode(FlightSession f, string? instrument)
+        {
+            if (f.Control != Activity.Cabin) return "eva";
+            if (f.Cycling || f.Leg is StationLeg.Approach or StationLeg.Hold ||
+                f.Leg == StationLeg.Depart && f.RangeTo(f.Origin) <= FlightSession.HoldingGap) return "dock";
+            if (f.Leg is StationLeg.Rendezvous or StationLeg.Descend or StationLeg.Depart) return "approach";
+            if (instrument != null && (f.Orbiting || f.Attached != null) && f.Visible(instrument)) return "observe";
+            return "flight";
         }
     }
 
@@ -126,7 +178,8 @@ internal sealed class FleetView(SurveyView view)
     private sealed class Terminal
     {
         public Node3D Model { get; }
-        private readonly Dictionary<string, Node3D> _docks = [];
+        private readonly Dictionary<Berth, Node3D> _docks = [];
+        private int _playthrough;
         private readonly Node3D[] _arms;
         private Node3D? _active;
         private readonly Dictionary<Berth, Node3D> _booms = [];
@@ -144,7 +197,7 @@ internal sealed class FleetView(SurveyView view)
                     _booms.Add(b, boom);
                 }
                 var dock = Model.Call("get_dock", b.Code).As<Node3D>();
-                _docks.Add(b.Code, dock);
+                _docks.Add(b, dock);
                 dock.GetNode<Label3D>("ID").Font = Typography.SemiBold;
                 var port = f.Socket(b);
                 CheckMarker(dock.GetNode<Node3D>("Mate").GlobalTransform, port, b.Code);
@@ -152,8 +205,14 @@ internal sealed class FleetView(SurveyView view)
             }
         }
 
-        public void Animate(FlightSession f, string id, float pixels)
+        public void Animate(FlightSession f, string id, float pixels, bool steady)
         {
+            if (_playthrough != f.Playthrough)
+            {
+                if (!Model.Call("set_operator", FleetFinish.Operator(f.Playthrough, id)).AsBool())
+                    throw new InvalidDataException($"Missing operator for {id}.");
+                _playthrough = f.Playthrough;
+            }
             double time = f.Seconds;
             switch (Fleet.Layout(id))
             {
@@ -164,11 +223,18 @@ internal sealed class FleetView(SurveyView view)
                     foreach (var arm in _arms) arm.Call("set_reach", .5 - .5 * Math.Cos(time * .16));
                     break;
             }
-            var dock = f.Connected is { } b && b.StationId == id ? _docks[b.Code] : null;
+            var dock = f.Connected is { } b && b.StationId == id ? _docks[b] : null;
             if (_active != dock)
             {
                 _active?.Call("apply_pose", 0.0, 0.0);
                 _active = dock;
+            }
+            foreach (var (berth, port) in _docks)
+            {
+                bool closed = f.Closed == berth || f.Failed && f.Target == berth;
+                bool guide = !closed && (f.Reserved == berth || f.Cycling && f.Connected == berth);
+                if (port.Get("inhibited").AsBool() != closed) port.Call("set_inhibited", closed);
+                if (port.Get("guidance").AsBool() != guide) port.Call("show_guidance", guide);
             }
             foreach (var (berth, boom) in _booms)
             {
@@ -178,6 +244,8 @@ internal sealed class FleetView(SurveyView view)
             }
             _active?.Call("apply_pose", f.Mechanism.Grip, f.Mechanism.Hatch);
             Model.Call("show_details", pixels);
+            Model.Set("steady_lights", steady);
+            Model.Call("set_signal_time", time);
         }
     }
 
@@ -196,23 +264,30 @@ internal sealed class FleetView(SurveyView view)
     }
     private readonly HashSet<string> _nearby = [];
 
-    private Vessel Place(HullType hull, Body body)
+    private Vessel Place(HullType hull, Body body, int playthrough)
     {
-        if (!_ships.TryGetValue(hull, out var vessel)) _ships[hull] = vessel = new(view.Root, hull);
+        if (!_ships.TryGetValue(hull, out var vessel)) _ships[hull] = vessel = new(view, hull);
+        vessel.Paint(FleetFinish.Ship(playthrough, hull));
         vessel.Model.Visible = true;
         view.Place(vessel.Model, body.Position, body.Attitude);
         return vessel;
     }
 
-    public void Inspect(HullType hull, Body body, double time) => Place(hull, body).Inspect(time);
+    public void Inspect(HullType hull, Body body, double time, int playthrough, bool steady)
+    {
+        view.Camera.SetCullMaskValue(ExteriorLayer, true);
+        Place(hull, body, playthrough).Inspect(time, steady);
+    }
 
-    public void Render(FlightSession f, bool visible)
+    public void Render(FlightSession f, bool visible, bool steady, string? instrument)
     {
         float focal = view.Root.GetViewport().GetVisibleRect().Size.Y / (2 * Mathf.Tan(Mathf.DegToRad(view.Camera.Fov * .5f)));
         double nearest = visible ? (f.Ship.Position - view.Eye).Length : double.PositiveInfinity;
         _nearby.Clear();
-        HideOtherShips(visible ? f.Hull : HullType.Legacy);
-        if (visible) Place(f.Hull, f.Ship).Fly(f);
+        view.Camera.SetCullMaskValue(ExteriorLayer, visible);
+        bool nearby = visible || (f.Ship.Position - view.Eye).Length < 400;
+        HideOtherShips(nearby ? f.Hull : HullType.Legacy);
+        if (nearby) Place(f.Hull, f.Ship, f.Playthrough).Fly(f, steady, instrument);
         foreach (var id in f.AvailableStations.Append(f.Connected?.StationId).Distinct())
         {
             if (id == null || (id == World.Far) != f.FarSide) continue;
@@ -223,7 +298,7 @@ internal sealed class FleetView(SurveyView view)
             if (!_stations.TryGetValue(id, out var station)) _stations[id] = station = new(view.Root, f, id);
             station.Model.Visible = true;
             view.Place(station.Model, body.Position, body.Attitude);
-            station.Animate(f, id, focal);
+            station.Animate(f, id, focal, steady);
             nearest = Math.Min(nearest, distance);
         }
         foreach (var (id, station) in _stations)

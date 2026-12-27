@@ -2,7 +2,8 @@
   "model": "polaris",
   "channels": {
     "DockHatch": [
-      "PO_DockHatch"
+      "PO_DockHatch",
+      "PO_DockHatchLeft"
     ],
     "DockLock": [
       "PO_DockWheel"
@@ -113,5 +114,57 @@
     15.039999008178711,
     10.711000442504883
   ],
-  "feet_y": -13.600000381469727
+  "feet_y": -13.600000381469727,
+  "livery": "kopernik",
+  "marks": {
+    "Identity": "PO_EXT_Identity",
+    "Sensor": "PO_EXT_Sensor",
+    "Service": "PO_EXT_Service"
+  },
+  "lights": [
+    {
+      "node": "PO_EXT_PortRed_0",
+      "role": "PortRed"
+    },
+    {
+      "node": "PO_EXT_FloodLamp_1",
+      "role": "FloodLamp"
+    },
+    {
+      "node": "PO_EXT_SternWhite_2",
+      "role": "SternWhite"
+    },
+    {
+      "node": "PO_EXT_WarningBeacon_3",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "PO_EXT_StarboardGreen_4",
+      "role": "StarboardGreen"
+    },
+    {
+      "node": "PO_EXT_FloodLamp_5",
+      "role": "FloodLamp"
+    },
+    {
+      "node": "PO_EXT_SternWhite_6",
+      "role": "SternWhite"
+    },
+    {
+      "node": "PO_EXT_WarningBeacon_7",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "PO_EXT_ApproachLamp_8",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "PO_EXT_ApproachLamp_9",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "PO_EXT_FloodLamp_10",
+      "role": "FloodLamp"
+    }
+  ]
 }

@@ -2489,3 +2489,12 @@ msgstr "Press a key or combination. Release Shift to assign Shift alone."
 
 msgid "SESSION_INTERACT_CHOICE"
 msgstr "Choose interaction"
+
+msgid "SESSION_LIGHTS"
+msgstr "Beacons"
+
+msgid "SESSION_STEADY"
+msgstr "Steady"
+
+msgid "SESSION_PULSE"
+msgstr "Pulsing"

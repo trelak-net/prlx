@@ -9,7 +9,7 @@ Main menu
   Continue → Flight at ×1, paused
   New game → Hangar → Board ship → Flight at Atlas D01, paused
   Load game → Checkpoint or manual slot → Flight at ×1, paused
-  Settings → Language, display, four audio levels, keyboard controls, back
+  Settings → Language, display, four audio levels, beacons, keyboard controls, back
   Quit prlx → Confirm → Desktop
 
 Flight, including orbit, landing, EVA and transport
@@ -125,7 +125,7 @@ Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In t
 
 **Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 
-Settings include language, window mode, master volume, ventilation, engines, alerts and keyboard controls. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
+Settings include language, window mode, master volume, ventilation, engines, alerts, beacons and keyboard controls. Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
 The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 97 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 

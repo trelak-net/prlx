@@ -10,9 +10,11 @@ Source links in [the astronomy plan](docs/04-sky-and-gates.md) and [terrain tria
 
 ## Flight models
 
-The project owner supplied `prlx-m17-fleet.zip` and `PRLX-Stations.zip`. The [ships](src/Prlx.Game/ships) and [stations](src/Prlx.Game/stations) retain the MIT notices of the 2026 prlx contributors. The ship GLBs include lettering made with Space Grotesk Bold. The font and its SIL Open Font License stay with the authoring package. The game uses the lettering embedded in the meshes.
+The project owner supplied `PRLX-M17-Orbital-Codex.zip`, revision 2.1. The game uses its ship and station models, animation data, operator profiles, markings, textures and adapted presentation scripts. The original `prlx-m17-fleet.zip` and `PRLX-Stations.zip` supply the earlier review scenes. The build includes the MIT notices of the 2026 prlx contributors for the [ships](src/Prlx.Game/ships/LICENSE) and [stations](src/Prlx.Game/stations/LICENSE).
 
-The client uses the GLBs, channel lists, station scenes and rigid joint scripts from the packages. The station script adds distance-dependent visibility. The C# client drives the poses, places the labels and checks the physical markers. The build copies the [ship license](src/Prlx.Game/ships/LICENSE) and [station license](src/Prlx.Game/stations/LICENSE) to their respective output directories.
+The lettering on the hulls uses Space Grotesk Bold. The build includes the [SIL Open Font License](src/Prlx.Game/ships/OFL.txt). The package identifies the neutral panel, rack and service images as partly generated artwork. EU, USA and Polish flags are examples. Helix, Vector, Asterion, Tethys and PRLX are fictional identities.
+
+The game stores duplicate ship textures from the GLBs as shared PNG files. The image data, geometry and animation tracks retain the supplied values. Godot generates mipmaps at import. The client sets the paint, signals and distance limits for each instance.
 
 ## Interface fonts
 

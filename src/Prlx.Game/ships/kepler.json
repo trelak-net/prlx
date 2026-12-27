@@ -2,7 +2,8 @@
   "model": "kepler",
   "channels": {
     "DockHatch": [
-      "KE_DockHatch"
+      "KE_DockHatch",
+      "KE_DockHatchLeft"
     ],
     "DockLock": [
       "KE_DockWheel"
@@ -116,5 +117,57 @@
     8.679174423217773,
     19.739999771118164
   ],
-  "feet_y": -6.400000095367432
+  "feet_y": -6.400000095367432,
+  "livery": "helios",
+  "marks": {
+    "Identity": "KE_EXT_Identity",
+    "Service": "KE_EXT_Service",
+    "Sensor": "KE_EXT_Sensor"
+  },
+  "lights": [
+    {
+      "node": "KE_EXT_PortRed_0",
+      "role": "PortRed"
+    },
+    {
+      "node": "KE_EXT_PortRed_1",
+      "role": "PortRed"
+    },
+    {
+      "node": "KE_EXT_StarboardGreen_2",
+      "role": "StarboardGreen"
+    },
+    {
+      "node": "KE_EXT_StarboardGreen_3",
+      "role": "StarboardGreen"
+    },
+    {
+      "node": "KE_EXT_SternWhite_4",
+      "role": "SternWhite"
+    },
+    {
+      "node": "KE_EXT_SternWhite_5",
+      "role": "SternWhite"
+    },
+    {
+      "node": "KE_EXT_WarningBeacon_6",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "KE_EXT_WarningBeacon_7",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "KE_EXT_ApproachLamp_8",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "KE_EXT_ApproachLamp_9",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "KE_EXT_FloodLamp_10",
+      "role": "FloodLamp"
+    }
+  ]
 }

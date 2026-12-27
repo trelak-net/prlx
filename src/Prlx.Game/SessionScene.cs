@@ -40,6 +40,8 @@ public partial class SessionScene : Node3D
     private static readonly int[] Scales = [1, 10, 100, 1000, 10000, 100000, 1000000];
     private SessionPanel _panel = null!;
     private double _budget, _inspection;
+    private int _nextPlaythrough;
+    internal bool SteadyLights { get; private set; }
     internal HullType Selection => (HullType)(Math.Clamp(Choice, 0, 3) + 1);
     private int _scale;
     private bool _playing;
@@ -176,7 +178,7 @@ public partial class SessionScene : Node3D
         Screen.Confirm => Unsaved ? ["CANCEL", "SAVE_QUIT", "DISCARD"] : ["CANCEL", "QUIT_NOW"],
         Screen.Overwrite => ["KEEP_SLOT", "REPLACE"],
         Screen.EditBinding => ["BIND_REPLACE", "BIND_ADD", "BIND_CLEAR", "BIND_RESET", "BACK"],
-        Screen.Settings => ["LANGUAGE", "DISPLAY", .. CabinAudio.Channels, "BINDINGS", "BACK"],
+        Screen.Settings => ["LANGUAGE", "DISPLAY", .. CabinAudio.Channels, "LIGHTS", "BINDINGS", "BACK"],
         _ => []
     };
 
@@ -189,6 +191,7 @@ public partial class SessionScene : Node3D
         if (_display.Load(DisplayPath) == Error.Ok && _display.GetValue("video", "fullscreen", false).AsBool())
             GetWindow().Mode = Window.ModeEnum.Fullscreen;
         Flight = new(_basis, HullType.Kepler);
+        SteadyLights = _display.GetValue("video", "steady_lights", false).AsBool();
         Sound = new(this, _display);
         GetTree().AutoAcceptQuit = false;
         _slots = new(ProjectSettings.GlobalizePath("user://"), _basis);
@@ -272,11 +275,12 @@ public partial class SessionScene : Node3D
         switch (action)
         {
             case "NEW":
+                _nextPlaythrough = Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1;
                 Open(Screen.Hangar);
                 _inspection = 0;
                 break;
             case "KEPLER" or "POLARIS" or "MANTA" or "GEMINI" when Page == Screen.Hangar:
-                Start(new(_basis, Enum.Parse<HullType>(action, true), Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1));
+                Start(new(_basis, Enum.Parse<HullType>(action, true), _nextPlaythrough));
                 Store(_checkpoint);
                 break;
             case "CONTINUE":
@@ -294,6 +298,11 @@ public partial class SessionScene : Node3D
                 bool full = !Fullscreen;
                 GetWindow().Mode = full ? Window.ModeEnum.Fullscreen : Window.ModeEnum.Windowed;
                 _display.SetValue("video", "fullscreen", full);
+                if (_display.Save(DisplayPath) != Error.Ok) Notice = "SAVE_ERROR";
+                break;
+            case "LIGHTS":
+                SteadyLights = !SteadyLights;
+                _display.SetValue("video", "steady_lights", SteadyLights);
                 if (_display.Save(DisplayPath) != Error.Ok) Notice = "SAVE_ERROR";
                 break;
             case "BIND_REPLACE": Back(); BeginCapture(); break;
@@ -396,9 +405,14 @@ public partial class SessionScene : Node3D
         if (Page == Screen.Hangar)
         {
             _inspection += delta;
-            View.Showcase(Selection, _inspection);
+            View.Showcase(Selection, _inspection, _nextPlaythrough, SteadyLights);
         }
-        else View.Render(Flight, _playing ? Page == Screen.Telescope ? 6 : Camera : 0, Page == Screen.Telescope ? Article : null);
+        else
+        {
+            bool telescope = Page == Screen.Telescope;
+            View.Render(Flight, _playing ? telescope ? 6 : Camera : 0, telescope ? Article : null,
+                SteadyLights || _playing && Speed > 1);
+        }
         CheckOwner();
         Sound.Update(Flight, _playing, Running, delta);
         _panel.QueueRedraw();

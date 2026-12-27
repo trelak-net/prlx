@@ -38,7 +38,8 @@
       "GE_Radiator1"
     ],
     "DockHatch": [
-      "GE_DockHatch"
+      "GE_DockHatch",
+      "GE_DockHatchLeft"
     ],
     "DockLock": [
       "GE_DockWheel"
@@ -116,8 +117,52 @@
   ],
   "max": [
     13.639299392700195,
-    7.588600158691406,
+    7.781311988830566,
     19.20199966430664
   ],
-  "feet_y": -6.550000190734863
+  "feet_y": -6.550000190734863,
+  "livery": "asterion",
+  "marks": {
+    "Sensor": "GE_EXT_Sensor",
+    "Identity": "GE_EXT_Identity",
+    "Service": "GE_EXT_Service"
+  },
+  "lights": [
+    {
+      "node": "GE_EXT_PortRed_0",
+      "role": "PortRed"
+    },
+    {
+      "node": "GE_EXT_StarboardGreen_1",
+      "role": "StarboardGreen"
+    },
+    {
+      "node": "GE_EXT_SternWhite_2",
+      "role": "SternWhite"
+    },
+    {
+      "node": "GE_EXT_WarningBeacon_3",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "GE_EXT_SternWhite_4",
+      "role": "SternWhite"
+    },
+    {
+      "node": "GE_EXT_WarningBeacon_5",
+      "role": "WarningBeacon"
+    },
+    {
+      "node": "GE_EXT_ApproachLamp_6",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "GE_EXT_ApproachLamp_7",
+      "role": "ApproachLamp"
+    },
+    {
+      "node": "GE_EXT_FloodLamp_8",
+      "role": "FloodLamp"
+    }
+  ]
 }

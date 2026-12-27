@@ -2489,3 +2489,12 @@ msgstr "Naciśnij klawisz lub kombinację. Aby przypisać sam Shift, zwolnij go.
 
 msgid "SESSION_INTERACT_CHOICE"
 msgstr "Wybierz czynność"
+
+msgid "SESSION_LIGHTS"
+msgstr "Sygnalizacja"
+
+msgid "SESSION_STEADY"
+msgstr "Stała"
+
+msgid "SESSION_PULSE"
+msgstr "Pulsująca"
