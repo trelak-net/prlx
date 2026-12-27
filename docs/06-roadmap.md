@@ -6,7 +6,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 
 ## Playtest fixes
 
-- [x] **FIX-001 — Earth and Moon labels in the catalog** (2026-12-26, verified in the revised catalog). The player asked about both *Earth · Moon* and *Moon · Earth* in the Polish interface. Open **F4 → Tab** and search for Earth. Check whether both labels appear. The first name should identify the selected body and the second its parent. The expected rows are *Earth · Sun* and *Moon · Earth*.
+- [x] **FIX-001 — Earth and Moon labels in the catalog** (2026-12-26, verified in the revised catalog). The player asked about both *Earth · Moon* and *Moon · Earth* in the Polish interface. Open **F4 → F3** and search for Earth. Check whether both labels appear. The first name should identify the selected body and the second its parent. The expected rows are *Earth · Sun* and *Moon · Earth*.
 - [x] **FIX-002 — Classify catalog entries by body type** (2026-12-26, requested). Remove *Solar System* from the list of object categories. Classify the Sun as *Star*, all eight planets as *Planet* and Earth's Moon as *Moon*. Keep the five dwarf planets in *Dwarf planet*. Check the category labels in Polish and English.
 - [x] **FIX-003 — Filter the catalog by category** (2026-12-26, requested). Let the player select a body type from the categories in FIX-002 and clear the filter to show all categories.
 - [x] **FIX-004 — Show the catalog as a tree** (2026-12-26, requested). Use the Sun as the root of the Solar System tree. Group each satellite under its parent body. Show the Moon under Earth and Phobos and Deimos under Mars. Start with all branches collapsed. Mark each collapsed branch with **+**.
@@ -27,6 +27,14 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-019 — Clear the active target on arrival** (2026-12-26, requested). Remove the completed target, range and guidance marker from the HUD. Keep the current location and flight history available. Show the next target only when another leg becomes active.
 - [x] **FIX-020 — Confirm before quitting** (2026-12-26, requested). Confirm **F10 → End game** before returning to the main menu. Confirm **Quit prlx** or a window close request before closing the application. With unsaved progress, offer a slot save, discard and cancel. Keep the session open if the player cancels or the save fails.
 - [x] **FIX-021 — Save and load games in multiple slots** (2026-12-26, requested). Let the player choose a slot in the Save and Load menus. Start with 30 manual slots. Name each save automatically using the localized format `Playthrough - Location - Play time`, for example `Playthrough 2 - Lunar Orbital Station - 03:42:18`. Keep the automatic checkpoint separate from the manual slots.
+- [x] **FIX-022 — One telescope** (2026-12-27). Information and Catalog supply a snapshot of pointable targets. Both use **↑ / ↓**, **Enter** to record, **F4** to plan, **Shift+F4** for orbit and **Esc** to restore the parent selection. The session check compares the two Mars readings at one tick.
+
+### Desktop controls v1
+
+- [x] Keep each interrupted screen and its selection, separate pause from screen time locks and keep one planner draft.
+- [x] Give the active screen or HUD group keyboard focus. Suspend held axes until a fresh press.
+- [x] Use the [same commands](keyboard-map.md) for flight, instruments, mouse actions and localized help. Confirm a ready preview separately.
+- [x] Store device overrides outside the flight. Validate the default profile, migration conflicts and unbound actions in CI.
 
 ## Milestones from playtesting
 
@@ -102,7 +110,7 @@ Use one dated, offline catalog for the map, sky, telescope, route planner and en
 
 For the first catalog check, use **100 km in diameter** as a proposed threshold for asteroids, other minor planets and comet nuclei. Retain possible large bodies with uncertain sizes for review. The [catalog checks](04-sky-and-gates.md#solar-system-catalog-checks) cover missing diameters, duplicate names and updates.
 
-The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains the Sun, eight planets, the Moon, Pluto, 460 other planetary satellites, 499 confirmed small-body satellites, 9,301 minor planet records and 4,099 comets. **Tab** opens the same search from Navigation and Information. Entries show the available measurements. The four main belt stations use approximate elliptic orbits. Track the remaining diameter and satellite coverage checks separately from the list of reachable stations.
+The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains the Sun, eight planets, the Moon, Pluto, 460 other planetary satellites, 499 confirmed small-body satellites, 9,301 minor planet records and 4,099 comets. **F3** opens the same search from flight, Navigation and Information. Entries show the available measurements. The four main belt stations use approximate elliptic orbits. Track the remaining diameter and satellite coverage checks separately from the list of reachable stations.
 
 ## Integration plan
 

@@ -14,7 +14,7 @@
 
 **New game** creates a session. **Continue** loads the most recent valid game checkpoint, paused. All later trips start from the current vehicle state. Offer training tips through Help during that flight. Keep the old standalone starts and saves for developer tests.
 
-Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F4** toggles the Navigation panel. A view can load terrain or other graphics while the session retains the clock, ship, target and approved maneuvers. Keep milestone numbers out of the cockpit.
+Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F3** opens the catalog. **F4** toggles Navigation in flight and transfers the target from an instrument. See the [control map](keyboard-map.md). A view can load terrain or other graphics while the session retains the clock, ship, target and approved maneuvers. Keep milestone numbers out of the cockpit.
 
 | Pilot action | Result in the same session |
 | --- | --- |
@@ -200,7 +200,7 @@ During an activity, keep the ship's route in the session. For example, on suit r
 
 Browsing a target leaves the current flight, committed burns and guidance intact. Compute a draft from a snapshot. On confirmation, check the departure tick, current state, target and port again. Show the maneuvers that the new plan replaces. Discard a stale prediction and offer a fresh one. A plan made while docked includes the release impulse and clearance from the occupied port. If the departure time passes while docked, recompute the plan before release.
 
-During automatic flight, manual thrust, manual torque or **P** returns control to the pilot on the same tick. Stop automatic thrust and torque, suspend pending maneuvers and keep the velocity already acquired. Press **P** again to check the remaining plan against the actual state. Show a revised plan for approval if the ship missed a maneuver. Never replay a completed impulse. **Abort approach** requests a bounded retreat if clearance permits. During an occupied gate transit, offer **Reverse** and keep both endpoints reserved until the hull clears.
+During local automatic flight outside the hold, manual thrust, manual torque or **P** returns control to the pilot on the same tick. Stop automatic thrust and torque, suspend pending maneuvers and keep the velocity already acquired. Press **P** again to check the remaining plan against the actual state. Show a revised plan for approval if the ship missed a maneuver. Never replay a completed impulse. **Abort approach** requests a bounded retreat if clearance permits. During an occupied gate transit, offer **Reverse** and keep both endpoints reserved until the hull clears.
 
 ## Orbits and correction points
 

@@ -1,157 +1,142 @@
 # prlx keyboard and menu map
 
-**Review baseline** — 27 December 2026, build `80ff09f`, desktop game started from `Session.tscn`. This is a source review of the integrated game. Standalone exercises and model viewers have separate controls.
+Desktop controls v1 apply to [Session.tscn](../src/Prlx.Game/Session.tscn). Run `tools/play.sh`. The table entries below are the defaults. **F1** and **Settings → Keyboard controls** show your current bindings. The standalone exercises and model viewers have their own controls.
 
-**Review question** — Can a player predict the next action from the current screen, the way they entered it and the flight phase?
-
-## 1. Screen map
-
-Indented rows show where an action leads. Repeated names refer to the same screen. The two telescope paths have different controls.
+## Screen map
 
 ```text
 Main menu
-  Continue                         → Flight, paused
-  New game                         → Hangar → Board → Flight, paused
-  Load game                        → Load slots → Flight, paused
-  Settings                         → Back to Main menu
-  Quit prlx                        → Confirm → Desktop
+  Continue → Flight at ×1, paused
+  New game → Hangar → Board ship → Flight at Atlas D01, paused
+  Load game → Checkpoint or manual slot → Flight at ×1, paused
+  Settings → Language, display, four audio levels, keyboard controls, back
+  Quit prlx → Confirm → Desktop
 
-Flight (including pause, orbit review, suit and surface walk)
-  F1                               → Help → F1 or Esc → Flight
-  Tab                              → HUD icons → group or screen
-  F4                               → Navigation
-    Enter or B                     → Route preview → Enter → Flight
-    I                              → Information → I or Esc → Flight
-    Tab                            → Catalog → Tab or Esc → Navigation
-  B                                → Navigation with preview when available
-  I                                → Information
-    Enter                          → Telescope → I or Esc → Information
-    B                              → Navigation for the article
-    Tab                            → Catalog → Tab or Esc → Information
-
-Catalog (from Navigation or Information)
-  Enter                            → Telescope → I or Esc → Catalog
-  F4 or Shift+F4                   → Navigation for the selected object
-
-F10 from Flight, Help, Navigation, Information, Catalog or Telescope
-  Resume                           → Previous screen and pause state
-  Save game                        → Save slots → Optional overwrite → Flight menu
-  Load game                        → Load slots → Flight, paused
-  Settings                         → Back to Flight menu
-  End game                         → Confirm → Optional save → Main menu
-
-Window close request               → Confirm → Optional save → Desktop
+Flight, including orbit, landing, EVA and transport
+  Tab or Shift+Tab → HUD icon → Group → Action
+  F4 → Navigation → Preview → Confirm → Flight
+    I → Information → Telescope
+    F3 → Catalog → Telescope
+  I → Information
+    Enter → Telescope
+    F3 → Catalog → Telescope
+  F3 → Catalog → Telescope
+  G → Current interaction or a choice of available interactions
+  F1 → Context help
+  F10 → Flight menu
+    Resume → Interrupted screen
+    Save game → Manual slot → Overwrite if occupied → Flight menu
+    Load game → Checkpoint or manual slot → Flight at ×1, paused
+    Settings → Same options as the main menu
+    End game → Confirm → Main menu
 ```
 
-Only the Flight screen advances the simulation. The HUD is the icon strip on that screen. Opening a HUD list leaves the clock running unless the game is paused. Opening a separate screen stops the clock.
+**Esc** goes back one level. **F10** opens the menu over the current flight, instrument, HUD or help screen. Inside the flight menu tree, **F10** goes back one level. It has no navigation function in the main menu tree. **F1** and **Esc** close context help. The first session with this control version opens help once.
 
-## 2. Menus and items without a dedicated shortcut
+Instrument screens, help, menus and dialogs stop the clock. Closing the top screen restores the next screen with its own time lock. The player's pause setting survives these transitions and route approval. Starting a new game or loading a save clears the previous session's stack and draft.
 
-**Menu selection** means **↑ / ↓** to highlight an item, then **Enter** to activate it. A left click activates the item directly. The items below use menu selection unless a key is given. Commands use physical key positions. Keypad Enter also works as Enter. Catalog search reads typed characters.
+## Flight and HUD
 
-| Screen | Items in display order | Other keys and conditions |
-| --- | --- | --- |
-| Main menu | Continue, New game, Load game, Settings, Quit prlx | Continue opens the newest valid save. Load requires a saved entry. Esc has no action here. |
-| Hangar | 1 Kepler, 2 Polaris, 3 Manta, 4 Gemini | 1–4 or either arrow pair selects a ship. Enter boards. Clicking a ship name boards it immediately. Esc returns to Main menu. |
-| Flight menu | Resume, Save game, Load game, Settings, End game | F10 opens the menu even during pause. Esc or F10 here resumes the previous screen. Save is unavailable after a failed flight. |
-| Settings | Language, Display, Master volume, Life support, Engines, Alerts, Back | Enter switches language or display mode. On an audio row, ← / → changes the level by 10 percentage points with wraparound. Enter or a click increases it. Esc returns to the parent menu. In a session F10 returns directly to the screen below the flight menu. |
-| Save / Load | Autosave (load only), manual slots 01–30 | ↑ / ↓ moves one row, PgUp / PgDn moves ten, Home / End selects first or last, Enter selects the slot. Esc or F10 returns to the parent menu or the pending exit confirmation. |
-| Overwrite | Cancel, Overwrite save | Esc or F10 returns to slot selection. A failed write keeps the session open. |
-| End game | Cancel, Return to main menu | With changes, the choices are Cancel, Save and return to menu, Return without saving. |
-| Quit prlx / window close | Cancel, Quit prlx | With changes, the choices are Cancel, Save and quit, Quit without saving. |
-
-Both exit dialogs default to Cancel. **Esc / F10** cancels. A save choice opens the slot list and retains the exit destination. Discard keeps the previous saves.
-
-## 3. Flight and HUD
-
-**Tab / Shift+Tab** moves forward or backward through the seven icons. **↑ / ↓** moves between icons or list rows. **→** opens a focused group. **Enter** opens a group or activates its selected row. **←** closes an open group. **Esc** closes the group, then a second **Esc** releases icon focus. With no HUD focus, **Esc** has no flight action. With the mouse, click the icon again or click outside the list to close it.
-
-| HUD icon, in order | Direct access | Contents |
-| --- | --- | --- |
-| Mission | Menu selection only | Current task and next step outside the ship. The flag also indicates an empty task list. |
-| Navigation | F4 | Opens the planner when available. |
-| Operations | Menu selection only | Commands depend on the flight phase. See section 4. |
-| Information | I | Articles, reports, observation log and access to the telescope. |
-| Cameras | Menu selection only | 1 Cockpit, 2 Docking, 3 Station or orbital view, 4 Chase or coupling close-up, 5 Moon. |
-| Time | Menu selection only | Space pauses or resumes. Z / X decreases or increases the requested time scale. Phase limits apply. |
-| Menu | Menu selection only | F1 Help, F10 Game menu. |
-
-The group and its commands are separate. For example, **4** selects a camera directly. It does not open the camera list. The quick actions at the bottom use the same commands as the HUD.
-
-| Held keys | Manual control |
+| Default | Operation |
 | --- | --- |
-| W / S, A / D, R / F | Forward / back, left / right, up / down |
-| ↑ / ↓, ← / →, Q / E | Pitch up / down, yaw left / right, roll left / right |
-| Shift | Reduce force and torque to 10% while held |
+| Space or Shift+Space | Pause or resume, also with HUD focus |
+| Z / X | Decrease or increase time scale, subject to phase limits |
+| 1 / 2 / 3 / 4 / 5 | Cockpit / docking / station or orbit / chase or coupling / Moon |
+| W S / A D / R F | Forward and back / left and right / up and down |
+| ↑ ↓ / ← → / Q E | Pitch / yaw / roll |
+| Hold Shift | Apply 10% force and torque on the manual axes |
+| P | Take over or resume local guidance. Toggle assistance during EVA or a walk |
+| Enter at 20 m | Continue docking if the port is open |
+| Enter at orbit review | Continue without correction, or apply the displayed change |
+| PgUp / PgDn at review | Edit the offset in 25 km steps within 20–500 km. Esc discards the change |
+| G | Leave the ship, inspect, collect or board. Select a row if two tasks are available |
+| U | Undock manually on an eligible local route |
+| L | Begin descent at a lunar or Martian station or orbit review. Lift off after boarding on the surface |
+| V / Y | Show relative speed at the port / cancel an active scheduled return |
+| J / K | Start transport, stop or resume forward motion / reverse |
 
-Manual input takes over from local guidance and disables suit assistance. A powered transfer follows the approved route. A surface walk uses W / S and A / D. The HUD consumes arrows pressed for menu navigation until release. Other flight axes can still act while a HUD list is open.
+The ship and powered suit use all six manual axes when available. A walk uses W S and A D. Shift alone preserves guidance. The simulation makes inspection, collection and boarding available below 0.42 m distance and 0.18 m/s speed at the task point. **G** uses the displayed task and checks the target again before execution.
 
-## 4. Flight actions by phase
+The [HUD](flight-hud.md) has seven icons in order. **Tab** starts at Mission and **Shift+Tab** at Menu. Repeat either command to move and collapse any open list. **↑ / ↓** change the icon or row. **→** opens a group. **Enter** opens or activates the selection. **←** or **Esc** closes the list to its icon. **Esc** at the icon returns to flight.
 
-The rows below share the Flight screen. The Operations list changes with the state. Some keyboard actions have no visible row in that state.
+| Icon | Contents |
+| --- | --- |
+| Mission | Current task and next step |
+| Navigation | Planner when the ship state permits it |
+| Operations | Available operations for this phase, including actions without a binding |
+| Information | Articles, log, Catalog and Telescope |
+| Cameras | Five views with the active view marked |
+| Time | Pause or resume, rate controls when available, elapsed time |
+| Menu | Help and flight menu |
 
-| State | Key | Result |
+Moving the pointer highlights an icon. Clicking outside an open list closes the HUD and consumes that click. A full screen opened from an icon releases HUD focus. The direct help and menu shortcuts restore the interrupted HUD selection.
+
+The HUD follows the player's pause setting. With HUD focus, **Space**, **F1** and **F10** remain available. All manual axes are neutral. Velocity and guidance are unchanged. Release and press a control again after focus returns, including after a pause or a window switch.
+
+## Navigation
+
+**F4** opens or closes the planner. **Esc** returns to the source. Both preserve the current session's draft. **Tab / Shift+Tab** select visible fields in display order. Use **← / →** to change a value and **Enter** to activate the field. The initial field is the target when editing is available.
+
+| Field or command | Default |
+| --- | --- |
+| Target | ← / → select the station and its first port. ↑ / ↓ select the port |
+| Destination type | Select station or orbit where both exist |
+| Orbit type | Select an available low, high, polar or retrograde orbit |
+| O | Toggle orbit review. A local Earth trip with review goes via orbit |
+| T | Cycle the requested duration from 80 to 160% in 20 percentage point steps on eligible routes |
+| PgUp / PgDn | Change the orbit offset by 25 km within 20–500 km |
+| H | Dock automatically or hold 20 m from the port |
+| Y | Request a return after ten minutes on a local Earth trip or cancel the return |
+| C | Close or reopen the indicated port |
+| B | Preview from any planner field |
+| Enter | Preview from Target or Preview. Confirm only on a ready preview |
+
+Changing clearance or canceling a scheduled return has an immediate effect. **Esc** leaves that change in place. Other edits stay in the draft. The preview shows the destination, parameters, timeline, Δv and automatic release when applicable. Return with **Esc** to edit even during calculation. A late result cannot approve a different draft. The simulation checks the route again before departure.
+
+## Information, Catalog and Telescope
+
+| Screen | Default | Operation |
 | --- | --- | --- |
-| Docked, direct Earth route | U | Undock manually if the target is open. An approved automatic route includes release. |
-| Local flight or final approach | P | Take control or resume guidance. |
-| Hold at 20 m | P | Continue docking if the port is open. |
-| Powered leg | P | Pause or resume the flight. |
-| Orbit review | PgUp / PgDn, Enter, P | Adjust the altitude offset by 25 km, fly the correction with Enter or continue the route with P. |
-| Coupling cycle or established catalog orbit | P | No action. |
-| Flight with a port reference | V | Show or hide relative speed. |
-| Scheduled Earth return | Y | Cancel the return during flight or the stopover. |
-| Moon or Mars station / orbit review | L | Start landing when available. On the surface L starts ascent. |
-| Docked / landed | G | Leave in a suit / start a surface walk. At the unidentified relay, inspect it first when eligible. |
-| Suit / walk | P, G | P toggles assistance. G inspects the nozzle or collects a sample, then boards at the hatch or ramp. Each interaction requires distance below 0.42 m and speed below 0.18 m/s. |
-| Identified passage terminal | J | Start the transport operation. |
-| Transport active | J / K | J stops or resumes forward motion. K commands reverse motion. |
+| Information | I | Open from flight or Navigation. Press again to go back |
+| Information | ↑ / ↓ | Select an article |
+| Information | ← / → | Browse S-17 bulletins when available, otherwise change article |
+| Information | PgUp / PgDn | Scroll the observation log by five entries |
+| Catalog | F3 | Open from flight, Navigation or Information. Press again to go back |
+| Catalog | Type / Backspace | Filter by up to 50 Unicode characters / remove the last character |
+| Catalog | ↑ / ↓ or PgUp / PgDn | Move by one or ten results |
+| Catalog | Home / End | First or last visible result |
+| Catalog | Ctrl+Home | Clear text and category and return to the first row |
+| Catalog | Ctrl+PgUp / Ctrl+PgDn | Previous or next category |
+| Catalog | Tab or Shift+Tab | Switch focus between category and results. Typing selects results |
+| Catalog | ← / → | Change the focused category or collapse and expand the tree. With a filter, first reveal the selected result |
+| Information or Catalog results | Enter | Aim the telescope at the selected object |
+| Telescope | ↑ / ↓ | Select a pointable object from the source snapshot |
+| Telescope | Enter | Record a visible observation, subject to the log and sampling limits |
+| Telescope | Esc | Restore the source and its original selection |
+| All three | F4 / Shift+F4 | Prefer a station, otherwise orbit / request orbit directly |
 
-## 5. Navigation
+A destination selection returns to the waiting planner with compatible parameters. If there is no waiting planner, Navigation opens above the source. A blocked request keeps the source visible with the reason. A new search from that planner has its own filters and selection.
 
-**F4** opens Navigation from the cabin. Coupling, transport, surface operations and time outside the ship block this path. **B** opens the same screen and requests a preview when planning is available. Plan a new trip while docked or in a catalog orbit. Some local Earth flights allow diversion to another port at Atlas or Zenith.
+From a new flight press **F4**, **Right** twice, **Down** and **T**. Check for Mars D02 and 120%. Press **I**, **F3**, type `Deimos` and press **Enter**. Three presses of **Esc** return to Mars D02. Alternatively, press **F4** in the telescope to insert Deimos at 120%. The next **B** requests a fresh preview.
 
-| Context | Keys | Action |
-| --- | --- | --- |
-| Station or diversion | ← / →, ↑ / ↓ | Cycle stations, then ports. A station change selects its first port. Names and port numbers are also clickable. |
-| Station route | H | Switch between automatic docking and a 20 m hold. Refresh an existing or pending preview. |
-| Active port target | C | Close or reopen that port when allowed. Closing it during approach triggers a hold. |
-| Local Earth trip | Y | Select one way or a return after ten minutes. Cancel an existing return. |
-| Station route | O | Toggle orbit review. On a local trip this enables the route via orbit. |
-| Route with adjustable parameters | T, PgUp / PgDn | Cycle duration from 80% to 160% in 20-point steps. Raise or lower the orbit offset by 25 km within 20–500 km. The visible − / + buttons use PgDn / PgUp. |
-| Orbit selected in Catalog | O, T, R | O cycles the available orbit types (low, high, polar, retrograde). T cycles duration. R switches to the object's station if present. ← / → can switch to another station. |
-| Route draft | B / Enter | B requests a preview. Enter requests one if needed, then starts the displayed route when ready. |
-| Ready preview | Esc | Remove the preview and stay in Navigation. |
-| Navigation | F4, Esc | F4 closes the planner. Esc closes it when there is no ready preview. Both return to Flight. |
-| Navigation | I / Tab | Open Information / Catalog. |
+## Menus, slots and profiles
 
-## 6. Information, telescope and catalog
+Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. **Enter** or **Board ship** starts the game.
 
-| Screen | Keys | Action |
-| --- | --- | --- |
-| Information | ↑ / ↓, ← / → | Select an article. On S-17, step through available bulletins with ← / →. |
-| Information | PgUp / PgDn | Page through the observation log, five records per page. |
-| Information | Enter, B, Tab | Aim the telescope, plan a trip for the article if available, or open Catalog. |
-| Information | I / Esc | Return to Flight even if Information opened from Navigation. |
-| Telescope from Information | ↑ / ↓, B | Change the article target or plan a trip for it. These keys have no buttons in the telescope. |
-| Telescope from either source | Enter, I / Esc | Enter attempts to record an observation. I or Esc returns to the source screen. The catalog path keeps the selected target fixed. |
-| Catalog | Printable characters, Backspace | Type to search, up to 50 characters. Delete the last character with Backspace. |
-| Catalog | F3 | Cycle All, Star, Planet, Dwarf planet, Moon, Minor planet, Small-body satellite, Comet. |
-| Catalog | ↑ / ↓, PgUp / PgDn | Move one or ten rows. |
-| Catalog | Home / End | Home clears the query and category and selects the first row. End selects the last visible row. |
-| Catalog tree | → / ← | Expand or go to the first child. Collapse or go to the parent. The clickable + / − symbols use these actions. |
-| Filtered results | → or ← | Both clear the filters and reveal the result in the tree, then apply the tree action above. For example, ← on a moon can move straight to its parent. The button uses →. |
-| Catalog | Enter | Open Telescope if the selected object can be observed. |
-| Catalog | F4 / Shift+F4 | F4 selects the station if present, otherwise an orbit. Shift+F4 selects an orbit even when a station exists. Both open Navigation when planning is available. |
-| Catalog | Tab / Esc | Return to the screen that opened Catalog. |
+**Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 
-## 7. Points to review before remapping
+Settings include language, window mode, master volume, ventilation, engines, alerts and keyboard controls. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
-- **Mouse only.** The previous category button (‹) calls the reverse filter step. F3 and the next button (›) advance. Shift+F3 also advances. Repeated F3 eventually reaches the previous category.
-- **No dedicated key.** Main menu commands, settings, slot choices, confirmations and several HUD groups use selection. In particular, Save, Load, Language and Display have no global shortcuts.
-- **Previous design decision.** The author moved language selection to Settings and save/load to the F10 menu. F2, F5 and F9 are free by design. F6–F8, F11, F12 and Delete also have no assigned game command.
-- **Input priority.** HUD focus takes arrows and Enter before Flight. At orbit review, Enter can activate a HUD row instead of starting a correction. In Catalog, printable characters go to search, including I, B and Space.
-- **Different return paths.** Compare Navigation → I → Esc with Navigation → Tab → Esc. The first ends in Flight, the second in Navigation. Compare F10 in Settings, slot selection and confirmation as well.
-- **Different entry paths.** In Flight, F4 opens the planner and B can request a preview. In Catalog, F4 chooses a destination. In Information, B selects a destination without requesting a preview. The telescope inherits B only from Information.
-- **Same key, different action.** Check P across flight phases, G across tasks, B across screens, O across route types, R in the planner and flight, and 1–4 in the hangar and flight.
+The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 97 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 
-**Source references** — In `src/Prlx.Game/`, see `SessionScene.cs` for screen transitions and key priority, `SessionPanel.cs` for clickable controls, `HudMenu.cs` for focus, `HudActions.cs` and `SessionHud.cs` for available commands, and `Main.cs` for the held axes. The main scene calls `BindControls(pilotOnly: true)`. The other bindings in that method belong to standalone scenes.
+Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ControlMapTests` for the registry and migration checks. Run `tools/check.sh --game` for the session checks with disposable data. To exercise rendered buttons and HUD rows, run the following in a graphical desktop session.
+
+```sh
+(
+    export XDG_DATA_HOME="$(mktemp -d)"
+    export PRLX_CHECK_DATA="$XDG_DATA_HOME"
+    tools/play.sh --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x720 res://ControlsCheck.tscn
+)
+```
+
+The check uses an isolated directory and exits through both confirmation dialogs. It deliberately blocks slot 30 to test write failure and recovery. The expected log contains `Verified session controls`.

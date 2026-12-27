@@ -1,6 +1,20 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → F4 → Mars → O → Enter**. Read the timeline and press **Enter** to fly. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **P** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Board ship**. Close first-run help, then press **F4**, select Mars and press **O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+
+## 2026-12-27 — Desktop controls v1 and FIX-022
+
+The [screen and command map](docs/keyboard-map.md) covers the default profile, 27 contexts, 97 actions and seven HUD groups. The session keeps a stack of interrupted screens and a separate player pause. Flight keys use physical positions. Catalog search accepts Unicode. The [profile editor](src/Prlx.Game/SessionBindings.cs) stores per-device overrides in `user://controls.json`. Flight save formats are unchanged.
+
+**Reproduction and fix.** In the earlier build, **I → Esc** from a Mars D02 plan at 120% returned to flight. In the revised session, the two 1280 × 720 planner captures before and after the same sequence had identical hashes. Opening the telescope from a catalog search, selecting Deimos and pressing **F4** kept the 120% duration. The [session check](src/Prlx.Game/ControlsCheck.cs) recorded Mars through Information and Catalog at the same tick and compared both entries. [FIX-022](docs/06-roadmap.md#playtest-fixes) is complete. **Esc** returns to the source. **I** opens Information from flight or the planner.
+
+**Verification.** The supplied reference passed 30 checks. The C# registry expands to 467 context and key pairs. `tools/check.sh --atlas` passed 174 tests, the independent M1 trace and the Godot scene checks. The headless session ran 89 assertions. The test deliberately blocks slot 30 in its temporary save directory. A write warning for that slot is expected. The separate short launch with forced exit can report 24 Ogg objects at shutdown.
+
+**Rendered checks.** The [window test](docs/keyboard-map.md#menus-slots-and-profiles) ran 124 assertions at each of 1280 × 720 and 1920 × 1080 on an isolated Gamescope display. It used keyboard and pointer events, and advanced the simulation directly between selected actions. The sequence included EVA, hold and clearance, correction, descent, sample collection, ascent and exit. [The real-time flight benchmark](tasks/M17.md#flight-benchmark) reached Zenith D01 on Intel Iris Xe with minimum rolling one-second rates of 58 FPS at 1280 × 800 and 59 FPS at 1280 × 720. A repeat at 1280 × 720 captured the English hold prompt. The clock kept its ×1 limit through release and applied the requested speed afterward.
+
+**Remaining playtest.** The test injects the focus loss signal and Polish text input. Check physical Alt+Tab, AltGr and both Shift keys on the player's desktop. Assess manual docking and suit drift with a live HUD. The automated runs used the dummy audio driver.
+
+## 2026-12-26 — Playtest and review
 
 **Playtest, 2026-12-26** — The first round of feedback covers [21 items](docs/06-roadmap.md#playtest-fixes) and [three proposed milestones](docs/06-roadmap.md#milestones-from-playtesting) for landing, extravehicular activity and vehicle design. The [typography specification](docs/prlx-typography.md) defines the text styles and visual checks for FIX-018. Twenty fixes are complete. FIX-011, M15 and M16 remain open for design review. M17 hardware is in flight.
 
@@ -20,10 +34,6 @@ The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interfac
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
-## 2026-12-27 — Keyboard review
-
-The [keyboard and menu map](docs/keyboard-map.md) covers the 14 screens and seven HUD groups in build `80ff09f`. The source review compared key handlers with clickable controls. The previous category button takes one click. The keyboard cycles forward with F3. Review the return paths, HUD focus and phase-dependent keys before changing the controls.
-
 ## 2026-12-26 — End a game from the flight menu
 
 Run `tools/play.sh`. Select **New game**, board a ship and press **F10 → End game**. Confirm to return to the main menu. Use **Quit prlx** there to close the application. To test unsaved progress, press **U** before opening **F10**.
@@ -32,7 +42,7 @@ The Polish and English window checks used mouse and keyboard input with isolated
 
 ## 2026-12-26 — Fleet and docking
 
-**Playable path.** Choose **New game** and a ship with **1–4**, then press **Enter**. In **F4** use **← / →** for the station and **↑ / ↓** for a port. Use **H** for an optional stop at 20 m. Press **Enter**, wait for the route timeline and press **Enter** again. At the hold use **2** to inspect the port and **P** to continue. Camera **4** shows the six latches and the 120 mm draw. **F10** can save either sequence. See [flight hardware](tasks/M17.md#flight-hardware) for model assignments and limits.
+**Playable path.** Choose **New game** and a ship with **1–4**, then press **Enter**. In **F4** use **← / →** for the station and **↑ / ↓** for a port. Use **H** for an optional stop at 20 m. Press **Enter**, wait for the route timeline and press **Enter** again. Resume with **Space** if paused. At the hold use **2** to inspect the port and **Enter** to continue. Camera **4** shows the six latches and the 120 mm draw. **F10** can save either sequence. See [flight hardware](tasks/M17.md#flight-hardware) for model assignments and limits.
 
 **Simulation.** The new profile changes mass, moments, dimensions, pilot view, receiver and contact limits. The client checks the assembled markers against the simulation. Version 5 includes the hull, contact roll and coupling epoch. A version 4 checkpoint loaded with the original Atlas geometry. Earlier saves retain their old layout. A scheduled return releases from the occupied port even after the planner selects the next destination.
 
@@ -97,7 +107,7 @@ The [flight integration](#2026-12-26--fleet-and-docking) follows this independen
 
 ## 2026-12-26 — Catalog orbit diagram
 
-[FIX-006](docs/06-roadmap.md#playtest-fixes) now centers the diagram on the parent of the selected object. In **F4 → Tab**, expand the Sun, select [Earth](docs/flight-catalog.png) and expand its branch. The Sun stays at the center until you select the Moon. The diagram then centers on Earth. The Sun is the root of the catalog. The diagram uses schematic positions and distances.
+[FIX-006](docs/06-roadmap.md#playtest-fixes) now centers the diagram on the parent of the selected object. In **F4 → F3**, expand the Sun, select [Earth](docs/flight-catalog.png) and expand its branch. The Sun stays at the center until you select the Moon. The diagram then centers on Earth. The Sun is the root of the catalog. The diagram uses schematic positions and distances.
 
 `dotnet test Prlx.slnx --no-restore --filter FullyQualifiedName~CatalogTests` passed. Window checks in Xvfb used Polish at 1280 × 720 and English at 1920 × 1080. In each language, the Earth diagram was pixel identical in the collapsed and expanded tree, the planet filter and the search results. The checks also covered the Moon, Mars, Deimos, Jupiter, Neptune and Pluto. The outer orbit clears the diagram title.
 

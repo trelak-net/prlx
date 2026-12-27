@@ -10,36 +10,36 @@ You fly a spacecraft, plan each trip and use the telescope to investigate report
 
 ### Try the first approach
 
-1. For English, choose **Ustawienia → Język** and press **Esc**. Select **New game**. The clock is paused. You are docked at **Atlas A / D01**, 400 km above Earth. Atlas has twelve ports. Navigation has already selected **Zenith B / D01**, about 10 km away.
-2. Press **F4**, then **H** to request a hold. Press **Enter** to preview the phases, times and total change in velocity (Δv). Check that the last phase is a hold. Press **Enter** again to depart.
-3. Press **2** for the docking camera. **X** speeds up time, **Z** slows it down and **Space** pauses or resumes. At 20 m the autopilot matches the port's motion. Look at the gap, closing speed, lateral offset, drift and alignment. Press **P** to continue.
+1. For English, choose **Ustawienia → Język** and press **Esc**. Select **New game**, choose a ship and press **Enter**. Close first-run help with **Esc**. The clock is paused. You are docked at **Atlas A / D01**, 400 km above Earth. Atlas has twelve ports. Navigation has already selected **Zenith B / D01**, about 10 km away.
+2. Press **F4**, then **H** to request a hold. Press **Enter** to preview the phases, times and total change in velocity (Δv). Check that the last phase is a hold. Press **Enter** again to approve. Press **Space** to resume.
+3. Press **2** for the docking camera. **X** speeds up time, **Z** slows it down and **Space** pauses or resumes. At 20 m the autopilot matches the port's motion. Look at the gap, closing speed, lateral offset, drift and alignment. Press **Enter** to continue.
 4. After docking, look for the new berth and the running clock. The previous target clears and the game writes a checkpoint. Continue from Zenith with **F4**.
 
 ### What the pilot controls
 
-Turning the ship changes the direction of thrust. It takes a burn to reverse your motion. Propellant is unlimited. Force, torque and braking distance still matter. On a direct Earth approach you can take control with **P** and return to guidance with **P**. During a powered transfer **P** pauses or resumes the flight.
+Turning the ship changes the direction of thrust. It takes a burn to reverse your motion. Propellant is unlimited. Force, torque and braking distance still matter. On a direct Earth approach you can take control with **P** and return to guidance with **P**. **Space** pauses or resumes flight in each phase.
 
 Listen for the fans, the main drive, braking and maneuvering jets. Watch for a warning when the approach exceeds a limit. Compare the stars and the Milky Way in different cameras. Press **5** for the Moon. When Earth blocks the view, check the countdown.
 
-**Review question.** At the 20 m hold, can you tell what the autopilot is waiting for and what **P** will do? Try this once with the sound off.
+**Review question.** At the 20 m hold, can you tell what the autopilot is waiting for and what **Enter** will do? Try this once with the sound off.
 
 ## 2. Two ways to arrive
 
 A station route can stop for an orbit review before docking. A catalog orbit ends the route in continuous flight around the selected body. This distinction determines what the pilot can do next.
 
-![The Mars station plan ends at an orbit review when the pilot selects that option.](earth-route.png)
+![The Mars station plan ends at an orbit review when the pilot selects that option.](m17-mars.png)
 
 ### Fly to Deimos from Zenith
 
-Press **F4 → Tab**, type `Deimos` and press **F4**. Leave the low circular orbit selected. Press **Enter** for the preview and **Enter** again to fly. At arrival, check the altitude of **1.24 km**. You can now plan another flight. Deimos needs no docking port.
+Press **F4 → F3**, type `Deimos` and press **F4**. Leave the low circular orbit selected. Press **Enter** for the preview and **Enter** again to fly. At arrival, check the altitude of **1.24 km**. You can now plan another flight. Deimos needs no docking port.
 
-The catalog has **14,364 selectable bodies**. Expand a branch with **→**, collapse it with **←** and cycle categories with **F3**. **Home** clears the search and filter. If a body has a station, **F4** selects the station and **Shift+F4** selects an independent orbit. In an orbit plan, **O** cycles the available orbit types. Depending on the body, you can choose a low, high, polar or retrograde orbit. Check the preview for the transfer time and drive limits.
+The catalog has **14,364 selectable bodies**. Expand a branch with **→**, collapse it with **←** and cycle categories with **Ctrl+PgUp / Ctrl+PgDn**. **Ctrl+Home** clears the search and filter. If a body has a station, **F4** selects the station and **Shift+F4** selects an independent orbit. In an orbit plan, use **Tab** to select orbit type and **← / →** to change it. Depending on the body, you can choose a low, high, polar or retrograde orbit. Check the preview for the transfer time and drive limits.
 
 ### Change orbit at Mars
 
 1. From Deimos, press **F4** and select **Orbital Station Mars**. Press **O** for **Orbit review**. Keep the 120 km offset above the station orbit. **T** changes the transfer duration. Preview and approve with **Enter** twice.
 2. At the first review, the ship is 520 km above Mars. Press **PgUp** once and **Enter**. At the second review, check for 545 km.
-3. Choose **P** to continue to the station or **L** to land. The Moon offers the same choice. You can also land from either station. An independent catalog orbit requires a new plan before descent.
+3. Choose **Enter** to continue to the station or **L** to land. The Moon offers the same choice. You can also land from either station. An independent catalog orbit requires a new plan before descent.
 
 **Try both branches.** At the first review use **F10 → Save game**. After landing, reload that slot, change the orbit again and continue to the station. Compare the ship, clock, plan and log after the reload.
 

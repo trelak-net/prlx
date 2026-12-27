@@ -1,6 +1,6 @@
 # Onboard encyclopedia and news
 
-**In the main game.** Press **I** during flight or from [Navigation](07-continuous-flight.md#one-navigation-panel). Select an article with **↑ / ↓**. The S-17 reports appear at 35, 140 and 320 seconds. Use **← / →** to read the sequence. **Tab** opens the [offline catalog](../THIRD_PARTY.md#solar-system-directory). In the Solar System, press **Enter** to aim the telescope and **Enter** again to record a visible target. Press **Esc** to return to Information. **PgUp / PgDn** scroll the observation log. The design below includes proposed filters and follow controls.
+**In the main game.** Press **I** during flight or from [Navigation](07-continuous-flight.md#one-navigation-panel). Select an article with **↑ / ↓**. The S-17 reports appear at 35, 140 and 320 seconds. Use **← / →** to read the sequence. **F3** opens the [offline catalog](../THIRD_PARTY.md#solar-system-directory). In the Solar System, press **Enter** to aim the telescope and **Enter** again to record a visible target. Use **↑ / ↓** to select a target from the source list. **F4** plans a visit. Press **Esc** to return to the original article or catalog selection. **PgUp / PgDn** scroll the observation log. The design below includes proposed filters and follow controls.
 
 ## From a bulletin to an observation
 
