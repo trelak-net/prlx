@@ -225,7 +225,7 @@ internal sealed class SessionView
 
     private void Sky(FlightSession f, Vec3 eye, Vec3 moon, int camera, string? instrument)
     {
-        Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument, f.Orbit, flightCamera: camera is >= 1 and <= 5);
+        Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument, f.Orbit, flightCamera: camera is >= 1 and <= 5 or 8);
         PassageWindow(f);
         MoonHidden = camera == 5 && !f.FarSide && EarthCoversMoon(eye, moon);
         if (MoonHidden && f.Attached is { } port)
@@ -270,6 +270,58 @@ internal sealed class SessionView
         HullType.Gemini => (new(-1.8, 1.35, .55), 2.3f),
         _ => throw new ArgumentOutOfRangeException(nameof(hull))
     };
+
+    private SubViewport? _plate;
+    private SurveyView? _optics;
+    private ReceivedImage? _displayed;
+
+    internal Texture2D? Plate => _plate?.GetTexture();
+
+    internal void Photograph(ReceivedImage image, int rate)
+    {
+        if (_plate == null)
+        {
+            _plate = new SubViewport { Size = new(1280, 720), OwnWorld3D = true };
+            _owner.AddChild(_plate);
+            _optics = new(_plate, planetInFront: true);
+        }
+        if (_displayed != image)
+        {
+            _optics!.Aim(image.Eye, image.Pose, 135);
+            Illuminate(_optics, image.Acquisition / (double)rate, false, image.Target);
+            _plate.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+            _displayed = image;
+        }
+    }
+
+    internal int Mount { get; private set; } = -1;
+    private double _yaw, _pitch, _fov = 65;
+    internal (double Yaw, double Pitch, double Fov) MountAim => (_yaw, _pitch, _fov);
+
+    internal void ResetMount(int mount = -1)
+    {
+        Mount = mount;
+        _yaw = _pitch = 0;
+        _fov = 65;
+    }
+
+    internal bool AdjustMount(InputEvent input)
+    {
+        switch (input)
+        {
+            case InputEventMouseMotion move when move.ButtonMask.HasFlag(MouseButtonMask.Right):
+                _yaw -= move.Relative.X * _fov / 32000;
+                _pitch = Math.Clamp(_pitch - move.Relative.Y * _fov / 32000, -1.55, 1.55);
+                return true;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Middle }:
+                ResetMount(Mount);
+                return true;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel:
+                _fov = Math.Clamp(_fov * (wheel.ButtonIndex == MouseButton.WheelUp ? .8 : 1.25), 5, 95);
+                return true;
+            default: return false;
+        }
+    }
 
     internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false)
     {
@@ -340,8 +392,21 @@ internal sealed class SessionView
                 else eye = station.Position + station.Attitude.Apply(ViewedStation == EarthStations.A ? new(-155, 110, 385) : new Vec3(-25, 16, 54));
                 _view.Aim(eye, Frames.Look(station.Position - eye, station.Attitude.Apply(Vec3.Up)), 50);
                 break;
+            case 8 when flight.Profile is { } hull:
+                // Offset each boom beyond the measured envelope, looking back along the hull.
+                var offset = Mount switch
+                {
+                    0 => new Vec3(hull.Min.X - 3, 1, hull.Max.Z + 5),
+                    1 => new Vec3(hull.Max.X + 3, 1, hull.Max.Z + 5),
+                    _ => new Vec3(0, 3, hull.Max.Z + 18)
+                };
+                eye = ship.Position + ship.Attitude.Apply(offset);
+                var aimPose = Frames.Look(-offset, Vec3.Up) *
+                    Rotation.FromRadians(Vec3.Up * _yaw) * Rotation.FromRadians(Vec3.Right * _pitch);
+                _view.Aim(eye, ship.Attitude * aimPose, _fov);
+                break;
             case 4:
-                if (modern && flight.Cycling && flight.Connected is { } paired)
+                if (modern && flight.Leg == StationLeg.Locking && flight.Connected is { } paired)
                 {
                     var port = flight.PortAt(paired, flight.Seconds);
                     eye = port.Point + port.Right * 5.7 + port.Up * 2.35 + port.Normal * 1.35;
@@ -360,7 +425,7 @@ internal sealed class SessionView
                 break;
             default:
                 var ray = instrument != null ? flight.Bearing(instrument) : flight.FarSide ? -ship.Position.Unit() : (moon - ship.Position).Unit();
-                eye = flight.Attached is { } berth ? LunarEye(berth.StationId, flight.Seconds, ship.Position + ray * 1e10) : ship.Position;
+                eye = instrument == null && flight.Attached is { } berth ? LunarEye(berth.StationId, flight.Seconds, ship.Position + ray * 1e10) : ship.Position;
                 _view.Aim(eye, Frames.Look(instrument == null && !flight.FarSide ? moon - eye : ray, TransferPlan.Pole),
                     instrument == null ? flight.FarSide ? 62 : 1.4 : 12);
                 break;
@@ -402,9 +467,21 @@ internal sealed class SessionView
             _view.Place(_suit.Body, point, pose * flight.Pilot.Attitude);
             _suit.Animate(walking ? (float)Math.Sin(flight.Seconds * 6) * .4f : 0, flight.PackCommand != default);
         }
+        // The onboard optics share the simulation observer at the ship origin.
+        // Local models enclose that point and are outside the sky visibility model.
+        if (camera == 6)
+        {
+            _fleet.Hide();
+            foreach (var model in _ports.Values) model.Visible = false;
+            _ship.Visible = _suit.Body.Visible = _gate.Visible = _gear.Visible = false;
+            if (_ground != null) _ground.Visible = false;
+            Sky(flight, eye, moon, camera, instrument);
+            Marker = null;
+            return;
+        }
         Geometry(flight);
         _view.Place(_ship, ship.Position, ship.Attitude);
-        bool visible = (camera is 3 or 4 || modern && camera == 1 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
+        bool visible = (camera is 3 or 4 or 8 || modern && camera == 1 || _suit.Body.Visible) && (ship.Position - eye).Length < 100000;
         _ship.Visible = !modern && visible;
         if (modern) _fleet.Render(flight, visible, steady, instrument);
         else _jets.Show(flight.LastCommand, flight.Powered ? flight.Craft with { ForceLimit = new(480000, 480000, 480000) } : null);

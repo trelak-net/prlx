@@ -2645,3 +2645,60 @@ msgstr "Reverse · press again or hold for 2 s"
 
 msgid "SESSION_MANUAL_RULE"
 msgstr "Flight assist brakes drift and spin when you release the controls. To change direction at zero, press the same key again or hold it for 2 s."
+
+msgid "SESSION_KEY_CAMERA_MOUNT"
+msgstr "Cycle hull cameras"
+
+msgid "SESSION_KEY_CAMERA_DESTINATION"
+msgstr "Destination telescope"
+
+msgid "SESSION_KEY_CAMERA_ATLAS"
+msgstr "Request Atlas image"
+
+msgid "SESSION_HOST_ONLY"
+msgstr "Port unavailable. Open the telescope to view the host body."
+
+msgid "SESSION_VIRTUAL"
+msgstr "Virtual camera"
+
+msgid "SESSION_MOUNT_0"
+msgstr "Port side"
+
+msgid "SESSION_MOUNT_1"
+msgstr "Starboard"
+
+msgid "SESSION_MOUNT_2"
+msgstr "Stern"
+
+msgid "SESSION_EXPOSED"
+msgstr "Acquired"
+
+msgid "SESSION_RECEIVED"
+msgstr "Received"
+
+msgid "SESSION_AGE"
+msgstr "Age"
+
+msgid "SESSION_AWAIT_IMAGE"
+msgstr "Waiting for image · advance flight time"
+
+msgid "SESSION_SUBJECT"
+msgstr "View"
+
+msgid "SESSION_FLIGHT_TARGET"
+msgstr "Destination"
+
+msgid "SESSION_AIM_HINT"
+msgstr "Right drag · aim      Wheel · zoom      Middle click · reset"
+
+msgid "SESSION_IMAGE_SOURCE"
+msgstr "Source"
+
+msgid "SESSION_AHEAD"
+msgstr "Ahead"
+
+msgid "SESSION_DOCK_AXIS"
+msgstr "Docking axis"
+
+msgid "SESSION_BLOCKER"
+msgstr "Obstructed by"

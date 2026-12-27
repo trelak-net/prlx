@@ -168,6 +168,9 @@ internal partial class SessionPanel
             case Group.Cameras:
                 for (int n = 1; n <= 5; n++)
                     yield return new("camera.view_" + n, Flight.Orbiting && n == 3 ? "ORBIT_CAM" : "CAM" + n);
+                if (Flight.Profile != null) yield return new("camera.mount", "KEY_CAMERA_MOUNT");
+                yield return new("camera.destination", "KEY_CAMERA_DESTINATION");
+                yield return new("camera.atlas", "KEY_CAMERA_ATLAS");
                 break;
             case Group.Time:
                 if (!Flight.Failed && !Flight.EndOfData)
@@ -246,7 +249,7 @@ internal partial class SessionPanel
             float y = titleY + 26 * (i + 1);
             Rect2 area = new(CaptionX - 4, y - 17, right - CaptionX + 8, 26);
             _rows.Add((area, action));
-            bool current = g == Group.Cameras && i + 1 == Scene.Camera;
+            bool current = g == Group.Cameras && action.Id == (Scene.Camera switch { 7 => "camera.atlas", 8 => "camera.mount", _ => "camera.view_" + Scene.Camera });
             bool selected = _keyboard ? _selectedRow == action : area.HasPoint(_pointer);
             if (current)
             {

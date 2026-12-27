@@ -435,7 +435,8 @@ internal partial class SessionPanel : PilotPanel
         ButtonAt(165, 561, 72, Shortcut("scope.previous"), () => Scene.Dispatch("scope.previous"));
         ButtonAt(1043, 561, 72, Shortcut("scope.next"), () => Scene.Dispatch("scope.next"));
         Centered(588, $"{Scene.Choice + 1} / {Scene.Articles.Length}     ·     " +
-            T(Scene.Notice ?? (Flight.Visible(Scene.Article) ? "CLEAR_SKY" : "BLOCKED")), 17, Soft, true, 790);
+            (Flight.Occluder(Scene.Article) is { } blocker ? T("BLOCKER") + " · " + NameOf(blocker) :
+                T(Scene.Notice ?? "CLEAR_SKY")), 17, Soft, true, 790);
         Panel(18, 621, 1244, 78);
         ButtonAt(40, 640, 320, KeyLabel("scope.record", "RECORD"), () => Scene.Dispatch("scope.record"));
         TargetButtons(388, 640, 844);

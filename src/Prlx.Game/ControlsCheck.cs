@@ -168,6 +168,24 @@ public partial class ControlsCheck : Node
         Check(_game.Running, "Menu preserves running clock");
         Keys(Space, F10, Enter);
         Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
+        var ship = Flight.Ship;
+        for (int i = 0; i < 3; i++)
+        {
+            Send(Key4, true, alt: true);
+            Send(Key4, false);
+            _game._Process(0);
+            Check(_game.Camera == 8 && _game.View.Mount == i && Flight.Ship == ship, "Inspect exterior without moving");
+        }
+        Send(Key3, true, alt: true);
+        Send(Key3, false);
+        Check(_game.Camera == 7 && _game.Images.Pending && _game.Images.Last == null, "Wait for Atlas");
+        var beforeRequest = Flight.CopyForPlanning();
+        Flight.Advance(5 * Flight.Rate);
+        _game.Images.Update(Flight, beforeRequest);
+        _game._Process(0);
+        Check(_game.View.Plate != null && _game.Images.Last != null, "Render received Atlas image");
+        Keys(Key2, Key3);
+        Check(Flight.ScopeDestination == null, "A suggested berth is not a route");
     }
 
     private async Task<Image> CaptureFrame()
@@ -530,9 +548,11 @@ public partial class ControlsCheck : Node
         Keys(Enter);
         Check(_game.Page == Screen.Preview, "No commit before ready");
         await WaitForPreview();
+        int camera = _game.Camera;
         if (Graphics) await Click(825, 610);
         else Keys(Enter);
         Check(_game.Depth == 1 && _game.Page == Screen.Flight && _game.Paused, "Commit preserves pause");
+        Check(_game.Camera == camera, "Approval keeps the selected camera");
     }
 
     private async Task WaitForPreview()
@@ -580,14 +600,21 @@ public partial class ControlsCheck : Node
         await Operate(Enter, "dock.proceed");
         Check(Flight.Leg == StationLeg.Approach, "Continue docking");
         Until(() => Flight.Attached != null);
-        Keys(I);
+        Keys(Key1, I);
         for (int i = 0; i < _game.Articles.Length && _game.Article != World.Moon; i++) Keys(Down);
         Keys(F4, O, Enter);
         await Commit();
         Until(() => !Flight.Cycling);
         Keys(F4);
+        Check(_game.Camera == 1, "Planned release keeps cabin view");
         Check(_game.ActiveRoute && _game.CanEdit && Flight.Reserved == Flight.Target, "Keep the active transfer while offering a diversion");
-        Keys(Escape, P);
+        Keys(Escape);
+        Send(Key5, true, alt: true);
+        Send(Key5, false);
+        Check(_game.Page == Screen.Information && _game.Article == World.Moon, "Offer the host separately");
+        Keys(Enter);
+        Check(_game.Page == Screen.Telescope && _game.Article == World.Moon, "Accept lunar telescope");
+        Keys(Escape, Escape, P);
         Check(_game.Context == "transfer" && _game.Paused, "P is inactive on a transfer");
         Until(() => Flight.Review);
         Keys(P, Pageup, Tab, Right, Enter);
@@ -623,9 +650,23 @@ public partial class ControlsCheck : Node
         Flight.Advance(13 * Flight.Rate);
         _game._Process(0);
         Check(parked.SequenceEqual(lines.Select(n => n.Transform)), "Keep lunar transfer lines stationary");
+        Send(Key4, true, alt: true);
+        Send(Key4, false);
+        using var drag = new InputEventMouseMotion { ButtonMask = MouseButtonMask.Right, Relative = new(25, -12) };
+        using var zoom = new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true };
+        GetViewport().PushInput(drag, true);
+        GetViewport().PushInput(zoom, true);
+        var aim = _game.View.MountAim;
+        Check(aim.Yaw != 0 && aim.Pitch != 0 && aim.Fov < 65, "Pan, tilt and zoom");
         Keys(U);
+        Check(_game.Camera == 8 && _game.View.MountAim == aim, "Manual undock keeps mount and aim");
         Check(Flight.Cycling && _game.Running && _game.Speed == 1, "Manual release from the lunar station");
         Until(() => !Flight.Cycling);
+        Check(_game.Camera == 8 && _game.View.MountAim == aim, "Release completed without resetting the camera");
+        using var reset = new InputEventMouseButton { ButtonIndex = MouseButton.Middle, Pressed = true };
+        GetViewport().PushInput(reset, true);
+        Check(_game.View.MountAim == (0, 0, 65), "Reset aim");
+        Keys(Key1);
         await CheckManualFlight();
         Keys(Space, F4);
         Check(Flight.FreeFlight && !_game.ActiveRoute && _game.CanEdit, "Open destinations after release");
@@ -641,6 +682,7 @@ public partial class ControlsCheck : Node
         await WaitForPreview();
         Check(_game.Plan?.Orbit?.BodyId == "sat/mars-II" && Flight.Target.StationId == World.Mars &&
             Flight.Leg == StationLeg.Transfer, "Inspect a new orbit without changing the transfer");
+        Check(Flight.ScopeDestination == World.Mars, "The Deimos draft cannot retarget the scope");
         Keys(Escape, Escape);
         Check(_game.ActiveRoute && Flight.Target.StationId == World.Mars, "Keep flying the approved route after Esc");
         Keys(Tab);

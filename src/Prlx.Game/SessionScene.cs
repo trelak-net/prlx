@@ -164,6 +164,7 @@ public partial class SessionScene : Node3D
     internal int Speed => Flight.Cycling || Flight.Control != Activity.Cabin ? 1 : Math.Min(Scales[_scale], Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
         (Flight.Leg == StationLeg.Transfer ? 1000000 : Flight.Leg is StationLeg.Depart or StationLeg.Rendezvous ? 100 : 1000)
         : Flight.Attached != null ? 10000 : 100);
+    internal ImageReceiver Images { get; private set; } = new();
     internal int Camera { get; private set; }
     internal bool Relative { get; private set; }
     private string RouteFailure(RouteIssue issue) => Flight.EndOfData ? "ROUTE_TIMELIMIT" : issue == RouteIssue.None ?
@@ -231,6 +232,8 @@ public partial class SessionScene : Node3D
     {
         bool fromFlightMenu = _playing;
         Flight = flight;
+        View.ResetMount();
+        Images = new();
         _playing = true;
         _exitTarget = null;
         Paused = fromFlightMenu;
@@ -338,12 +341,13 @@ public partial class SessionScene : Node3D
             bool waiting = Flight.DepartureTick != null;
             int speed = Speed;
             long remaining = Flight.UntilEvent;
+            var prior = Images.Pending && _budget >= 2 ? Flight.CopyForPlanning() : null;
             long advanced = Flight.Advance((long)_budget, pilot);
+            if (Images.Pending) Images.Update(Flight, prior, pilot);
             if (Flight.Leg != leg || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
             _budget -= advanced;
             if (Flight.Cycling && Flight.Leg != leg)
             {
-                Camera = 4;
                 _budget = 0;
                 if (Flight.Leg == StationLeg.Locking) _scale = 0;
                 break;
@@ -374,7 +378,7 @@ public partial class SessionScene : Node3D
                 _draft = null;
                 _budget = 0;
                 if (Flight.Attached != null) { Paused = true; Notice = "DELAYED"; }
-                else { Camera = 4; _scale = 2; Notice = null; }
+                else { _scale = 2; Notice = null; }
                 Store(_checkpoint);
                 break;
             }
@@ -414,7 +418,10 @@ public partial class SessionScene : Node3D
         else
         {
             bool telescope = Page == Screen.Telescope;
-            View.Render(Flight, _playing ? telescope ? 6 : Camera : 0, telescope ? Article : null,
+            if (Page == Screen.Flight && Camera == 7 && Images.Last is { } image)
+                View.Photograph(image, Flight.Rate);
+            int view = !_playing ? 0 : telescope ? 6 : Camera == 7 ? 1 : Camera;
+            View.Render(Flight, view, telescope ? Article : null,
                 SteadyLights || _playing && Speed > 1);
         }
         CheckOwner();

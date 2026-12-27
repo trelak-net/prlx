@@ -26,7 +26,7 @@ The hangar types the ship name, dimensions, mass and port position below the mod
 
 ![Docking camera 20 metres from Zenith D01](docs/m17-zenith.png)
 
-**Camera 4** shows the ship during flight and the coupling during capture and release. **Camera 2** looks along the adapter axis. On Polaris this axis points up through the roof. The other ships dock nose first. At a gap of 120 mm the station checks the approach, closes six latches and pulls the ship into its seat. The hatches open after seating. Release reverses these steps. Use **Space** to pause or **F10** to save during either sequence.
+**Camera 4** shows the ship during flight and the coupling during capture. **Camera 2** looks along the adapter axis. On Polaris this axis points up through the roof. The other ships dock nose first. At a gap of 120 mm the station checks the approach, closes six latches and pulls the ship into its seat. The hatches open after seating. Release reverses these steps. Use **Space** to pause or **F10** to save during either sequence.
 
 ![Zenith D01 during capture with the latches partly closed](docs/m17-latches.png)
 
@@ -113,7 +113,10 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | V | Show speed relative to the selected port |
 | G | Inspect a site, leave the ship, do the task or board |
 | L | Land or lift off on the Moon or Mars |
-| 1 / 2 / 3 / 4 / 5 | Pilot's eye / docking axis / station or orbit / chase or coupling / Moon |
+| 1 / 2 / 3 / 4 / 5 | Pilot's eye / docking axis / station or orbit / chase or capture / Moon |
+| Alt+4 | Cycle port, starboard and stern cameras. Drag with the right mouse button to aim, scroll to zoom and middle-click to reset |
+| Alt+5 | Point the telescope at the approved orbital target. For a station, confirm the host body with Enter |
+| Alt+3 | Request an Earth image from Atlas A and monitor its delivery |
 | Space / Z / X | Pause or resume / decrease or increase the time scale |
 | P | Take control or resume local guidance. Toggle suit assistance outside the ship |
 | B / Shift+B | Stop drift and rotation once / toggle continuous flight assist |
@@ -124,7 +127,7 @@ Open **Operations** at the 20 m hold to check alignment. During a spacewalk or s
 | Arrows / Q E / Shift | Pitch and yaw / roll / hold for fine control |
 | F1 / F10 | Help / flight menu with Resume, Save game, Load game, Settings and End game |
 
-At Atlas A / D01, press **1** to look forward over the bow. Press **2** to look along the docking axis. On Polaris, the port is overhead. Press **1** again to return to the cockpit. **4** shows your ship at the berth. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD points to Zenith.
+At Atlas A / D01, press **1** to look forward over the bow. The cabin frame, port code and latch percentage identify the occupied berth. Press **2** to look along the docking axis. On Polaris, the port is overhead. Press **1** again to return to the cockpit. **4** shows your ship at the berth. **3** shows the connected or nearest station during local flight. After release you can still see Atlas while the HUD identifies Zenith as the flight destination.
 
 ![Kepler at Atlas D01 with the bow below the docking ring](docs/cockpit.png)
 
@@ -134,7 +137,11 @@ Press **U** and wait for release. Let the ship drift clear. Read **Reference fra
 
 To try braking in both directions, drift clear of the station after **U**. While moving backward, hold **W**. At zero speed, press **W** again or hold it for two more seconds to move forward. Use **S** the same way to brake and back up. The [manual flight model](docs/02-flight-model.md#manual-flight-assistance) also applies in a local approach. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ManualFlightTests` to check the controls in the simulation.
 
-To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. See the [camera review](docs/06-roadmap.md#camera-review) for the proposed changes.
+Choose **Alt+4**, aim at the hull, then press **U**. Watch the same view through release. Approving a route and leaving after a timed stop also preserve the selected view. Use **4** to return to chase. Press **Alt+4** again to restore the previous mount and aim.
+
+Press **Alt+3** and run the clock for at least five seconds near Atlas. The first Earth exposure appears after the return signal reaches the ship. Request another to see the last image age while waiting. The receiver and camera aim last for this session. Loading a save resets them.
+
+To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. For a route already in progress, **Alt+5** uses the approved destination even after you inspect another draft in F4. The telescope names the body blocking the line of sight.
 
 Press **5** for the Moon. When docked, you look from an external camera on the side of the station that faces the Moon. When Earth covers the Moon, a countdown shows when the whole disc will clear the limb. At the start of a new game this takes about ten minutes of simulation time. Press **X** twice to watch at ×100.
 

@@ -57,6 +57,7 @@ internal partial class SessionPanel
     {
         _hints.Clear();
         _rows.Clear();
+        if (!HasTask) CameraReadout();
         bool paused = Scene.Paused && !Flight.Failed && !Flight.EndOfData;
         if (!paused && Scene.Camera <= 2 && !HasTask) Reticle();
         PortMarker(paused);
@@ -74,10 +75,60 @@ internal partial class SessionPanel
         HudMenu();
     }
 
+    private void CameraReadout()
+    {
+        int camera = Scene.Camera;
+        if (camera == 1) Canopy();
+        string ship = Flight.Profile == null ? FlightSession.VehicleId : Flight.Hull.ToString();
+        string source = camera switch
+        {
+            1 or 2 => ship + " · " + T("CAM" + camera),
+            3 or 4 => T("VIRTUAL"),
+            5 => T("VIRTUAL"),
+            7 => "Atlas A · OPT-01",
+            _ => ship + " · " + T("MOUNT_" + Scene.View.Mount)
+        };
+        string subject = camera switch
+        {
+            1 => T("AHEAD"),
+            2 => T("DOCK_AXIS"),
+            3 when Flight.OnSite && Flight.SurfaceHeight < 500 => ship,
+            3 when Scene.View.ViewedStation is { } station => Station(station),
+            3 when Flight.AtGate || Flight.InTransit => T("K27"),
+            4 when Flight.Leg == StationLeg.Locking => Id(Flight.Target),
+            5 => NameOf(Flight.FarSide ? World.Far : World.Moon),
+            7 => NameOf("earth"),
+            _ => ship
+        };
+        if (camera == 7)
+        {
+            DrawRect(new Rect2(0, 0, 1280, 720), Colors.Black);
+            if (Scene.Images.Last is { } image)
+            {
+                source = image.Instrument;
+                subject = NameOf(image.Target);
+                if (Scene.View.Plate is { } plate) DrawTextureRect(plate, new Rect2(0, 0, 1280, 720), false);
+                string Time(long ticks) => Clock(ticks / (double)Flight.Rate);
+                Caption(398, 84, T("EXPOSED") + " " + Time(image.Acquisition) + "   " +
+                    T("RECEIVED") + " " + Time(image.Receipt) + "   " + T("AGE") + " " + Time(Flight.Tick - image.Acquisition), Snow);
+            }
+            if (Scene.Images.Pending) Caption(398, 105, T("AWAIT_IMAGE"), Amber);
+            else if (Scene.Images.Last == null) Caption(398, 105, T("UNAVAILABLE"), Amber);
+        }
+        string destination = !Flight.HasFlightTarget ? "—" : Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) :
+            Flight.Landing || Flight.Landed ? NameOf(Flight.Target.StationId) : Id(Flight.Target);
+        Caption(398, 21, T("IMAGE_SOURCE") + "  " + source + "     /     " + T("SUBJECT") + "  " + subject, Snow);
+        Caption(398, 42, T("FLIGHT_TARGET") + "  " + destination, Accent);
+        if (camera is 1 or 2 && Flight.Connected is { } dock)
+            Caption(398, 63, Id(dock) + "   ·   " + T("LATCHES") + " " +
+                Number(Math.Min(1, Flight.Mechanism.Grip / .76) * 100, 0) + "%", Snow);
+        if (camera == 8) Caption(398, 63, T("AIM_HINT"), Muted);
+    }
+
     private void PortMarker(bool paused)
     {
         if (Flight.Cycling || Flight.FreeFlight || Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
-            Scene.Camera == 5 || Scene.Camera == 3 && Scene.View.ViewedStation != Flight.Target.StationId ||
+            Scene.Camera is 5 or 7 || Scene.Camera == 3 && Scene.View.ViewedStation != Flight.Target.StationId ||
             Flight.Distance <= 5 || Scene.View.Marker is not { X: > 26 and < 1254, Y: > 22 and < 590 } p) return;
         if (p.X < 400 && p.Y < (_open == null ? 68 : 500) || p.X < 56 && p.Y < 286) return;
         if (paused && Math.Abs(p.X - Center.X) < 80 && Math.Abs(p.Y - Center.Y) < 54) return;
