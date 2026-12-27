@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/Prlx.Game/Controls/ControlMap.cs" Link="ControlMap.cs" />
+    <Compile Include="../../src/Prlx.Game/SurfaceView.cs" Link="SurfaceView.cs" />
     <EmbeddedResource Include="../../src/Prlx.Game/Controls/input.v1.json" LogicalName="input.v1.json" />
     <ProjectReference Include="../../src/Prlx.Simulation/Prlx.Simulation.csproj" />
     <None Include="../../reference/m1.json" Link="m1.json" CopyToOutputDirectory="PreserveNewest" />

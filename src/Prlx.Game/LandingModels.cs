@@ -83,6 +83,11 @@ internal static partial class Models
             }
         tool.GenerateNormals();
         site.AddChild(new MeshInstance3D { Mesh = tool.Commit(), MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } });
+        GroundDetails(site, mars);
+    }
+
+    internal static void GroundDetails(Node3D site, bool mars)
+    {
         var rock = Paint(mars ? "592b20" : "52515b");
         for (int i = 0; i < 160; i++)
         {

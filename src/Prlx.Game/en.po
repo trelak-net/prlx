@@ -2705,3 +2705,18 @@ msgstr "Docking axis"
 
 msgid "SESSION_BLOCKER"
 msgstr "Obstructed by"
+
+msgid "SESSION_DEORBIT"
+msgstr "Deorbit"
+
+msgid "SESSION_SURFACE_BRAKE"
+msgstr "Braking"
+
+msgid "SESSION_FINAL_DESCENT"
+msgstr "Final descent"
+
+msgid "SESSION_GROUND_SPEED"
+msgstr "Ground speed"
+
+msgid "SESSION_GEAR_GAP"
+msgstr "Gear clearance"

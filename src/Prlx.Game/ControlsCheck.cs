@@ -656,6 +656,7 @@ public partial class ControlsCheck : Node
         Keys(F4);
         Check(_game.ActiveRoute && _game.OperationalPort == null && !_game.CanEdit, "Landing has no station commands");
         Keys(Escape);
+        CheckDescent();
         Until(() => Flight.Landed);
         Check(!Flight.HasFlightTarget && Flight.ScopeDestination == null, "Touchdown clears the flight destination");
         Send(Key5, true, alt: true);
@@ -723,6 +724,62 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Flight && _game.Running && _game.Speed == 1 && Flight.Ship == ship &&
             Flight.FreeFlight && Flight.Reserved == null, "Cancel into free flight at normal speed");
         Keys(Space);
+    }
+
+    private void CheckDescent()
+    {
+        void Before(int seconds)
+        {
+            long left = seconds * Flight.Rate + 1;
+            while (Flight.UntilTouchdown > left)
+                Check(Flight.Advance(Flight.UntilTouchdown - left) > 0, "Seek along the approved descent");
+        }
+
+        foreach (bool mars in new[] { false, true })
+        {
+            double atEdge = LandingTerrain.Coordinate(LandingSite.Extent / LandingSite.Cell);
+            Check(atEdge == LandingSite.Extent && LandingTerrain.Relief(atEdge, 0, mars) == LandingSite.Node(atEdge, 0),
+                "Match the walking mesh at the site boundary");
+            double z = mars ? -9200 : -5100;
+            Check(LandingTerrain.Relief(-22000, z, mars) + 1000 < LandingTerrain.Relief(-7400, z, mars),
+                "Keep the regional rim above the crater floor");
+        }
+        Keys(Key4, X);
+        Check(_game.Speed == 100, "Accelerate early descent");
+        Before(240);
+        _game._Process(.25);
+        Check(Flight.UntilTouchdown == 240 * Flight.Rate && _game.Speed == 10, "Respect braking boundary");
+        var camera = GetViewport().GetCamera3D();
+        Check(camera.Fov == 50 && _game.Camera == 4, "Keep chase lens during braking");
+        Before(68);
+        _game._Process(0);
+        var pose = camera.Basis;
+        Check(Flight.SurfaceHeight > 500, "Above the former camera cut");
+        _game._Process(.2);
+        Check(Flight.SurfaceHeight < 500 && camera.Fov == 50 && pose.Z.Dot(camera.Basis.Z) > .99f,
+            "Same chase view below 500 metres");
+        Keys(Key3);
+        _game._Process(0);
+        Check(_game.View.ViewedStation == World.Moon, "Station camera remains at the station");
+        Keys(Key4);
+        Before(15);
+        _game._Process(.25);
+        Check(Flight.UntilTouchdown == 15 * Flight.Rate && _game.Speed == 1, "Enter real time at touchdown minus 15");
+        Keys(X);
+        Check(_game.Speed == 1, "Cannot skip contact by increasing the clock");
+        var other = new FlightSession(Main.LoadScenario(), HullType.Polaris);
+        Check(other.Configure(120, 100, true) && other.Select(new(World.Mars, 1)) && other.Release(true),
+            "Set up Mars descent");
+        while (!other.Review) Check(other.Advance(100000000) > 0, "Reach Mars");
+        Check(other.SurfaceFlight(), "Land Polaris on Mars");
+        while (other.Landing)
+        {
+            Check(other.Advance(other.UntilEvent) > 0, "Finish Mars descent arc");
+            _game.View.Render(other, 4);
+            Check(camera.Fov == 50 && _game.View.Project(other.Ship.Position) is { } p &&
+                p.DistanceTo(new(640, 360)) < .01f, "Keep Polaris centered through Mars touchdown");
+        }
+        _game._Process(0);
     }
 
     private async Task CheckManualFlight()

@@ -64,7 +64,7 @@ public partial class SessionScene
             yield return new("pilot.stop", "KEY_PILOT_STOP");
             yield return new("pilot.damping", Flight.FlightAssist ? "DAMPING_OFF" : "DAMPING_ON");
         }
-        if (Flight.Orbit == null) yield return new("flight.relative_speed", Relative ? "HIDE_SPEED" : "SHOW_SPEED");
+        if (Flight.Orbit == null && !Flight.OnSite) yield return new("flight.relative_speed", Relative ? "HIDE_SPEED" : "SHOW_SPEED");
     }
 
     internal bool CanChangeSpeed => !Flight.Failed && !Flight.EndOfData && !Flight.Review && Flight.Control == Activity.Cabin;
@@ -109,7 +109,10 @@ public partial class SessionScene
         if (id is "clock.faster" or "clock.slower")
         {
             if (CanChangeSpeed)
-                _scale = Math.Clamp(_scale + (id == "clock.faster" ? 1 : -1), 0, Scales.Length - 1);
+            {
+                int maximum = Flight.Landing && !Flight.Cycling ? Array.IndexOf(Scales, SpeedLimit) : Scales.Length - 1;
+                _scale = Math.Clamp(Math.Min(_scale, maximum) + (id == "clock.faster" ? 1 : -1), 0, maximum);
+            }
             return;
         }
         var actions = Operations().Where(a => a.Id == id).ToArray();
@@ -182,7 +185,14 @@ public partial class SessionScene
                 break;
             case "flight.land":
             case "flight.ascent":
-                if (Flight.SurfaceFlight()) { _draft = null; Camera = 4; Paused = false; _scale = 2; }
+                if (Flight.SurfaceFlight())
+                {
+                    _draft = null;
+                    if (Camera is not (1 or 2)) Camera = 4;
+                    Paused = false;
+                    _budget = 0;
+                    _scale = Flight.Landing ? 1 : 2;
+                }
                 else Notice = "NO_ROUTE";
                 break;
             case "dock.undock":
