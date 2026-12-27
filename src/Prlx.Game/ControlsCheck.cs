@@ -518,6 +518,17 @@ public partial class ControlsCheck : Node
         _game._Process(.05);
         Check(!Flight.ReverseHeld && Flight.Motion.Velocity.Z > .01, "Second press between frames");
         Send(S, false);
+        Send(W, true);
+        _game._Process(.2);
+        Check(Flight.ForwardHeld && !Flight.ReverseHeld && Math.Abs(Flight.Motion.Velocity.Z) < .00001, "Stop before moving forward");
+        Send(W, true, echo: true);
+        _game._Process(.1);
+        Check(Flight.ForwardHeld, "Key repeat cannot release the zero-speed hold");
+        Send(W, false);
+        Send(W, true);
+        _game._Process(.05);
+        Check(!Flight.ForwardHeld && Flight.Motion.Velocity.Z < -.01, "Second forward press between frames");
+        Send(W, false);
         await Operate(B, "pilot.stop");
         Until(() => !Flight.Stabilizing);
         Check(Flight.Motion.Velocity.Length < .00001 && _game.Running, "Brake through operations and keep the clock running");

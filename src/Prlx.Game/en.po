@@ -2634,8 +2634,11 @@ msgstr "Free fall · ecliptic"
 msgid "SESSION_LONGITUDINAL"
 msgstr "Forward speed"
 
+msgid "SESSION_FORWARD_HOLD"
+msgstr "Forward · press again or hold for 2 s"
+
 msgid "SESSION_REVERSE_HOLD"
 msgstr "Reverse · press again or hold for 2 s"
 
 msgid "SESSION_MANUAL_RULE"
-msgstr "Flight assist brakes drift and spin when you release the controls. At zero speed, press reverse again or hold for 2 s."
+msgstr "Flight assist brakes drift and spin when you release the controls. To change direction at zero, press the same key again or hold it for 2 s."

@@ -271,7 +271,8 @@ internal partial class SessionPanel
             Status(T(mode) + " · " + reference, mode == "MANUAL" ? Muted : Accent);
             double forward = -motion.Velocity.Z;
             Status(T("LONGITUDINAL") + "  " + Number(Math.Abs(forward) < .005 ? 0 : forward, 2) + " m/s", Snow);
-            if (Flight.ReverseHeld) Status(Shortcut("axis.backward") + "  " + T("REVERSE_HOLD"), Amber);
+            if (Flight.ForwardHeld) Status(Shortcut("axis.forward") + "  " + T("FORWARD_HOLD"), Amber);
+            else if (Flight.ReverseHeld) Status(Shortcut("axis.backward") + "  " + T("REVERSE_HOLD"), Amber);
         }
         else if (!Flight.Cycling && !Flight.Failed && !Flight.Review && Flight.Attached == null && Flight.Orbit == null &&
             !Flight.Powered && !Flight.Landed && !HasTask)

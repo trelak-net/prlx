@@ -2634,8 +2634,11 @@ msgstr "Swobodny spadek · ekliptyka"
 msgid "SESSION_LONGITUDINAL"
 msgstr "Prędkość wzdłużna"
 
+msgid "SESSION_FORWARD_HOLD"
+msgstr "Naprzód · naciśnij ponownie lub przytrzymaj 2 s"
+
 msgid "SESSION_REVERSE_HOLD"
 msgstr "Wstecz · naciśnij ponownie lub przytrzymaj 2 s"
 
 msgid "SESSION_MANUAL_RULE"
-msgstr "Wspomaganie hamuje ruch i obrót po zwolnieniu sterów. Przy zerze naciśnij wstecz ponownie lub przytrzymaj przez 2 s."
+msgstr "Wspomaganie hamuje ruch i obrót po zwolnieniu sterów. Przy zerze naciśnij ten sam klawisz ponownie lub przytrzymaj go przez 2 s."

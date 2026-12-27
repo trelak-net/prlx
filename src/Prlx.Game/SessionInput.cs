@@ -134,6 +134,7 @@ public partial class SessionScene
         if (input is InputEventKey { Pressed: false } key)
         {
             _owner.Release(Code(key));
+            if (!_owner.Held("axis.forward")) Flight.ReleaseForward();
             if (!_owner.Held("axis.backward")) Flight.ReleaseReverse();
             if (Capturing && key.PhysicalKeycode == Key.Shift && _shiftCandidate) Capture("Shift");
         }

@@ -128,7 +128,7 @@ At Atlas A / D01, keep the clock paused and press **4** to see your ship at the 
 
 Press **U** and wait for release. Let the ship drift clear. Press **B** to stop relative to Atlas. Press **Shift+B**, turn with an arrow key and release it. Watch the angular speed drop as the thrusters counter the turn. Press **Shift+B** again to return to inertial control.
 
-To try reverse braking, leave enough room ahead. Tap **W**, then hold **S**. At zero forward speed, release **S** and press it again to back up, or keep it down for two more seconds. The [manual flight model](docs/02-flight-model.md#manual-flight-assistance) also applies in a local approach. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ManualFlightTests` to check the controls in the simulation.
+To try braking in both directions, drift clear of the station after **U**. While moving backward, hold **W**. At zero speed, press **W** again or hold it for two more seconds to move forward. Use **S** the same way to brake and back up. The [manual flight model](docs/02-flight-model.md#manual-flight-assistance) also applies in a local approach. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ManualFlightTests` to check the controls in the simulation.
 
 To look at another body, press **F3**, select Mars and press **Enter**. Press **Esc** twice to return to the same flight view. See the [camera review](docs/06-roadmap.md#camera-review) for the proposed changes.
 

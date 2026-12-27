@@ -18,7 +18,7 @@ Hovering only highlights the icon. With keyboard focus or an open list, the [ses
 
 ## What changes during flight
 
-In manual flight the lower right shows the control mode, reference and signed forward speed. A negative value means the ship moves aft. An amber prompt marks the two-second stop before reverse. In free flight, the lower left shows total drift and angular speed in the same frame. **V** adds a separate measurement relative to the selected port.
+In manual flight the lower right shows the control mode, reference and signed forward speed. A negative value means the ship moves aft. An amber prompt shows the active key and direction during the two-second stop at zero speed. In free flight, the lower left shows total drift and angular speed in the same frame. **V** adds a separate measurement relative to the selected port.
 
 Follow the [Atlas to Zenith procedure](../README.md#fly-between-earth-stations). Select **H** before departure. At the [20 m hold](m17-zenith.png), check the gap and closing speed at the lower left. **Enter** continues docking at an open port. During final approach the extra alignment readings appear automatically. An unsafe approach shows the cause and the applicable limit. During [capture and release](m17-latches.png) the HUD shows the connected port, latch travel, gap in millimetres and hatch opening. After docking, the occupied berth replaces these readings.
 

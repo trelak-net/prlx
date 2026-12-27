@@ -4,9 +4,9 @@
 
 ## 2026-12-27 — FIX-034
 
-**Manual flight.** After **U** completes, press **B** for a single stop or **Shift+B** for continuous assistance. The [manual controller](docs/02-flight-model.md#manual-flight-assistance) tracks the nearest station within 20 km. Outside this range it uses a free-fall reference with fixed axes. When **S** brakes forward motion, press it again at zero or hold it for two more seconds to reverse.
+**Manual flight.** After **U** completes, press **B** for a single stop or **Shift+B** for continuous assistance. The [manual controller](docs/02-flight-model.md#manual-flight-assistance) tracks the nearest station within 20 km. Outside this range it uses a free-fall reference with fixed axes. **W** brakes backward motion and **S** brakes forward motion. At zero speed, press the same key again or hold it for two more seconds to change direction.
 
-**Checks.** `tools/check.sh --atlas` passed 206 tests, the independent M1 comparison, 156 headless session assertions and the scene checks. The [rendered control run](docs/keyboard-map.md#menus-slots-and-profiles) passed 198 assertions on the RTX 4060 Laptop GPU. At 1280 × 720, the English and Polish HUDs showed the zero-speed prompt at Atlas. The Polish display then showed −0.16 m/s in reverse. The lunar flight exercised the keyboard and Operations menu before replanning for Mars. Both builds passed with warnings as errors. C# formatting and both message catalogs passed verification.
+**Checks.** `tools/check.sh --atlas` passed 212 tests and the independent M1 comparison. The [control checks](docs/keyboard-map.md#menus-slots-and-profiles) passed 159 assertions in headless mode and 201 on the RTX 4060 Laptop GPU. At Atlas, the English and Polish HUDs showed the forward prompt at zero speed. The Polish display then showed 0.19 m/s forward. At the lunar station, a short reverse pulse followed by **W** stopped the ship. A keyboard repeat kept it at zero. A second press started forward motion. Both builds passed with warnings as errors. C# formatting and both message catalogs passed verification.
 
 **Remaining checks.** The short headless title run still reports 24 ObjectDB instances on exit. Check the first departure with a fresh shader cache on the next performance pass. The [camera review](docs/06-roadmap.md#camera-review) remains open.
 

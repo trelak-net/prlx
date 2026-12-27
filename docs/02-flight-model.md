@@ -45,7 +45,7 @@ Beyond this range the reference falls freely with the ship and its axes stay fix
 
 **B** brakes drift and spin until they fall below 0.00001 m/s and 0.0000001 rad/s. **Shift+B** applies the same control to each idle axis continuously. The controller compensates for gravity-gradient torque and gyroscopic coupling. Each tick uses the hull's force and torque limits. A save retains the mode and drift. Loading starts with released keys.
 
-When reverse thrust opposes forward motion, the controller limits the last braking impulse using the predicted longitudinal speed. It holds that component at zero for 240 ticks at 120 Hz, within thrust limits. A second press while the display reads zero starts reverse thrust. The [manual flight tests](../tests/Prlx.Simulation.Tests/ManualFlightTests.cs) cover both transitions, simultaneous steering and control transfer to docking guidance.
+When forward or reverse thrust opposes longitudinal motion, the controller limits the last braking impulse using the predicted longitudinal speed. It holds that component at zero for 240 ticks at 120 Hz, within thrust limits. A second press of the same key while the display reads zero starts thrust in the requested direction. The [manual flight tests](../tests/Prlx.Simulation.Tests/ManualFlightTests.cs) cover both directions, simultaneous steering and control transfer to docking guidance.
 
 ## Frames and contact
 

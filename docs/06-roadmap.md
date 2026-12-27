@@ -41,7 +41,7 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-031 — Plan from the ship in flight** (2026-12-27). [Diversions](02-flight-model.md#route-changes-in-flight) start from the current time, position, velocity, attitude and spin. The approved flight remains active until the pilot accepts a new preview.
 - [x] **FIX-032 — Park idle transfer lines on Nereus** (2026-12-27). Both lines stay folded beside the tanks. The [docking mechanisms](../tasks/M17.md#flight-hardware) follow the latch and hatch sequence independently.
 - [x] **FIX-033 — Cancel an approved route** (2026-12-27). [Cancel route](keyboard-map.md#navigation) in F4 resumes free flight at ×1, releases the destination berth and clears a scheduled return. The ship keeps its motion.
-- [x] **FIX-034 — Stabilize manual flight** (2026-12-27). **B** stops drift and spin once. **Shift+B** toggles continuous [flight assistance](02-flight-model.md#manual-flight-assistance) on released axes. Reverse thrust holds zero forward speed until the pilot presses again or holds for two more seconds.
+- [x] **FIX-034 — Stabilize manual flight** (2026-12-27). **B** stops drift and spin once. **Shift+B** toggles continuous [flight assistance](02-flight-model.md#manual-flight-assistance) on released axes. When opposing the current motion, **W** and **S** hold zero longitudinal speed until the pilot presses the same key again or holds it for two more seconds.
 
 ### Camera review
 

@@ -100,58 +100,77 @@ public class ManualFlightTests
         Assert.True(f.Motion.AngularRate.Length > .0001);
     }
 
-    [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    public void ReverseStopsAtZeroForTwoFullSecondsOrUntilANewPress(bool assisted, bool fine)
+    private static FlightSession StartAtRest()
     {
         var f = Depart();
         Run(f, 25 * f.Rate);
-        if (assisted) Assert.True(f.ToggleFlightAssist());
-        Run(f, 131, f.Craft.Input(-Vec3.Back, default, false));
-        Assert.True(f.Motion.Velocity.Z < -.1);
-        var reverse = f.Craft.Input(Vec3.Back, default, fine);
-        for (int i = 0; i < 5 * f.Rate && !f.ReverseHeld; i++)
-        {
-            f.Step(reverse);
-            Assert.True(f.Motion.Velocity.Z < 1e-7);
-        }
-        Assert.True(f.ReverseHeld);
-        Assert.InRange(Math.Abs(f.Motion.Velocity.Z), 0, 1e-7);
-        var copy = f.CopyForPlanning();
-        copy.ReleaseReverse();
-        copy.Step(reverse);
-        Assert.False(copy.ReverseHeld);
-        Assert.True(copy.Motion.Velocity.Z > .0001);
-        var delayed = f.CopyForPlanning();
-        Run(delayed, f.Rate / 4);
-        delayed.Step(reverse);
-        Assert.False(delayed.ReverseHeld);
-        Assert.True(delayed.Motion.Velocity.Z > .0001);
-        var loaded = Reload(f);
-        Assert.False(loaded.ReverseHeld);
-        for (int i = 0; i < 2 * f.Rate; i++)
-        {
-            f.Step(reverse);
-            Assert.True(f.ReverseHeld);
-            Assert.InRange(Math.Abs(f.Motion.Velocity.Z), 0, 1e-7);
-        }
-        f.Step(reverse);
-        Assert.False(f.ReverseHeld);
-        Assert.True(f.Motion.Velocity.Z > .0001);
+        Assert.True(f.Stabilize());
+        for (int i = 0; i < 2 * f.Rate && f.Stabilizing; i++) f.Step();
+        Assert.False(f.Stabilizing);
+        return f;
     }
 
-    [Fact]
-    public void ReverseKeepsLateralDriftAndDoesNotStopATurnInManualMode()
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    public void DirectionChangeStopsForTwoFullSecondsOrUntilANewPress(bool forward, bool assisted, bool fine)
     {
-        var f = Depart();
-        Run(f, 25 * f.Rate);
-        Run(f, 140, f.Craft.Input(Vec3.Right - Vec3.Back, Vec3.Up, false));
-        var reverse = f.Craft.Input(Vec3.Back, default, false);
-        for (int i = 0; i < 2 * f.Rate && !f.ReverseHeld; i++) f.Step(reverse);
-        Assert.True(f.ReverseHeld);
-        Run(f, f.Rate, reverse);
+        var f = StartAtRest();
+        int sign = forward ? -1 : 1;
+        bool Held(FlightSession flight) => forward ? flight.ForwardHeld : flight.ReverseHeld;
+        if (assisted) Assert.True(f.ToggleFlightAssist());
+        Run(f, 37, f.Craft.Input(-Vec3.Back * sign, default, false));
+        Assert.True(f.Motion.Velocity.Z * sign < -.1);
+        var brake = f.Craft.Input(Vec3.Back * sign, default, fine);
+        for (int i = 0; i < 5 * f.Rate && !Held(f); i++)
+        {
+            f.Step(brake);
+            Assert.True(f.Motion.Velocity.Z * sign < 1e-7);
+        }
+        Assert.True(Held(f));
+        Assert.NotEqual(f.ForwardHeld, f.ReverseHeld);
+        Assert.InRange(Math.Abs(f.Motion.Velocity.Z), 0, 1e-7);
+        var copy = f.CopyForPlanning();
+        if (forward) copy.ReleaseForward();
+        else copy.ReleaseReverse();
+        copy.Step(brake);
+        Assert.False(Held(copy));
+        Assert.True(copy.Motion.Velocity.Z * sign > .0001);
+        var delayed = f.CopyForPlanning();
+        Run(delayed, f.Rate / 4);
+        delayed.Step(brake);
+        Assert.False(Held(delayed));
+        Assert.True(delayed.Motion.Velocity.Z * sign > .0001);
+        var loaded = Reload(f);
+        Assert.False(loaded.ForwardHeld || loaded.ReverseHeld);
+        for (int i = 0; i < 2 * f.Rate; i++)
+        {
+            f.Step(brake);
+            Assert.True(Held(f));
+            Assert.InRange(Math.Abs(f.Motion.Velocity.Z), 0, 1e-7);
+        }
+        f.Step(brake);
+        Assert.False(Held(f));
+        Assert.True(f.Motion.Velocity.Z * sign > .0001);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void LongitudinalBrakingKeepsLateralDriftAndTurnInManualMode(int sign)
+    {
+        var f = StartAtRest();
+        Run(f, 140, f.Craft.Input(Vec3.Right - Vec3.Back * sign, Vec3.Up, false));
+        var brake = f.Craft.Input(Vec3.Back * sign, default, false);
+        for (int i = 0; i < 2 * f.Rate && !(f.ForwardHeld || f.ReverseHeld); i++) f.Step(brake);
+        Assert.True(sign < 0 ? f.ForwardHeld : f.ReverseHeld);
+        Run(f, f.Rate, brake);
         Assert.InRange(Math.Abs(f.Motion.Velocity.Z), 0, 1e-6);
         Assert.True(f.Motion.Velocity.X > .4);
         Assert.True(f.Motion.AngularRate.Y > .04);

@@ -62,7 +62,7 @@ The ship and powered suit use all six manual axes when available. A walk uses W 
 
 **B** and **Shift+B** are also available under **Operations** in local flight and at the 20 m hold. Either command takes control from local guidance at ×1. **P** resumes a local approach. At the hold, use **Enter** when the port is open. In the planner, **B** still calculates a preview.
 
-When **S** brakes forward motion, the ship holds zero longitudinal speed for two seconds. Press **S** again to reverse earlier. A new press from rest starts reverse thrust immediately. The same rule applies to **Shift+S** and custom reverse bindings.
+Hold **W** to brake when moving backward or **S** to brake when moving forward. At zero longitudinal speed, press the same key again or hold it for two more seconds to change direction. A new press from rest starts thrust immediately. The same rule applies to **Shift+W**, **Shift+S** and custom bindings.
 
 The [HUD](flight-hud.md) has seven icons in order. **Tab** starts at Mission and **Shift+Tab** at Menu. Repeat either command to move and collapse any open list. **↑ / ↓** change the icon or row. **→** opens a group. **Enter** opens or activates the selection. **←** or **Esc** closes the list to its icon. **Esc** at the icon returns to flight.
 
