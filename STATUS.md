@@ -2,6 +2,12 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Close first-run help, then press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-27 — FIX-011
+
+**Survey archive.** Press **I**, select S-17 and use **← / →** to compare the [three reports](docs/09-onboard-information.md#reports-and-credit). The pilot can return from the telescope to the selected report. K-27 still arrives at 600 seconds.
+
+**Checks.** `dotnet test --no-restore -m:1` passed 207 tests and skipped one lunar terrain test without PRLX_ATLAS_DATA. `dotnet build src/Prlx.Game --no-restore -m:1` passed without warnings. With fresh matching XDG_DATA_HOME and PRLX_CHECK_DATA, `"$GODOT" --headless --path src/Prlx.Game res://ControlsCheck.tscn` passed 181 assertions including PL/EN font measurements and history navigation. Next, inspect the rendered panel in both languages at 1280 × 720 with five log entries. No graphical display was available here.
+
 ## 2026-12-27 — FIX-034
 
 **Manual flight.** After **U** completes, press **B** for a single stop or **Shift+B** for continuous assistance. The [manual controller](docs/02-flight-model.md#manual-flight-assistance) tracks the nearest station within 20 km. Outside this range it uses a free-fall reference with fixed axes. When **S** brakes forward motion, press it again at zero or hold it for two more seconds to reverse.

@@ -1,0 +1,53 @@
+[
+  {
+    "received": 35,
+    "published": "2026-10-14",
+    "source": "Helios Deep Sky Survey · L2",
+    "pl": {
+      "status": "Kandydat",
+      "headline": "Gwiazda S-17 trzykrotnie przygasła",
+      "evidence": "Po każdym spadku jasność wracała do normy. Możliwe, że przed gwiazdą przechodzi planeta.",
+      "finding": "Wstępny okres obiegu wynosi 17–20 dni. Potrzebny jest kolejny pomiar."
+    },
+    "en": {
+      "status": "Candidate",
+      "headline": "Three dips in the brightness of S-17",
+      "evidence": "The star returned to its usual brightness after each dip. A planet may be crossing its disk.",
+      "finding": "The initial period estimate is 17–20 days. Another measurement is needed."
+    }
+  },
+  {
+    "received": 140,
+    "published": "2026-11-02",
+    "source": "Copernicus Lunar Observatory",
+    "pl": {
+      "status": "Prawdopodobna planeta",
+      "headline": "Obserwatorium na Księżycu rejestruje kolejny tranzyt",
+      "evidence": "Teleskop Copernicus zarejestrował spadek jasności S-17 w czasie przewidzianym przez Helios.",
+      "finding": "Po połączeniu obu serii pomiarów okres obiegu oszacowano na 18,4 ± 0,2 dnia."
+    },
+    "en": {
+      "status": "Likely planet",
+      "headline": "Lunar observatory records another transit",
+      "evidence": "The Copernicus telescope recorded a dip in the brightness of S-17 when Helios predicted it.",
+      "finding": "Together the two sets of measurements narrow the orbital period to 18.4 ± 0.2 days."
+    }
+  },
+  {
+    "received": 320,
+    "published": "2026-12-28",
+    "source": "European Exoplanet Research Consortium",
+    "pl": {
+      "status": "Potwierdzona planeta",
+      "headline": "Zespół potwierdza odkrycie planety S-17 b",
+      "evidence": "Spektrograf AURORA wykrył zmiany prędkości radialnej gwiazdy zgodne z rytmem tranzytów.",
+      "finding": "S-17 b obiega gwiazdę w 18,42 dnia. Jej masę oszacowano na 6,3 ± 0,4 masy Ziemi."
+    },
+    "en": {
+      "status": "Confirmed planet",
+      "headline": "Survey team confirms planet S-17 b",
+      "evidence": "The AURORA spectrograph measured changes in stellar radial velocity matching the transits.",
+      "finding": "S-17 b orbits every 18.42 days. Its estimated mass is 6.3 ± 0.4 Earth masses."
+    }
+  }
+]

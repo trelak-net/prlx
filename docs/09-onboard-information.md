@@ -27,7 +27,9 @@ For a real catalog entry, use the [55 Cnc e extract](../src/Prlx.Simulation/55-c
 
 ## Reports and credit
 
-**FIX-011 remains open for review.** It can be completed independently of the research network. Replace the numbered source labels in the three S-17 reports with credible attributions and concise findings in Polish and English. Identify the event or publication date, evidence, confidence and change from the previous report. Preserve the candidate, follow-up and confirmation sequence.
+**FIX-011.** The simulated S-17 archive opens at the latest delivered report. Helios reports three dips in brightness. Copernicus narrows the period to 18.4 ± 0.2 days. AURORA radial velocities support confirmation of S-17 b. Earlier reports retain their original uncertainty. The fictional publication dates precede the flight epoch. T+ measures delivery from flight start. The K-27 release is independent at 600 seconds.
+
+Edit [s17.json](../src/Prlx.Simulation/s17.json) and rebuild to change the archive. Each item needs an increasing positive delivery time in seconds (`received`), a publication date (`published`, YYYY-MM-DD, chronological), a source and both `pl` and `en` texts. Keep the status, headline, evidence and updated finding concise. Run the simulation and ControlsCheck tests after editing. Update schedule expectations if changing the release sequence. Saves derive availability from flight time.
 
 **M23 proposal.** Add collaboration requests, submissions and publication history to followed stories. Record first detection, receipt, submission, independent confirmation, publication and local delivery separately. Cite the contributing observers and instruments. Retain the original finding when a correction arrives. Another team can reach the same conclusion independently.
 

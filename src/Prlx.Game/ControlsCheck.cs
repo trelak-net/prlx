@@ -201,6 +201,16 @@ public partial class ControlsCheck : Node
 
     private void CheckSources()
     {
+        foreach (var report in SurveyReport.S17)
+        {
+            Check(Typography.SemiBold.GetStringSize(report.Source, fontSize: 16).X <= 398, report.Source);
+            foreach (var copy in new[] { report.Pl, report.En })
+            {
+                Check(Typography.SemiBold.GetStringSize(copy.Headline, fontSize: 21).X <= 799, copy.Headline);
+                Check(Typography.Regular.GetStringSize(copy.Evidence, fontSize: 16).X <= 799, copy.Evidence);
+                Check(Typography.Regular.GetStringSize(copy.Finding, fontSize: 16).X <= 799, copy.Finding);
+            }
+        }
         Keys(F3);
         Check(!_game.SearchCaret, "Show the prompt on an empty search");
         foreach (char c in "i b") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
@@ -452,6 +462,15 @@ public partial class ControlsCheck : Node
         Check(Flight.Control == Activity.Cabin && Flight.OnSite && !Flight.Landed, "Board and lift off");
         Until(() => Flight.Attached != null);
         Check(Flight.Attached?.StationId == World.Moon && Flight.CanUndock, "Ready to leave lunar D01");
+        Keys(I);
+        Check(_game.Article == "K27", "Kuiper report remains available");
+        Keys(Down, Right);
+        Check(_game.Article == "S17" && _game.Bulletin == 3, "Open the latest S-17 report");
+        Keys(Left, Left, Left);
+        Check(_game.Bulletin == 1, "Stop at the initial candidate");
+        Keys(Right, Enter, Escape);
+        Check(_game.Article == "S17" && _game.Bulletin == 2, "Keep the follow-up after returning from the telescope");
+        Keys(I);
         _game._Process(0);
         var lines = new[] { "FeedA", "FeedB", "ElbowA", "ElbowB" }
             .Select(name => (Node3D)_game.FindChild(name, true, false)).ToArray();

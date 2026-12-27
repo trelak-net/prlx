@@ -350,6 +350,24 @@ internal partial class SessionPanel : PilotPanel
             " · " + T("ORBIT_KEY"), () => Scene.Dispatch("nav.orbit_target"));
     }
 
+    private void SurveyBulletin()
+    {
+        int index = Scene.Bulletin;
+        var report = SurveyReport.S17[index - 1];
+        var copy = Culture.Name == "pl" ? report.Pl : report.En;
+        Text(610, 163, T("SURVEY_ARCHIVE"), 15, Soft, false, 310);
+        ButtonAt(962, 132, 52, Shortcut("info.left"), () => Scene.Dispatch("info.left"));
+        Text(1014, 158, $"{index} / {Flight.SurveyCount}", 16, White, true, 116, HorizontalAlignment.Center);
+        ButtonAt(1130, 132, 52, Shortcut("info.right"), () => Scene.Dispatch("info.right"));
+        Text(385, 201, report.Source, 16, Aqua, true, 398);
+        Text(795, 201, $"{T("PUBLISHED")} {report.Published:yyyy-MM-dd}    {T("RECEIVED")} T+{Clock(report.Received)}",
+            15, Soft, false, 390, HorizontalAlignment.Right);
+        Text(385, 235, copy.Headline, 21, White, true, 799);
+        Text(385, 264, copy.Evidence, 16, White, false, 799);
+        Text(385, 290, copy.Finding, 16, White, false, 799);
+        Text(385, 320, copy.Status, 16, Aqua, true, 380);
+    }
+
     private void Information()
     {
         Panel(40, 35, 1200, 650);
@@ -373,21 +391,17 @@ internal partial class SessionPanel : PilotPanel
             Text(385, 167, T("TARGET_MISSING"), 18, Warn);
             return;
         }
-        Text(385, 167, NameOf(Scene.Article), 26, Aqua, true, 790);
-        if (Scene.Article == "K27" || Scene.Article == "S17" || Scene.Article == "55CNC")
+        bool survey = Scene.Article == "S17" && Scene.Bulletin > 0;
+        Text(385, 167, NameOf(Scene.Article), 26, Aqua, true, survey ? 215 : 790);
+        if (survey) SurveyBulletin();
+        else if (Scene.Article == "K27" || Scene.Article == "S17" || Scene.Article == "55CNC")
         {
             string key = Scene.Article switch
             {
                 "K27" => Flight.Identified ? "FOUND" : Flight.Located ? "FIT" : "REPORT",
-                "S17" => "NEWS" + Scene.Bulletin,
+                "S17" => "NEWS0",
                 _ => "ARCHIVE"
             };
-            if (Scene.Article == "S17" && Scene.Bulletin > 0)
-            {
-                ButtonAt(865, 132, 52, Shortcut("info.left"), () => Scene.Dispatch("info.left"));
-                Text(931, 158, "T+" + Clock(FlightSession.BulletinTimes[Scene.Bulletin - 1]) + "   " + Scene.Bulletin + " / " + Math.Min(3, Flight.Reports), 16, White, true, 188);
-                ButtonAt(1130, 132, 52, Shortcut("info.right"), () => Scene.Dispatch("info.right"));
-            }
             Text(385, 213, T(key), 19, White, true, 799);
             Styled(385, 247, T(key + "_NOTE"), TextRole.Body, Soft, 799);
         }
@@ -399,28 +413,29 @@ internal partial class SessionPanel : PilotPanel
             Reading(530, 213, 184, Number(radius / 1000, 1), "km", White);
             Styled(385, 247, Scene.SourceBody.UsesCsoc ? OrbitData(Scene.SourceBody) : T(id == World.Phobos ? "PHOBOS_NOTE" : "SOURCE"), TextRole.Body, Soft, 796);
         }
+        int offset = survey ? 38 : 0;
         if (!Flight.FarSide)
         {
-            Text(385, 285, T(Flight.Visible(Scene.Article) ? "CLEAR_SKY" : "BLOCKED"), 16, Warn, true);
-            ButtonAt(385, 312, 218, KeyLabel("scope.open", "OBSERVE"), () => Scene.Dispatch("scope.open"), true);
-            TargetButtons(615, 312, 567);
+            Text(survey ? 795 : 385, 285 + offset, T(Flight.Visible(Scene.Article) ? "CLEAR_SKY" : "BLOCKED"), 16, Warn, true, survey ? 390 : 799);
+            ButtonAt(385, 312 + offset, 218, KeyLabel("scope.open", "OBSERVE"), () => Scene.Dispatch("scope.open"), true);
+            TargetButtons(615, 312 + offset, 567);
         }
-        Line(385, 381, 1196, 381, Frame);
-        Styled(385, 420, T("LOG"), TextRole.PanelTitle, Aqua);
+        Line(385, 381 + offset, 1196, 381 + offset, Frame);
+        Styled(385, 420 + offset, T("LOG"), TextRole.PanelTitle, Aqua);
         if (Flight.Log.Count > 5)
         {
-            Text(890, 419, (Scene.LogPage + 1) + " / " + ((Flight.Log.Count + 4) / 5), 16, Soft, true);
-            ButtonAt(980, 392, 94, Shortcut("info.page_up"), () => Scene.Dispatch("info.page_up"));
-            ButtonAt(1088, 392, 94, Shortcut("info.page_down"), () => Scene.Dispatch("info.page_down"));
+            Text(890, 419 + offset, (Scene.LogPage + 1) + " / " + ((Flight.Log.Count + 4) / 5), 16, Soft, true);
+            ButtonAt(980, 392 + offset, 94, Shortcut("info.page_up"), () => Scene.Dispatch("info.page_up"));
+            ButtonAt(1088, 392 + offset, 94, Shortcut("info.page_down"), () => Scene.Dispatch("info.page_down"));
         }
         int row = 0;
         foreach (var e in Flight.Log.Reverse().Skip(Scene.LogPage * 5).Take(5))
         {
-            float y = 454 + row++ * 29;
+            float y = 454 + offset + row++ * (survey ? 25 : 29);
             Styled(385, y, Clock(e.Tick / (double)Flight.Rate), TextRole.Telemetry, Soft);
             Text(546, y, NameOf(e.Id), 16, White, true, 638);
         }
-        if (row == 0) Text(385, 454, T("EMPTY"), 16, Soft);
+        if (row == 0) Text(385, 454 + offset, T("EMPTY"), 16, Soft);
         Text(385, 634, Scene.Notice != null ? T(Scene.Notice) : Pair("info.previous", "info.next") + "    " + T("SELECT_ROW") + "     " + Pair("info.page_up", "info.page_down") + "    " + T("LOG"), 16, Warn, false, 807);
     }
 

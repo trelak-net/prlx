@@ -62,8 +62,12 @@ public sealed partial class FlightSession
 {
     private LogEntry[] _log = [];
     public IReadOnlyList<LogEntry> Log => Array.AsReadOnly(_log);
-    public static IReadOnlyList<int> BulletinTimes { get; } = Array.AsReadOnly(new[] { 35, 140, 320, 600 });
-    public int Reports => BulletinTimes.Count(t => Seconds >= t);
+    public const int KuiperReportTime = 600;
+    public static IReadOnlyList<int> BulletinTimes { get; } = Array.AsReadOnly(
+        SurveyReport.S17.Select(r => r.Received).Append(KuiperReportTime).Order().ToArray());
+    public int SurveyCount => SurveyReport.S17.Count(r => Seconds >= r.Received);
+    public bool HasKuiperReport => Seconds >= KuiperReportTime;
+    public int Reports => SurveyCount + (HasKuiperReport ? 1 : 0);
     public bool Located => _log.Any(x => x.Id == "FIX");
     public bool Identified => _log.Any(x => x.Id == "GATE");
     public bool Surveyed => _log.Any(x => x.Id == "PHOBOS");
@@ -81,7 +85,7 @@ public sealed partial class FlightSession
         if (id == "S17") return Frames.Equatorial(137.22, -11.63);
         if (id == "K27")
         {
-            if (Reports < 4 || FarSide) throw new InvalidOperationException("No survey report.");
+            if (!HasKuiperReport || FarSide) throw new InvalidOperationException("No survey report.");
             var d = World.Gate(false, Seconds).Position - Ship.Position;
             return d + (Located ? default : new Vec3(4e7, -8e7, 0));
         }

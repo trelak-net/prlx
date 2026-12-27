@@ -1407,23 +1407,14 @@ msgstr "Transit watch · Awaiting measurements"
 msgid "SESSION_NEWS0_NOTE"
 msgstr "Simulated survey. New reports arrive as the mission clock advances."
 
-msgid "SESSION_NEWS1"
-msgstr "Survey team · Repeated dips in S-17"
+msgid "SESSION_PUBLISHED"
+msgstr "Published"
 
-msgid "SESSION_NEWS1_NOTE"
-msgstr "Simulated report 1 · A candidate planet. The period is uncertain."
+msgid "SESSION_RECEIVED"
+msgstr "Received"
 
-msgid "SESSION_NEWS2"
-msgstr "Transit survey · The signal repeats"
-
-msgid "SESSION_NEWS2_NOTE"
-msgstr "Simulated report 2 · Two observatories measured the same period."
-
-msgid "SESSION_NEWS3"
-msgstr "S-17 b · A planet confirmed"
-
-msgid "SESSION_NEWS3_NOTE"
-msgstr "Simulated report 3 · Follow-up spectroscopy confirms the orbital period."
+msgid "SESSION_SURVEY_ARCHIVE"
+msgstr "Simulation archive"
 
 msgid "SESSION_REPORT"
 msgstr "Outer Solar System Survey · Unidentified object in the Kuiper belt"
