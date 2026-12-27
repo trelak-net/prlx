@@ -20,6 +20,10 @@ The game embeds [Oxanium 2.000 and JetBrains Mono 2.304](THIRD_PARTY.md#interfac
 
 **Next engineering task** — Extend the [maneuver editor and replay checks](tasks/M10.md#acceptance). Add a tick-addressed trace for the main game and individual burn and coast edits. Compare the approved and executed trajectories from one save. The [acceptance list](docs/06-roadmap.md#acceptance-work) separates these checks from the playable routes.
 
+## 2026-12-27 — Keyboard review
+
+The [keyboard and menu map](docs/keyboard-map.md) covers the 14 screens and seven HUD groups in build `80ff09f`. The source review compared key handlers with clickable controls. The previous category button takes one click. The keyboard cycles forward with F3. Review the return paths, HUD focus and phase-dependent keys before changing the controls.
+
 ## 2026-12-26 — End a game from the flight menu
 
 Run `tools/play.sh`. Select **New game**, board a ship and press **F10 → End game**. Confirm to return to the main menu. Use **Quit prlx** there to close the application. To test unsaved progress, press **U** before opening **F10**.

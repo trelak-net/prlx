@@ -64,6 +64,8 @@ Open **I** to see news and recent observations. Reports follow simulation time. 
 
 ## Flight controls
 
+See the [keyboard and menu map](docs/keyboard-map.md) for all screens, shortcuts, menu choices and return paths in the main game.
+
 Use the [seven icons on the left](docs/flight-hud.md) with the mouse or press **Tab** to focus the first icon. Use **↑ / ↓** to move and **Enter** to select. **Esc** closes the list. Press **Esc** again to return the arrow keys to flight control. In Navigation and Information, **Tab** opens the catalog.
 
 Open **Operations** at the 20 m hold to check alignment. During a spacewalk or surface walk, the flag shows the current task. Select it for details. The distance appears at the lower left. **G** appears when you can interact with the target.
