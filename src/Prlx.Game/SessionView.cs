@@ -351,7 +351,7 @@ internal sealed class SessionView
         else _ground.Visible = false;
     }
 
-    internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false)
+    internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false, double scopeField = 12)
     {
         _inspectionLight.Visible = false;
         var a = EarthStations.At(EarthStations.A, flight.Seconds);
@@ -448,7 +448,7 @@ internal sealed class SessionView
                 var ray = instrument != null ? flight.Bearing(instrument) : flight.FarSide ? -ship.Position.Unit() : (moon - ship.Position).Unit();
                 eye = instrument == null && flight.Attached is { } berth ? LunarEye(berth.StationId, flight.Seconds, ship.Position + ray * 1e10) : ship.Position;
                 _view.Aim(eye, Frames.Look(instrument == null && !flight.FarSide ? moon - eye : ray, TransferPlan.Pole),
-                    instrument == null ? flight.FarSide ? 62 : 1.4 : 12);
+                    instrument == null ? flight.FarSide ? 62 : 1.4 : scopeField);
                 break;
         }
         _gear.Visible = !modern && flight.OnSite && flight.SurfaceHeight < 225;
