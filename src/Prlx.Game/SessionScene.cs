@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction }
+internal enum Screen { DeviceName, AscentFrames, Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction }
 internal enum TimeMode { Manual, Automatic, Events }
 
 public partial class SessionScene : Node3D
@@ -488,7 +488,8 @@ public partial class SessionScene : Node3D
             if (Page == Screen.Flight && Camera == 7 && Images.Last is { } image)
                 View.Photograph(image, Flight.Rate);
             int view = !_playing ? 0 : telescope ? 6 : Camera == 7 ? 1 : Camera;
-            View.Render(Flight, view, telescope ? Article : null,
+            if (Page == Screen.AscentFrames) View.ShowAscent(Flight, Flight.AscentFrames[Choice]);
+            else View.Render(Flight, view, telescope ? Article : null,
                 SteadyLights || _playing && Speed > 1, ScopeField);
         }
         CheckOwner();

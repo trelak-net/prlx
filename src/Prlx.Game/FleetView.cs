@@ -155,6 +155,21 @@ internal sealed class FleetView(SurveyView view)
             _appearance.Call("update_lights", f.Seconds, _camera, LightMode(f, instrument), steady);
         }
 
+        public void Ascent(FlightSession f, AscentFrame frame, double time)
+        {
+            var host = World.Host(frame.Site);
+            double altitude = (frame.Carrier.Position - World.Center(host, time).Position).Length - host.Radius;
+            foreach (var channel in _tracks.Keys)
+                Pose(channel, channel switch
+                {
+                    "LandingGear" => (altitude - 25) / 200,
+                    "Locker" or "LiftGate" or "Lift" or "Boarding" => 1,
+                    _ => 0
+                });
+            _jets.Show(frame.Drive, f.Craft with { ForceLimit = new Vec3(1, 1, 1) * (f.Craft.Mass * FlightSession.DriveAcceleration) });
+            _appearance.Call("update_lights", time, _camera, "flight", true);
+        }
+
         private static string LightMode(FlightSession f, string? instrument)
         {
             if (f.Control != Activity.Cabin) return "eva";
@@ -198,7 +213,10 @@ internal sealed class FleetView(SurveyView view)
                 }
                 var dock = Model.Call("get_dock", b.Code).As<Node3D>();
                 _docks.Add(b, dock);
-                dock.GetNode<Label3D>("ID").Font = Typography.SemiBold;
+                var label = dock.GetNode<Label3D>("ID");
+                label.Font = Typography.SemiBold;
+                label.OutlineSize = 9;
+                label.OutlineModulate = new Color("081422");
                 var port = f.Socket(b);
                 CheckMarker(dock.GetNode<Node3D>("Mate").GlobalTransform, port, b.Code);
                 CheckMarker(dock.GetNode<Node3D>("Hold20").GlobalTransform, port with { Offset = port.Offset + port.Normal * FlightSession.HoldingGap }, b.Code);
@@ -231,6 +249,10 @@ internal sealed class FleetView(SurveyView view)
             }
             foreach (var (berth, port) in _docks)
             {
+                var label = port.GetNode<Label3D>("ID");
+                float scale = Mathf.Clamp(14 * label.GlobalPosition.Length() / (pixels * .69f), 1, 2);
+                label.PixelSize = .0069f * scale;
+                label.Position = new(0, 2.235f + .38f * (scale - 1), -1.009f);
                 bool closed = f.Closed == berth || f.Failed && f.Target == berth;
                 bool guide = !closed && (f.Reserved == berth || f.Cycling && f.Connected == berth);
                 if (port.Get("inhibited").AsBool() != closed) port.Call("set_inhibited", closed);
@@ -277,6 +299,13 @@ internal sealed class FleetView(SurveyView view)
     {
         view.Camera.SetCullMaskValue(ExteriorLayer, true);
         Place(hull, body, playthrough, affiliation, options).Inspect(time, steady);
+    }
+
+    public void Ascent(FlightSession f, AscentFrame frame, double time)
+    {
+        Hide(f.Hull);
+        view.Camera.SetCullMaskValue(ExteriorLayer, true);
+        Place(f.Hull, frame.Carrier, f.Playthrough, f.Affiliation, f.Exterior).Ascent(f, frame, time);
     }
 
     public void Render(FlightSession f, bool visible, bool steady, string? instrument)

@@ -79,6 +79,8 @@ internal partial class SessionPanel : PilotPanel
             case Screen.Save:
             case Screen.Load: Slots(); break;
             case Screen.Flight: Hud(); break;
+            case Screen.DeviceName:
+            case Screen.AscentFrames: FieldPanel(); break;
             case Screen.Information: Information(); break;
             case Screen.Catalog: Directory(); break;
             case Screen.Telescope: Instrument(); break;

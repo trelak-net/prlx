@@ -187,6 +187,7 @@ public partial class SessionScene
             return;
         }
         if (input is not InputEventKey { Pressed: true } key || key.AltPressed && key.PhysicalKeycode == Key.F4) return;
+        if (EditDeviceName(key)) { GetViewport().SetInputAsHandled(); return; }
         string context = Context;
         string? chord = Chord(key);
         if (_capturing && Page == Screen.Bindings)
@@ -252,6 +253,7 @@ public partial class SessionScene
         else if (Page == Screen.Catalog) CatalogAction(id);
         else if (Page == Screen.Navigation) Navigate(id);
         else if (id == "nav.commit") CommitPreview();
+        else if (Page is Screen.DeviceName or Screen.AscentFrames) ReviewFieldWork(id);
         else if (Page == Screen.Flight) WorldAction(id);
         else MenuAction(id);
         CheckOwner();

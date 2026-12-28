@@ -87,13 +87,15 @@ internal sealed class LandingTerrain : IDisposable
         _root.QueueFree();
     }
 
-    internal void Place(SurveyView view, FlightSession flight)
+    internal void Place(SurveyView view, FlightSession flight) =>
+        Place(view, flight.SurfaceOrigin, flight.SurfaceFrame, flight.Seconds);
+
+    internal void Place(SurveyView view, Vec3 origin, Rotation frame, double seconds)
     {
-        Vec3 delta = flight.SurfaceOrigin - view.Eye;
-        var frame = flight.SurfaceFrame;
+        Vec3 delta = origin - view.Eye;
         // Anchor the local albedo to the same meridian as the sky disc. The two
         // frames co-rotate, so only a new landing site changes the offset.
-        var normal = PlanetMaps.ToLocal(Mars ? World.Mars : World.Moon, flight.Seconds) *
+        var normal = PlanetMaps.ToLocal(Mars ? World.Mars : World.Moon, seconds) *
             SurveyView.Render(frame.Apply(Vec3.Up));
         float u = .5f + MathF.Atan2(-normal.X, normal.Y) / MathF.Tau;
         if (_soil.Uv1Offset.Y == 0 || Math.Abs(_soil.Uv1Offset.X - u) > 1e-6f)

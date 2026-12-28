@@ -1059,7 +1059,48 @@ public partial class ControlsCheck : Node
             await Operate(G, "world.interact");
         }
         Check(Flight.Control == Activity.Cabin && _game.Running, "Reboarding keeps the clock running");
+        CheckFieldHardware();
         Keys(Space);
+    }
+
+    private void FieldKey(Key key)
+    {
+        Send(key, true, ctrl: true);
+        Send(key, false);
+    }
+
+    private void CheckFieldHardware()
+    {
+        Keys(G);
+        Until(() => Flight.Lock == LockStep.Outside);
+        Keys(Key1);
+        _game.UpdateFrame(0);
+        Check(_game.Camera == 1 && Flight.Control == Activity.Suit, "Helmet view");
+        Keys(Key4);
+        FieldKey(J);
+        Until(() => Flight.ReadyForTask);
+        _game.UpdateFrame(0);
+        FieldKey(N);
+        Check(_game.Page == Screen.DeviceName, "Rename instrument without applying pilot input");
+        Send(X, true, unicode: 'X');
+        Send(X, false);
+        Keys(Enter);
+        Check(Flight.Equipment?.Name == "LyraX", "Remember instrument name");
+        Keys(G);
+        Until(() => Flight.ReadyForTask);
+        _game.UpdateFrame(0);
+        Check(Flight.Carrying, "Carry optics to station mount");
+        Keys(G, G);
+        _game.UpdateFrame(0);
+        Check(Flight.Equipment is { Commissioned: true, Site: DeviceSite.Station }, "Commission mounted telescope");
+        FieldKey(K);
+        Check(Flight.Equipment!.Calibrations?.Length == 2, "Service station telescope");
+        FieldKey(U);
+        Until(() => Flight.ReadyForTask);
+        Keys(G);
+        Until(() => Flight.ReadyForTask);
+        Keys(G);
+        Check(Flight.Control == Activity.Cabin && Flight.Devices[0].Site == DeviceSite.Rack, "Recover telescope and board");
     }
 
     private void Until(Func<bool> done)
@@ -1235,6 +1276,19 @@ public partial class ControlsCheck : Node
         await Operate(G, "world.interact");
         Until(() => Flight.ReadyForTask);
         await Operate(G, "world.interact");
+        Keys(G);
+        Until(() => Flight.Lock == LockStep.Outside);
+        FieldKey(J);
+        FieldKey(J);
+        for (int i = 0; i < 3; i++)
+        {
+            Until(() => Flight.ReadyForTask);
+            Keys(G);
+        }
+        Check(Flight.Equipment is { Id: "camera-01", Site: DeviceSite.Surface, Commissioned: true }, "Commission the surface camera");
+        FieldKey(G);
+        Until(() => Flight.ReadyForTask);
+        Keys(G);
         Send(Key4, true, alt: true);
         Send(Key4, false);
         await Operate(L, "flight.ascent");
@@ -1244,6 +1298,9 @@ public partial class ControlsCheck : Node
         Check(Flight.HasFlightTarget && Flight.ScopeDestination == World.Moon, "Ascent restores the station destination");
         Until(() => Flight.Attached != null);
         Check(Flight.Attached?.StationId == World.Moon && Flight.CanUndock, "Ready to leave lunar D01");
+        Check(Flight.AscentFrames.Count == 31, "Record the first 30 s at one-second intervals");
+        _game.View.ShowAscent(Flight, Flight.AscentFrames[0]);
+        _game.UpdateFrame(0);
         if (Graphics)
         {
             Keys(Key1);

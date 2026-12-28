@@ -2834,3 +2834,90 @@ msgstr "Restoring cabin pressure"
 
 msgid "SESSION_LOCK_BOARD"
 msgstr "Open cabin hatch to board"
+
+msgid "SESSION_KEY_SUIT_INSTRUMENT"
+msgstr "Select instrument"
+
+msgid "SESSION_KEY_SUIT_RENAME"
+msgstr "Rename"
+
+msgid "SESSION_KEY_SUIT_SERVICE"
+msgstr "Calibrate instrument"
+
+msgid "SESSION_KEY_SUIT_RECOVER"
+msgstr "Recover"
+
+msgid "SESSION_KEY_SUIT_FRAMES"
+msgstr "Ascent recording"
+
+msgid "SESSION_FIELD_COLLECT"
+msgstr "Take from rack"
+
+msgid "SESSION_FIELD_INSTALL"
+msgstr "Deploy instrument"
+
+msgid "SESSION_FIELD_COMMISSION"
+msgstr "Commission"
+
+msgid "SESSION_FIELD_SERVICE"
+msgstr "Service"
+
+msgid "SESSION_FIELD_STOW"
+msgstr "Secure in rack"
+
+msgid "SESSION_FIELD_CALIBRATED"
+msgstr "Calibration complete · ready for use"
+
+msgid "SESSION_FIELD_REMOTE"
+msgstr "Return to the instrument site"
+
+msgid "SESSION_FIELD_DRIFT"
+msgstr "Match the instrument velocity first"
+
+msgid "SESSION_FIELD_STATION"
+msgstr "Station hardware blocks the path"
+
+msgid "SESSION_FIELD_HULL"
+msgstr "The device would strike the hull"
+
+msgid "SESSION_FIELD_EXHAUST"
+msgstr "Move clear of the exhaust"
+
+msgid "SESSION_FIELD_OCCUPIED"
+msgstr "Another device blocks deployment"
+
+msgid "SESSION_FIELD_ORBIT"
+msgstr "Select a stable release orbit"
+
+msgid "SESSION_FIELD_OUTSIDE"
+msgstr "Move to the work point"
+
+msgid "SESSION_FIELD_INVALID"
+msgstr "Enter a unique name"
+
+msgid "SESSION_FIELD_NAMING"
+msgstr "Up to 24 letters, digits, spaces, - or _"
+
+msgid "SESSION_FIELD_ACCEPT"
+msgstr "Apply"
+
+msgid "SESSION_FIELD_CAMERA"
+msgstr "Site camera"
+
+msgid "SESSION_FIELD_SCOPE"
+msgstr "Optical telescope"
+
+msgid "SESSION_FIELD_GROUND"
+msgstr "Surface"
+
+msgid "SESSION_FIELD_MOUNT"
+msgstr "Station mount"
+
+msgid "SESSION_FIELD_RELEASE"
+msgstr "Free release"
+
+msgid "SESSION_FIELD_CHECKS"
+msgstr "Calibrations"
+
+msgid "SESSION_FIELD_DEVICE"
+msgstr "Instrument"
