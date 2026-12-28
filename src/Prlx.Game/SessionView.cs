@@ -252,7 +252,7 @@ internal sealed class SessionView
         else { MoonClearAt = null; _forecast = null; }
     }
 
-    internal void Showcase(HullType hull, double time, int playthrough, PlayerAffiliation affiliation, bool steady)
+    internal void Showcase(HullType hull, double time, int playthrough, PlayerAffiliation affiliation, bool steady, ExteriorOptions options)
     {
         _inspectionLight.Visible = true;
         if (_ground != null) _ground.Visible = false;
@@ -269,7 +269,7 @@ internal sealed class SessionView
         var pose = Frames.Look(body.Position - eye, station.Attitude.Apply(Vec3.Up));
         _view.Aim(eye, Frames.Look(body.Position - eye + pose.Apply(-Vec3.Up * 4 - Vec3.Right * (hull == HullType.Polaris ? 17 : 13)), station.Attitude.Apply(Vec3.Up)), 46);
         _view.Root.GetViewport().MeshLodThreshold = 1;
-        _fleet.Inspect(hull, body, time, playthrough, affiliation, steady);
+        _fleet.Inspect(hull, body, time, playthrough, affiliation, steady, options);
         Illuminate(_view, 0, false, null);
     }
 
@@ -465,8 +465,15 @@ internal sealed class SessionView
             bool walking = flight.Control == Activity.Walk;
             var pose = walking ? flight.SurfaceFrame : ship.Attitude;
             var point = walking ? flight.SurfaceOrigin + pose.Apply(flight.Pilot.Position + Vec3.Up * .95) :
-                ship.Position + pose.Apply(flight.Pilot.Position);
-            if (camera != 6)
+                ship.Position + pose.Apply(flight.RailPosition);
+            if (camera == 1 && !walking && flight.Lock == LockStep.Outside)
+            {
+                var helmet = pose * flight.Pilot.Attitude;
+                eye = point + helmet.Apply(new(0, .64, -.32));
+                _view.Aim(eye, helmet, 78);
+                _suit.Body.Visible = false;
+            }
+            else if (camera != 6)
             {
                 eye = point + pose.Apply(modern ? walking ? new Vec3(-3, 4, 7) : flight.Hull == HullType.Polaris ?
                     new Vec3(-6, -4, 4) : new Vec3(-6, 3, 6) : walking ? new(2, 3, 7) : new Vec3(6, 3, 5));
@@ -495,6 +502,13 @@ internal sealed class SessionView
         if (modern) _fleet.Render(flight, visible, steady, instrument);
         else _jets.Show(flight.LastCommand, flight.Powered ? flight.Craft with { ForceLimit = new(480000, 480000, 480000) } : null);
         Sky(flight, eye, moon, camera, instrument);
+        if (flight.Control != Activity.Cabin)
+        {
+            Vec3 task = flight.Landed ? flight.SurfaceOrigin + flight.SurfaceFrame.Apply(flight.TaskPoint + Vec3.Up) :
+                ship.Position + ship.Attitude.Apply(flight.TaskPoint);
+            Marker = _view.Project(task - eye);
+            return;
+        }
         Marker = (flight.Target.StationId == World.Far) == flight.FarSide ? _view.Project(target.Point - eye) : null;
     }
 }

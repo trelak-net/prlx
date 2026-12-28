@@ -3,7 +3,7 @@ namespace Prlx.Simulation;
 
 public sealed partial class FlightSession
 {
-    private sealed record Operations(Activity Control, Body Pilot, bool Assist, bool Returning, Rotation Site, double Epoch, Body? Rest = null, bool Regional = false);
+    private sealed record Operations(Activity Control, Body Pilot, bool Assist, bool Returning, Rotation Site, double Epoch, Body? Rest = null, bool Regional = false, long? LockStart = null);
     private sealed record Journey(Arc[] Arcs, int Index, Body? Relative, bool Review, bool ReviewCapture,
         int Altitude, int Duration, bool FarSide, LogEntry[] Log, bool Manual = false);
     private sealed record SaveData(int Format, string Vehicle, long Tick, Body Ship, Berth? Attached,
@@ -11,7 +11,7 @@ public sealed partial class FlightSession
         Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null,
         int Playthrough = 1, double PlaySeconds = 0, CatalogOrbit? Orbit = null, HullType Hull = HullType.Legacy, long CouplingStart = 0, double Roll = 0,
         string[]? Pins = null, string[]? Recent = null, bool FlightAssist = false, bool Stabilizing = false,
-        Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy);
+        Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy, ExteriorOptions Exterior = default);
 
     private const int SaveFormat = 6;
     private SaveData? _saved;
@@ -34,8 +34,8 @@ public sealed partial class FlightSession
 
     private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
-            OrbitOffsetKm, DurationPercent, FarSide, _log, ManualRoute), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime, _rest, Regional: true), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
-            FlightAssist, Stabilizing, _freeDrift, Affiliation);
+            OrbitOffsetKm, DurationPercent, FarSide, _log, ManualRoute), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime, _rest, Regional: true, LockStart: _lockStart), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
+            FlightAssist, Stabilizing, _freeDrift, Affiliation, Exterior);
 
     public void Save(string path)
     {
@@ -53,9 +53,9 @@ public sealed partial class FlightSession
     {
         if (!Enum.IsDefined(data.Hull) || data.Format < SaveFormat && (data.Format == 5) != (data.Hull != HullType.Legacy))
             throw new InvalidDataException("Invalid vehicle profile.");
-        if (!Enum.IsDefined(data.Affiliation))
+        if (!Enum.IsDefined(data.Affiliation) || !data.Exterior.Valid)
             throw new InvalidDataException("Invalid player affiliation.");
-        var flight = new FlightSession(basis, data.Hull, affiliation: data.Affiliation);
+        var flight = new FlightSession(basis, data.Hull, affiliation: data.Affiliation) { Exterior = data.Exterior };
         basis = flight._basis;
         bool unlocking = data.Leg == StationLeg.Unlocking;
         bool locking = data.Leg == StationLeg.Locking;
@@ -131,8 +131,11 @@ public sealed partial class FlightSession
         {
             if (!Enum.IsDefined(op.Control) || !Frames.Valid(op.Pilot) || Math.Abs(op.Site.Norm - 1) > 1e-8 ||
                 op.Control == Activity.Walk && data.Leg != StationLeg.Landed ||
-                op.Control == Activity.Suit && data.Attached == null)
+                op.Control == Activity.Suit && data.Attached == null && data.Leg is not (StationLeg.Coast or StationLeg.Orbiting) ||
+                op.LockStart is long start && (start < 0 || start > data.Tick || op.Control == Activity.Cabin ||
+                    !op.Returning && data.Tick - start >= 4L * basis.Rate))
                 throw new InvalidDataException("Invalid pilot state.");
+            flight._lockStart = op.LockStart;
             flight.Control = op.Control;
             flight.Pilot = op.Pilot;
             flight.Assist = op.Assist;
@@ -177,13 +180,13 @@ public sealed partial class FlightSession
         else if (data.DepartureTick.HasValue) throw new InvalidDataException("Missing return berth.");
         flight.Orbit = data.Orbit;
         if (flight.FreeFlight && (flight.Automatic || flight.Route.Length != 0 || flight.Orbit != null ||
-            flight.ReturnPort != null || flight.Control != Activity.Cabin || flight.Target != flight.Origin))
+            flight.ReturnPort != null || flight.Target != flight.Origin))
             throw new InvalidDataException("Invalid free flight state.");
         if (flight.Orbiting && flight.Orbit == null) throw new InvalidDataException("Missing orbital destination.");
         if (data.Orbit is { } orbit)
         {
             if (data.Format < 4 || !orbit.Valid || flight.FarSide || flight.Attached != null || flight.Review ||
-                flight.Control != Activity.Cabin || flight._relative != null || flight.ReturnPort != null ||
+                !flight.Orbiting && flight.Control != Activity.Cabin || flight._relative != null || flight.ReturnPort != null ||
                 flight.Route.Length == 0 || flight.Route[^1].Phase != StationLeg.Capture ||
                 flight.Orbiting != !flight.Powered || flight.Orbiting && (flight.Automatic || flight.Ship != orbit.At(seconds)) ||
                 flight.Route[^1].To != orbit.At(flight.Route[^1].End / (double)flight.Rate))
@@ -204,7 +207,7 @@ public sealed partial class FlightSession
         }
         if (data.Format < SaveFormat) flight.UpgradeStationFrames(data.Format);
         if (!double.IsFinite(data.FreeDrift.Length) ||
-            (data.FlightAssist || data.Stabilizing || data.FreeDrift != default) && (!flight.CanStabilize || flight.Automatic))
+            (data.FlightAssist || data.Stabilizing || data.FreeDrift != default) && (!flight.CanStabilize && !(flight.FreeFlight && flight.Control == Activity.Suit) || flight.Automatic))
             throw new InvalidDataException("Invalid manual flight state.");
         flight.FlightAssist = data.FlightAssist;
         flight.Stabilizing = data.Stabilizing;

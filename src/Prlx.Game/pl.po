@@ -2825,3 +2825,45 @@ msgstr "Usuń ostatni znak"
 
 msgid "SESSION_KEY_REGIONS_CORRECT"
 msgstr "Skoryguj dryf sondy"
+
+msgid "SESSION_SHIP_PAINT"
+msgstr "Malowanie"
+
+msgid "SESSION_SHIP_BADGE"
+msgstr "Emblemat"
+
+msgid "SESSION_ATLAS_OPERATOR"
+msgstr "Atlas"
+
+msgid "SESSION_KEY_HANGAR_PAINT"
+msgstr "Zmień malowanie"
+
+msgid "SESSION_KEY_HANGAR_MARK"
+msgstr "Zmień emblemat"
+
+msgid "SESSION_KEY_HANGAR_OPERATOR"
+msgstr "Wybierz operatora stacji Atlas"
+
+msgid "SESSION_KEY_SUIT_RETURN"
+msgstr "Powrót do śluzy"
+
+msgid "SESSION_LOCK_VENT"
+msgstr "Kabina zamknięta · obniżanie ciśnienia"
+
+msgid "SESSION_LOCK_OPEN"
+msgstr "Otwieranie włazu zewnętrznego"
+
+msgid "SESSION_LOCK_EXIT"
+msgstr "Przejmowanie sterowania skafandrem"
+
+msgid "SESSION_LOCK_ENTER"
+msgstr "Mocowanie · wejście do śluzy"
+
+msgid "SESSION_LOCK_CLOSE"
+msgstr "Zamykanie włazu zewnętrznego"
+
+msgid "SESSION_LOCK_FILL"
+msgstr "Wyrównywanie ciśnienia z kabiną"
+
+msgid "SESSION_LOCK_BOARD"
+msgstr "Otwórz właz kabiny i wejdź na pokład"

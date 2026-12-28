@@ -65,13 +65,16 @@ public sealed partial class FlightSession
     public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? Ramp : OnGround(Profile == null ? LunarLanding.SamplePoint : new(Profile.Min.X - 10, 0, Profile.Hatch.Z)) :
         Returning ? Exit : Service;
     public double TaskDistance => (TaskPoint - Pilot.Position).Length;
-    public bool ReadyForTask => TaskDistance < .42 && Pilot.Velocity.Length < .18;
+    public bool ReadyForTask => Returning ? Lock == LockStep.Board : Lock == LockStep.Outside && AtWorkPoint;
+    private bool AtWorkPoint => TaskDistance < .42 && Pilot.Velocity.Length < .18;
 
     public bool Airlock()
     {
-        if (Cargo != null || EndOfData || Failed || (Attached == null && !Landed)) return false;
+        if (Cargo != null || EndOfData || Failed) return false;
         if (Control == Activity.Cabin)
         {
+            if (!CanExit) return false;
+            _lockStart = Tick;
             Control = Landed ? Activity.Walk : Activity.Suit;
             Pilot = new(Landed ? Ramp : Exit, default, Rotation.Identity, default);
             Assist = true;
@@ -87,6 +90,7 @@ public sealed partial class FlightSession
         }
         else
         {
+            _lockStart = null;
             Control = Activity.Cabin;
             PackCommand = default;
             Returning = Assist = false;
@@ -96,21 +100,14 @@ public sealed partial class FlightSession
 
     public void ToggleAssist() => Assist = !Assist;
 
-    private void StepPilot(Command command)
+    private void StepPilot(Command command, Body previous)
     {
+        if (CycleSuit()) return;
         if (command != default) Assist = false;
         Vec3 p = Pilot.Position;
         bool walk = Control == Activity.Walk;
         var goal = TaskPoint;
-        if (!walk && Profile != null)
-        {
-            // Clear the hull before traversing the engine plane.
-            var corner = Service with { X = Exit.X };
-            bool clear = Hull == HullType.Polaris ? p.Y <= Service.Y + .25 : p.Z >= Service.Z - .25;
-            if (Returning ? p.X > Exit.X + .25 : !clear) goal = corner;
-        }
-        else if (!walk && (Returning ? p.X < Spacewalk.Hatch.X - .05 : p.Z < Spacewalk.Nozzle.Z - .08))
-            goal = new(Spacewalk.Hatch.X, 0, Spacewalk.Nozzle.Z);
+        if (!walk) goal = SuitGoal(p, goal);
         Vec3 to = goal - p;
         Vec3 input = command.Force / Spacewalk.Pack.ForceLimit;
         Vec3 wish = Assist ? to / Math.Max(1, to.Length / (walk ? 1.8 : .75)) : input;
@@ -129,10 +126,7 @@ public sealed partial class FlightSession
         var pack = Spacewalk.Pack;
         PackCommand = Assist ? new((Pilot.Attitude.Inverse.Apply(wish - Pilot.Velocity) * (2 * pack.Mass)).Clamp(pack.ForceLimit),
             DockingAutopilot.AlignAttitude(Pilot, pack, Rotation.Identity).Clamp(pack.TorqueLimit)) : command;
-        var next = Flight.Step(Pilot, pack, PackCommand, 0, 1.0 / Rate);
-        var pos = next.Position;
-        bool inside = Math.Abs(pos.X) < 3.12 && Math.Abs(pos.Y) < 2.29 && Math.Abs(pos.Z + .18) < 4.32;
-        Pilot = pos.Length > 100 || (Profile == null ? inside || pos.Z < -3.4 : InsideHull(pos)) ? next with { Position = p, Velocity = default } : next;
+        FlySuit(previous);
     }
 
     private bool InsideHull(Vec3 p) => Profile is { } hull && p.X > hull.Min.X - .5 && p.X < hull.Max.X + .5 &&

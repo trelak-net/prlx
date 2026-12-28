@@ -357,7 +357,7 @@ public sealed partial class FlightSession
             Ship = ParkingAt(Tick);
             return requested;
         }
-        if (Orbiting)
+        if (Orbiting && Control == Activity.Cabin)
         {
             Tick += requested;
             Ship = Orbit!.At(Seconds);

@@ -269,11 +269,23 @@ public sealed partial class FlightSession
     {
         if (Failed || EndOfData) return;
         if (Cycling) { Cycle(1); return; }
-        if (Orbiting || Review) { Advance(1); return; }
+        if (Review) { Advance(1); return; }
+        if (Control != Activity.Cabin)
+        {
+            var before = Ship;
+            StepShip(default);
+            if (!Failed) StepPilot(pilot, before);
+            return;
+        }
+        StepShip(pilot);
+    }
+
+    private void StepShip(Command pilot)
+    {
+        if (Orbiting) { Tick++; Ship = Orbit!.At(Seconds); return; }
         if (ManualRoute) { FlyRoute(pilot); return; }
         if (Powered) { Follow(1); return; }
         if (Cargo != null) StepCargo();
-        if (Control != Activity.Cabin) StepPilot(pilot);
         if (Landed) { Tick++; Ship = RestingShip(Seconds); return; }
         if (FreeFlight && Distance > StationVicinity)
         {

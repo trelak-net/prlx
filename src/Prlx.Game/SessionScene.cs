@@ -53,6 +53,9 @@ public partial class SessionScene : Node3D
     private int _nextPlaythrough;
     internal bool SteadyLights { get; private set; }
     internal PlayerAffiliation SelectedAffiliation { get; private set; } = PlayerAffiliation.Esa;
+    internal ExteriorOptions Finish { get; private set; }
+    internal FleetFinish.Paint FinishPreview => FleetFinish.Ship(_nextPlaythrough, Selection, SelectedAffiliation, Finish);
+    internal string AtlasOperator => FleetFinish.Operator(_nextPlaythrough, EarthStations.A, Finish);
     internal HullType Selection => (HullType)(Math.Clamp(Choice, 0, 3) + 1);
     private int _scale;
     private bool _playing;
@@ -304,11 +307,12 @@ public partial class SessionScene : Node3D
             case "NEW":
                 _nextPlaythrough = Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1;
                 SelectedAffiliation = PlayerAffiliation.Esa;
+                Finish = default;
                 Open(Screen.Hangar);
                 InspectionSeconds = 0;
                 break;
             case "KEPLER" or "POLARIS" or "MANTA" or "GEMINI" when Page == Screen.Hangar:
-                Start(new(_basis, Enum.Parse<HullType>(action, true), _nextPlaythrough, SelectedAffiliation));
+                Start(new(_basis, Enum.Parse<HullType>(action, true), _nextPlaythrough, SelectedAffiliation) { Exterior = Finish });
                 Store(_checkpoint);
                 break;
             case "CONTINUE":
@@ -476,7 +480,7 @@ public partial class SessionScene : Node3D
         if (Page == Screen.Hangar)
         {
             InspectionSeconds += delta;
-            View.Showcase(Selection, InspectionSeconds, _nextPlaythrough, SelectedAffiliation, SteadyLights);
+            View.Showcase(Selection, InspectionSeconds, _nextPlaythrough, SelectedAffiliation, SteadyLights, Finish);
         }
         else
         {

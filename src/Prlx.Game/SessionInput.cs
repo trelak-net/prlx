@@ -298,6 +298,23 @@ public partial class SessionScene
             Notice = null;
             return;
         }
+        if (Page == Screen.Hangar && id is "hangar.paint" or "hangar.mark" or "hangar.operator")
+        {
+            PlayerAffiliation Next(PlayerAffiliation choice)
+            {
+                var finishes = FleetFinish.Choices;
+                int index = Array.IndexOf(finishes, choice == PlayerAffiliation.Legacy ? SelectedAffiliation : choice);
+                var next = finishes[(index + 1) % finishes.Length];
+                return next == SelectedAffiliation ? PlayerAffiliation.Legacy : next;
+            }
+            Finish = id switch
+            {
+                "hangar.paint" => Finish with { Paint = Next(Finish.Paint) },
+                "hangar.mark" => Finish with { Mark = Next(Finish.Mark) },
+                _ => Finish with { Atlas = (StationOperator)(((int)Finish.Atlas + 1) % Enum.GetValues<StationOperator>().Length) }
+            };
+            return;
+        }
         if (Page == Screen.Hangar && (id is "hangar.affiliation_previous" or "hangar.affiliation_next"))
         {
             var choices = FleetFinish.Choices;
