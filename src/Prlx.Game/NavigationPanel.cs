@@ -37,7 +37,7 @@ public partial class NavigationPanel : PilotPanel
         var clock = _scene.Clock;
         var flight = _scene.Flight;
         if (_scene.Plan == null && _scene.Camera == 1) Canopy();
-        if (_scene.Plan == null && _scene.Camera <= 2) Reticle();
+        if (_scene.Plan == null && _scene.Camera == 2) Reticle();
         DrawRect(new(0, 0, 1280, 74), Ink);
         Line(0, 74, 1280, 74, Frame);
         Identity("M2", flight.Scenario.Id);

@@ -2,6 +2,12 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the corrected orbit, change the altitude with **PgUp** and press **Enter**. At the next review press **Enter** to descend. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Docking reticle (FIX-066)
+
+Only [camera 2](docs/flight-hud.md#what-changes-during-flight) draws the alignment reticle. The cockpit, telescope and exercise views follow the same rule. The selected port marker still tracks the port. The telescope centers the selected object and retains its observation markers.
+
+The [rendered control check](docs/keyboard-map.md#menus-slots-and-profiles) passed 618 assertions at 1280 × 720 on the RTX 4060. It checked the center pixel at Atlas, after lunar docking, on **1 → 2 → 1** after release and on the telescope at 0.01°. The measured lit edge of Mars was 98 pixels from center. The prediction was 97.78 pixels. Use the same camera sequence when checking [new ships](tasks/M17.md#cockpit-visibility) and the M26 approach.
+
 ## 2026-12-28 — Flight clocks after manual release (FIX-065)
 
 The [two HUD readings](README.md#time-acceleration) use the simulation tick. The second row shows total elapsed hours, minutes and seconds. The stopwatch appears only above ×1. Save labels retain real play time.

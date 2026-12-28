@@ -30,7 +30,7 @@ public partial class Instruments : DockingPanel
     {
         if (_flight is null) return;
         if (_camera == 1) Canopy();
-        if (_camera <= 2) Reticle();
+        if (_camera == 2) Reticle();
         Header();
         if (_flight.Mode == FlightMode.Ready)
         {

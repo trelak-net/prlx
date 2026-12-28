@@ -514,7 +514,6 @@ internal partial class SessionPanel : PilotPanel
         string field = Scene.ScopeField.ToString("0.###", Culture);
         Styled(735, 56, Clock(Flight.Seconds) + "   TDB    /    " + field + "°", TextRole.Telemetry, White);
         ButtonAt(1060, 28, 173, KeyLabel("ui.back", "CLOSE"), () => Scene.Dispatch("ui.back"));
-        Reticle();
         Panel(154, 553, 972, 56);
         ButtonAt(165, 561, 72, Shortcut("scope.previous"), () => Scene.Dispatch("scope.previous"));
         ButtonAt(1043, 561, 72, Shortcut("scope.next"), () => Scene.Dispatch("scope.next"));

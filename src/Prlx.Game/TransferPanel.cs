@@ -41,7 +41,7 @@ public partial class TransferPanel : DockingPanel
         if (_scene == null) return;
         bool planning = Phase == TransferPhase.Plan;
         if (!planning && _scene.Camera == 1) Canopy();
-        if (!planning && _scene.Camera <= 2) Reticle();
+        if (!planning && _scene.Camera == 2) Reticle();
         DrawRect(new(0, 0, 1280, 74), Ink);
         Line(0, 74, 1280, 74, Frame);
         Identity("M3", Flight.Scenario.Id);

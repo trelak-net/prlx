@@ -65,7 +65,7 @@ internal partial class SessionPanel
         _rows.Clear();
         if (!HasTask) CameraReadout();
         bool paused = Scene.Paused && !Flight.Failed && !Flight.EndOfData;
-        if (!paused && !HasTask && (Scene.Camera == 2 || Scene.Camera == 1 && Flight.Connected == null))
+        if (!paused && !HasTask && Scene.Camera == 2)
             Reticle();
         PortMarker(paused);
         ManualMotion? manual = Flight.CanStabilize && !Flight.Automatic ? Flight.Motion : null;

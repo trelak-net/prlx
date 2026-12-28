@@ -28,7 +28,7 @@ Click **Start flight**, press **Enter** or double-click the ship name to board. 
 
 ![Docking camera 20 metres from Zenith D01](docs/m17-zenith.png)
 
-In the cockpit (**1**), the reticle disappears at port capture. Press **2** to check the docking axis. Return to **1** and press **U** to undock. The reticle returns when the station releases the ship.
+Only the docking camera (**2**) shows the alignment reticle. Press **1** to return to the cockpit and **U** to undock. After release, switch between **1** and **2** to check the view over the bow and the docking axis.
 
 **Camera 4** shows the ship during flight and the coupling during capture. **Camera 2** looks along the adapter axis. On Polaris this axis points up through the roof. The other ships dock nose first. At a gap of 120 mm the station checks the approach, closes six latches and pulls the ship into its seat. The hatches open after seating. Release reverses these steps. Use **Space** to pause or **F10** to save during either sequence.
 

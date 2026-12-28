@@ -807,8 +807,8 @@ public partial class ControlsCheck : Node
         Field(.01f);
         if (Graphics)
         {
-            // Measure the lit limb away from the reticle. Predict its position
-            // from the simulation range and camera projection independently.
+            await CheckReticle(false, "Keep the telescope image clear at maximum zoom");
+            // Predict the lit limb from the simulation range and camera projection.
             using var image = await CaptureFrame();
             var size = image.GetSize();
             ReviewFrame(image, "mars-telescope");
@@ -1281,7 +1281,14 @@ public partial class ControlsCheck : Node
         GetViewport().PushInput(reset, true);
         Check(_game.View.MountAim == (0, 0, 65), "Reset aim");
         Keys(Key1);
-        if (Graphics) await CheckReticle(true, "Restore the cockpit reticle after release");
+        if (Graphics)
+        {
+            await CheckReticle(false, "Keep the cockpit clear after release");
+            Keys(Key2);
+            await CheckReticle(true, "Show the docking axis in free flight");
+            Keys(Key1);
+            await CheckReticle(false, "Clear the axis when returning to the cockpit");
+        }
         await CheckManualFlight();
         Keys(Space, F4);
         Check(Flight.FreeFlight && !_game.ActiveRoute && _game.CanEdit, "Open destinations after release");
