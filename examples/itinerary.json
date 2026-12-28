@@ -1,0 +1,23 @@
+{
+  "Hull": "Kepler",
+  "Stops": [
+    {
+      "Destination": { "StationId": "leo-02", "Number": 1 },
+      "StaySeconds": 600,
+      "Edits": [
+        { "Kind": "Burn", "Start": 20, "Duration": 3, "Axis": "Aft", "Magnitude": 60 },
+        { "Kind": "Turn", "Start": 240, "Duration": 20, "Axis": "Up", "Magnitude": 30 }
+      ]
+    },
+    {
+      "Destination": { "StationId": "leo-01", "Number": 8 },
+      "StaySeconds": 600,
+      "Edits": []
+    },
+    {
+      "Destination": { "StationId": "leo-01", "Number": 12 },
+      "StaySeconds": 600,
+      "Edits": []
+    }
+  ]
+}

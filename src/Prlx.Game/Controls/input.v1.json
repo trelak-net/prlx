@@ -22,6 +22,7 @@
     "list",
     "nav",
     "ports",
+    "itinerary",
     "preview",
     "info",
     "catalog",
@@ -63,6 +64,7 @@
     "panels": [
       "nav",
       "ports",
+      "itinerary",
       "preview",
       "info",
       "catalog",
@@ -93,6 +95,7 @@
       "slots",
       "confirm",
       "ports",
+      "itinerary",
       "library"
     ],
     "paged": [
@@ -108,6 +111,7 @@
       "hangar"
     ],
     "tabPanels": [
+      "itinerary",
       "nav",
       "catalog"
     ]
@@ -214,6 +218,14 @@
     {"id": "info.toggle", "keys": ["KeyI"], "inContexts": ["@world", "nav", "info"], "trigger": "press"},
     {"id": "catalog.toggle", "keys": ["F3"], "inContexts": ["@world", "nav", "info", "catalog"], "trigger": "press"},
     {"id": "nav.toggle", "keys": ["F4"], "inContexts": ["@world", "nav"], "trigger": "press"},
+    {"id": "nav.itinerary", "keys": ["KeyM"], "inContexts": ["nav"], "trigger": "press"},
+    {"id": "edit.less", "keys": ["ArrowLeft"], "inContexts": ["itinerary"], "trigger": "repeat"},
+    {"id": "edit.more", "keys": ["ArrowRight"], "inContexts": ["itinerary"], "trigger": "repeat"},
+    {"id": "edit.stop", "keys": ["Insert"], "inContexts": ["itinerary"], "trigger": "press"},
+    {"id": "edit.maneuver", "keys": ["KeyA"], "inContexts": ["itinerary"], "trigger": "press"},
+    {"id": "edit.remove", "keys": ["Delete"], "inContexts": ["itinerary"], "trigger": "press"},
+    {"id": "edit.check", "keys": ["KeyB"], "inContexts": ["itinerary"], "trigger": "press"},
+    {"id": "edit.history", "keys": ["KeyH"], "inContexts": ["itinerary"], "trigger": "press"},
     {"id": "nav.pin", "keys": ["Insert"], "inContexts": ["nav", "catalog"], "trigger": "press"},
     {"id": "nav.target", "keys": ["F4"], "inContexts": ["@sources"], "trigger": "press"},
     {"id": "nav.orbit_target", "keys": ["Shift+F4"], "inContexts": ["@sources"], "trigger": "press"},

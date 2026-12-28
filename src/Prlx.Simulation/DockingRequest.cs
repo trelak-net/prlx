@@ -82,7 +82,8 @@ public sealed partial class FlightSession
             ? StationLeg.Approach : _origin == Target ? StationLeg.Rendezvous : StationLeg.Depart;
         copy.Leg = start;
         copy.Automatic = true;
-        if (copy.LocalPreview() == null) return false;
+        if (copy.LocalPreview() is not { } preview) return false;
+        _forecast = preview.Events;
         Leg = start;
         Automatic = true;
         Issue = RouteIssue.None;

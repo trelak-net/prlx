@@ -1445,6 +1445,12 @@ public partial class ControlsCheck : Node
         var longFlight = new FlightSession(Main.LoadScenario(), HullType.Gemini);
         longFlight.Advance((125 * 3600 + 20 * 60 + 10) * longFlight.Rate);
         Check(SessionPanel.ElapsedFlight(longFlight) == "125h20'10\"", "Show total hours across days");
+        Keys(F4, M, A, Tab, Right, Insert, H);
+        Check(_game.TraceVisible && _game.Stops.Count == 2 && _game.Stops[0].Edits.Single().Start == 25,
+            "Edit a burn, append a stop and inspect the trace");
+        Keys(H, Escape, Escape);
+        Check(Flight.Attached == EarthStations.Home && Flight.ReturnPort == null && Flight.Tick == 0,
+            "Discard itinerary without changing the flight");
         Keys(U);
         Until(() => Flight.FreeFlight);
         var freeShip = Flight.Ship;

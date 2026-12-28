@@ -53,6 +53,7 @@ public sealed partial class FlightSession
             return false;
         }
         CancelReturn();
+        ClearEdits();
         RequestedDocking = false;
         _origin = ReferenceBerth();
         SetTarget(b);

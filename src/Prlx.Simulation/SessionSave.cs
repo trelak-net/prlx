@@ -12,7 +12,7 @@ public sealed partial class FlightSession
         int Playthrough = 1, double PlaySeconds = 0, CatalogOrbit? Orbit = null, HullType Hull = HullType.Legacy, long CouplingStart = 0, double Roll = 0,
         string[]? Pins = null, string[]? Recent = null, bool FlightAssist = false, bool Stabilizing = false,
         Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy,
-        bool RequestedDocking = false, Berth[]? Occupied = null);
+        bool RequestedDocking = false, Berth[]? Occupied = null, Schedule? Itinerary = null);
 
     private const int SaveFormat = 6;
     private SaveData? _saved;
@@ -36,7 +36,7 @@ public sealed partial class FlightSession
     private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
             OrbitOffsetKm, DurationPercent, FarSide, _log, ManualRoute), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime, _rest, Regional: true), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
-            FlightAssist, Stabilizing, _freeDrift, Affiliation, RequestedDocking, _occupied);
+            FlightAssist, Stabilizing, _freeDrift, Affiliation, RequestedDocking, _occupied, SaveSchedule());
 
     public void Save(string path)
     {
@@ -168,9 +168,9 @@ public sealed partial class FlightSession
         }
         if (data.ReturnPort is { } next)
         {
-            if (!flight.ValidBerth(next) || !IsEarth(next) || !IsEarth(data.Target) || data.Attached.HasValue != data.DepartureTick.HasValue ||
+            if (!flight.ValidBerth(next) || (data.Itinerary?.Pending.Length ?? 0) == 0 && (!IsEarth(next) || !IsEarth(data.Target)) || data.Attached.HasValue != data.DepartureTick.HasValue ||
                 data.DepartureTick is long due && (next != data.Target || next == data.Attached || due <= data.Tick ||
-                    due > data.Tick + (long)flight.Rate * StopoverSeconds || due >= World.Duration * (long)flight.Rate))
+                    due > data.Tick + (long)flight.Rate * (data.Itinerary?.Stay ?? StopoverSeconds) || due >= World.Duration * (long)flight.Rate))
                 throw new InvalidDataException("Invalid return schedule.");
             flight.ReturnPort = next;
             flight.DepartureTick = data.DepartureTick;
@@ -226,6 +226,7 @@ public sealed partial class FlightSession
         flight.PlaySeconds = data.PlaySeconds;
         flight._pins = ReadPlaces(data.Pins);
         flight._recent = ReadPlaces(data.Recent);
+        flight.RestoreSchedule(data.Itinerary);
         flight._saved = flight.Capture();
         return flight;
     }

@@ -2855,3 +2855,96 @@ msgstr "Dokowanie bez zgody"
 
 msgid "SESSION_PORT_GRANTED"
 msgstr "Zgoda na dokowanie"
+
+msgid "SESSION_CONTEXT_ITINERARY"
+msgstr "Trasa między stacjami"
+
+msgid "SESSION_KEY_NAV_ITINERARY"
+msgstr "Przystanki i manewry"
+
+msgid "SESSION_KEY_EDIT_LESS"
+msgstr "Poprzednia wartość"
+
+msgid "SESSION_KEY_EDIT_MORE"
+msgstr "Następna wartość"
+
+msgid "SESSION_KEY_EDIT_STOP"
+msgstr "Dodaj postój"
+
+msgid "SESSION_KEY_EDIT_MANEUVER"
+msgstr "Dodaj manewr"
+
+msgid "SESSION_KEY_EDIT_REMOVE"
+msgstr "Usuń wiersz"
+
+msgid "SESSION_KEY_EDIT_CHECK"
+msgstr "Sprawdź trasę"
+
+msgid "SESSION_KEY_EDIT_HISTORY"
+msgstr "Historia lotu"
+
+msgid "SESSION_EDIT_BURN"
+msgstr "Ciąg"
+
+msgid "SESSION_EDIT_TURN"
+msgstr "Obrót"
+
+msgid "SESSION_EDIT_COAST"
+msgstr "Lot bez ciągu"
+
+msgid "SESSION_EDIT_AXIS_FORWARD"
+msgstr "−Z · Przód"
+
+msgid "SESSION_EDIT_AXIS_AFT"
+msgstr "+Z · Tył"
+
+msgid "SESSION_EDIT_AXIS_LEFT"
+msgstr "−X · Lewo"
+
+msgid "SESSION_EDIT_AXIS_RIGHT"
+msgstr "+X · Prawo"
+
+msgid "SESSION_EDIT_AXIS_UP"
+msgstr "+Y · Góra"
+
+msgid "SESSION_EDIT_AXIS_DOWN"
+msgstr "−Y · Dół"
+
+msgid "SESSION_EDIT_ROW"
+msgstr "Wiersz"
+
+msgid "SESSION_EDIT_FIELD"
+msgstr "Pole"
+
+msgid "SESSION_EDIT_VALUE"
+msgstr "Wartość"
+
+msgid "SESSION_EDIT_STAY"
+msgstr "Postój"
+
+msgid "SESSION_EDIT_COLUMNS"
+msgstr "Stacja / port / postój przed kolejnym odlotem     ·     Manewr / start / czas / oś statku / ciąg lub kąt"
+
+msgid "SESSION_EDIT_FRAME"
+msgstr "Manewry przy stacjach Ziemi liczą czas od odłączenia lub zatwierdzenia w locie. Oś obrotu z chwili rozpoczęcia."
+
+msgid "SESSION_EDIT_INVALID"
+msgstr "Sprawdź kolejność i czas manewrów. Rozdziel nakładające się przedziały."
+
+msgid "SESSION_EDIT_REVIEW"
+msgstr "Sprawdź czas przylotu i Δv dla każdego postoju. Zatwierdzenie zastąpi obecną trasę."
+
+msgid "SESSION_EDIT_TRACE"
+msgstr "Takt                       Stacja i port                                                                   Etap lotu lub manewr                      Odchyłka w taktach"
+
+msgid "SESSION_EDIT_TRACE_HINT"
+msgstr "Najnowsze na górze. Sekunda to 120 taktów. Czas od początku bieżącej rozgrywki."
+
+msgid "SESSION_EDIT_START"
+msgstr "Początek"
+
+msgid "SESSION_EDIT_END"
+msgstr "Koniec"
+
+msgid "SESSION_EDIT_ETA"
+msgstr "Czas do przylotu"

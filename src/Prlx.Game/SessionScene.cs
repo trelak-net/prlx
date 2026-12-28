@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction, Ports }
+internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction, Ports, Itinerary }
 internal enum TimeMode { Manual, Automatic, Events }
 
 public partial class SessionScene : Node3D
@@ -110,6 +110,7 @@ public partial class SessionScene : Node3D
         _layers.Clear();
         _panel.ResetHudInput();
         CancelPreview();
+        CancelSchedule();
         _draft = null;
         _correction = null;
         _capturing = false;
@@ -120,6 +121,7 @@ public partial class SessionScene : Node3D
     {
         if (_layers.Count < 2) return;
         if (Page == Screen.Preview) CancelPreview();
+        if (Page == Screen.Itinerary) CancelSchedule();
         if (Page == Screen.Bindings) _capturing = false;
         _layers.RemoveAt(_layers.Count - 1);
         // Both editions use stable article IDs but sort titles independently.
@@ -459,6 +461,7 @@ public partial class SessionScene : Node3D
     internal void UpdateFrame(double delta, ulong? nowUs = null)
     {
         PollPreview();
+        PollSchedule();
         CheckOwner();
         if (Page == Screen.Catalog) Top.CaretSeconds += delta;
         // Godot caps the frame delta when rendering stalls. Measure active flight

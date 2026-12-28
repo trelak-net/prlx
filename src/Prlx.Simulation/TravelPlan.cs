@@ -92,6 +92,9 @@ public sealed partial class FlightSession
             DockRequest dock => copy.StartTrip(dock.Hold, dock.Return),
             _ => false
         };
-        return started ? copy : null;
+        if (!started) return null;
+        copy._forecast = [.. plan.Events];
+        copy.Trace();
+        return copy;
     }
 }
