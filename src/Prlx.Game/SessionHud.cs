@@ -205,7 +205,8 @@ internal partial class SessionPanel
         {
             string target = Flight.Returning ? "HATCH" : Flight.Control == Activity.Walk ? "SAMPLE" : "THRUSTER";
             Caption(Margin, Bottom - Step, T(Flight.Assist ? "ASSIST" : "MANUAL"), Flight.Assist ? Accent : Muted);
-            float end = LabelAt(Margin, Bottom, T(target), Snow);
+            FieldReadout();
+            float end = LabelAt(Margin, Bottom, Flight.Equipment == null ? T(target) : T("FIELD_DEVICE"), Snow);
             float unit = Value(end + 68, Bottom, Number(Flight.TaskDistance), "m");
             Metric(unit + 28, "DRIFT", Flight.Pilot.Velocity.Length, "m/s");
             if (!Flight.Returning && Flight.Lock == LockStep.Outside)

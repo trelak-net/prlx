@@ -3095,3 +3095,90 @@ msgstr "Żaden odebrany raport nie pasuje do tego filtra."
 
 msgid "SESSION_HEAT"
 msgstr "Strumień ciepła"
+
+msgid "SESSION_KEY_SUIT_INSTRUMENT"
+msgstr "Wybierz przyrząd"
+
+msgid "SESSION_KEY_SUIT_RENAME"
+msgstr "Zmień nazwę"
+
+msgid "SESSION_KEY_SUIT_SERVICE"
+msgstr "Skalibruj przyrząd"
+
+msgid "SESSION_KEY_SUIT_RECOVER"
+msgstr "Zabierz"
+
+msgid "SESSION_KEY_SUIT_FRAMES"
+msgstr "Nagranie startu"
+
+msgid "SESSION_FIELD_COLLECT"
+msgstr "Weź z zasobnika"
+
+msgid "SESSION_FIELD_INSTALL"
+msgstr "Rozłóż przyrząd"
+
+msgid "SESSION_FIELD_COMMISSION"
+msgstr "Uruchom"
+
+msgid "SESSION_FIELD_SERVICE"
+msgstr "Serwis"
+
+msgid "SESSION_FIELD_STOW"
+msgstr "Umieść w zasobniku"
+
+msgid "SESSION_FIELD_CALIBRATED"
+msgstr "Kalibracja zakończona · gotowy do pracy"
+
+msgid "SESSION_FIELD_REMOTE"
+msgstr "Wróć do miejsca montażu"
+
+msgid "SESSION_FIELD_DRIFT"
+msgstr "Najpierw wyrównaj prędkość z przyrządem"
+
+msgid "SESSION_FIELD_STATION"
+msgstr "Konstrukcja stacji blokuje drogę"
+
+msgid "SESSION_FIELD_HULL"
+msgstr "Przyrząd uderzyłby w kadłub"
+
+msgid "SESSION_FIELD_EXHAUST"
+msgstr "Opuść strefę gazów wylotowych"
+
+msgid "SESSION_FIELD_OCCUPIED"
+msgstr "Inny przyrząd blokuje rozłożenie"
+
+msgid "SESSION_FIELD_ORBIT"
+msgstr "Wybierz stabilną orbitę do uwolnienia sondy"
+
+msgid "SESSION_FIELD_OUTSIDE"
+msgstr "Podejdź do punktu pracy"
+
+msgid "SESSION_FIELD_INVALID"
+msgstr "Podaj inną nazwę"
+
+msgid "SESSION_FIELD_NAMING"
+msgstr "Do 24 znaków · litery, cyfry, spacje, - lub _"
+
+msgid "SESSION_FIELD_ACCEPT"
+msgstr "Zastosuj"
+
+msgid "SESSION_FIELD_CAMERA"
+msgstr "Kamera terenowa"
+
+msgid "SESSION_FIELD_SCOPE"
+msgstr "Teleskop optyczny"
+
+msgid "SESSION_FIELD_GROUND"
+msgstr "Powierzchnia"
+
+msgid "SESSION_FIELD_MOUNT"
+msgstr "Uchwyt na stacji"
+
+msgid "SESSION_FIELD_RELEASE"
+msgstr "Uwolnienie sondy"
+
+msgid "SESSION_FIELD_CHECKS"
+msgstr "Kalibracje"
+
+msgid "SESSION_FIELD_DEVICE"
+msgstr "Przyrząd"

@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal sealed class SessionView
+internal sealed partial class SessionView
 {
     private readonly SurveyView _view;
     private readonly FleetView _fleet;
@@ -254,6 +254,7 @@ internal sealed class SessionView
 
     internal void Showcase(HullType hull, double time, int playthrough, PlayerAffiliation affiliation, bool steady, ExteriorOptions options)
     {
+        HideInstruments();
         _inspectionLight.Visible = true;
         if (_ground != null) _ground.Visible = false;
         _fleet.Hide(hull);
@@ -359,6 +360,7 @@ internal sealed class SessionView
     internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false,
         double scopeField = SessionScene.DefaultScopeField)
     {
+        HideInstruments();
         _inspectionLight.Visible = false;
         var a = EarthStations.At(EarthStations.A, flight.Seconds);
         var ship = flight.Ship;
@@ -494,6 +496,7 @@ internal sealed class SessionView
             Marker = null;
             return;
         }
+        ShowEquipment(flight, camera);
         Landscape(flight);
         Geometry(flight);
         _view.Place(_ship, ship.Position, ship.Attitude);

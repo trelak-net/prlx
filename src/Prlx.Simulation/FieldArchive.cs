@@ -2,7 +2,7 @@
 namespace Prlx.Simulation;
 
 /// <summary>Camera and vehicle poses allow the client to render a recorded exposure on demand.</summary>
-public readonly record struct AscentFrame(long Tick, string Site, Body Camera, Body Carrier);
+public readonly record struct AscentFrame(long Tick, string Site, Body Camera, Body Carrier, Rotation Surface, Command Drive);
 
 public sealed partial class FlightSession
 {
@@ -20,11 +20,11 @@ public sealed partial class FlightSession
         for (long tick = first; tick <= last; tick += Rate)
         {
             var camera = SurfaceInstrument(d, tick / (double)Rate);
-            var carrier = arc.Sample(tick, Rate, out _, out _);
+            var drive = DriveCommand(arc, tick, out var carrier);
             var line = carrier.Position - camera.Position;
             var pose = Frames.Look(line, camera.Attitude.Apply(Vec3.Up));
             camera = camera with { Attitude = pose, Omega = default };
-            _ascentFrames = [.. _ascentFrames.TakeLast(123), new(tick, d.HostId, camera, carrier)];
+            _ascentFrames = [.. _ascentFrames.TakeLast(123), new(tick, d.HostId, camera, carrier, SurfacePose(tick / (double)Rate), drive)];
         }
     }
 
@@ -37,7 +37,8 @@ public sealed partial class FlightSession
             state.Work != FieldWork.None && (!outside || Returning || _lockStart != null || Profile == null) ||
             state.Frames == null || state.Frames.Length > 124 ||
             state.Frames.Any(f => f.Tick < 0 || f.Tick > Tick || f.Site is not (World.Moon or World.Mars) ||
-            !Frames.Valid(f.Camera) || !Frames.Valid(f.Carrier)))
+            !Frames.Valid(f.Camera) || !Frames.Valid(f.Carrier) || !(Math.Abs(f.Surface.Norm - 1) < 1e-8) ||
+                !(f.Drive.Force.Length <= DriveAcceleration * Craft.Mass)))
             throw new InvalidDataException("Invalid equipment state.");
         for (int i = 0; i < state.Devices.Length; i++)
         {

@@ -45,7 +45,8 @@ public sealed partial class FlightSession
 
     partial void GetObservingSite(string id, double seconds, ref Body? observer, ref string? label)
     {
-        if (Array.Find(_devices, d => d.Id == id && d.Commissioned) is not { } device) return;
+        if (Array.Find(_devices, d => d.Id == id && d.Commissioned) is not { } device ||
+            seconds < device.ReleasedTick / (double)Rate || seconds > World.Duration) return;
         observer = DeviceAt(id, seconds);
         label = device.Name;
     }

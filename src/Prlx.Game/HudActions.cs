@@ -21,8 +21,12 @@ public partial class SessionScene
         {
             if (Flight.ReadyForTask)
                 yield return Flight.Returning ? new("world.interact", "EMBARK", true, "ship.board", site) :
+                    Flight.Equipment is { } d ? new("world.interact", WorkLabel(Flight.Work), true, d.Id, site) :
                     Flight.Control == Activity.Walk ? new("world.interact", "COLLECT", true, "sample.collect", site)
                     : new("world.interact", "INSPECT", true, "nozzle.inspect", site);
+            foreach (var action in EquipmentActions()) yield return action;
+            if (Flight.AscentFrames.Count > 0 && Flight.Equipment?.Id == "camera-01" && Flight.ReadyForTask)
+                yield return new("suit.frames", "KEY_SUIT_FRAMES");
             if (Flight.Lock == LockStep.Outside && !Flight.Returning)
                 yield return new("suit.return", "RETURN_SHIP");
             yield return new("suit.assist", Flight.Assist ? "ASSIST_OFF" : "ASSIST_ON", !Flight.ReadyForTask);
@@ -172,6 +176,12 @@ public partial class SessionScene
                 if (!Flight.ResumeGuidance()) Notice = RouteFailure(Flight.Issue);
                 else if (TimeControl == TimeMode.Events) _scale = 0;
                 break;
+            case "world.interact" when Flight.Equipment != null:
+            case "suit.instrument":
+            case "suit.service":
+            case "suit.recover":
+            case "suit.rename":
+            case "suit.frames": DeviceAction(action.Id); break;
             case "suit.return": Flight.ReturnToHatch(); break;
             case "suit.assist": Flight.ToggleAssist(); break;
             case "orbit.raise":
