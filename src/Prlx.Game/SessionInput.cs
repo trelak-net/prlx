@@ -59,7 +59,7 @@ public partial class SessionScene
         };
     }
 
-    internal bool Running => Page == Screen.Flight && !Paused && !Flight.Review && !Flight.Failed && !Flight.EndOfData;
+    internal bool Running => Page == Screen.Flight && !Paused && !Flight.Failed && !Flight.EndOfData;
     private bool PilotEnabled => Running && _panel.HudContext == null;
 
     private void CheckOwner()
@@ -274,7 +274,9 @@ public partial class SessionScene
         if (count == 0) return;
         if (id is "settings.decrease" or "settings.increase")
         {
-            if (CabinAudio.Channels.Contains(options[Choice])) Adjust(options[Choice], id == "settings.decrease" ? -10 : 10);
+            int direction = id == "settings.decrease" ? -1 : 1;
+            if (options[Choice] == "TIME_CONTROL") ChangeTimeControl(direction);
+            else if (CabinAudio.Channels.Contains(options[Choice])) Adjust(options[Choice], direction * 10);
             return;
         }
         if (id == "ui.activate")

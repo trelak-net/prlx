@@ -20,7 +20,7 @@ The hangar types the ship name, dimensions, mass and port position below the mod
 
 1. Press **F4** or click the Navigation icon. **Destinations** opens with **Zenith B** selected. Use **↑ / ↓** or click a row to change the place. The ship stays at Atlas D01. Leave port selection on automatic or open **Flight parameters → Port** to select a specific berth. Atlas D01–D06 and D07–D12 face opposite directions. Each station also has two extended ports, X01 and X02.
 2. To stop 20 m from the port, press **H**. Press **B** to preview the route. Read the elapsed time for each phase and the total Δv. **Esc** returns to the draft.
-3. Press **Enter** to approve the ready plan. If the clock is paused, press **Space** to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. Kepler takes about 13 min 16 s of simulation time for the direct trip. After the six-second release, the clock runs at ×10. Press **X** for ×100. The clock returns to ×1 for the last metre.
+3. Press **Enter** to approve the ready plan. If the clock is paused, press **Space** to fly. The autopilot undocks, clears the station, makes the transfer and matches the motion of the destination. Kepler takes about 13 min 16 s of simulation time for the direct trip. With [automatic time](#time-acceleration), the clock runs at ×10 after the six-second release. Press **X** for ×100. The clock returns to ×1 for the last metre.
 4. If you selected the hold, press **2** to check alignment. The autopilot keeps the ship with the moving port. Press **Enter** to start final approach at an open port.
 5. After docking, the game saves a checkpoint and keeps the clock running. The target disappears from the HUD. Press **F4**, select **Atlas A** and set **Port** to **D08**. Repeat the flight. At D08 you can select the same station and **D12** to change berths.
 
@@ -44,13 +44,13 @@ Use **Tab / Shift+Tab** to move between fields. **Enter** on a field edits it. *
 
 ## Change or cancel a flight
 
-Press **U** from the cabin at a station to undock manually. This also works on pause. Wait for the hatches and latches to finish their six-second sequence. The ship enters free flight at ×1. Press **F4** to select a destination.
+Press **U** from the cabin at a station to undock manually. This also works on pause. Wait for the hatches and latches to finish their six-second sequence. The ship enters free flight. Press **F4** to select a destination.
 
 | Action | Steps |
 | --- | --- |
 | Replace the approved route | In **F4**, select a different place or press **F3**, type `Deimos` and press **F4**. Press **B** for the preview. Check the new orbit and press **Enter** to approve. |
 | Keep the current flight | Press **Esc** to leave the preview. Return to **Current route** to inspect the remaining maneuvers. |
-| Stop guidance and keep moving | From flight, press **F4 → Tab → Enter** or click **Cancel route**. The ship keeps its velocity and spin. The clock runs at ×1, even if the flight was paused. |
+| Stop guidance and keep moving | From flight, press **F4 → Tab → Enter** or click **Cancel route**. The ship keeps its velocity and spin. The clock resumes at ×1. Manual time keeps your selected speed. |
 
 The planner uses the current ship state. Near a port, the first maneuver can increase separation to 350 m. Farther away, the transfer can start directly. The planner checks drive limits, clearance and arrival conditions. A rejected preview leaves the current flight intact.
 
@@ -60,7 +60,7 @@ Cancellation releases the destination berth and removes a scheduled return. Use 
 
 1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **For later**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The route leads to Mars Orbital Station. You decide when to start the landing.
 2. Press **O** for an orbit review. The default first orbit is 120 km above the station orbit. Use **PgUp** or **PgDn** to change the offset and **T** to adjust the transfer duration. Press **B** to preview and **Enter** to approve. Press **Space** if paused.
-3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stops for a second review. Press **Enter** to continue to the station or **L** to land. **Esc** cancels a pending altitude change. You can also land directly from the first review.
+3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stays in the new orbit while you review it. Press **Enter** to continue to the station or **L** to land. **Esc** cancels a pending altitude change. You can also land directly from the first review.
 4. On the surface press **G** to walk. Wait for the suit to reach the marker. Press **G** to take a sample, then **G** at the ship to board. Press **L** to lift off and dock in orbit.
 5. Press **F4 → F3**, type `Phobos`, select Phobos and press **F4**. Preview and approve the trip. At the survey station press **I**, select **Phobos**, press **Enter** to aim and **Enter** to record. Return to Navigation to plan the next flight.
 
@@ -76,7 +76,7 @@ Press **L** at an orbit review or while docked at the local orbital station. Lan
 
 The autopilot handles braking and final descent. The HUD shows the time to contact, altitude of the ship origin, vertical and horizontal speeds relative to the rotating surface, and the clearance below the extended gear on final descent.
 
-The descent starts at ×10 after any release. **Z** slows the clock and **X** speeds it up. The maximum is ×100 early in the flight, ×10 for the last four minutes and ×1 for the last 15 seconds. The game pauses and saves at touchdown.
+With [automatic time](#time-acceleration), the descent starts at ×10 after any release. The maximum is ×100 early in the flight, ×10 for the last four minutes and ×1 for the last 15 seconds. The game saves at touchdown and the clock keeps running.
 
 To review the transition, run `tools/play.sh` and repeat the flight at ×1 and with **X**. Follow the large crater ahead of the site in camera **4**. Watch the rocks, horizon, gear and shadow as you cross 500 m and level off at 400 m. Save and reload during braking. At touchdown listen for the drive to stop while ventilation continues. The landscape is generated around the local walking area.
 
@@ -174,6 +174,22 @@ Earth hides the Sun at the start of a new game. Atlas moves into sunlight about 
 ![Kepler cockpit facing the Sun after a left turn away from Atlas](docs/solar-glare.png)
 
 In flight cameras **1–5** and the **Alt+4** hull cameras, direct sunlight reduces contrast around the solar disc. A planet, moon or foreground structure can block the glare. The flight instruments stay legible. The telescope has a separate view.
+
+### Time acceleration
+
+Open **F10 → Settings → Time** or use **Settings** on the main menu. Select a mode with **← / →**, **Enter** or a click. The choice applies immediately and stays in `user://display.cfg` across sessions and flight saves. Use **Z** to slow down and **X** to speed up.
+
+| Mode | What happens during flight |
+| --- | --- |
+| Manual | Keep your selected multiplier through route approval, maneuvers, docking and landing. |
+| Automatic (default) | Use the flight plan to accelerate on long legs and slow down for approaches, reviews and final descent. |
+| ×1 at events | Return to real time at each maneuver boundary, orbit review, hold, final metre, docking and touchdown. Descent also returns to ×1 at four minutes and 15 seconds to contact. Press **X** when you want to accelerate again. |
+
+![Time acceleration modes in the flight menu](docs/time-control.png)
+
+Flight milestones keep the clock running. During an orbit review the ship follows its parking orbit. The next maneuver uses the position and velocity at your decision time. Press **Space** to pause. Menus suspend flight while open. A suit or surface walk runs at ×1. At high manual multipliers, contact physics can limit the actual rate. The simulation still processes each 120 Hz contact step.
+
+Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ReviewKeepsOrbit` to check a delayed decision after a save. Run `tools/check.sh --game` for the flight clock and menu checks.
 
 ### Save and resume
 

@@ -52,6 +52,8 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-042 — Landing camera selection.** [Landing and lift-off](../README.md#follow-a-landing-on-the-moon-or-mars) keep the selected view. Camera 3 identifies the local orbital station at all altitudes.
 - [x] **FIX-043 — Landing terrain.** [The surface](../tasks/M15.md#ground-rendering) uses a shared scale along each grid ring, filtered soil detail and opaque ground under the approach path.
 - [x] **FIX-044 — Landing frame rate.** The client prepares terrain materials before descent. The [landing benchmark](../tasks/M15.md#landing-benchmark) checks every one-second window through contact and verifies the landing save on both bodies.
+- [x] **FIX-045 — Continuous flight.** Keep the clock running at flight milestones. Stay in the parking orbit during a review and plan the next maneuver from the current state.
+- [x] **FIX-046 — Time acceleration.** Add a [persistent choice](../README.md#time-acceleration) of manual speed, automatic speed or a return to real time at important events.
 
 ### Camera review
 

@@ -1155,6 +1155,9 @@ msgstr "Cancel route"
 msgid "SESSION_CANCEL_EFFECT"
 msgstr "After cancellation the ship continues in free flight at ×1 with the autopilot off."
 
+msgid "SESSION_CANCEL_MANUAL"
+msgstr "Cancel the route to enter free flight at the selected time scale."
+
 msgid "SESSION_CLIMB"
 msgstr "Climb"
 
@@ -2026,10 +2029,10 @@ msgid "SESSION_KEY_HANGAR_NEXT"
 msgstr "Next ship"
 
 msgid "SESSION_KEY_SETTINGS_DECREASE"
-msgstr "Decrease volume by 10 points"
+msgstr "Previous time mode or decrease volume by 10 points"
 
 msgid "SESSION_KEY_SETTINGS_INCREASE"
-msgstr "Increase volume by 10 points"
+msgstr "Next time mode or increase volume by 10 points"
 
 msgid "SESSION_KEY_HUD_NEXT"
 msgstr "Next HUD icon"
@@ -2507,6 +2510,30 @@ msgstr "Choose interaction"
 
 msgid "SESSION_LIGHTS"
 msgstr "Beacons"
+
+msgid "SESSION_TIME_CONTROL"
+msgstr "Time"
+
+msgid "SESSION_TIME_TITLE"
+msgstr "Time acceleration"
+
+msgid "SESSION_TIME_MANUAL"
+msgstr "Manual"
+
+msgid "SESSION_TIME_MANUAL_HELP"
+msgstr "Keep the speed you select through each stage of the flight."
+
+msgid "SESSION_TIME_AUTOMATIC"
+msgstr "Automatic"
+
+msgid "SESSION_TIME_AUTOMATIC_HELP"
+msgstr "Speed up during transfers and slow down for approaches and landing."
+
+msgid "SESSION_TIME_EVENTS"
+msgstr "×1 at events"
+
+msgid "SESSION_TIME_EVENTS_HELP"
+msgstr "Return to ×1 at each maneuver. You decide when to speed up again."
 
 msgid "SESSION_STEADY"
 msgstr "Steady"

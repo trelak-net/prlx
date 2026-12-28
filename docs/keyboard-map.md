@@ -34,14 +34,14 @@ Flight, including orbit, landing, EVA and transport
 
 **Esc** goes back one level. **F10** opens the menu over the current flight, instrument, HUD or help screen. Inside the flight menu tree, **F10** goes back one level. It has no navigation function in the main menu tree. **F1** opens context help. **F1** and **Esc** close it.
 
-From the main menu, a cabin flight opens in camera **1**. A saved walk opens in camera **4**. Orbit reviews wait for a decision. Instrument screens, help, menus and dialogs stop the clock. Closing the top screen restores the next screen with its own time lock. The player's pause setting survives these transitions and route approval. Starting a new game or loading a save clears the previous session's stack and draft.
+From the main menu, a cabin flight opens in camera **1**. A saved walk opens in camera **4**. The ship stays in its parking orbit during a review. When you confirm, guidance plans the next maneuver from the current position and velocity. Instrument screens, help, menus and dialogs stop the clock. Closing the top screen restores the next screen with its own time lock. The player's pause setting survives these transitions and route approval. Starting a new game or loading a save clears the previous session's stack and draft.
 
 ## Flight and HUD
 
 | Default | Operation |
 | --- | --- |
 | Space or Shift+Space | Pause or resume, also with HUD focus |
-| Z / X | Decrease or increase time scale, subject to phase limits |
+| Z / X | Decrease or increase time scale according to the [time mode](../README.md#time-acceleration) |
 | 1 / 2 / 3 / 4 / 5 | Cockpit / docking / station or orbit / chase or capture / Moon |
 | Alt+4 | Cycle port, starboard and stern cameras. Drag with the right mouse button to aim, scroll to zoom and middle-click to reset |
 | Alt+5 | Point the telescope at the approved orbital target. For a station, confirm the host body with Enter |
@@ -63,7 +63,7 @@ From the main menu, a cabin flight opens in camera **1**. A saved walk opens in 
 
 The ship and powered suit use all six manual axes when available. A walk uses W S and A D. Shift alone preserves guidance. The simulation makes inspection, collection and boarding available below 0.42 m distance and 0.18 m/s speed at the task point. **G** uses the displayed task and checks the target again before execution.
 
-**B** and **Shift+B** are also available under **Operations** in local flight and at the 20 m hold. Either command takes control from local guidance at ×1. **P** resumes a local approach. At the hold, use **Enter** when the port is open. In the planner, **B** still calculates a preview.
+**B** and **Shift+B** are also available under **Operations** in local flight and at the 20 m hold. Either command takes control from local guidance. The clock returns to ×1 unless you selected **Manual** time. **P** resumes a local approach. At the hold, use **Enter** when the port is open. In the planner, **B** still calculates a preview.
 
 Hold **W** to brake when moving backward or **S** to brake when moving forward. At zero longitudinal speed, press the same key again or hold it for two more seconds to change direction. A new press from rest starts thrust immediately. The same rule applies to **Shift+W**, **Shift+S** and custom bindings.
 
@@ -113,7 +113,7 @@ The HUD follows the player's pause setting. With HUD focus, **Space**, **F1** an
 
 With an active route, **F4** opens **Current route**. A powered flight shows remaining phases up to the next decision. A local approach shows the target, guidance and hold setting. Select a different place from the list or catalog. Press **B** to preview a change from the current ship state. **Enter** approves the replacement. **Esc** leaves one layer at a time and keeps the approved route.
 
-On **Current route**, the first **Tab** selects **Cancel route** when available. Press **Enter** or click the button to resume free flight immediately at ×1. This also releases the berth reservation and clears the scheduled return. Press **F4** again to open **Destinations**. Coupling, EVA and cargo handling lock the planner. Landing, ascent and passage keep the active route available for inspection.
+On **Current route**, the first **Tab** selects **Cancel route** when available. Press **Enter** or click the button to resume free flight immediately. **Manual** time keeps the selected speed. The other modes return to ×1. This also releases the berth reservation and clears the scheduled return. Press **F4** again to open **Destinations**. Coupling, EVA and cargo handling lock the planner. Landing, ascent and passage keep the active route available for inspection.
 
 ## Information, Catalog and Telescope
 
@@ -148,7 +148,7 @@ Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In t
 
 **Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 
-Settings include language, window mode, master volume, ventilation, engines, alerts, beacons and keyboard controls. Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
+Settings include language, window mode, master volume, ventilation, engines, alerts, time acceleration, beacons and keyboard controls. Select **Time** and use **← / →**, **Enter** or a click to choose a [time mode](../README.md#time-acceleration). Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
 The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 103 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 

@@ -132,7 +132,7 @@ internal partial class SessionPanel : PilotPanel
     }
 
     private Rect2 MenuRow(int index) => Scene.Page == Screen.Settings
-        ? new(80, 231 + index * 39, 326, 36)
+        ? new(80, 231 + index * 35, 326, 32)
         : new(80, 240 + index * 55, 326, 50);
 
     private void Menu()
@@ -162,10 +162,16 @@ internal partial class SessionPanel : PilotPanel
             if (CabinAudio.Channels.Contains(action))
                 label += "   ‹ " + Scene.Sound.Level(action) + " % ›";
             if (action == "LANGUAGE") label += "    /    " + (Culture.Name == "pl" ? "Polski" : "English");
+            if (action == "TIME_CONTROL")
+            {
+                label += "    /    " + T(TimeLabel(Scene.TimeControl));
+                if (focus) TimeSettings();
+            }
             if (action == "LIGHTS") label += "    /    " + T(Scene.SteadyLights ? "STEADY" : "PULSE");
             if (action == "DISPLAY") label += "    /    " + T(Scene.Fullscreen ? "FULL" : "WINDOW");
-            Styled(99, y + (Scene.Page == Screen.Settings ? 25 : 32), label, TextRole.MainMenu, color, 262);
-            if (focus) Text(373, y + (Scene.Page == Screen.Settings ? 25 : 32), "→", 22, Ink, true);
+            float baseline = y + (Scene.Page == Screen.Settings ? 23 : 32);
+            Styled(99, baseline, label, TextRole.MainMenu, color, 262);
+            if (focus) Text(373, baseline, "→", 22, Ink, true);
             int row = index;
             if (available) _buttons.Add((area, () => Scene.SelectRow(row, Scene.Page != Screen.Hangar)));
             index++;
@@ -183,6 +189,29 @@ internal partial class SessionPanel : PilotPanel
             Panel(929, 598, 300, 74);
             Text(951, 629, T("A"), 19, White, true);
             Text(951, 654, "HESTIA    /    400 km    /    12 D + 2 X", 14, Aqua);
+        }
+    }
+
+    private static string TimeLabel(TimeMode mode) => "TIME_" + mode.ToString().ToUpperInvariant();
+
+    private void TimeSettings()
+    {
+        Panel(475, 230, 756, 350);
+        Styled(507, 272, T("TIME_TITLE"), TextRole.PanelTitle, Aqua, 490);
+        Text(1019, 272, Pair("settings.decrease", "settings.increase"), 18, Soft, true, 180, HorizontalAlignment.Right);
+        Line(507, 293, 1199, 293, Frame);
+        float y = 309;
+        foreach (var mode in Enum.GetValues<TimeMode>())
+        {
+            string key = TimeLabel(mode);
+            bool selected = Scene.TimeControl == mode;
+            Rect2 area = new(507, y, 692, 74);
+            DrawRect(area, new Color("102437"));
+            if (selected) DrawRect(new Rect2(507, y, 4, 74), Aqua);
+            Text(527, y + 29, T(key), 21, selected ? Aqua : White, true);
+            Text(527, y + 55, T(key + "_HELP"), 17, selected ? White : Soft, false, 650);
+            _buttons.Add((area, () => Scene.SelectTimeControl(mode)));
+            y += 84;
         }
     }
 

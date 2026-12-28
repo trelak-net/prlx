@@ -1155,6 +1155,9 @@ msgstr "Anuluj trasę"
 msgid "SESSION_CANCEL_EFFECT"
 msgstr "Po anulowaniu statek kontynuuje lot bez autopilota w czasie ×1."
 
+msgid "SESSION_CANCEL_MANUAL"
+msgstr "Po anulowaniu trasy statek kontynuuje lot swobodny w wybranym tempie."
+
 msgid "SESSION_CLIMB"
 msgstr "Wznoszenie"
 
@@ -2026,10 +2029,10 @@ msgid "SESSION_KEY_HANGAR_NEXT"
 msgstr "Następny statek"
 
 msgid "SESSION_KEY_SETTINGS_DECREASE"
-msgstr "Zmniejsz poziom o 10 p.p."
+msgstr "Poprzedni tryb czasu lub zmniejsz głośność o 10 p.p."
 
 msgid "SESSION_KEY_SETTINGS_INCREASE"
-msgstr "Zwiększ poziom o 10 p.p."
+msgstr "Następny tryb czasu lub zwiększ głośność o 10 p.p."
 
 msgid "SESSION_KEY_HUD_NEXT"
 msgstr "Następna ikona HUD"
@@ -2507,6 +2510,30 @@ msgstr "Wybierz czynność"
 
 msgid "SESSION_LIGHTS"
 msgstr "Sygnalizacja"
+
+msgid "SESSION_TIME_CONTROL"
+msgstr "Czas"
+
+msgid "SESSION_TIME_TITLE"
+msgstr "Przyspieszenie czasu"
+
+msgid "SESSION_TIME_MANUAL"
+msgstr "Ręcznie"
+
+msgid "SESSION_TIME_MANUAL_HELP"
+msgstr "Wybrane przez Ciebie tempo obowiązuje na każdym etapie lotu."
+
+msgid "SESSION_TIME_AUTOMATIC"
+msgstr "Automatycznie"
+
+msgid "SESSION_TIME_AUTOMATIC_HELP"
+msgstr "Czas przyspiesza w trakcie przelotu i zwalnia przy podejściu i lądowaniu."
+
+msgid "SESSION_TIME_EVENTS"
+msgstr "×1 przy manewrach"
+
+msgid "SESSION_TIME_EVENTS_HELP"
+msgstr "Przy każdym manewrze czas wraca do ×1. Ty decydujesz, kiedy przyspieszyć."
 
 msgid "SESSION_STEADY"
 msgstr "Stała"

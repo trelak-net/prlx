@@ -34,6 +34,8 @@ Remove the flight launch actions on **F3**, **F6** and **F7** from the game. **F
 
 Use the same **Settings** screen in both menus. Before starting or loading a game, the player can select **Language** and choose Polish or English. Apply the choice immediately. Under **Audio**, offer master volume, mute and separate levels for [life support, engines and alerts](08-cockpit-audio.md#client-and-acceptance). Under **Display**, offer windowed and full-screen modes. Select **Beacons** to switch between pulsing and steady signals on ships and stations. Store these preferences separately from flight saves so that loading an older flight keeps the current settings.
 
+Select **Time** to set [time acceleration](../README.md#time-acceleration). **Manual** keeps the selected speed. **Automatic** adjusts speed to the flight phase. **×1 at events** returns to real time at each maneuver and lets the pilot accelerate again. The choice is independent of autopilot guidance.
+
 **F10** pauses the simulation and preserves the active panel, including any route draft. Use the arrow keys to navigate, **Enter** to select and **Esc** to go back one level. **Resume** or **Esc** at the top of the flight menu restores the previous view and pause state. A successful load opens the saved flight paused. If loading fails, display the reason and keep the current flight available.
 
 **End game** asks for confirmation and returns to the main menu. With unsaved progress, the player can save to a slot, return without saving or cancel. **Quit prlx** in the main menu and the window close button ask for confirmation before closing the application. If a save fails, the player can retry or cancel.
@@ -239,9 +241,9 @@ For a scale check, take two circular coplanar Mars orbits. Set the first altitud
 
 ### How a review works
 
-1. Place a review at a chosen time or event, such as a burn ending, the next periapsis or the completion of one orbit. Slow time before the event. Resolve it once, even at high time acceleration.
-2. In **Automatic** mode, compare the measured state with the planned state and apply authorized corrections within their limits. In **Review** mode, pause on the event tick and show the actual path, the previous prediction and the proposed correction. If the ship missed capture, show the escape path and recovery options.
-3. Edit the remaining legs. Compare the next arrival time, Δv, closest clearance and feasibility of later stops. Keep completed actions in the log. Confirm to replace only the future portion. Cancel restores the approved plan, subject to a fresh feasibility check.
+1. Place a review at a chosen time or event, such as a burn ending, the next periapsis or the completion of one orbit. Apply the selected time mode at the event. Resolve it once, even at high time acceleration.
+2. With automatic guidance, compare the measured state with the planned state and apply authorized corrections within their limits. During an orbit review, keep the ship in its parking orbit. Show the actual path, the previous prediction and the proposed correction. If the ship missed capture, show the escape path and recovery options.
+3. Edit the remaining legs. Compare the next arrival time, Δv, closest clearance and feasibility of later stops. Keep completed actions in the log. On confirmation, calculate the remaining route from the current position and velocity. Cancel restores the approved plan, subject to a fresh feasibility check.
 4. Save the review tick, its completion state, alternatives and remaining approvals. Loading during review must reopen the decision without repeating a burn. A wait of one orbit advances the world and changes the next encounter.
 
 Exercise the review mechanism in Earth orbit in M10. Apply it to lunar capture and orbit changes in M11. Use the same operations at Mars in M13. Mars surface arrival also requires a validated atmospheric entry and landing model. Keep the vacuum landing test on the Moon.

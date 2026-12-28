@@ -67,7 +67,8 @@ public partial class SessionScene
         if (Flight.Orbit == null && !Flight.OnSite) yield return new("flight.relative_speed", Relative ? "HIDE_SPEED" : "SHOW_SPEED");
     }
 
-    internal bool CanChangeSpeed => !Flight.Failed && !Flight.EndOfData && !Flight.Review && Flight.Control == Activity.Cabin;
+    internal bool CanChangeSpeed => !Flight.Failed && !Flight.EndOfData && Flight.Control == Activity.Cabin &&
+        (!Flight.Review || TimeControl != TimeMode.Automatic);
 
     private void WorldAction(string id)
     {
@@ -110,7 +111,8 @@ public partial class SessionScene
         {
             if (CanChangeSpeed)
             {
-                int maximum = Flight.Landing && !Flight.Cycling ? Array.IndexOf(Scales, SpeedLimit) : Scales.Length - 1;
+                int maximum = TimeControl == TimeMode.Automatic && Flight.Landing && !Flight.Cycling
+                    ? Array.IndexOf(Scales, SpeedLimit) : Scales.Length - 1;
                 _scale = Math.Clamp(Math.Min(_scale, maximum) + (id == "clock.faster" ? 1 : -1), 0, maximum);
             }
             return;
@@ -135,19 +137,20 @@ public partial class SessionScene
             case "pilot.stop":
                 SuspendInput();
                 Flight.Stabilize();
-                _scale = 0;
+                SetFlightSpeed(1);
                 break;
             case "pilot.damping":
                 Flight.ToggleFlightAssist();
-                _scale = 0;
+                SetFlightSpeed(1);
                 break;
             case "pilot.assist":
                 if (!Flight.Automatic) Flight.ResumeGuidance();
-                else { Flight.TakeControl(); _scale = 0; }
+                else { Flight.TakeControl(); SetFlightSpeed(1); }
                 break;
             case "dock.proceed":
             case "orbit.continue":
-                if (!Flight.ResumeGuidance()) Notice = "NO_ROUTE";
+                if (!Flight.ResumeGuidance()) Notice = RouteFailure(Flight.Issue);
+                else if (TimeControl == TimeMode.Events) _scale = 0;
                 break;
             case "suit.assist": Flight.ToggleAssist(); break;
             case "orbit.raise":
@@ -157,19 +160,24 @@ public partial class SessionScene
                 break;
             case "orbit.apply":
                 var copy = Flight.CopyForPlanning();
-                if (copy.Configure(Proposed, Flight.DurationPercent, true) && copy.Correct()) { Flight = copy; _correction = null; }
+                if (copy.Configure(Proposed, Flight.DurationPercent, true) && copy.Correct())
+                {
+                    Flight = copy;
+                    _correction = null;
+                    if (TimeControl == TimeMode.Events) _scale = 0;
+                }
                 else Notice = RouteFailure(copy.Issue);
                 break;
             case "flight.cancel_return": Flight.CancelReturn(); Notice = "DELAYED"; break;
             case "flight.relative_speed": Relative = !Relative; break;
             case "transit.start":
-                if (Flight.OpenTransit(new TransitHull(1600, 3000, 0, 0))) { Camera = 3; Paused = false; _scale = 2; }
+                if (Flight.OpenTransit(new TransitHull(1600, 3000, 0, 0))) { Camera = 3; Paused = false; SetFlightSpeed(100); }
                 break;
             case "transit.forward":
             case "transit.reverse":
                 Flight.CargoDirection(action.Id == "transit.reverse" ? 1 : Flight.Cargo!.Direction == 0 ? -1 : 0);
                 Paused = false;
-                _scale = 2;
+                SetFlightSpeed(100);
                 break;
             case "world.interact" when action.Operation == "relay.scan":
                 if (Flight.InspectRelay()) { Camera = 3; if (Store(_checkpoint)) Notice = "LINK"; }
@@ -177,10 +185,10 @@ public partial class SessionScene
             case "world.interact":
                 if (Flight.Airlock())
                 {
-                    _scale = 0;
+                    SetFlightSpeed(1);
                     Camera = 4;
-                    Paused = Flight.Control == Activity.Cabin;
-                    if (Paused) Store(_checkpoint);
+                    if (Flight.Control == Activity.Cabin) Store(_checkpoint);
+                    else Paused = false;
                 }
                 break;
             case "flight.land":
@@ -190,12 +198,12 @@ public partial class SessionScene
                     _draft = null;
                     Paused = false;
                     _budget = 0;
-                    _scale = Flight.Landing ? 1 : 2;
+                    SetFlightSpeed(Flight.Landing ? 10 : 100);
                 }
                 else Notice = "NO_ROUTE";
                 break;
             case "dock.undock":
-                if (Flight.Release()) { _draft = null; Paused = false; _scale = 0; }
+                if (Flight.Release()) { _draft = null; Paused = false; SetFlightSpeed(1); }
                 else Notice = "ROUTE_DEPARTURE";
                 break;
         }

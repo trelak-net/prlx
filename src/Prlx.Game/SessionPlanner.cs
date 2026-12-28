@@ -293,7 +293,7 @@ public partial class SessionScene
             case PlanField.CancelReturn: Flight.CancelReturn(); break;
             case PlanField.CancelRoute:
                 if (!ActiveRoute || !Flight.CancelRoute()) { Notice = "STALE"; return; }
-                _scale = 0;
+                SetFlightSpeed(1);
                 _budget = 0;
                 Paused = false;
                 Relative = false;

@@ -9,7 +9,7 @@
 | 0 s | Life support | Quiet circulation fans, air in two ducts and a lower pump hum. Continue through docking, planning and coast. |
 | 5 s | Upcoming route event | Two soft, spaced pulses. Show the next action, target and countdown. |
 | 7 s | Main engines | Low sustained vibration from the stern. Increase the rumble with thrust and let it decay after cutoff. |
-| 14 s | Pilot review | One longer tone when the flight pauses for a requested decision. Show the measured result and the proposal. |
+| 14 s | Pilot review | One longer tone when the ship reaches the requested review orbit. Show the measured result and the proposal. |
 | 16 s | Forward braking jets | A valve opens, followed by a hollow rush through the forward structure. A short clunk ends the burn. |
 | 20 s | Maneuvering jets | Short valve clicks and air pulses. Give the left and right banks slightly different positions in the stereo field. |
 | 23 s | Unsafe approach | Three short pulses. Identify the failed check, measurement, limit and corrective action. |
@@ -27,7 +27,7 @@ Start a valve sound once per firing. Hold the sustained part while thrust contin
 
 ## Route and approach alerts
 
-- Announce the next approved burn, correction, orbit change, braking point, review or final approach. For the first trial, return to ×1 at 10 s to the event and announce it once. For a shorter interval, announce as soon as the event becomes next. Group adjacent actions in one maneuver. Keep automatic flight running unless the plan or a safety condition calls for a pause.
+- Announce the next approved burn, correction, orbit change, braking point, review or final approach. The clock follows the selected [time mode](../README.md#time-acceleration). Announce the event once when 10 seconds remain. For a shorter interval, announce as soon as the event becomes next. Group adjacent actions in one maneuver. Keep the flight running through routine milestones.
 - Check every crossed event tick, including at high time acceleration. Track the leg, action, occurrence and cue in the save. Discard superseded events on approval of an edit. Preserve notices for unchanged events. A draft, a timeline preview and a reload must never replay past cues.
 - During final closure, predict the port crossing with the active commands. Warn if the forecast shows a failed capture within 10 s. Warn immediately if the target port becomes unavailable. A sample message reads **Closing speed 0.34 m/s. Limit 0.25 m/s. Brake.** Keep all failed checks visible.
 - Evaluate the same [limits](../reference/m1.json) as the [contact check](../src/Prlx.Simulation/Docking.cs). Closing speed must be positive and at most 0.25 m/s. The maxima are 0.25 m lateral offset, 0.05 m/s drift, 3° axis error, 5° roll error and 1°/s relative spin. The physical crossing determines capture. A 0.50 m offset at 20 m with time to align, a safe hold and an outward departure are quiet.

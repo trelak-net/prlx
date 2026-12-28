@@ -40,6 +40,7 @@ public partial class ControlsCheck : Node
             await CheckFocus();
             CheckSaves(data);
             await CheckJourney();
+            await CheckTimeModes(data);
             // The accelerated walk and ascent checks can consume a full frame.
             // Let the mixer see a normal frame before testing desktop exit.
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -310,11 +311,12 @@ public partial class ControlsCheck : Node
         LandingReview(body).Save(checkpoint);
         AddChild(_game);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        Keys(Enter, Key4);
+        Keys(Enter, Key4, Space);
         Check(Flight.Review && Flight.Target.StationId == body && _game.Camera == 4, "Load the landing review");
         for (int i = 0; i < 45; i++)
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
 
+        Keys(Space);
         var frames = new List<ulong> { Time.GetTicksUsec() };
         Keys(L, X);
         Check(Flight.Landing && _game.Speed == 100, "Begin the accelerated descent");
@@ -632,7 +634,8 @@ public partial class ControlsCheck : Node
             Until(() => Flight.ReadyForTask);
             await Operate(G, "world.interact");
         }
-        Check(Flight.Control == Activity.Cabin && _game.Paused, "Inspect nozzle and board");
+        Check(Flight.Control == Activity.Cabin && _game.Running, "Reboarding keeps the clock running");
+        Keys(Space);
     }
 
     private void Until(Func<bool> done)
@@ -841,6 +844,127 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Flight && _game.Running && _game.Speed == 1 && Flight.Ship == ship &&
             Flight.FreeFlight && Flight.Reserved == null, "Cancel into free flight at normal speed");
         Keys(Space);
+    }
+
+    private async Task CheckTimeModes(string data)
+    {
+        string path = Path.Combine(data, "earth-checkpoint.json");
+        void Load(FlightSession sample)
+        {
+            sample.Save(path);
+            Keys(F10, Down, Down, Enter, Home, Enter, Space);
+            Check(_game.Running && Flight.Tick == sample.Tick, "Load a test flight and start the clock");
+        }
+
+        void Settings()
+        {
+            Keys(F10, Up, Up, Enter, Up, Up, Up, Up);
+            Check(_game.Page == Screen.Settings && _game.Options[_game.Choice] == "TIME_CONTROL",
+                "Reach time acceleration from the flight menu");
+        }
+
+        var review = LandingReview(World.Moon);
+        Load(review);
+        Check(_game.TimeControl == TimeMode.Automatic && _game.Speed == 1, "Default to automatic time");
+        _game._Process(.25);
+        Check(Flight.Review && Flight.Tick > review.Tick && Flight.Ship != review.Ship, "Keep moving during review");
+        long tick = Flight.Tick;
+        Keys(Space);
+        _game._Process(.25);
+        Check(_game.Paused && Flight.Tick == tick, "An explicit pause still stops a review");
+        Settings();
+        Keys(Left);
+        using var display = new ConfigFile();
+        Check(_game.TimeControl == TimeMode.Manual && display.Load("user://display.cfg") == Error.Ok &&
+            display.GetValue("flight", "time_mode").AsString() == "Manual", "Store the manual time preference");
+        Keys(Escape, Escape);
+        Check(_game.Paused, "Changing the time mode preserves pause");
+        Keys(Space, X, X, L);
+        Check(Flight.Landing && _game.Speed == 100, "Manual speed survives the landing command");
+        void Seek(int seconds)
+        {
+            long left = seconds * Flight.Rate + 1;
+            while (Flight.UntilTouchdown > left)
+                Check(Flight.Advance(Flight.UntilTouchdown - left) > 0, "Seek to the next landing event");
+        }
+        Seek(240);
+        _game._Process(.1);
+        Check(_game.Speed == 100 && Flight.UntilTouchdown < 240 * Flight.Rate, "Manual mode crosses the braking limit");
+        Seek(15);
+        _game._Process(.1);
+        Check(_game.Speed == 100 && Flight.UntilTouchdown < 15 * Flight.Rate, "Manual mode crosses the final speed limit");
+        _game._Process(.1);
+        Check(Flight.Landed && _game.Running && _game.Speed == 100, "Manual speed survives touchdown");
+        Check(FlightSession.Load(Main.LoadScenario(), path).Landed, "Save contact without pausing");
+        Settings();
+        if (Graphics) await Click(740, 505);
+        else Keys(Left);
+        Check(_game.TimeControl == TimeMode.Events, "Select real time at events");
+        Keys(Escape, Escape);
+
+        Load(review);
+        Keys(L);
+        Check(Flight.Landing && _game.Speed == 1, "Events mode never accelerates on its own");
+        Keys(X, X);
+        Seek(240);
+        _game._Process(.25);
+        Check(Flight.UntilTouchdown == 240 * Flight.Rate && _game.Speed == 1 && _game.Running,
+            "Return to real time exactly four minutes before touchdown");
+        Keys(X);
+        _game._Process(.1);
+        Check(_game.Speed == 10, "The pilot can accelerate again after an event");
+        Seek(15);
+        _game._Process(.25);
+        Check(Flight.UntilTouchdown == 15 * Flight.Rate && _game.Speed == 1, "Restore real time for final descent");
+        Keys(X, X);
+        _game._Process(.25);
+        Check(Flight.Landed && _game.Speed == 1 && _game.Running, "Return to real time at ground contact");
+        tick = Flight.Tick;
+        _game._Process(.1);
+        Check(Flight.Tick > tick, "Keep the landed clock running");
+
+        var trip = new FlightSession(Main.LoadScenario(), HullType.Kepler);
+        Check(trip.Configure(120, 100, true) && trip.Select(new(World.Mars, 1)) && trip.Release(true), "Start Mars flight");
+        Load(trip);
+        Keys(X, X);
+        _game._Process(.25);
+        Check(Flight.Leg == StationLeg.Depart && _game.Speed == 1 && _game.Running, "Unlocking ends at real time");
+        while (!Flight.Review)
+        {
+            Check(Flight.UntilEvent > 0, "Reach another maneuver");
+            long end = Flight.Tick + Flight.UntilEvent;
+            Keys(X, X, X, X, X, X);
+            while (Flight.Tick < end && !Flight.Failed && _game.Running && _game.Speed > 1) _game._Process(.25);
+            Check(Flight.Tick == end && _game.Running && _game.Speed == 1, "Stop acceleration on each arc boundary");
+        }
+        _game._Process(.25);
+        Check(Flight.Review && Flight.Tick > Flight.Route[Flight.ArcIndex].Start, "Keep the parking orbit live");
+        Settings();
+        Keys(Right, Enter, Escape, Escape);
+        Check(_game.TimeControl == TimeMode.Automatic, "Cycle forward and restore automatic time");
+
+        var local = new FlightSession(Main.LoadScenario(), HullType.Kepler);
+        Check(local.StartTrip(false, false), "Start the automatic trip to Zenith");
+        while (local.Leg != StationLeg.Locking && local.Seconds < 1200 && !local.Failed) local.Step();
+        Check(local.Leg == StationLeg.Locking, "Reach the latches");
+        Load(local);
+        Flight.Advance(Flight.UntilEvent - 1);
+        _game._Process(.1);
+        Check(Flight.Attached == EarthStations.Outpost && _game.Running && _game.Speed == 1,
+            "The docked clock runs after the latches close");
+
+        var orbit = new FlightSession(Main.LoadScenario(), HullType.Kepler);
+        Check(orbit.StartOrbit(new("sat/mars-II", OrbitKind.Low)), "Plan a Deimos orbit");
+        while (orbit.Leg != StationLeg.Capture)
+            Check(orbit.Advance(100000000) > 0, "Fly to Deimos");
+        orbit.Advance(orbit.UntilEvent - 1);
+        Load(orbit);
+        Keys(X, X);
+        _game._Process(.2);
+        Check(Flight.Orbiting && _game.Running && _game.Speed == 1, "Orbit insertion keeps the clock running");
+        tick = Flight.Tick;
+        _game._Process(.1);
+        Check(Flight.Tick > tick, "Keep moving after arrival");
     }
 
     private void CheckDescent()

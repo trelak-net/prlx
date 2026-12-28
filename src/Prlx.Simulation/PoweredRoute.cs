@@ -56,7 +56,7 @@ public sealed partial class FlightSession
     public bool InTransit => Powered && Route[ArcIndex].Phase == StationLeg.Passage;
     public bool FarSide { get; private set; }
     public bool EndOfData => Tick >= World.Duration * (long)Rate;
-    public long UntilEvent => Cycling ? CycleTicks + _couplingStart - Tick : Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
+    public long UntilEvent => Review ? 0 : Cycling ? CycleTicks + _couplingStart - Tick : Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
     public double OrbitHeight => Orbit is { } orbit
         ? (Ship.Position - orbit.Body.Center(Seconds).Position).Length - orbit.Body.Radius
         : (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
@@ -121,7 +121,8 @@ public sealed partial class FlightSession
             current = next;
             tick = end;
         }
-        if (!correction)
+        if (correction) Add(StationLeg.Correction, 600, t => Parking(to, t, OrbitOffsetKm * 1000));
+        else if (!Review)
         {
             Add(StationLeg.Depart, 95, t => Ahead(from, t, 350));
             if (IsEarth(from) && IsEarth(to))
@@ -146,7 +147,6 @@ public sealed partial class FlightSession
                     Add(StationLeg.Capture, LiftTime(to), t => Parking(to, t, OrbitOffsetKm * 1000));
             }
         }
-        else Add(StationLeg.Correction, 600, t => Parking(to, t, OrbitOffsetKm * 1000));
         Add(StationLeg.Descend, to.StationId == World.Relay ? 3200 : to.StationId == World.Far ? 180 : 520, t => Ahead(to, t, 350));
         Add(StationLeg.Rendezvous, 100, t => Ahead(to, t, HoldingGap));
         return arcs.ToArray();
@@ -254,16 +254,19 @@ public sealed partial class FlightSession
         catch (InvalidDataException ex) { Issue = Failure(ex); return false; }
     }
 
-    public bool Correct()
+    public bool Correct() => LeaveReview(true);
+
+    private bool LeaveReview(bool correction)
     {
         if (!Review) return false;
         try
         {
-            var (arcs, _) = CheckApproachRoute(Build(_origin, Target, Ship, true));
+            var (arcs, _) = CheckApproachRoute(Build(_origin, Target, Ship, correction));
             Route = arcs;
             ArcIndex = 0;
             Review = false;
             Leg = arcs[0].Phase;
+            Issue = RouteIssue.None;
             return true;
         }
         catch (InvalidDataException ex) { Issue = Failure(ex); return false; }
@@ -326,14 +329,42 @@ public sealed partial class FlightSession
         }
     }
 
+    // The parking orbit starts at the end of capture or correction. Use that fixed
+    // epoch for any elapsed time, including after a reload or a change of time scale.
+    private Body ParkingAt(long tick)
+    {
+        var departure = Route[ArcIndex];
+        var host = World.Host(Target.StationId);
+        var origin = World.Center(host, departure.Start / (double)Rate);
+        var radius = departure.From.Position - origin.Position;
+        var pole = radius.Cross(departure.From.Velocity - origin.Velocity).Unit();
+        double rate = Math.Sqrt(host.GM / Math.Pow(radius.Length, 3));
+        var turn = Rotation.FromRadians(pole * (rate * (tick - departure.Start) / Rate));
+        var position = turn.Apply(radius);
+        return World.Add(World.Center(host, tick / (double)Rate),
+            new(position, pole.Cross(position) * rate, departure.From.Attitude, default));
+    }
+
     public long Advance(long requested, Command pilot = default)
     {
-        if (requested <= 0 || EndOfData || Failed || Review) return 0;
+        if (requested <= 0 || EndOfData || Failed) return 0;
         requested = Math.Min(requested, World.Duration * (long)Rate - Tick);
+        if (Review)
+        {
+            Tick += requested;
+            Ship = ParkingAt(Tick);
+            return requested;
+        }
         if (Orbiting)
         {
             Tick += requested;
             Ship = Orbit!.At(Seconds);
+            return requested;
+        }
+        if (Landed && Control == Activity.Cabin)
+        {
+            Tick += requested;
+            Ship = Pad(Seconds, GroundHeight);
             return requested;
         }
         if (Cycling) return Cycle(requested);

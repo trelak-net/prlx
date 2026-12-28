@@ -5,6 +5,7 @@ using Prlx.Simulation;
 namespace Prlx.Game;
 
 internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Interaction }
+internal enum TimeMode { Manual, Automatic, Events }
 
 public partial class SessionScene : Node3D
 {
@@ -161,8 +162,10 @@ public partial class SessionScene : Node3D
     internal FlightSession Flight { get; private set; } = null!;
     internal SessionView View { get; private set; } = null!;
     internal bool Paused { get; private set; }
-    internal int Speed => Math.Min(Scales[_scale], SpeedLimit);
-    private int SpeedLimit => Flight.Cycling || Flight.Control != Activity.Cabin ? 1 :
+    internal TimeMode TimeControl { get; private set; } = TimeMode.Automatic;
+    internal int Speed => Flight.Control != Activity.Cabin ? 1 :
+        TimeControl == TimeMode.Automatic ? Math.Min(Scales[_scale], SpeedLimit) : Scales[_scale];
+    private int SpeedLimit => Flight.Cycling || Flight.Review ? 1 :
         Flight.Landing ? SurfaceView.Warp(Flight).Limit :
         Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
         (Flight.Leg == StationLeg.Transfer ? 1000000 : Flight.Leg is StationLeg.Depart or StationLeg.Rendezvous ? 100 : 1000)
@@ -184,7 +187,7 @@ public partial class SessionScene : Node3D
         Screen.Confirm => Unsaved ? ["CANCEL", "SAVE_QUIT", "DISCARD"] : ["CANCEL", "QUIT_NOW"],
         Screen.Overwrite => ["KEEP_SLOT", "REPLACE"],
         Screen.EditBinding => ["BIND_REPLACE", "BIND_ADD", "BIND_CLEAR", "BIND_RESET", "BACK"],
-        Screen.Settings => ["LANGUAGE", "DISPLAY", .. CabinAudio.Channels, "LIGHTS", "BINDINGS", "BACK"],
+        Screen.Settings => ["LANGUAGE", "DISPLAY", .. CabinAudio.Channels, "TIME_CONTROL", "LIGHTS", "BINDINGS", "BACK"],
         _ => []
     };
 
@@ -198,6 +201,8 @@ public partial class SessionScene : Node3D
             GetWindow().Mode = Window.ModeEnum.Fullscreen;
         Flight = new(_basis, HullType.Kepler);
         SteadyLights = _display.GetValue("video", "steady_lights", false).AsBool();
+        if (Enum.TryParse<TimeMode>(_display.GetValue("flight", "time_mode", "").AsString(), out var mode) && Enum.IsDefined(mode))
+            TimeControl = mode;
         Sound = new(this, _display);
         GetTree().AutoAcceptQuit = false;
         _slots = new(ProjectSettings.GlobalizePath("user://"), _basis);
@@ -283,6 +288,7 @@ public partial class SessionScene : Node3D
         if (CabinAudio.Channels.Contains(action)) { Adjust(action, 10); return; }
         switch (action)
         {
+            case "TIME_CONTROL": ChangeTimeControl(1); break;
             case "NEW":
                 _nextPlaythrough = Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1;
                 Open(Screen.Hangar);
@@ -332,76 +338,96 @@ public partial class SessionScene : Node3D
         if (_display.Save(DisplayPath) != Error.Ok) Notice = "SAVE_ERROR";
     }
 
+    private void ChangeTimeControl(int direction)
+    {
+        var modes = Enum.GetValues<TimeMode>();
+        SelectTimeControl(modes[((int)TimeControl + direction + modes.Length) % modes.Length]);
+    }
+
+    internal void SelectTimeControl(TimeMode mode)
+    {
+        if (mode == TimeControl) return;
+        // Carry the displayed speed into manual control, including during a capped approach.
+        _scale = Array.IndexOf(Scales, Speed);
+        TimeControl = mode;
+        _display.SetValue("flight", "time_mode", TimeControl.ToString());
+        Notice = _display.Save(DisplayPath) == Error.Ok ? null : "SAVE_ERROR";
+    }
+
+    private void SetFlightSpeed(int automatic)
+    {
+        if (TimeControl == TimeMode.Manual) return;
+        _scale = TimeControl == TimeMode.Automatic ? Array.IndexOf(Scales, automatic) : 0;
+    }
+
     private void Advance(double delta)
     {
         Command pilot = PilotCommand();
-        if (pilot != default && Flight.Attached == null && !Flight.Powered && !Flight.Orbiting) _scale = 0;
+        if (pilot != default && Flight.Attached == null && !Flight.Powered && !Flight.Orbiting) SetFlightSpeed(1);
         _budget += Math.Min(delta, .25) * Speed * Flight.Rate;
+        int steps = 0;
         while (_budget >= 1)
         {
             var leg = Flight.Leg;
+            int arc = Flight.ArcIndex;
+            bool reviewing = Flight.Review;
             bool movingCargo = Flight.Cargo != null;
             bool waiting = Flight.DepartureTick != null;
             int speed = Speed;
+            bool checkGap = speed > 1 && TimeControl != TimeMode.Manual && !Flight.Powered &&
+                Flight.Attached == null && !Flight.Orbiting && !Flight.Cycling && !Flight.Landed;
+            bool outside = checkGap && Flight.Distance >= 1;
             long remaining = Flight.UntilEvent;
             long request = (long)_budget;
-            if (Flight.Landing) request = Math.Min(request, SurfaceView.Warp(Flight).Ticks);
+            long boundary = Flight.Landing && !Flight.Cycling ? SurfaceView.Warp(Flight).Ticks : long.MaxValue;
+            request = Math.Min(request, boundary);
             var prior = Images.Pending && request >= 2 ? Flight.CopyForPlanning() : null;
             long advanced = Flight.Advance(request, pilot);
             if (Images.Pending) Images.Update(Flight, prior, pilot);
-            if (Flight.Leg != leg || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
+            bool review = !reviewing && Flight.Review;
+            if (Flight.Leg != leg || review || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
             _budget -= advanced;
-            if (Flight.Cycling && Flight.Leg != leg)
-            {
-                _budget = 0;
-                if (Flight.Leg == StationLeg.Locking) _scale = 0;
-                break;
-            }
+            bool near = checkGap && Flight.Distance < 1;
+            bool milestone = leg != Flight.Leg || arc != Flight.ArcIndex || review || advanced == boundary || outside && near;
+            if (TimeControl == TimeMode.Events && milestone) _scale = 0;
+            if (TimeControl == TimeMode.Automatic && (near || leg != Flight.Leg && Flight.Leg is StationLeg.Hold or StationLeg.Locking))
+                _scale = 0;
             if (leg != Flight.Leg && Flight.InTransit) Camera = 3;
             bool cleared = movingCargo && Flight.Cargo == null;
             bool docked = leg != StationLeg.Docked && Flight.Attached != null;
             bool landed = leg != StationLeg.Landed && Flight.Landed;
-            if (Flight.Orbiting && leg != StationLeg.Orbiting)
+            bool orbit = Flight.Orbiting && leg != StationLeg.Orbiting;
+            bool departed = waiting && Flight.DepartureTick == null;
+            if (orbit)
             {
                 _draft = null;
                 Camera = 3;
-                _scale = 0;
-                _budget = 0;
-                if (!Store(_checkpoint)) Paused = true;
-                break;
+                SetFlightSpeed(1);
             }
-            if (docked) { Flight.Configure(120, 100, false); _draft = null; }
-            if (docked && !Flight.EndOfData)
+            if (docked)
             {
-                _scale = Flight.DepartureTick != null ? 2 : 0;
-                _budget = 0;
-                if (!Store(_checkpoint)) Paused = true;
-                break;
+                Flight.Configure(120, 100, false);
+                _draft = null;
+                SetFlightSpeed(Flight.DepartureTick != null ? 100 : 1);
             }
-            if (waiting && Flight.DepartureTick == null)
+            if (departed)
             {
                 _draft = null;
-                _budget = 0;
-                if (Flight.Attached != null) { Paused = true; Notice = "DELAYED"; }
-                else { _scale = 2; Notice = null; }
-                Store(_checkpoint);
-                break;
+                Notice = Flight.Attached != null ? "DELAYED" : null;
+                SetFlightSpeed(Flight.Attached != null ? 1 : 100);
             }
-            if (advanced == 0 || Flight.Review || Flight.Failed || Flight.EndOfData || cleared || docked || landed)
+            if (cleared || landed) SetFlightSpeed(1);
+            if (cleared || docked || landed || review || orbit || departed)
             {
-                if (!Flight.Review) { _scale = 0; Paused = true; }
-                _budget = 0;
-                if (cleared || docked || landed || Flight.Review) Store(_checkpoint);
-                break;
+                if (!Store(_checkpoint)) Paused = true;
             }
-            if (_scale > 0 && ((leg != StationLeg.Hold && Flight.Leg == StationLeg.Hold) ||
-                (!Flight.Powered && Flight.Attached == null && !Flight.Orbiting && Flight.Distance < 1)))
+            // End the old frame budget on a speed change. At very high manual speeds,
+            // bound the work per frame without skipping a single contact tick.
+            if (advanced == 0 || Flight.Failed || Flight.EndOfData || Paused || speed != Speed || speed > 100 && ++steps >= 512)
             {
-                _scale = 0;
                 _budget = 0;
                 break;
             }
-            if (speed != Speed) { _budget = 0; break; }
         }
     }
 

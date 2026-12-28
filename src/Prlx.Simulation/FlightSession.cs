@@ -135,7 +135,7 @@ public sealed partial class FlightSession
     public bool ResumeGuidance()
     {
         if (Cycling || Failed || Landed || Orbiting || Attached != null) return false;
-        if (Review) { Review = false; Leg = Route[ArcIndex].Phase; return true; }
+        if (Review) return LeaveReview(false);
         if (FreeFlight || Leg == StationLeg.Hold && Target == Closed) return false;
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
@@ -257,9 +257,9 @@ public sealed partial class FlightSession
 
     public void Step(Command pilot = default)
     {
-        if (Failed || EndOfData || Review) return;
+        if (Failed || EndOfData) return;
         if (Cycling) { Cycle(1); return; }
-        if (Orbiting) { Advance(1); return; }
+        if (Orbiting || Review) { Advance(1); return; }
         if (Powered) { Follow(1); return; }
         if (Cargo != null) StepCargo();
         if (Control != Activity.Cabin) StepPilot(pilot);

@@ -33,7 +33,8 @@ public class WorldTests
             {
                 Assert.Equal(preview!.ArrivalTick, f.Tick);
                 f = Reload(f);
-                Assert.Equal(0, f.Advance(1000));
+                Assert.Equal(1000, f.Advance(1000));
+                Assert.True(f.Review);
                 Assert.True(f.Configure(75, 100, false));
                 Assert.True(f.Correct());
             }
@@ -129,6 +130,46 @@ public class WorldTests
             Assert.True(EarthStations.Obstructed(berth.StationId, center, center - Vec3.Back * 10));
         }
         Assert.False(EarthStations.Obstructed(EarthStations.A, new(200, 60, -100), new(200, 60, 100)));
+    }
+
+    [Theory]
+    [InlineData(World.Moon)]
+    [InlineData(World.Mars)]
+    [InlineData(EarthStations.B)]
+    public void ReviewKeepsOrbitAndReplansFromTheDecisionTick(string station)
+    {
+        var f = new FlightSession(Basis, HullType.Kepler);
+        Assert.True(f.Configure(120, 100, true) && f.Select(new(station, 1)) && f.Release(true));
+        while (!f.Review) Assert.True(f.Advance(100000000) > 0);
+        long start = f.Tick;
+        var direct = f.CopyForPlanning();
+        var initial = f.Ship;
+        double altitude = f.OrbitHeight;
+        long delay = 625 * f.Rate;
+        f.Step();
+        Assert.Equal(start + 1, f.Tick);
+        Assert.Equal(delay - 1, f.Advance(delay - 1));
+        Assert.Equal(delay, direct.Advance(delay));
+        Assert.True(f.Review);
+        Assert.Equal(0, f.UntilEvent);
+        Assert.NotEqual(initial.Position, f.Ship.Position);
+        Assert.Equal(direct.Ship, f.Ship);
+        Assert.InRange(Math.Abs(f.OrbitHeight - altitude), 0, .001);
+        f = Reload(f);
+        Assert.True(f.Review);
+        Assert.Equal(direct.Ship, f.Ship);
+        Assert.True(f.ResumeGuidance());
+        Assert.Equal(start + delay, f.Route[0].Start);
+        Assert.Equal(direct.Ship, f.Route[0].From);
+        Assert.Equal(StationLeg.Descend, f.Leg);
+        Assert.True(f.Advance(1) > 0);
+        Assert.True((f.Ship.Position - direct.Ship.Position).Length < 1000);
+        Assert.True(direct.Configure(95, 100, true) && direct.Correct());
+        Assert.Equal(start + delay, direct.Route[0].Start);
+        while (!direct.Review) Assert.True(direct.Advance(100000000) > 0);
+        Assert.Equal(3 * direct.Rate, direct.Advance(3 * direct.Rate));
+        if (station is World.Moon or World.Mars) Assert.True(direct.SurfaceFlight());
+        else Assert.True(direct.ResumeGuidance());
     }
 
     [Fact]

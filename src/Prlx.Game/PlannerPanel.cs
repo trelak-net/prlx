@@ -257,12 +257,13 @@ internal partial class SessionPanel
         string status = Flight.Review ? T("REVIEW") : Leg(Flight.Leg);
         Text(DetailX, 223, status + "   ·   " + T(Flight.Automatic ? "AUTO" : "MANUAL"), 19, Aqua, true, DetailWidth);
         float y = 266;
+        long start = Flight.Review ? Flight.Route[Flight.ArcIndex].Start : Flight.Tick;
         for (int i = Flight.ArcIndex; i < Flight.Route.Length; i++)
         {
             var arc = Flight.Route[i];
             bool review = Flight.ReviewCapture && arc.Phase is StationLeg.Capture or StationLeg.Correction;
             Text(534, y, Leg(arc.Phase), 17, i == Flight.ArcIndex ? Aqua : White, false, 410);
-            Styled(962, y, "+" + Clock((arc.End - Flight.Tick) / (double)Flight.Rate), TextRole.Telemetry, Soft, 235, HorizontalAlignment.Right);
+            Styled(962, y, "+" + Clock((arc.End - start) / (double)Flight.Rate), TextRole.Telemetry, Soft, 235, HorizontalAlignment.Right);
             DrawCircle(new(518, y - 6), 4, i == Flight.ArcIndex ? Aqua : Soft);
             y += 30;
             if (review) { Text(534, y, T("REVIEW"), 17, Warn); break; }
@@ -274,7 +275,8 @@ internal partial class SessionPanel
                 Flight.StopBeforeDocking || Flight.Leg == StationLeg.Hold ? "STOP" : "DIRECT"), 17, Soft, false, DetailWidth);
         Text(DetailX, 558, T(Flight.CanDivert ? "CAN_REDIRECT" : "LOCKED"), 17, Soft, false, DetailWidth);
         if (Scene.Notice != null) Text(DetailX, 589, T(Scene.Notice), 16, Warn, false, DetailWidth);
-        else if (Flight.CanCancelRoute) Text(DetailX, 589, T("CANCEL_EFFECT"), 16, Warn, false, DetailWidth);
+        else if (Flight.CanCancelRoute)
+            Text(DetailX, 589, T(Scene.TimeControl == TimeMode.Manual ? "CANCEL_MANUAL" : "CANCEL_EFFECT"), 16, Warn, false, DetailWidth);
     }
 
     private void PreviewPanel()

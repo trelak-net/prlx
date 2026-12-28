@@ -108,7 +108,11 @@ public sealed partial class FlightSession
             if (j.Index < j.Arcs.Length)
             {
                 var a = j.Arcs[j.Index];
-                if ((unlocking ? j.Index != 0 || a.Start != data.CouplingStart + flight.CycleTicks || a.Phase != StationLeg.Depart : data.Tick < a.Start) || data.Tick >= a.End || data.Attached != null || !data.Automatic ||
+                // While the pilot reviews the orbit, the next departure has no fixed date.
+                if (j.Review && (a.Phase != StationLeg.Descend || data.Leg is not (StationLeg.Capture or StationLeg.Correction) ||
+                    data.Target.StationId is World.Relay or World.Far))
+                    throw new InvalidDataException("Invalid parking orbit.");
+                if ((unlocking ? j.Index != 0 || a.Start != data.CouplingStart + flight.CycleTicks || a.Phase != StationLeg.Depart : data.Tick < a.Start) || !j.Review && data.Tick >= a.End || data.Attached != null || !data.Automatic ||
                     (!unlocking && !j.Review && data.Leg != a.Phase)) throw new InvalidDataException("Invalid flight phase.");
             }
             else if (j.Review) throw new InvalidDataException("Invalid review.");
