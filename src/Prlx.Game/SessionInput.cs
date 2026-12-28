@@ -24,6 +24,7 @@ public partial class SessionScene
         Screen.Preview => "preview",
         Screen.Ports => "ports",
         Screen.Itinerary => "itinerary",
+        Screen.News => "news",
         Screen.Information => "info",
         Screen.Catalog => "catalog",
         Screen.Telescope => "scope",
@@ -166,7 +167,7 @@ public partial class SessionScene
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (!Capturing && (Page is Screen.Bindings or Screen.Load or Screen.Save or Screen.Library or Screen.Catalog or Screen.Ports or Screen.Itinerary) &&
+        if (!Capturing && (Page is Screen.Bindings or Screen.Load or Screen.Save or Screen.Library or Screen.Catalog or Screen.Ports or Screen.Itinerary or Screen.News) &&
             input is InputEventMouseButton { Pressed: true } scroll && scroll.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
         {
             bool down = scroll.ButtonIndex == MouseButton.WheelDown;
@@ -247,6 +248,7 @@ public partial class SessionScene
             else Back();
         }
         else if (Page == Screen.Regions) RegionAction(id);
+        else if (Page == Screen.News || id == "info.news") NewsAction(id);
         else if (id == "nav.itinerary") OpenItinerary();
         else if (Page == Screen.Itinerary) ItineraryAction(id);
         else if (Page == Screen.Ports) PortAction(id);

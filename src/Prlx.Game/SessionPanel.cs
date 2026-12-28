@@ -85,6 +85,7 @@ internal partial class SessionPanel : PilotPanel
             case Screen.Telescope: Instrument(); break;
             case Screen.Navigation: Navigation(); break;
             case Screen.Preview: PreviewPanel(); break;
+            case Screen.News: NewsPanel(); break;
             case Screen.Itinerary: ItineraryPanel(); break;
             case Screen.Ports: DockingPorts(); break;
             case Screen.Interaction: Interaction(); break;
@@ -451,6 +452,7 @@ internal partial class SessionPanel : PilotPanel
     {
         Panel(40, 35, 1200, 650);
         Styled(74, 89, T("INFO"), TextRole.PanelTitle, White);
+        ButtonAt(288, 60, 195, KeyLabel("info.news", "KEY_INFO_NEWS") + "   " + Flight.News(NewsFilter.Unread).Length, () => Scene.Dispatch("info.news"));
         ButtonAt(495, 60, 248, T("ENCYCLOPEDIA"), () => Scene.Dispatch("info.library"));
         ButtonAt(755, 60, 243, KeyLabel("catalog.toggle", "CATALOG"), () => Scene.Dispatch("catalog.toggle"));
         ButtonAt(1034, 60, 162, KeyLabel("ui.back", "CLOSE"), () => Scene.Dispatch("ui.back"));

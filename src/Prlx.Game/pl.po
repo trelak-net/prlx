@@ -3029,3 +3029,66 @@ msgstr "Wysłano korektę dryfu"
 
 msgid "SESSION_TRIM_UNAVAILABLE"
 msgstr "Korekta niedostępna"
+
+msgid "SESSION_CONTEXT_NEWS"
+msgstr "Biuletyny"
+
+msgid "SESSION_KEY_INFO_NEWS"
+msgstr "Biuletyny"
+
+msgid "SESSION_KEY_NEWS_FILTER"
+msgstr "Następny filtr"
+
+msgid "SESSION_KEY_NEWS_PREVIOUS"
+msgstr "Poprzedni filtr"
+
+msgid "SESSION_KEY_NEWS_FOLLOW"
+msgstr "Obserwuj wątek"
+
+msgid "SESSION_KEY_NEWS_SAVE"
+msgstr "Zapisz raport"
+
+msgid "SESSION_KEY_NEWS_READ"
+msgstr "Oznacz jako przeczytany"
+
+msgid "SESSION_NEWS_UNFOLLOW"
+msgstr "Przestań obserwować"
+
+msgid "SESSION_NEWS_UNSAVE"
+msgstr "Usuń zakładkę"
+
+msgid "SESSION_NEWS_MARK_UNREAD"
+msgstr "Oznacz jako nieczytany"
+
+msgid "SESSION_NEWS_OPEN"
+msgstr "Otwórz raport"
+
+msgid "SESSION_NEWS_ALL"
+msgstr "Wszystkie raporty"
+
+msgid "SESSION_NEWS_UNREAD"
+msgstr "Nieprzeczytane"
+
+msgid "SESSION_NEWS_FOLLOWED"
+msgstr "Obserwowane"
+
+msgid "SESSION_NEWS_SAVED"
+msgstr "Zapisane"
+
+msgid "SESSION_NEWS_TRANSITS"
+msgstr "Temat · Tranzyty"
+
+msgid "SESSION_NEWS_MOVINGSOURCES"
+msgstr "Temat · Ruchome źródła"
+
+msgid "SESSION_NEWS_SOLARSYSTEM"
+msgstr "Układ Słoneczny"
+
+msgid "SESSION_NEWS_OTHERSYSTEMS"
+msgstr "Inne układy"
+
+msgid "SESSION_NEWS_HINT"
+msgstr "Kropka oznacza nieprzeczytany raport. Obserwacja wątku obejmuje kolejne raporty. Zakładka dotyczy jednej wersji."
+
+msgid "SESSION_NEWS_NONE"
+msgstr "Żaden odebrany raport nie pasuje do tego filtra."

@@ -1268,6 +1268,15 @@ public partial class ControlsCheck : Node
         }
         Keys(I);
         Check(_game.Article == "K27", "Kuiper report remains available");
+        Keys(N, Down, W, S, F, F);
+        Check(_game.Page == Screen.News && _game.NewsItems.Length == 3 &&
+            _game.NewsItems.All(item => item.Story == "S17"), "Follow the full report sequence");
+        Keys(F, Enter);
+        Check(_game.Article == "S17" && _game.Bulletin == 3, "Open the saved revision");
+        Keys(Escape);
+        Check(_game.FilterNews == NewsFilter.Saved && _game.NewsItems.Length == 1 && Flight.IsRead(_game.NewsItems[0]),
+            "Restore filters after reading");
+        Keys(Escape);
         Keys(Down, Right);
         Check(_game.Article == "S17" && _game.Bulletin == 3, "Open the latest S-17 report");
         await ReviewPair("report");
