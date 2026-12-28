@@ -165,6 +165,9 @@ internal sealed class SurveyView
             {
                 _sky.SetShaderParameter(slot + "_mapped", id != null);
                 if (id != null) _sky.SetShaderParameter(slot + "_map", PlanetMaps.Get(id).Texture);
+                var relief = id == null ? null : PlanetMaps.Slopes(id);
+                _sky.SetShaderParameter(slot + "_relief", relief != null);
+                if (relief != null) _sky.SetShaderParameter(slot + "_slopes", relief);
                 last = id;
             }
             if (id == null) return;

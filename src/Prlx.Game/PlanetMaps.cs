@@ -6,6 +6,27 @@ namespace Prlx.Game;
 
 internal static class PlanetMaps
 {
+    private static readonly Dictionary<string, ImageTexture> Relief = new();
+
+    internal static ImageTexture? Slopes(string id)
+    {
+        if (PlanetRelief.For(id) is not { } grid) return null;
+        if (Relief.TryGetValue(id, out var texture)) return texture;
+        var samples = new byte[PlanetRelief.Width * PlanetRelief.Height * 2];
+        static byte Pack(double slope) => (byte)Math.Clamp(Math.Round(slope * 512) + 128, 0, 255);
+        int i = 0;
+        for (int y = 0; y < PlanetRelief.Height; y++)
+            for (int x = 0; x < PlanetRelief.Width; x++)
+            {
+                var slope = grid.Slope(x, y);
+                samples[i++] = Pack(slope.East);
+                samples[i++] = Pack(slope.South);
+            }
+        using var map = Image.CreateFromData(PlanetRelief.Width, PlanetRelief.Height, false, Image.Format.Rg8, samples);
+        map.GenerateMipmaps();
+        return Relief[id] = ImageTexture.CreateFromImage(map);
+    }
+
     // One entry per mapped body, plus a bounded working set for small objects.
     private static readonly Dictionary<string, (Image Pixels, ImageTexture Texture)> Cache = new();
     private static readonly Queue<string> Generated = new();

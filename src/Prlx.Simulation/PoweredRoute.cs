@@ -212,7 +212,18 @@ public sealed partial class FlightSession
         double dv = 0; bool far = FarSide;
         foreach (var arc in arcs)
         {
-            if (arc.Phase == StationLeg.Passage) { dv += 5; far = !far; continue; }
+            if (arc.Phase == StationLeg.Passage)
+            {
+                double size = Profile == null ? 6 : Math.Max(Profile.Receiver.Offset.Length,
+                    new Vec3(Math.Max(Math.Abs(Profile.Min.X), Math.Abs(Profile.Max.X)),
+                        Math.Max(Math.Abs(Profile.Min.Y), Math.Abs(Profile.Max.Y)),
+                        Math.Max(Math.Abs(Profile.Min.Z), Math.Abs(Profile.Max.Z))).Length);
+                if (size >= TransitHull.Opening || !PassageAvailable(PassageEdge + size))
+                    throw new InvalidDataException("Trajectory intersects the passage corridor.");
+                dv += 5;
+                far = !far;
+                continue;
+            }
             // The final 20 m runs at the fixed contact step. Sweep the approach and
             // departure arcs here so time acceleration cannot skip a station structure.
             string? station = Profile == null ? null : arc.Phase switch

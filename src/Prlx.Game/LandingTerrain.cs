@@ -63,7 +63,16 @@ internal sealed class LandingTerrain : IDisposable
             ShadowEnabled = true,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Orthogonal
         });
+        // Include the first powered frame and the semitransparent terrain variant.
+        preview.AddChild(new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { Height = 1, BottomRadius = .72f, TopRadius = .01f, RadialSegments = 16 },
+            MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://Exhaust.gdshader") },
+            Position = Vector3.Up * 24,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        });
         preview.AddChild(new MeshInstance3D { Mesh = _mesh });
+        preview.AddChild(new MeshInstance3D { Mesh = _mesh, MaterialOverride = _blend, Position = Vector3.Up * 5 });
         preview.AddChild(_details.Duplicate());
         RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw,
             new Callable(preview, Node.MethodName.QueueFree), (uint)GodotObject.ConnectFlags.OneShot);

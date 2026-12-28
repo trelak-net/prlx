@@ -23,6 +23,7 @@ public sealed partial class FlightSession
     {
         if (!AtGate || Cargo != null || Control != Activity.Cabin || !hull.Fits || !exitFree ||
             !double.IsFinite(hull.Extent) || hull.Length > 10000 || EndOfData) return false;
+        if (!PassageAvailable(2 * hull.Extent + TransitHull.HalfDepth + 12)) return false;
         Cargo = new(hull, hull.Extent + TransitHull.HalfDepth + 12, 0, -1, FarSide);
         return true;
     }

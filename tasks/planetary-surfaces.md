@@ -4,6 +4,12 @@
 
 The pilot should recognize the same world in F4, from ship and station cameras, through the onboard telescope and during an uninterrupted descent. At touchdown the mesh and the physical ground must agree even away from the nominal pad. Visual acceptance requires no shimmer, texture jumps or camera cuts and at least 30 frames in each measured second. Preserve save compatibility, the current flight path and the keyboard layout.
 
+## Global relief
+
+Run `python3 tools/prepare_surfaces.py` and then `python3 tools/prepare_relief.py` from the repository root. Each 720 × 360 grid covers all longitudes from 180° W eastward, north first. Samples are signed little-endian metres. The [source list](../assets/planets/CREDITS.md) identifies the measured products. The converter averages 8 × 8 native samples per half-degree cell.
+
+[PlanetRelief](../src/Prlx.Simulation/PlanetRelief.cs) takes centered height differences in the east and south directions. Longitude wraps. Latitude stops at the outer row. Eastward cell spacing has a lower bound of 4% of equatorial spacing. F4 uses the gradients for portrait lighting. The sky renderer uses filtered gradients for the Moon and Mars. Ground contact still uses the local triangles.
+
 ## What changes
 
 * F4 → Destinations uses a north-up, fixed-light comparison portrait. The common map cache also feeds both resolved discs in SessionView, including the station, telescope and received Atlas image paths. Exposure time sets the rotation of a received image. Thumbnail orientation and shading intentionally stay fixed for legibility.

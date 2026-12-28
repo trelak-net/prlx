@@ -26,4 +26,16 @@ fi
 if [[ " $* " == *" res://"* && " $* " != *" res://Session.tscn "* && " $* " != *" --rendering-method "* ]]; then
     set -- --rendering-method forward_plus "$@"
 fi
+# XWayland accepts explicit positions. Only opt in for graphical test runs.
+if [[ -n ${PRLX_CHECK_DATA:-} && -n ${DISPLAY:-} && " $* " != *" --headless "* &&
+      " $* " != *" --screen "* && " $* " != *" --position "* && " $* " != *" --display-driver "* ]]; then
+    resolution=1280x720
+    if [[ " $* " =~ [[:space:]]--resolution[[:space:]]([0-9]+x[0-9]+)[[:space:]] ]]; then
+        resolution=${BASH_REMATCH[1]}
+    fi
+    position=$(python3 "$root/tools/test_window.py" "$resolution" || true)
+    if [[ -n $position ]]; then
+        set -- --display-driver x11 --position "$position" "$@"
+    fi
+fi
 exec "$editor" --path "$game" "$@"

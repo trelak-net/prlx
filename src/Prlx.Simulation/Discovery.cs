@@ -239,6 +239,12 @@ public sealed partial class FlightSession
         var gate = World.Gate(FarSide, t);
         Body turn = arc.Sample(Tick, Rate, out _);
         Ship = new(gate.Position + Vec3.Back * z, gate.Velocity + Vec3.Back * speed, turn.Attitude, turn.Omega);
+        if (Profile != null && GateOccupied &&
+            PassageClearance.Margin(Profile, Ship.Position - gate.Position, Ship.Attitude) <= 0)
+        {
+            Impact();
+            return count;
+        }
         if ((u >= .5) == (outbound != FarSide))
         {
             Ship = Passage.Map(gate, World.Gate(!FarSide, t), Ship);

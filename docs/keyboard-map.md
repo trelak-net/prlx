@@ -64,6 +64,12 @@ From the main menu, a cabin flight opens in camera **1**. A saved walk opens in 
 | Enter at orbit review | Continue without correction, or apply the displayed change |
 | PgUp / PgDn at review | Edit the offset in 25 km steps within 20–500 km. Esc discards the change |
 | G | Leave the ship, inspect, collect or board. Select a row if two tasks are available |
+| Ctrl+D in free flight | Request [docking clearance](../tasks/M26.md) within 2 km. Select a port and press Enter |
+| Ctrl+R during approach | Withdraw the request |
+| Ctrl+G outside | Return to the airlock with assistance |
+| Ctrl+J / Ctrl+N outside | Select [equipment](../tasks/M20.md) / edit the name |
+| Ctrl+K / Ctrl+U at the instrument | Service / recover |
+| Ctrl+R at a surface camera | Open the ascent recording. Use ↑ / ↓ for frames and Esc to close |
 | U | Undock manually from the cabin at any station |
 | L | Begin descent at a lunar or Martian station or orbit review. Lift off after boarding on the surface |
 | V / Y | Show relative speed at the port / cancel an active scheduled return |
@@ -171,7 +177,7 @@ From a new flight press **F4 → F3**, type `Mars` and press **F4**. Press **Tab
 
 ## Menus, slots and profiles
 
-Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. Use **Q / E** or the chevrons to change affiliation. The paint and markings change immediately. Switching ships keeps the affiliation. Click **Start flight**, press **Enter** or double-click the ship name to board. These controls work while the specifications appear. In manual flight, **Q / E** control roll.
+Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. Use **Q / E** or the chevrons to change affiliation. Use **C** for paint, **M** for insignia and **O** for the operator at Atlas. The paint and markings change immediately. Switching ships keeps the affiliation. Click **Start flight**, press **Enter** or double-click the ship name to board. These controls work while the specifications appear. In manual flight, **Q / E** control roll.
 
 **Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 

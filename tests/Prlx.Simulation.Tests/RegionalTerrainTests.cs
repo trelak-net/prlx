@@ -49,3 +49,21 @@ public class RegionalTerrainTests
         }
     }
 }
+
+public class PlanetReliefTests
+{
+    [Theory]
+    [InlineData(World.Moon, -195, -825)]
+    [InlineData(World.Mars, -1940, -1255)]
+    public void GlobalGridPreservesMeanElevationAndMeridian(string id, int first, int equatorial)
+    {
+        var grid = PlanetRelief.For(id)!;
+        Assert.Equal(first, grid.Metres(0, 0));
+        Assert.Equal(equatorial, grid.Metres(360, 179));
+        for (int j = 0; j < PlanetRelief.Height; j++)
+        {
+            Assert.Equal(grid.Slope(-1, j), grid.Slope(719, j));
+            Assert.True(double.IsFinite(grid.Slope(0, j).East));
+        }
+    }
+}

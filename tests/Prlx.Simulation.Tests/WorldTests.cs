@@ -9,6 +9,36 @@ public class WorldTests
     private static readonly Scenario Basis = Scenario.Read(JsonSerializer.Deserialize<JsonElement>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "m1.json"))));
 
+    [Fact]
+    public void PropagatePoweredDepartureFromRecordedThrust()
+    {
+        var f = new FlightSession(Basis, HullType.Kepler);
+        Assert.True(f.Select(new Berth(World.Moon, 1)));
+        Assert.True(f.Release(true));
+        if (f.Cycling) Assert.True(f.Advance(f.UntilEvent) > 0);
+        Assert.True(f.Powered);
+        var arc = f.Route[f.ArcIndex];
+        Assert.Equal(StationLeg.Depart, arc.Phase);
+        Assert.Equal(arc.Start, f.Tick);
+        Vec3 x = f.Ship.Position, v = f.Ship.Velocity;
+        // Integrate the entire burn using midpoint force samples. Position and
+        // velocity stay independent of the planner until the final comparison.
+        const int half = 3;
+        double dt = 2.0 * half / f.Rate;
+        while (f.Tick < arc.End)
+        {
+            Assert.Equal(half, f.Advance(half));
+            var thrust = f.Ship.Attitude.Apply(f.LastCommand.Force) / f.Craft.Mass;
+            var a = thrust + World.Gravity(x + v * (dt * .5), f.Seconds);
+            x += (v + a * (.5 * dt)) * dt;
+            v += a * dt;
+            Assert.Equal(half, f.Advance(half));
+        }
+        Assert.Equal(arc.End, f.Tick);
+        Assert.InRange((x - f.Ship.Position).Length, 0, .01);
+        Assert.InRange((v - f.Ship.Velocity).Length, 0, .0001);
+    }
+
     private static FlightSession Reload(FlightSession f)
     {
         string path = Path.GetTempFileName();
@@ -276,6 +306,7 @@ public class WorldTests
         var cylinder = new TransitHull(1600, 3000, 0, 0);
         Assert.False(f.OpenTransit(cylinder, false));
         Assert.False(f.OpenTransit(cylinder with { Offset = 100 }));
+        Assert.False(f.OpenTransit(cylinder with { Length = 3700 }));
         Assert.True(f.OpenTransit(cylinder));
         Assert.False(f.CanNavigate);
         Assert.False(f.Release());

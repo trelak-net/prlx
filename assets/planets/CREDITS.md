@@ -9,6 +9,8 @@ Keep this notice with distributions. The project MIT license covers original cod
 * [Tethys (PIA12560)](https://science.nasa.gov/photojournal/map-of-tethys-february-2010/), [Dione (PIA08413)](https://science.nasa.gov/photojournal/map-of-dione-may-2008/), [Rhea (PIA12561)](https://science.nasa.gov/photojournal/map-of-rhea-february-2010/), [Enceladus (PIA08417)](https://science.nasa.gov/photojournal/map-of-enceladus/), [Iapetus (PIA11116)](https://science.nasa.gov/photojournal/map-of-iapetus-may-2008/) — NASA/JPL/Space Science Institute, Cassini and Voyager mosaics. The renderer removes sheet margins where present.
 * Vesta — [PIA14703](https://science.nasa.gov/photojournal/map-of-vestas-equatorial-latitudes-and-southern-hemisphere/), NASA/JPL-Caltech/UCLA/MPS/DLR/IDA, Dawn framing camera. The renderer uses an approximate south-aligned cylindrical placement and fills missing polar coverage and the caption area procedurally.
 
+The two global elevation grids use the same NASA LOLA and MOLA products as the equatorial strips. Each sample is the mean height in metres of an 8 × 8 source block. The [conversion tool](../../tools/prepare_relief.py) checks each input against sources.tsv.
+
 The renderer blends the longitude edges of the Saturn satellite and Vesta sheets to remove the printed borders before mipmap generation.
 
 NASA and JPL material is credited under the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and [JPL image policy](https://www.jpl.nasa.gov/jpl-image-use-policy/). Retain third-party credits and check separate rights for redistribution outside those policies. No endorsement is implied. See sources.tsv in the repository for the input URLs and SHA-256 values.

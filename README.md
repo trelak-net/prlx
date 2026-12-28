@@ -38,11 +38,25 @@ Only the docking camera (**2**) shows the alignment reticle. Press **1** to retu
 
 For a scheduled return to the departure port, press **Y** in Navigation before you approve an Earth trip. The ship docks, waits ten minutes of simulation time and checks the route again. The countdown shows the remaining time. Press **Y** during the flight or stop to cancel the return. Port commands and cancellation of an existing return take effect immediately. To try a closure, open Navigation, select a target and press **C**. Use **C** again to reopen the port.
 
+## Fly a route and collect measurements
+
+| Goal | Default controls |
+| --- | --- |
+| Choose the [exterior](tasks/M17.md#finishes-and-lights) | In the hangar use **C** for paint, **M** for insignia and **O** for the Atlas operator. Board to keep the selection. |
+| [Dock from free flight](tasks/M26.md) | Within 2 km of a station, press **Ctrl+D**. Select a port and press **Enter**. Use **2** to approach by hand or **P** to request guidance. **Ctrl+R** releases permission. |
+| [Plan station stops](tasks/M10.md) | At a station open **F4 → M**. Use **Insert** for a stop, **A** for a maneuver, **Tab** to change field, arrows to edit and **B** to calculate. Approve with **Enter**. **H** shows the trace. |
+| Read [bulletins](docs/09-onboard-information.md) | Open **I → N**. Use **F** to filter, **W** to follow a story, **S** to bookmark, **R** to change read status and **Enter** to read. |
+| [Observe and compare](tasks/M18.md) | In the telescope use **W A S D** to point, **Home** to center, **Tab** to pick a target, **T** to track and **Q / E** for gain. **R** opens Measurements. Press **1** to schedule, **2** for the archive or **3** to compare. |
+| [Work outside](tasks/M16.md) | Press **G** and wait for the airlock. **Ctrl+J** selects equipment. Use **G** at each task point, **Ctrl+K** for service, **Ctrl+U** for recovery and **Ctrl+G** to return. |
+| [Deploy and revisit a probe](tasks/M21.md) | Press **F4 → Ctrl+L**. Search by body or L number. Press **Enter** to preview and again to fly. After deployment, select the probe ID for a rendezvous. **Insert** transmits a trim command. |
+
+The itinerary supports 24 station stops. The editor accepts up to 16 local maneuvers per Earth station leg. Use the regular planner for a surface or catalog destination. To reproduce the three-leg example, run `dotnet run --project tools/Prlx.Replay -- --itinerary reference/m1.json examples/itinerary.json artifacts/station.json`.
+
 ## Keep a list of destinations
 
 Press **F3** to search the full catalog. Type `Mars` to replace the prompt with your query and a blinking caret. **Insert** selects **Save for later** and opens the destination in F4. The pin stays in this save. Only an approved preview changes the route. Use **F4** on a result for one trip or **Shift+F4** to plan an orbit. From Destinations, **Insert** adds or removes a pin. Each save keeps its own pins and recent visits. A visit counts when you dock, enter the selected orbit or land.
 
-The globe in **F4** is a shaded illustration. It uses a procedural pattern for surface detail. Use the catalog for orbital data.
+The globe in **F4** uses [surface maps](#planet-maps-and-regional-terrain) where available. Other objects use generated surface detail. Use the catalog for orbital data.
 
 ![Destinations with Mars selected and the route to its landing site](docs/f4/mars.png)
 
@@ -440,6 +454,8 @@ The independent checker compares the one-hour orbit and three approaches. See [S
 
 ### Check maps and the interface
 
+On Linux with GTK 4, PyGObject and X11 or XWayland, the launcher selects the smallest connected monitor that can fit the requested test window. Set `PRLX_CHECK_DATA` as below. The default window is 1280 × 720. The log shows the actual position and monitor size. Explicit `--screen`, `--position` and `--display-driver` options take priority. Ordinary play uses the desktop placement policy.
+
 Run `python3 encyclopedia/check.py` to validate the two editions and the article links. Run this check on a graphics device. The client writes PNG files in a temporary directory. Repeat at `1920x1080` and `3840x2160` to check scaling. The [landing benchmarks](tasks/M15.md#landing-benchmark) run separately from image capture.
 
 ```sh
@@ -455,14 +471,14 @@ Run `python3 encyclopedia/check.py` to validate the two editions and the article
 
 ### Planet maps and regional terrain
 
-Open **F4 → Destinations** for the map portrait. Compare the same body in **F3** and in flight. At lunar or Martian orbit review use **L** and camera **4** for descent. Use **P** to take control. The gear and the walking pilot sample the triangles of the local mesh. The elevation templates use fixed equatorial regions. The landing meridian sets the surface color map. The compact data ships offline. To rebuild from the pinned sources run `python3 tools/prepare_surfaces.py` followed by `dotnet build src/Prlx.Game -m:1`. See [FIX-064 and FIX-058](tasks/planetary-surfaces.md) for map provenance, the height API and the visual acceptance procedure.
+Open **F4 → Destinations** for the map portrait. Compare the same body in **F3** and in flight. At lunar or Martian orbit review use **L** and camera **4** for descent. Use **P** to take control. The gear and the walking pilot sample the triangles of the local mesh. The elevation templates use fixed equatorial regions. The landing meridian sets the surface color map. The compact data ships offline. To rebuild from the pinned sources run `python3 tools/prepare_surfaces.py` and `python3 tools/prepare_relief.py` followed by `dotnet build src/Prlx.Game -m:1`. See [FIX-064 and FIX-058](tasks/planetary-surfaces.md) for map provenance, the height API and the visual acceptance procedure.
 
 ## Choose a path through the project
 
 | I want to… | Start here |
 | --- | --- |
 | Review the game and decide what to change | [Playtest route and open decisions](docs/gameplay-review.md) |
-| Review planned field science and exploration | [Atlas to Mars experiment](docs/10-field-science.md#one-flight-to-mars) · [M18–M25 roadmap](docs/06-roadmap.md#field-science-and-exploration) · [First task for M18](tasks/M18.md) |
+| Run measurements and review the exploration roadmap | [Atlas to Mars experiment](docs/10-field-science.md#one-flight-to-mars) · [M18–M25 roadmap](docs/06-roadmap.md#field-science-and-exploration) · [Measurement controls](tasks/M18.md) |
 | Understand what the player will experience | [Design brief](docs/01-vision.md) |
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |

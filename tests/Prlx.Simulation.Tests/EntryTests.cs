@@ -59,3 +59,58 @@ public class EntryTests
         Assert.InRange((orbit.At(end).Velocity - host.Center(end).Velocity - v).Length, 0, .0001);
     }
 }
+
+public class PassageClearanceTests
+{
+    [Fact]
+    public void MovingExitAndRotatingBox()
+    {
+        Assert.True(PassageClearance.Intersects(new(980, 0, 40), new(-980, 0, 40), 6, 188));
+        Assert.False(PassageClearance.Intersects(new(980, 0, 340), new(-980, 0, 340), 6, 188));
+        Assert.False(PassageClearance.Intersects(new(950, 0, 10), new(940, 0, 12), 6, 188));
+        foreach (var type in new[] { HullType.Kepler, HullType.Polaris, HullType.Manta, HullType.Gemini })
+        {
+            var hull = HullProfile.For(type);
+            for (int i = 0; i < 360; i++)
+            {
+                var pose = Rotation.FromRadians(Vec3.Up * (i * Frames.Degrees));
+                Assert.True(PassageClearance.Margin(hull, default, pose) > 0);
+                Assert.True(PassageClearance.Margin(hull, Vec3.Right * 900, pose) < 0);
+            }
+        }
+    }
+
+}
+
+public class EphemerisTests
+{
+    [Fact]
+    public void ComparePhobosWithMar099()
+    {
+        double maximum = 0, propagated = 0;
+        var seed = MarsSystem.At(0).Phobos;
+        Vec3 x = seed.Position, v = seed.Velocity;
+        static Vec3 Gravity(Vec3 r) => -r * (MarsSystem.GM / Math.Pow(r.Length, 3));
+        var mars = World.Host(World.Mars);
+        for (int time = 0; time <= MarsSystem.Duration; time += 240)
+        {
+            // Compare both approximations to the same samples. Use the full
+            // seed velocity for the independent two-body integration.
+            if (time > 0)
+                for (int j = 0; j < 48; j++)
+                {
+                    v += Gravity(x) * 2.5;
+                    x += v * 5;
+                    v += Gravity(x) * 2.5;
+                }
+            propagated = Math.Max(propagated, (MarsSystem.At(time).Phobos.Position - x).Length);
+            var model = World.PhobosAt(time).Position - World.Center(mars, time).Position;
+            double error = (MarsSystem.At(time).Phobos.Position - model).Length;
+            if (time == 0) Assert.InRange(error, 0, .001);
+            maximum = Math.Max(maximum, error);
+        }
+        // Baseline error ceilings in metres over the two-day reference window.
+        Assert.InRange(maximum, 0, 6120510);
+        Assert.InRange(propagated, 0, 301542);
+    }
+}

@@ -85,6 +85,18 @@ To resume, guidance fits a new arc from the actual pose, velocity and spin. It c
 
 Both flight modes check the [same limits](../README.md#follow-a-landing-on-the-moon-or-mars) against the rotating ground. Manual contact stores a local pose. The ship, ramp, walk and ascent use this pose after time acceleration and reload.
 
+## Mars entry loads
+
+[Atmosphere](../src/Prlx.Simulation/Atmosphere.cs) samples air below or at 180 km. It subtracts the velocity of the rotating air from ship velocity relative to Mars. The generated atmosphere uses a surface density of 0.020 kg/m³, an 11 km scale height and an effective drag area of 12 m². Dynamic pressure is half the density times the square of the relative speed.
+
+The Sutton–Graves estimate uses the [Mars coefficient from NASA, page 4](https://ntrs.nasa.gov/api/citations/20060004824/downloads/20060004824.pdf#page=4). Heat flux in W/m² is `1.9027e-4 × sqrt(density / nose radius) × speed³`. The simulation assumes a 2 m nose radius for each ship. The generated design limits are 15 kPa and 750 kW/m². The planner rejects an arc above either limit. The gauges display instantaneous loads.
+
+## Phobos reference check
+
+[EphemerisTests](../tests/Prlx.Simulation.Tests/EntryTests.cs) compares positions in the Mars-centered inertial frame at 721 points, 240 s apart, starting at the MAR099 data epoch of 2027-01-01 TDB. This test measures the 48 h model error at the reference epoch. The displayed story calendar runs separately.
+
+The session uses a circular orbit at the initial radius for Phobos and the nearby station. The maximum difference from the reference is 6,120.51 km. A diagnostic velocity Verlet integration with both initial vectors and a 5 s step reduces the maximum to 301.54 km. It uses Mars gravity alone. The shared circular track keeps the port pose consistent with existing saves.
+
 ## Clock and prediction
 
 Use an accumulator, fixed steps and tick-addressed inputs. Interpolate rendering between consecutive states. Do not decide a collision from rendered frames. Pausing discards incoming wall time. Under load slow simulated progress and report it rather than silently skipping physics.

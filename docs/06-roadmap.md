@@ -1,8 +1,6 @@
 # Roadmap
 
-The [main game](../README.md#fly-between-earth-stations) now includes playable routes for M10 through M14 and [M17 flight hardware](../tasks/M17.md#flight-hardware). Choose a ship and start at station A, use **F4** for every flight and continue from the current berth. The [flight guide](../README.md#plan-a-flight-to-mars) includes the Mars orbit review and landing. See [STATUS](../STATUS.md) for verified paths and remaining acceptance checks.
-
-**Next engineering work.** Continue the [M10 editor and replay checks](../tasks/M10.md#acceptance). The [field science proposal](#field-science-and-exploration) adds eight future milestones to the same game. Its first experiment needs only Atlas and the ship. The [playtest fixes](#playtest-fixes), [landing, EVA and hardware reviews](#milestones-from-playtesting) and [engineering checks](#acceptance-work) remain separate.
+The [main game](../README.md#fly-a-route-and-collect-measurements) integrates flight, field equipment and observations. Read [STATUS](../STATUS.md) for measurements and open checks. The [engineering work](#acceptance-work) covers physical accuracy and interactive review. M23 through M25 stay in the design backlog.
 
 ## Playtest fixes
 
@@ -83,11 +81,11 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-059 — Show the current field of view.** The [telescope](../README.md#zoom-the-telescope) displays the vertical angle selected with the mouse wheel. It retains the setting across target changes and a visit to help or the flight menu. Each new telescope view starts at 12°.
 - [x] **FIX-060 — Resolve small discs at high magnification.** The sky renderer uses the angular size of the body and the current pixel scale. The [rendered test](../tasks/M4.md#onboard-telescope-review) compares the illuminated edge of Mars with its projected position at 0.01°.
 
-The remaining observatory work from [PR #3](https://github.com/trelak-net/prlx/pull/3) belongs to the same onboard instrument.
+The [telescope](../tasks/M18.md#telescope) includes the following controls from the [PR #3 review](https://github.com/trelak-net/prlx/pull/3).
 
-- [ ] Let the pilot point the telescope manually.
-- [ ] Render multiple bodies in the same field and let the pilot select and track a moon in the image.
-- [ ] Add exposure control and an image archive that retains the observation settings.
+- [x] Let the pilot point the telescope manually.
+- [x] Render multiple bodies in the same field and let the pilot select and track a moon in the image.
+- [x] Add exposure control and an image archive that retains the observation settings.
 
 ### Hangar and affiliation
 
@@ -102,7 +100,7 @@ The remaining observatory work from [PR #3](https://github.com/trelak-net/prlx/p
 
 The [flight controls](keyboard-map.md#flight-and-hud) keep views 1–5. The cabin uses a drawn window frame and the [pilot position for each hull](../tasks/M17.md#cockpit-visibility) to show the bow. The docking axis stays fixed. The station overview, chase and lunar view are virtual aids. The camera selected by the pilot survives manual, scheduled and planned departure. Three additional inspection cameras use the hull bounds. Their aim is independent of flight inputs.
 
-The telescope uses the same ship position for the image, occultation test and observation record. Station destinations offer a separate host-body choice. The receiver starts with individual Earth images from Atlas OPT-01, mounted 120 m along station −Y. The command intercepts the moving station. Setup, exposure and processing take 2, 1 and 1 seconds respectively. The return wave meets the actual ship path. These images are session-only. [M18](../tasks/M18.md) adds science requests, persistence and replay. Probe sources and recordings remain in M20–M22.
+The telescope uses the same ship position for the image, occultation test and observation record. Station destinations offer a separate host-body choice. The receiver starts with individual Earth images from Atlas OPT-01, mounted 120 m along station −Y. The command intercepts the moving station. Setup, exposure and processing take 2, 1 and 1 seconds respectively. The return wave meets the actual ship path. Quick camera images last for the session. [Measurements](../tasks/M18.md) retains instrument requests, exposures and survey records in the flight save.
 
 **Checks for the design**
 
@@ -147,11 +145,9 @@ The first playtest on 2026-12-26 led to M15–M17. The docking review on 2026-12
 
 ### M16 — Extravehicular activity
 
-Design the full procedure for leaving the ship in a powered suit, working outside and returning through the airlock. Coordinate the hatch dimensions and working distances with M17.
-
-- [ ] Make each step clear from the cabin through the airlock to the external task and back. Show who has control, the next action and the way back to the hatch.
-- [ ] Check the camera and relative motion during exit, maneuvering, work and reentry. Test with a moving ship and verify that the pilot can recover after drifting away.
-- [ ] Check assistance and the work position at an instrument mount. With M20, install, commission, service and recover a device. Return to the hatch without requiring a walkable interior.
+- [x] [Operate the airlock and powered suit](../tasks/M16.md). Test exit, drift and assisted return on all four moving hulls. Reload the pressure cycle.
+- [x] [Deploy, commission, service and recover instruments](../tasks/M20.md) at a station, on a surface and in space.
+- [ ] Review the helmet view and rail transitions on each hull with the player.
 
 ### M17 — Spacecraft and orbital station design
 
@@ -166,19 +162,15 @@ New games use the four supplied spacecraft and four station classes. The 1.90 m 
 - [x] Simulate [capture and release](../tasks/M17.md#docking-and-release) on the flight clock. Interlock the hatches and latches. Resume from a saved intermediate pose and compare the next ticks with an uninterrupted flight.
 - [x] Integrate the [Orbital 2.1 finishes and lights](../tasks/M17.md#finishes-and-lights). Assign repeatable paint and markings for each playthrough. Drive both ship hatch leaves, the lock wheel and the station signals from the flight clock.
 - [x] Choose an [affiliation](../tasks/M17.md#finishes-and-lights) in the hangar, preview the paint and insignia on any hull, and keep the choice in each save. Older flights keep their previous markings.
-- [ ] Let the player choose colors and insignia separately. Define station operator selection and when a story assignment takes priority. Show the result before boarding and save confirmed choices.
+- [x] Choose paint, insignia and the Atlas operator independently. Preview the choices before boarding and save the overrides.
 - [ ] Compare the pilot, hatch, ship, docking port and station at the same scale. Check clearance for the suit and for a ship approaching a port with adjacent berths occupied.
 - [ ] Review the designs from the cockpit, docking camera and suit. Match the visible geometry to the docking points, airlocks, thrusters and collision volumes. Keep port numbers legible on approach.
 - [ ] Include the science rack, docking ring, deployed hardware and exhaust clearance in the scale study. Recognize the long-range ship by silhouette, name, radiators, optics, antennas, thrusters, lights and service fittings.
 
 ### M26 — Request docking clearance in free flight
 
-**Planned.** A pilot who reaches a station in free flight should be able to request docking from the cockpit without creating a route in F4. The request keeps the ship under manual control.
-
-- [ ] Add a cockpit action and a configurable shortcut. Let the pilot identify the nearby station and select a free, compatible [berth](07-continuous-flight.md#earth-station-a). Show the reason when a port is unavailable.
-- [ ] Have the station confirm clearance and reserve the selected port. Show the station name, port number and approach instruments for that moving port. Keep the ship's position, velocity, attitude and spin when clearance arrives.
-- [ ] Let the pilot fly the approach or hand it to the autopilot. Use the same [capture limits and latch sequence](../tasks/M17.md#docking-and-release) as a planned arrival. If clearance is denied or withdrawn, explain why and let the pilot request another port. Release the reservation on cancellation.
-- [ ] Test departure from Atlas D01, manual docking at another Atlas port and an autopilot handover at a lunar station. Repeat with a closed port. Check that the selected ring, docking camera and instruments agree throughout the approach.
+- [x] [Request a berth](../tasks/M26.md) with **Ctrl+D**, fly the approach with camera **2** or request guidance with **P**. Change or release permission without a route.
+- [x] Verify manual D01 to D02 contact, lunar guidance, port closure, moving service craft, release after rejection and reload. Check the service model in the client.
 
 ## Player requests
 
@@ -200,11 +192,11 @@ All items below belong to the same game. The stage in each row identifies the fi
 | M13 | [Arrive at Mars](07-continuous-flight.md#orbits-and-correction-points), check the first orbit, transfer to a second orbit and choose station docking or landing. |
 | Before M14 | Receive a [report about an unidentified object](09-onboard-information.md#the-kuiper-belt-report) on a provisional orbit around the Sun in the Kuiper belt. Follow later reports, narrow the search and investigate. Keep its identity open. |
 | M14 | Take very large objects through the [Solar System gate](04-sky-and-gates.md#solar-system-gate-geometry). The gate has a 2 km outer diameter, a square 100 × 100 m rim section and a 1.8 km clear opening. Use a diameter of 1.6 km for a medium-sized example. Check clearance along the full length of each object. |
-| M18–M19 · planned | [Request an exposure](10-field-science.md#one-flight-to-mars) from a moving station. Allow for signal travel in both directions. Compare it with the ship's view and use parallax to choose a follow-up or continue the flight. |
-| M20–M22 · planned | Carry compact instruments. Deploy probes with at most small maneuvering thrusters. Select [Lagrange regions by body pair](07-continuous-flight.md#science-destinations), revisit equipment and retrieve archived evidence. |
+| M18–M19 | [Request an exposure](10-field-science.md#one-flight-to-mars) from a moving station. Allow for signal travel in both directions. Compare it with the ship's view and use parallax to choose a follow-up or continue the flight. |
+| M20–M22 | Carry compact instruments. Deploy probes with at most small maneuvering thrusters. Select [Lagrange regions by body pair](07-continuous-flight.md#science-destinations), revisit equipment and retrieve archived evidence. |
 | M23–M24 · planned | Connect the [hangar selection](10-field-science.md#affiliation-and-other-researchers) to research policies and resources. Meet other scientists, share public results or investigate a private prospecting claim. |
 | M25 · planned | Investigate an optional lead using the same evidence and flight tools. Keep free exploration available. |
-| [M26 · planned](#m26--request-docking-clearance-in-free-flight) | Request clearance at a nearby station in free flight. Select a port and dock manually or with the autopilot. |
+| [M26](#m26--request-docking-clearance-in-free-flight) | Request clearance at a nearby station in free flight. Select a port and dock manually or with the autopilot. |
 
 ## Solar System catalog
 
@@ -237,7 +229,7 @@ The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains th
 
 **[The story begins in 2070](01-vision.md#the-pilot-as-a-scientist).** Robots and automated systems handle most routine work. In M19, check that the pilot can inspect the evidence behind an automatic match. In M22, let a survey flag a change while the pilot flies elsewhere. The pilot can choose a follow-up or continue the approved flight.
 
-**Proposed sequence · 26 December 2026.** All checks below are pending. M18 and M19 can use an existing station and the ship while landing, EVA and vehicle design remain under review. The [design](10-field-science.md) separates author direction from examples and [open decisions](10-field-science.md#decisions-for-review).
+[Measurements and surveys](../tasks/M18.md), [equipment](../tasks/M20.md) and [probe navigation](../tasks/M21.md) share the flight clock and save. The table retains the acceptance scenarios for implementation and playtesting.
 
 | Milestone and playable step | Depends on | Acceptance evidence to collect |
 | --- | --- | --- |
@@ -252,11 +244,11 @@ The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains th
 
 ## Acceptance work
 
-- **M10**. Compare the per-maneuver flight trace with the approved plan. Extend the editor to individual burns, turns and arbitrary multi-stop itineraries. Test additional occupied ports and recovery after a rejected approach.
-- **M11**. Compare the powered orbit changes with an independent propagator. Check continuous clearance between forecast samples on the longest trips.
-- **M12**. Verify perception of the warning mix on speakers, test sight lines on a physical GPU and extend the suit checks to freely moving vehicles. Complete the bulletin filters and follow controls.
-- **M13**. Validate the atmospheric model and heating limits with independent entry cases. Check higher precision satellite ephemerides against the two-body catalog estimates.
-- **M14**. Extend obstruction checks to moving exit traffic and additional hull shapes. Compare the two views during ship rotation and reversal. Keep the identity and origin of the object open.
+- **M10**. [Replay and compare edited station flights](../tasks/M10.md). Further work covers mixed surface and orbit itineraries and manual maneuver editing outside the Earth station area.
+- **M11**. The cruise check sweeps the relative paths of moving bodies. The numerical orbit check propagates circular insertion states with velocity Verlet. A separate [powered departure check](../tests/Prlx.Simulation.Tests/WorldTests.cs) integrates thrust and gravity over 95 s. Extend this check to the transfer and capture phases.
+- **M12**. [Filters and follows](09-onboard-information.md) persist in each save. Check warning audibility on speakers and suit sight lines on all hulls.
+- **M13**. [Entry and ephemeris tests](../tests/Prlx.Simulation.Tests/EntryTests.cs) compare Mars air loads and check the Phobos approximation against MAR099. Version the [satellite and station model](02-flight-model.md#phobos-reference-check) before migrating saved trajectories.
+- **M14**. The passage checks rotating hulls and reserves clearance for station structures and moving shuttles. Compare both views during rotation and reversal.
 
 ### Additional flight checks
 

@@ -22,6 +22,12 @@ public partial class ControlsCheck : Node
                 Directory.EnumerateFiles(data, "*.json").Any() || Directory.EnumerateFiles(data, "*.cfg").Any())
                 throw new InvalidOperationException("Run the control checks with fresh XDG_DATA_HOME and PRLX_CHECK_DATA.");
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (Graphics)
+            {
+                var window = GetWindow();
+                GD.Print($"Test window {DisplayServer.GetName()} screen {window.CurrentScreen} " +
+                    $"at {window.Position}, size {window.Size}, monitor {DisplayServer.ScreenGetSize(window.CurrentScreen)}");
+            }
             _game = GD.Load<PackedScene>("res://Session.tscn").Instantiate<SessionScene>();
             if (OS.GetCmdlineUserArgs() is [var test, var body] && test is "--measure-landing" or "--measure-handover")
             {
@@ -506,6 +512,7 @@ public partial class ControlsCheck : Node
         Keys(Space);
         var frames = new List<ulong> { Time.GetTicksUsec() };
         Keys(L, X);
+        GD.Print($"M15 start command {(Time.GetTicksUsec() - frames[0]) / 1000.0:F1} ms");
         Check(Flight.Landing && _game.Speed == 100, "Begin the accelerated descent");
         ulong longest = 0;
         long takeover = -1;
@@ -515,6 +522,8 @@ public partial class ControlsCheck : Node
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             ulong now = Time.GetTicksUsec();
+            if (now - frames[^1] >= 50000)
+                GD.Print($"M15 frame {frames.Count}: {(now - frames[^1]) / 1000.0:F1} ms, tick {Flight.Tick}, phase {Flight.Leg}, height {Flight.SurfaceHeight:F1} m");
             longest = Math.Max(longest, now - frames[^1]);
             frames.Add(now);
             if (handover && takeover < 0 && Flight.UntilTouchdown <= 170 * Flight.Rate)

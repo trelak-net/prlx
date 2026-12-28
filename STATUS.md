@@ -1,6 +1,35 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the corrected orbit, change the altitude with **PgUp** and press **Enter**. At the next review press **Enter** to descend. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. Use the [flight and measurement guide](README.md#fly-a-route-and-collect-measurements) and the [keyboard map](docs/keyboard-map.md). See the [roadmap](docs/06-roadmap.md#acceptance-work) for the next checks.
+
+## 2026-12-28 — Flight, field work and observation integration
+
+The three development branches now share one flight session. The pilot can [request a port](tasks/M26.md) after release, edit [station trips](tasks/M10.md), operate the [airlock](tasks/M16.md), install [instruments](tasks/M20.md) and return to a [moving probe](tasks/M21.md). The [measurement archive](tasks/M18.md) keeps the received data when the pilot recovers an instrument. The reference checks include a 95 s departure integrated from engine forces, insertion orbits, moving clearances and [Mars entry loads](docs/02-flight-model.md#mars-entry-loads).
+
+### Checks on the merged build
+
+- `tools/check.sh --atlas` with local data passed 327 simulation tests, the M1 reference replay, 542 headless control assertions, fleet and font checks and scene loads through T1. An earlier short headless menu run logged an ObjectDB cleanup warning on exit. The final run closed cleanly. The control test creates a directory at slot 30 to exercise the save error path.
+- `python3 encyclopedia/check.py` checked 137 entries in each language and 283 links. The [itinerary command](README.md#fly-a-route-and-collect-measurements) reproduced 31 events with the final tick at 390795.
+- Ran the [graphical check](README.md#check-maps-and-the-interface) with `switcherooctl launch tools/play.sh`, `--disable-vsync`, `--capture-review` and an isolated profile. All 724 assertions passed. The log identified the RTX 4060 Laptop GPU, NVIDIA 620.85.02, OpenGL Compatibility and a 1280 × 720 window on X11 screen 2. This was the built-in 3456 × 2160 panel. Checked the lunar portrait, region selection and observation comparison. The projected Mars limb was 97.78 pixels from center. The image measured 98 pixels.
+
+### Landing timings
+
+The [landing benchmark](tasks/M15.md#landing-benchmark) used the same GPU and screen, a new profile and an empty cache per run. Each row is a separate accelerated flight. The handover test takes control during descent and returns to guidance. The terrain preparation includes the translucent surface and exhaust materials.
+
+| Run | Mean FPS | Minimum frames in one second | Longest frame (ms) |
+| --- | ---: | ---: | ---: |
+| Moon | 59.7 | 52 | 142.8 |
+| Mars | 59.7 | 52 | 141.1 |
+| Moon with handover | 59.8 | 52 | 140.5 |
+| Mars with handover | 59.8 | 52 | 143.7 |
+
+An earlier Mars handover with concurrent CPU work dropped to 18 frames in one second and a 719.3 ms frame. The isolated trials cleared the 30 FPS threshold. Individual stalls remain at terrain transitions. The tests used the dummy audio driver.
+
+### Next checks
+
+1. Profile the first terrain draw and the near-ground transition. Review both full descents at ×1 with sound. Check helmet and hatch visibility across all four ships.
+2. Version the [Phobos motion model](docs/02-flight-model.md#phobos-reference-check) for saved flights. The maximum difference from MAR099 is 6,120.51 km in 48 hours. The diagnostic two-body integration reduces it to 301.54 km. Check active approaches and attached ships across any change to the shared track.
+3. Extend itineraries to mixed surface and orbit destinations. The current editor supports station stops and local maneuvers between Earth stations. The Lagrange regions use controlled reference loops. The measurement comparison uses paired frames. See the [acceptance list](docs/06-roadmap.md#acceptance-work).
 
 ## 2026-12-28 — Docking reticle (FIX-066)
 

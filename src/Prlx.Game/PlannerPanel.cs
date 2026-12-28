@@ -343,6 +343,7 @@ internal partial class SessionPanel
         {
             _globeId = body.Id;
             var map = PlanetMaps.Get(body.Instrument).Pixels;
+            var terrain = PlanetRelief.For(body.Instrument);
             using var image = Image.CreateEmpty(224, 224, false, Image.Format.Rgba8);
             var light = new Vector3(-.72f, -.55f, .43f).Normalized();
             for (int y = 0; y < 224; y++)
@@ -355,7 +356,14 @@ internal partial class SessionPanel
                     float longitude = MathF.Atan2(u, z) / MathF.Tau + .5f;
                     float latitude = MathF.Asin(v) / MathF.PI + .5f;
                     var tint = map.GetPixel((int)(longitude * map.GetWidth()), (int)(latitude * map.GetHeight()));
-                    float value = body.Instrument == "sun" ? 1 : .38f + .78f * Math.Max(0, light.Dot(new(u, v, z)));
+                    var normal = new Vector3(u, v, z);
+                    if (terrain != null)
+                    {
+                        var slope = terrain.Slope((int)(longitude * PlanetRelief.Width), (int)(latitude * PlanetRelief.Height));
+                        var east = new Vector3(z, 0, -u).Normalized();
+                        normal = (normal - east * (float)slope.East - normal.Cross(east) * (float)slope.South).Normalized();
+                    }
+                    float value = body.Instrument == "sun" ? 1 : .38f + .78f * Math.Max(0, light.Dot(normal));
                     image.SetPixel(x, y, new Color(tint * value, Math.Min(1, z * 9)));
                 }
             image.GenerateMipmaps();
