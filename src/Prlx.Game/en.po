@@ -2792,3 +2792,36 @@ msgstr "Related entries"
 
 msgid "SESSION_KEY_INFO_LIBRARY"
 msgstr "Open encyclopedia"
+
+msgid "SESSION_REGIONS"
+msgstr "Lagrange points"
+
+msgid "SESSION_REGIONS_SHORT"
+msgstr "L1 – L5"
+
+msgid "SESSION_REGION_SEARCH"
+msgstr "Search by pair, body or point"
+
+msgid "SESSION_MAINTAINED_TRACK"
+msgstr "Maintained trajectory · rotating frame · schematic"
+
+msgid "SESSION_PROBE_APPROACH"
+msgstr "Probe intercept · 35 m standoff"
+
+msgid "SESSION_REGION_GO"
+msgstr "Start flight"
+
+msgid "SESSION_PROBE_TRIM"
+msgstr "Trim drift"
+
+msgid "SESSION_KEY_NAV_REGIONS"
+msgstr "Lagrange points and probes"
+
+msgid "SESSION_CONTEXT_REGIONS"
+msgstr "Lagrange points"
+
+msgid "SESSION_KEY_REGIONS_ERASE"
+msgstr "Erase the last character"
+
+msgid "SESSION_KEY_REGIONS_CORRECT"
+msgstr "Trim probe drift"

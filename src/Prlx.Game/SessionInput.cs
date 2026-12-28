@@ -29,6 +29,7 @@ public partial class SessionScene
         Screen.Settings => "settings",
         Screen.Menu => "menu",
         Screen.Library => "library",
+        Screen.Regions => "regions",
         Screen.Load or Screen.Save or Screen.Bindings => "slots",
         _ => "confirm"
     };
@@ -199,13 +200,18 @@ public partial class SessionScene
             GetViewport().SetInputAsHandled();
             return;
         }
-        bool text = context == "catalog" && !key.MetaPressed && (!key.CtrlPressed || key.AltPressed) &&
+        bool text = context is "catalog" or "regions" && !key.MetaPressed && (!key.CtrlPressed || key.AltPressed) &&
             Rune.IsValid((int)key.Unicode) && !Rune.IsControl(new Rune((int)key.Unicode));
         var action = text ? Search : chord == null ? null : Controls.Find(context, chord);
         if (!_owner.Accept(Code(key), action, key.Echo, PilotEnabled)) return;
         GetViewport().SetInputAsHandled();
         if (text)
         {
+            if (Page == Screen.Regions)
+            {
+                if (RegionQuery.Length < 36) FindRegion(RegionQuery + char.ConvertFromUtf32((int)key.Unicode));
+                return;
+            }
             CategoryFocus(false);
             if (Query.EnumerateRunes().Count() < Controls.Spec.Keyboard.MaxSearchLength)
                 Filter(Query + char.ConvertFromUtf32((int)key.Unicode));
@@ -218,6 +224,7 @@ public partial class SessionScene
         string context = Context;
         if (!Controls.Applies(id, context)) return;
         if (id == "ui.menu") Open(Screen.Menu);
+        else if (id == "nav.regions") OpenRegions();
         else if (Page == Screen.Navigation && PlannerLayer(id)) { }
         else if (id == "ui.help")
         {
@@ -237,6 +244,7 @@ public partial class SessionScene
             else if (Page == Screen.Confirm) CancelQuit();
             else Back();
         }
+        else if (Page == Screen.Regions) RegionAction(id);
         else if (id == "info.library") OpenLibrary();
         else if (Page == Screen.Library) LibraryAction(id);
         else if (id == "info.toggle") Information();

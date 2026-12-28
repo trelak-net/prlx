@@ -21,6 +21,7 @@
     "hud",
     "list",
     "nav",
+    "regions",
     "preview",
     "info",
     "catalog",
@@ -61,6 +62,7 @@
     ],
     "panels": [
       "nav",
+      "regions",
       "preview",
       "info",
       "catalog",
@@ -85,6 +87,7 @@
       "confirm"
     ],
     "rows": [
+      "regions",
       "main",
       "menu",
       "settings",
@@ -93,6 +96,7 @@
       "library"
     ],
     "paged": [
+      "regions",
       "catalog",
       "slots",
       "library"
@@ -128,7 +132,7 @@
       "F9"
     ],
     "textContexts": [
-      "catalog"
+      "catalog", "regions"
     ],
     "precisionContexts": [
       "@pilot"
@@ -137,6 +141,9 @@
     "maxSearchLength": 50
   },
   "actions": [
+    {"id": "nav.regions", "keys": ["Ctrl+KeyL"], "inContexts": ["nav", "docked", "transfer", "orbit", "hold", "local"], "trigger": "press"},
+    {"id": "regions.erase", "keys": ["Backspace"], "inContexts": ["regions"], "trigger": "repeat"},
+    {"id": "regions.correct", "keys": ["Insert"], "inContexts": ["regions"], "trigger": "press"},
     {"id": "ui.back", "keys": ["Escape"], "inContexts": ["@interface", "adjust"], "trigger": "press"},
     {"id": "ui.help", "keys": ["F1"], "inContexts": ["@session"], "trigger": "press"},
     {"id": "ui.menu", "keys": ["F10"], "inContexts": ["@session"], "trigger": "press"},

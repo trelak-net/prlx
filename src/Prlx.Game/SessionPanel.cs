@@ -25,7 +25,7 @@ internal partial class SessionPanel : PilotPanel
         if (b.EstimatedMass) fields.Add(T("EST_MASS"));
         return "CSOC · " + T("ESTIMATED") + " " + string.Join(", ", fields);
     }
-    private string OrbitRange(CatalogOrbit orbit) => FormatRange((BodyCatalog.Get(orbit.BodyId).Center(Flight.Seconds).Position - Flight.Ship.Position).Length);
+    private string OrbitRange(CatalogOrbit orbit) => FormatRange(((orbit.Region?.At(Flight.Seconds) ?? BodyCatalog.Get(orbit.BodyId).Center(Flight.Seconds)).Position - Flight.Ship.Position).Length);
     private string Station(string id) => id switch
     {
         EarthStations.A or EarthStations.B or World.Relay => NameOf(id),
@@ -78,6 +78,7 @@ internal partial class SessionPanel : PilotPanel
         {
             case Screen.Save:
             case Screen.Load: Slots(); break;
+            case Screen.Regions: RegionPanel(); break;
             case Screen.Flight: Hud(); break;
             case Screen.Information: Information(); break;
             case Screen.Catalog: Directory(); break;
@@ -107,7 +108,7 @@ internal partial class SessionPanel : PilotPanel
     private string SaveLabel(FlightSession game)
     {
         string location = game.FreeFlight ? T("COAST") :
-            game.Orbit is { } orbit ? T(game.Orbiting ? "ORBIT_KEY" : "EN_ROUTE") + " " + NameOf(orbit.BodyId) : game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
+            game.Orbit is { } orbit ? T(game.Orbiting ? "ORBIT_KEY" : "EN_ROUTE") + " " + OrbitName(orbit) : game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
             T("EN_ROUTE") + " " + (game.SurfaceDestination ? LandingName(game.Target.StationId) : Station(game.Target.StationId));
         string identity = game.Affiliation == PlayerAffiliation.Legacy ? "" : $" · {AffiliationName(game.Affiliation)}";
         return $"{T("PLAYTHROUGH")} {game.Playthrough}{identity} - {location} - {Clock(game.PlaySeconds)}";

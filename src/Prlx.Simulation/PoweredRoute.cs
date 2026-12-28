@@ -307,7 +307,7 @@ public sealed partial class FlightSession
         if (!Powered && Orbit != null)
         {
             Leg = StationLeg.Orbiting;
-            Visit(Orbit.BodyId);
+            if (Orbit.Region == null) Visit(Orbit.BodyId);
             Automatic = false;
             LastCommand = default;
             return;

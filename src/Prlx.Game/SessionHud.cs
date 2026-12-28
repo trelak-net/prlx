@@ -136,7 +136,7 @@ internal partial class SessionPanel
         Caption(398, 21, T("IMAGE_SOURCE") + "  " + source + "     /     " + T("SUBJECT") + "  " + subject, Snow);
         if (Flight.HasFlightTarget)
         {
-            string destination = Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) :
+            string destination = Flight.Orbit is { } orbit ? OrbitName(orbit) :
                 Flight.SurfaceDestination ? LandingName(Flight.Target.StationId) : Id(Flight.Target);
             Caption(398, 42, T("FLIGHT_TARGET") + "  " + destination, Accent);
         }
@@ -238,6 +238,11 @@ internal partial class SessionPanel
         }
         else if (Flight.Review)
             OrbitReview();
+        else if (Flight.Orbiting && Flight.Orbit?.Region is { } region)
+        {
+            Caption(Margin, Bottom - Step, T(region.Probe == null ? "MAINTAINED_TRACK" : "PROBE_APPROACH"), Accent);
+            LabelAt(Margin, Bottom, RegionName(region), Snow);
+        }
         else if (Flight.Orbiting)
         {
             var orbit = Flight.Orbit!;
@@ -272,7 +277,7 @@ internal partial class SessionPanel
             DockingReadings();
         else
         {
-            if (Flight.Orbit is { } target) LabelAt(Margin, Bottom, NameOf(target.BodyId), Snow);
+            if (Flight.Orbit is { } target) LabelAt(Margin, Bottom, OrbitName(target), Snow);
             else if (Flight.SurfaceDestination) LabelAt(Margin, Bottom, LandingName(Flight.Target.StationId), Snow);
             else Port(Flight.Target, Bottom);
             float end = Caption(Margin, Bottom - Step, Leg(Flight.Leg), Accent);

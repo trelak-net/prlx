@@ -2792,3 +2792,36 @@ msgstr "Powiązane hasła"
 
 msgid "SESSION_KEY_INFO_LIBRARY"
 msgstr "Otwórz encyklopedię"
+
+msgid "SESSION_REGIONS"
+msgstr "Punkty Lagrange’a"
+
+msgid "SESSION_REGIONS_SHORT"
+msgstr "L1 – L5"
+
+msgid "SESSION_REGION_SEARCH"
+msgstr "Szukaj pary, ciała lub punktu"
+
+msgid "SESSION_MAINTAINED_TRACK"
+msgstr "Tor utrzymywany aktywnie · układ wirujący · schemat"
+
+msgid "SESSION_PROBE_APPROACH"
+msgstr "Spotkanie z sondą · odstęp 35 m"
+
+msgid "SESSION_REGION_GO"
+msgstr "Rozpocznij lot"
+
+msgid "SESSION_PROBE_TRIM"
+msgstr "Skoryguj dryf"
+
+msgid "SESSION_KEY_NAV_REGIONS"
+msgstr "Punkty Lagrange’a i sondy"
+
+msgid "SESSION_CONTEXT_REGIONS"
+msgstr "Punkty Lagrange’a"
+
+msgid "SESSION_KEY_REGIONS_ERASE"
+msgstr "Usuń ostatni znak"
+
+msgid "SESSION_KEY_REGIONS_CORRECT"
+msgstr "Skoryguj dryf sondy"

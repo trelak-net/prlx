@@ -89,7 +89,7 @@ public sealed partial class FlightSession
             current = end;
         }
 
-        Body Destination(double t) => goal?.Body.Center(t) ?? (surface ? World.Center(SurfaceBody, t) : Target.StationAt(t));
+        Body Destination(double t) => goal?.Region?.At(t) ?? goal?.Body.Center(t) ?? (surface ? World.Center(SurfaceBody, t) : Target.StationAt(t));
         var delta = Destination(Seconds).Position - Ship.Position;
         double distance = delta.Length;
         var direction = distance > 1 ? delta.Unit() : Vec3.Right;
@@ -111,7 +111,7 @@ public sealed partial class FlightSession
         else if (Orbiting)
         {
             var origin = Orbit!;
-            Add(StationLeg.Climb, Lift(origin), t => Above(origin, t, direction));
+            if (origin.Region == null) Add(StationLeg.Climb, Lift(origin), t => Above(origin, t, direction));
         }
         else if (reference is { } port)
         {
@@ -128,7 +128,17 @@ public sealed partial class FlightSession
             cruise = Math.Max(cruise, 4.5 * (current.Velocity - destination.Velocity).Length / DriveAcceleration * factor);
         var separation = current.Position - destination.Position;
         Vec3 incoming = separation.Length > 1 ? separation.Unit() : -direction;
-        if (goal != null)
+        if (goal?.Region != null)
+        {
+            // Fly to a standoff on the arrival side. Match the moving target at capture.
+            Add(StationLeg.Transfer, cruise, t =>
+            {
+                var arrival = goal.At(t);
+                return arrival with { Position = arrival.Position + incoming * 1000 };
+            });
+            Add(StationLeg.Capture, 180, goal.At);
+        }
+        else if (goal != null)
         {
             Add(StationLeg.Transfer, cruise, t => Above(goal, t, incoming));
             Add(StationLeg.Capture, Lift(goal), goal.At);

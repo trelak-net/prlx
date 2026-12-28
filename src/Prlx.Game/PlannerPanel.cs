@@ -24,10 +24,10 @@ internal partial class SessionPanel
     }
 
     private string LandingName(string id) => NameOf(id) + " · " + T("SURFACE_SITE");
-    private string FlightEndpoint => Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) + " · " + OrbitLabel(orbit) :
+    private string FlightEndpoint => Flight.Orbit is { } orbit ? orbit.Region != null ? OrbitName(orbit) : NameOf(orbit.BodyId) + " · " + OrbitLabel(orbit) :
         Flight.SurfaceDestination ? LandingName(Flight.Target.StationId) : Id(Flight.Target);
     private string FlightLocation => Flight.FreeFlight ? Leg(Flight.Leg) : Flight.Attached is { } port ? Id(port) : Flight.Orbiting ?
-        NameOf(Flight.Orbit!.BodyId) + " · " + OrbitLabel(Flight.Orbit) :
+        FlightEndpoint :
         Leg(Flight.Leg) + "   →   " + FlightEndpoint;
     private string PlaceName(TravelPlace place) => place.Missing ? T("TARGET_MISSING") :
         place.Body is { } body ? NameOf(body.Id) : Station(place.Stations[0]);
@@ -79,7 +79,8 @@ internal partial class SessionPanel
         Line(RailEnd, 96, RailEnd, 685, Frame);
         ButtonAt(61, 48, 62, Shortcut("nav.toggle"), () => Scene.Dispatch("nav.toggle"), false, 34);
         Text(139, 74, T("TRAVEL"), 24, White, true, 327);
-        Styled(492, 71, FlightLocation + "   ·   " + Flight.Hull, TextRole.Telemetry, Soft, 522, HorizontalAlignment.Right);
+        Styled(479, 71, FlightLocation + "   ·   " + Flight.Hull, TextRole.Telemetry, Soft, 313, HorizontalAlignment.Right);
+        ButtonAt(801, 48, 218, KeyLabel("nav.regions", "REGIONS_SHORT"), () => Scene.Dispatch("nav.regions"), false, 34);
         ButtonAt(1034, 48, 178, KeyLabel("ui.back", "BACK"), () => Scene.Dispatch("ui.back"), false, 34);
         PlacesList();
         if (Scene.ActiveRoute) CurrentFlight();

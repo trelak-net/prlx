@@ -7,13 +7,15 @@ public enum OrbitKind { Low, High, Polar, Retrograde }
 /// <summary>Analytic circular orbit relative to the selected body, in SI and J2000 axes.</summary>
 public sealed record CatalogOrbit(string BodyId, OrbitKind Kind)
 {
+    public LibrationTarget? Region { get; init; }
     internal CatalogBody Body => BodyCatalog.Get(BodyId);
     // A zero correction preserves the nominal orbit in existing saves. Use smaller increments at small bodies.
     public const int MaxRaise = 20;
     public int RaiseSteps { get; init; }
     public double StepMetres => Math.Min(25000, NominalAltitude / 10);
     public double Altitude => NominalAltitude + RaiseSteps * StepMetres;
-    public bool Valid => RaiseSteps is >= 0 and <= MaxRaise && !string.IsNullOrEmpty(BodyId) && BodyCatalog.Find(BodyId) is { } b && b.OrbitKinds.Contains(Kind);
+    public bool Valid => RaiseSteps is >= 0 and <= MaxRaise && !string.IsNullOrEmpty(BodyId) && BodyCatalog.Find(BodyId) is { } b && b.OrbitKinds.Contains(Kind) &&
+        (Region == null || Region.Valid && Region.System.Secondary == BodyId && RaiseSteps == 0 && Kind == OrbitKind.Low);
     private double NominalAltitude => Body.Category switch
     {
         BodyType.Star => (Kind == OrbitKind.High ? 1.6 : .6) * World.Au - Body.Radius,
@@ -29,6 +31,7 @@ public sealed record CatalogOrbit(string BodyId, OrbitKind Kind)
 
     public Body At(double seconds)
     {
+        if (Region != null) return Region.At(seconds);
         var local = MarsSystem.Orbit(Body.GM, Radius, Plane, 0, seconds);
         return World.Add(Body.Center(seconds), local);
     }

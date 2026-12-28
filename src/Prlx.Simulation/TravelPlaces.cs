@@ -69,7 +69,7 @@ public sealed partial class FlightSession
     private IEnumerable<string> LocalPlaces()
     {
         string? at = Attached?.StationId;
-        string? area = Orbiting ? Orbit!.Body.Destination : at ?? Leg switch
+        string? area = Orbiting ? Orbit!.Region == null ? Orbit.Body.Destination : null : at ?? Leg switch
         {
             StationLeg.Coast => Distance <= StationVicinity ? Origin.StationId : null,
             StationLeg.Depart => Origin.StationId,

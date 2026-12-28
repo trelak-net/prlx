@@ -34,12 +34,13 @@ public partial class ControlsCheck : Node
             await CheckCockpits();
             if (Graphics) await CheckLandingSky();
             foreach (string id in new[] { "earth", World.Moon, World.Mars, "mercury", "venus", "jupiter",
-                "saturn", "neptune", "uranus", "sat/saturn-I", "vesta" })
+                "saturn", "neptune", "uranus", "sat/saturn-I", "sat/saturn-II", "sat/saturn-III",
+                "sat/saturn-IV", "sat/saturn-V", "sat/saturn-VIII", "vesta" })
             {
                 var image = PlanetMaps.Get(id).Pixels;
                 Check(image.GetWidth() >= 1024 && image.GetWidth() == 2 * image.GetHeight() &&
                     image.HasMipmaps(), $"Mapped surface and mip pyramid for {id}");
-                if (id is "sat/saturn-I" or "vesta")
+                if (id.StartsWith("sat/saturn-", StringComparison.Ordinal) || id == "vesta")
                     Check(Enumerable.Range(0, image.GetHeight()).All(y =>
                         image.GetPixel(0, y) == image.GetPixel(image.GetWidth() - 1, y)), $"Join the atlas edges for {id}");
             }
@@ -272,6 +273,22 @@ public partial class ControlsCheck : Node
             "Board the chosen ship with the chosen affiliation");
         Check(FlightSession.Load(Main.LoadScenario(), Path.Combine(data, "earth-checkpoint.json")).Affiliation == PlayerAffiliation.Nasa,
             "Initial checkpoint preserves affiliation");
+        Keys(F4);
+        Send(L, true, ctrl: true);
+        Send(L, false, ctrl: true);
+        Check(_game.Page == Screen.Regions && _game.Regions.Length == 30, "Find all Lagrange destinations from F4");
+        Send(L, true, unicode: 'l');
+        Send(L, false);
+        Send(Key2, true, unicode: '2');
+        Send(Key2, false);
+        Keys(Down, Enter);
+        Check(_game.Regions.Length == 6 && _game.Region?.Id == "em/L2" && _game.RegionPreview != null,
+            "Preview a filtered Earth-Moon L2 transfer");
+        Keys(Up);
+        Check(_game.Region?.Id == "se/L2" && _game.RegionPreview == null, "Invalidate a forecast on selection change");
+        Keys(Escape);
+        Check(_game.Page == Screen.Navigation, "Return to F4 from Lagrange destinations");
+        Keys(Escape);
         long start = Flight.Tick;
         _game.UpdateFrame(.1);
         Check(Flight.Tick > start, "Run the clock before the first flight input");

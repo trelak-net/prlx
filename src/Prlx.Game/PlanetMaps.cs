@@ -13,7 +13,16 @@ internal static class PlanetMaps
     internal static (Image Pixels, ImageTexture Texture) Get(string id)
     {
         if (Cache.TryGetValue(id, out var item)) return item;
-        string resource = id == "sat/saturn-I" ? "mimas" : id;
+        string resource = id switch
+        {
+            "sat/saturn-I" => "mimas",
+            "sat/saturn-II" => "enceladus",
+            "sat/saturn-III" => "tethys",
+            "sat/saturn-IV" => "dione",
+            "sat/saturn-V" => "rhea",
+            "sat/saturn-VIII" => "iapetus",
+            _ => id
+        };
         using var stream = typeof(PlanetMaps).Assembly.GetManifestResourceStream($"planet.{resource}.jpg");
         Image pixels;
         if (stream != null)
@@ -22,10 +31,18 @@ internal static class PlanetMaps
             stream.ReadExactly(data);
             pixels = new Image();
             if (pixels.LoadJpgFromBuffer(data) != Error.Ok) throw new InvalidDataException(id);
-            if (resource == "mimas")
+            var crop = resource switch
+            {
+                "mimas" => new Rect2I(75, 60, 1164, 582),
+                "enceladus" => new Rect2I(34, 32, 1218, 609),
+                "dione" => new Rect2I(61, 48, 1188, 594),
+                "iapetus" => new Rect2I(49, 42, 1190, 595),
+                _ => default
+            };
+            if (crop.Size.X > 0)
             {
                 using var sheet = pixels;
-                pixels = sheet.GetRegion(new Rect2I(75, 60, 1164, 582));
+                pixels = sheet.GetRegion(crop);
             }
             if (resource == "vesta")
             {
@@ -45,7 +62,7 @@ internal static class PlanetMaps
                     }
                 }
             }
-            if (resource is "mimas" or "vesta") BlendMeridian(pixels);
+            if (resource != id || resource == "vesta") BlendMeridian(pixels);
         }
         else
         {
