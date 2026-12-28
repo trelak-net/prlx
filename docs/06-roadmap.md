@@ -88,6 +88,11 @@ The remaining observatory work from [PR #3](https://github.com/trelak-net/prlx/p
 - [ ] Render multiple bodies in the same field and let the pilot select and track a moon in the image.
 - [ ] Add exposure control and an image archive that retains the observation settings.
 
+### Hangar and affiliation
+
+- [x] **FIX-061 — Keep the hangar free of duplicate instructions.** Use the chevrons to preview affiliations and **Start flight** to board. Keep the [FIX-027 readout](../tasks/M17.md#player-affiliation-review).
+- [x] **FIX-062 — Check all ship finishes.** The [flight benchmark](../tasks/M17.md#flight-benchmark) checks every marking on all four hulls for each of the six affiliations. It verifies the choice again at Zenith D01.
+
 ### Camera review
 
 The [flight controls](keyboard-map.md#flight-and-hud) keep views 1–5. The cabin uses a drawn window frame and the [pilot position for each hull](../tasks/M17.md#cockpit-visibility) to show the bow. The docking axis stays fixed. The station overview, chase and lunar view are virtual aids. The camera selected by the pilot survives manual, scheduled and planned departure. Three additional inspection cameras use the hull bounds. Their aim is independent of flight inputs.
@@ -155,7 +160,8 @@ New games use the four supplied spacecraft and four station classes. The 1.90 m 
 - [x] Fly to a direct or extended port through the same planner. Check moving port axes and swept hull clearance. Route around the station when the path to the approach corridor is blocked.
 - [x] Simulate [capture and release](../tasks/M17.md#docking-and-release) on the flight clock. Interlock the hatches and latches. Resume from a saved intermediate pose and compare the next ticks with an uninterrupted flight.
 - [x] Integrate the [Orbital 2.1 finishes and lights](../tasks/M17.md#finishes-and-lights). Assign repeatable paint and markings for each playthrough. Drive both ship hatch leaves, the lock wheel and the station signals from the flight clock.
-- [ ] Let the player or the story select ship colors, insignia and station operators. Define when a story assignment takes priority. Show the result in the hangar before boarding. Save confirmed choices and keep the current defaults for older flights.
+- [x] Choose an [affiliation](../tasks/M17.md#finishes-and-lights) in the hangar, preview the paint and insignia on any hull, and keep the choice in each save. Older flights keep their previous markings.
+- [ ] Let the player choose colors and insignia separately. Define station operator selection and when a story assignment takes priority. Show the result before boarding and save confirmed choices.
 - [ ] Compare the pilot, hatch, ship, docking port and station at the same scale. Check clearance for the suit and for a ship approaching a port with adjacent berths occupied.
 - [ ] Review the designs from the cockpit, docking camera and suit. Match the visible geometry to the docking points, airlocks, thrusters and collision volumes. Keep port numbers legible on approach.
 - [ ] Include the science rack, docking ring, deployed hardware and exhaust clearance in the scale study. Recognize the long-range ship by silhouette, name, radiators, optics, antennas, thrusters, lights and service fittings.
@@ -182,7 +188,7 @@ All items below belong to the same game. The stage in each row identifies the fi
 | M14 | Take very large objects through the [Solar System gate](04-sky-and-gates.md#solar-system-gate-geometry). The gate has a 2 km outer diameter, a square 100 × 100 m rim section and a 1.8 km clear opening. Use a diameter of 1.6 km for a medium-sized example. Check clearance along the full length of each object. |
 | M18–M19 · planned | [Request an exposure](10-field-science.md#one-flight-to-mars) from a moving station. Allow for signal travel in both directions. Compare it with the ship's view and use parallax to choose a follow-up or continue the flight. |
 | M20–M22 · planned | Carry compact instruments. Deploy probes with at most small maneuvering thrusters. Select [Lagrange regions by body pair](07-continuous-flight.md#science-destinations), revisit equipment and retrieve archived evidence. |
-| M23–M24 · planned | Choose an [affiliation or independent research](10-field-science.md#affiliation-and-other-researchers) at the start. Meet other scientists, share public results or investigate a private prospecting claim. |
+| M23–M24 · planned | Connect the [hangar selection](10-field-science.md#affiliation-and-other-researchers) to research policies and resources. Meet other scientists, share public results or investigate a private prospecting claim. |
 | M25 · planned | Investigate an optional lead using the same evidence and flight tools. Keep free exploration available. |
 
 ## Solar System catalog
@@ -225,7 +231,7 @@ The [2026-12-25 directory](../THIRD_PARTY.md#solar-system-directory) contains th
 | M20 · Deploy and recover a [named instrument](10-field-science.md#equipment-in-the-field). | M18, M16 and M17 for handling, M15 for the surface check | Verify release motion and clearance. Leave a camera to record ascent. Recover it after a long flight and reload with its identity and records intact. |
 | M21 · Visit a [Lagrange region](04-sky-and-gates.md#lagrange-regions), deploy a probe and return to it. | M20 and planning for moving targets | Distinguish both L2 systems in F4. Verify geometry, drift, corrections and recovery. Compare the projected Sun–Earth L4/L5 baseline in two directions. |
 | M22 · Run an [unattended survey](10-field-science.md#campaigns-and-archives) and request a recording. | M18–M20 | Reproduce the same transient at different time scales. Preserve one segment before expiry and verify an overwritten result for another. |
-| M23 · Choose an affiliation and work with another researcher. | M19, M22 and the [FIX-011 report format](09-onboard-information.md#reports-and-credit) | Test independent play, sharing, refusal and independent confirmation. Verify contributors and receipt after publication and signal travel. |
+| M23 · Apply research policies and work with another researcher. | M19, M22 and the [FIX-011 report format](09-onboard-information.md#reports-and-credit) | Test independent play, sharing, refusal and independent confirmation. Verify contributors and receipt after publication and signal travel. |
 | M24 · Test a [prospecting claim](10-field-science.md#private-prospecting) and recognize traffic. | M15–M17, M20 and M23 | Disprove one lead with a sample and keep a second for further study. Exchange data with a third party. Match vessels to radio calls, captions and reports. |
 | M25 · Extend the optional outer-system investigation. | M19, M21–M23 and the existing M14 passage | Preserve the current survey route. Test alternative hypotheses, recovery after a missed event, early independent discovery and a fresh save without spoilers. |
 

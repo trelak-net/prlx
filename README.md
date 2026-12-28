@@ -10,9 +10,11 @@ Approach a moving port at 20 centimetres per second while travelling around Eart
 
 Start **prlx** from the desktop or run `tools/play.sh` after [setup](#run-on-fedora). The first menu opens in Polish. For English, select **Ustawienia** and then **Język**. Press **Esc** to return. You can click the controls or use the arrow keys and **Enter**.
 
-Choose **New game**. Click a name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. Use **Q / E** or the chevrons to change your affiliation. The preview updates immediately. Select **Start flight**, press **Enter** or double-click the ship name to board. The cockpit opens with the clock running at ×1. Press **F1** for help. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B**, about 10 km away. The first automatic preview assigns **D01**.
+Choose **New game**. Click a ship name or use **1–4** or the arrow keys to inspect Kepler, Polaris, Manta and Gemini. The hangar types the name, dimensions, mass and port position below the model.
 
-The hangar types the ship name, dimensions, mass and port position below the model. Select another ship to restart the text. Choose ESA, NASA, POLSA, Asterion, Tethys or Independent; the default is ESA. Each hull accepts every affiliation, and switching hulls retains the selection. The checkpoint and individual save slots retain it. Existing saves without an affiliation keep their previous markings, including the Gemini EU flag. The game assigns each station an operator independently. Affiliation currently changes identity and appearance only; profiles and organization-specific missions are deferred. See [fleet finishes and lights](tasks/M17.md#finishes-and-lights).
+Use **Q / E** or click the chevrons to select ESA (default), NASA, POLSA, Asterion, Tethys or Independent. The [paint and markings](tasks/M17.md#finishes-and-lights) change immediately. Switch ships to compare the same finish on different hulls. **Esc** discards your selection.
+
+Click **Start flight**, press **Enter** or double-click the ship name to board. The cockpit opens with the clock running at ×1. Press **F1** for help. The lower left corner shows your berth, **Atlas A / D01**. The numbers on the station identify the ports. Navigation initially selects **Zenith B**, about 10 km away. The first automatic preview assigns **D01**.
 
 ![Kepler in the hangar with the Helios paint and EU flag](docs/m17-hangar.png)
 
@@ -203,7 +205,9 @@ Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ReviewKeepsOrbit` to chec
 
 ### Save and resume
 
-The flight menu stops the clock. **Resume** returns to the previous panel and pause state. Press **F10** even when paused. **Save game** offers 30 slots. Use **↑ / ↓**, **PgUp / PgDn**, **Home / End** and **Enter**. Occupied slots require confirmation. Slot 1 uses the original `user://earth.json`. Each label shows the playthrough, location and elapsed play time at normal clock speed, excluding pauses and menus. A new game, docking, orbit reviews, touchdown and boarding write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lists the checkpoint and manual slots. **Continue** opens the newest valid save. From the main menu, both commands start the clock at ×1. The cabin uses camera **1**. A saved spacewalk or surface walk uses the external view. Loading through **F10** pauses the flight at ×1.
+The flight menu stops the clock. **Resume** returns to the previous panel and pause state. Press **F10** even when paused. **Save game** offers 30 slots. Use **↑ / ↓**, **PgUp / PgDn**, **Home / End** and **Enter**. Occupied slots require confirmation. Slot 1 uses the original `user://earth.json`. Each label shows the playthrough, affiliation (if selected), location and elapsed play time at normal clock speed, excluding pauses and menus. A new game, docking, orbit reviews, touchdown and boarding write a separate `user://earth-checkpoint.json` for a valid flight. **Load game** lists the checkpoint and manual slots. **Continue** opens the newest valid save. From the main menu, both commands start the clock at ×1. The cabin uses camera **1**. A saved spacewalk or surface walk uses the external view. Loading through **F10** pauses the flight at ×1.
+
+The checkpoint and each slot keep the affiliation you selected in the hangar. Open the **Time** panel in flight to check it. Older saves keep the original paint and markings, including the EU flag on Gemini.
 
 Select **F10 → End game** and confirm to return to the main menu. If you have unsaved progress, **Save and return to menu** lets you select a slot. **Return without saving** keeps the last checkpoint and all manual saves unchanged. **Cancel** takes you back to the flight menu. To close the application, select **Quit prlx** in the main menu or use the window close button and confirm.
 
@@ -386,6 +390,8 @@ tools/check.sh
 ```
 
 Run `tools/check.sh --game` for the headless client, [session controls](docs/keyboard-map.md#menus-slots-and-profiles), typography and standalone exercises. The session check uses a fresh save directory. It blocks slot 30 to check recovery from a write error. The client embeds [Oxanium and JetBrains Mono](THIRD_PARTY.md#interface-fonts). Use `tools/play.sh --resolution 1920x1080 res://TypographyCheck.tscn` to check Polish characters, signs and fixed unit columns. Repeat with `1280x720` and `3840x2160`. In New game, try all five cameras while paused. Check that the clock, attachment and target stay fixed. For a rejection in the standalone docking exercise, run `tools/play.sh res://Main.tscn`, press Enter and coast without a correction.
+
+Run the [M17 flight benchmark](tasks/M17.md#flight-benchmark) to check all 24 ship and affiliation combinations, then fly a POLSA Kepler from Atlas to Zenith.
 
 For a frame-by-frame check of the ship exterior, use the [hull flicker comparison](docs/hull-flicker.md#reproduce-the-comparison). It runs [measure_hull.gd](tools/measure_hull.gd) in camera 4 at 1280 × 720 with isolated saves and compares the game with a temporary copy that enables the depth prepass. The game keeps the prepass off to prevent white flashes on ship and station panels.
 

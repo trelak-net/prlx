@@ -47,7 +47,7 @@ internal partial class SessionPanel : PilotPanel
         LoadHudIcons();
         foreach (var affiliation in FleetFinish.Choices)
         {
-            var mark = FleetFinish.Ship(1, HullType.Kepler, affiliation).Badge;
+            var mark = FleetFinish.ForAffiliation(affiliation).Badge;
             _affiliationMarks[affiliation] = GD.Load<Texture2D>($"res://marks/{mark}.png");
         }
     }
@@ -185,7 +185,8 @@ internal partial class SessionPanel : PilotPanel
             if (available) _buttons.Add((area, () => Scene.SelectRow(row, Scene.Page != Screen.Hangar)));
             index++;
         }
-        if ((Scene.Notice ?? (Scene.Page == Screen.Title ? Scene.BindingWarning : null)) is { } notice) Text(81, 599, T(notice), 16, notice == "SAVED" ? Aqua : Warn, true, 325);
+        if ((Scene.Notice ?? (Scene.Page == Screen.Title ? Scene.BindingWarning : null)) is { } notice)
+            Text(81, Scene.Page == Screen.Hangar ? 568 : 599, T(notice), 16, notice == "SAVED" ? Aqua : Warn, true, 325);
         if (Scene.Page == Screen.Hangar)
         {
             HangarAffiliation();
@@ -235,9 +236,7 @@ internal partial class SessionPanel : PilotPanel
         DrawTextureRect(_affiliationMarks[Scene.SelectedAffiliation], new Rect2(144, 511, 48, 24), false);
         Text(199, 529, AffiliationName(Scene.SelectedAffiliation), 18, White, true, 143, HorizontalAlignment.Center);
         ButtonAt(356, 503, 48, "›", () => Scene.Dispatch(next));
-        Text(82, 564, Pair(previous, next) + "   " + T("CHANGE_AFFILIATION"), 15, Soft, false, 322);
-        ButtonAt(82, 579, 322, KeyLabel("ui.activate", "START_FLIGHT"), () => Scene.Dispatch("ui.activate"), true);
-        Text(82, 650, MenuKeys, 15, Soft, false, 322);
+        ButtonAt(80, 588, 326, T("START_FLIGHT"), () => Scene.Dispatch("ui.activate"), true, 50);
     }
 
     private void HangarReadout()

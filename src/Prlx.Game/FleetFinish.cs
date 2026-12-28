@@ -20,19 +20,22 @@ internal static class FleetFinish
         PlayerAffiliation.Asterion, PlayerAffiliation.Tethys, PlayerAffiliation.Independent
     ];
 
+    internal static Paint ForAffiliation(PlayerAffiliation affiliation) => affiliation switch
+    {
+        PlayerAffiliation.Esa => Paints[0],
+        PlayerAffiliation.Nasa => Paints[2],
+        PlayerAffiliation.Polsa => Paints[1],
+        PlayerAffiliation.Asterion => Paints[3],
+        PlayerAffiliation.Tethys => Paints[5],
+        PlayerAffiliation.Independent => Paints[4],
+        _ => throw new ArgumentOutOfRangeException(nameof(affiliation))
+    };
+
     internal static Paint Ship(int playthrough, HullType hull, PlayerAffiliation affiliation = PlayerAffiliation.Legacy)
     {
         if (affiliation != PlayerAffiliation.Legacy)
-            return affiliation switch
-            {
-                PlayerAffiliation.Esa => Paints[0],
-                PlayerAffiliation.Nasa => Paints[2],
-                PlayerAffiliation.Polsa => Paints[1],
-                PlayerAffiliation.Asterion => Paints[3],
-                PlayerAffiliation.Tethys => Paints[5],
-                PlayerAffiliation.Independent => Paints[4],
-                _ => throw new ArgumentOutOfRangeException(nameof(affiliation))
-            };
+            return ForAffiliation(affiliation);
+
         // Preserve the historical rotating paint and Gemini flag only for older saves.
         uint offset = unchecked((uint)(playthrough - 1) * 2654435761u) % (uint)Paints.Length;
         var paint = Paints[(offset + (uint)hull - 1) % Paints.Length];

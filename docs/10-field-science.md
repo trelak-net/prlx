@@ -88,7 +88,9 @@ Propose editable templates for repeated observations and local triggers. Use [st
 
 ## Affiliation and other researchers
 
-At New Game, the hangar already lets players choose ESA, NASA, POLSA, Asterion, Tethys or Independent alongside their ship. The choice sets the live finish and persistent affiliation identity. In a later milestone, compare policies, available instruments and starting resources before choosing. Keep the same flight controls, navigation, basic research tools and optional investigation for everyone.
+In **New game**, choose ESA, NASA, POLSA, Asterion, Tethys or Independent in the [hangar](../tasks/M17.md#finishes-and-lights). The ship shows the selected paint and markings. Each save records the choice.
+
+For M23, let players compare policies, available instruments and starting resources before choosing. Keep the same flight controls, navigation, basic research tools and optional investigation for everyone.
 
 These are examples of fictional future programs. The roster and specialties are open.
 

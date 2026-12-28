@@ -197,7 +197,7 @@ public partial class ControlsCheck : Node
         Check(elapsed > 0 && _game.InspectionSeconds == elapsed, "Keep typing when the same ship is selected");
         Keys(Key3);
         Check(_game.Selection == HullType.Manta && _game.InspectionSeconds == 0, "Restart the readout for Manta");
-        Keys(Escape, Enter);
+        Keys(E, Escape, Enter);
         Check(_game.Page == Screen.Hangar && _game.Selection == HullType.Kepler && _game.InspectionSeconds == 0,
             "Restart the hangar on entry");
         Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "Leaving the hangar discards the draft");
@@ -206,6 +206,9 @@ public partial class ControlsCheck : Node
             await Click(185, 324);
             Check(_game.Page == Screen.Hangar && _game.Choice == 1, "Click selects without boarding");
             await Click(185, 259);
+            await Click(102, 523);
+            Check(_game.SelectedAffiliation == PlayerAffiliation.Independent, "Left chevron wraps to Independent");
+            await Click(380, 523);
             await Click(380, 523);
             Check(_game.Page == Screen.Hangar && _game.SelectedAffiliation == PlayerAffiliation.Nasa &&
                 _game.Selection == HullType.Kepler, "Mouse chooses affiliation without boarding");
@@ -765,6 +768,8 @@ public partial class ControlsCheck : Node
     {
         Keys(F10, Down, Enter, Home, Enter);
         Check(_game.Page == Screen.Menu && File.Exists(Path.Combine(data, "earth.json")), "Manual save");
+        Check(FlightSession.Load(Main.LoadScenario(), Path.Combine(data, "earth.json")).Affiliation == PlayerAffiliation.Nasa,
+            "The manual slot stores the affiliation");
         Keys(Escape, Space);
         Flight.Advance(10);
         GetWindow().EmitSignal(Window.SignalName.CloseRequested);
@@ -785,6 +790,7 @@ public partial class ControlsCheck : Node
         Keys(F4, O, T, B, F10, Down, Down, Enter, Home, Enter);
         Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Load clears stack");
         Check(Flight.Affiliation == PlayerAffiliation.Nasa, "Load preserves affiliation");
+        CheckShipFinish(PlayerAffiliation.Nasa);
         Keys(F4);
         Check(_game.Duration == 100 && _game.ProposedPort == EarthStations.Outpost, "Load clears draft");
     }

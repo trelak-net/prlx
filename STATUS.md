@@ -2,6 +2,16 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Player affiliation (PR #4, FIX-061 and FIX-062)
+
+Start **New game**. Select a ship with **1–4** and an affiliation with **Q / E** or the chevrons. The [hangar](README.md#fly-between-earth-stations) updates the paint and markings. **Enter**, a double-click on the ship name or **Start flight** opens the live cockpit. The Time panel and the save list identify the affiliation. The [M17 review](tasks/M17.md#player-affiliation-review) records the integration decisions and fixes.
+
+Both .NET builds passed with warnings treated as errors. `tools/check.sh --atlas` passed 236 tests, the independent M1 comparison, 410 headless control assertions and the scene checks. The [rendered control check](docs/keyboard-map.md#menus-slots-and-profiles) passed 499 assertions at 1280 × 720 on the RTX 4060 Laptop GPU. Separate English and Polish runs checked all 24 ship and affiliation combinations, the start button and a manual save and reload for Independent Gemini. A test copy of a version 6 save with the affiliation field removed restored the Meridian paint and EU flag for Gemini in playthrough 4.
+
+The [flight benchmark](tasks/M17.md#flight-benchmark) checked 40 lamps, the 24 finishes and a POLSA Kepler flight to Zenith D01. At 1280 × 800 the minimum in a rolling second was 59 frames in the hangar and 53 during departure. This measures frames completed by Godot in a virtual display on the RTX 4060. The short capture scripts reported 24 ObjectDB instances at exit. The benchmark closed through the game menu without this warning.
+
+The next [affiliation task](docs/10-field-science.md#affiliation-and-other-researchers) is to define how policies, equipment and resources affect a research assignment in M23.
+
 ## 2026-12-28 — Telescope field of view (PR #3, FIX-059 and FIX-060)
 
 The [review and image comparison](tasks/M4.md#onboard-telescope-review) cover the draft, both rebase conflicts and the two defects found during the rendered check. To repeat the observation, start a flight at Atlas, press **I**, select **Mars**, press **Enter** and scroll up. The header now follows the camera. A distant planet becomes a disc as the angle decreases.
@@ -108,16 +118,6 @@ The [camera controls](README.md#fly-between-earth-stations) preserve the pilot's
 **Checks.** With .NET 10 and Godot 4.8 .NET, both `dotnet build Prlx.slnx -m:1 -warnaserror` and `dotnet build src/Prlx.Game/Prlx.Game.csproj -m:1 -warnaserror` passed. `dotnet test Prlx.slnx --no-build -m:1` passed 210 tests, including five [descent cases](tests/Prlx.Simulation.Tests/SurfaceTests.cs). The independent M1 replay comparison passed. The headless ControlsCheck scene passed 186 assertions including clock limits, the lunar camera transition and Mars arc endpoints. English and Polish catalogs have 883 matching keys.
 
 **Remaining checks.** No graphical display was available. Review the [rendered sequence](docs/06-roadmap.md#m15--continuous-landing-sequence) on both bodies, including frame pacing, terrain shading, shadow distance and cabin audio. The separate measured Atlas terrain test was skipped because its offline data pack was unavailable. Next engineering work remains the M10 editor and replay checks.
-
-## 2026-12-27 — Player affiliation
-
-**New game.** [The hangar](README.md#fly-between-earth-stations) now selects an organizational affiliation alongside the ship. Use **Q / E** or the chevrons to preview ESA (default), NASA, POLSA, Asterion, Tethys or Independent. Each of the four hulls uses the selected paint and all affiliation decals immediately. Selecting a different hull retains affiliation. **Start flight**, Enter and a double-click on the ship still board. The agency markings use the existing regional flags; the fictional/independent choices use existing emblems.
-
-**Persistence.** The affiliation is part of the flight session and version 6 save, including checkpoint and numbered slots. Old saves without this optional field retain the previous deterministic finishes, including the legacy Gemini EU flag. The saved identity is shown in the slot list and the ship's time panel. Flight, station operators, starting resources and story are otherwise unchanged.
-
-**Checks.** On .NET 10.0.405, `dotnet build src/Prlx.Game/Prlx.Game.csproj -warnaserror --no-restore` succeeded without warnings. `dotnet test tests/Prlx.Simulation.Tests/Prlx.Simulation.Tests.csproj --no-restore` passed 212 tests, with the optional measured Atlas case skipped. The Godot 4.8 .NET headless ControlsCheck passed 183 assertions, including the live selected textures on every badge material of the sampled ships, starting checkpoint, continue and load. The headless `tools/check_exteriors.gd` passed its 144 finish combinations and 40 lamp fixtures. Both translation catalogs contain the same 889 unique message IDs, including all control labels. The actual graphical window and mouse path are not verified; this execution environment has no usable display server. Whitespace formatting passed for the changed C# files; full project formatting could not connect to its MSBuild host pipe.
-
-**Next review.** Inspect the new hangar selector and markings on the player's desktop. Profiles, organization-specific resources, policies and missions remain open under [field science](docs/10-field-science.md#affiliation-and-other-researchers).
 
 ## 2026-12-27 — FIX-034
 

@@ -3,6 +3,15 @@ extends SceneTree
 ## Runs the normal flight scene with isolated user data. See tasks/M17.md.
 
 const CHECKPOINT := "user://earth-checkpoint.json"
+# Ordered by the hangar selector. Each row gives the paint preset and the decal.
+const FINISHES := [
+    ["helios", "eu"],
+    ["meridian", "us"],
+    ["kopernik", "pl"],
+    ["asterion", "asterion"],
+    ["tethys", "tethys"],
+    ["prlx", "prlx"],
+]
 var worst := 10000
 var scene: Node
 
@@ -58,6 +67,19 @@ func check(condition: bool, message: String) -> bool:
     return condition
 
 
+func check_markings(ship: Node3D, expected: Texture2D) -> bool:
+    var count := 0
+    for mesh in ship.find_children("*", "MeshInstance3D", true, false):
+        for i in mesh.mesh.get_surface_count():
+            var original = mesh.mesh.surface_get_material(i)
+            if original and original.resource_name.begins_with("Badge_"):
+                var active = mesh.get_active_material(i)
+                if not check(active.albedo_texture == expected, "Wrong decal on " + mesh.name):
+                    return false
+                count += 1
+    return check(count > 0, "No affiliation markings on " + ship.name)
+
+
 func run() -> void:
     var path := OS.get_environment("PRLX_BENCH_DATA")
     if not check(
@@ -75,7 +97,6 @@ func run() -> void:
     for i in 5:
         await process_frame
     await press([KEY_ENTER])
-    var finishes := {}
     var fixtures := 0
     var names := ["kepler", "polaris", "manta", "gemini"]
     for key in [KEY_1, KEY_2, KEY_3, KEY_4]:
@@ -94,12 +115,20 @@ func run() -> void:
         ):
             return
         fixtures += finish.lamps.size()
-        finishes[finish.preset] = finish.badge
-    if not check(
-        fixtures == 40 and finishes.size() == 4, "Expected 40 lamps and four distinct finishes."
-    ):
+        for pair in FINISHES:
+            if not check(
+                ship.visible and finish.preset == pair[0] and finish.badge == pair[1],
+                "Expected %s with %s on %s." % [pair[0], pair[1], ship.name]
+            ):
+                return
+            if not check_markings(ship, load("res://marks/%s.png" % pair[1])):
+                return
+            await press([KEY_E])
+            await RenderingServer.frame_post_draw
+    if not check(fixtures == 40, "Expected 40 lamps."):
         return
-    await press([KEY_1, KEY_ENTER])
+    print("M17 verified all 24 ship finishes and 40 lamps")
+    await press([KEY_1, KEY_E, KEY_E, KEY_ENTER])
     if not check(FileAccess.file_exists(CHECKPOINT), "No game checkpoint."):
         return
     await measure("cockpit")
@@ -113,7 +142,8 @@ func run() -> void:
     var exterior = adapter.get_parent().get_node("Exterior")
     if not check(
         (
-            finishes.get(exterior.preset) == exterior.badge
+            exterior.preset == "kopernik"
+            and exterior.badge == "pl"
             and origin.lights.state == "LOCK"
             and target.lights.state == "IDLE"
         ),
@@ -181,13 +211,14 @@ func transfer(origin: Node3D, target: Node3D, adapter: Node3D) -> void:
         (
             data.Attached.StationId == "leo-02"
             and data.Attached.Number == 1
+            and data.Affiliation == 3  # POLSA
             and target.aperture == 1
             and target.lights.state == "LOCK"
             and hatch.position.is_equal_approx(opened[0])
             and opposite.position.is_equal_approx(opened[1])
             and adapter.global_position.distance_to(target.global_position) < 0.001
         ),
-        "The vessel and the checkpoint must both be at Zenith D01."
+        "Expected the POLSA ship and its checkpoint at Zenith D01."
     ):
         return
     await finish(origin, checkpoint)

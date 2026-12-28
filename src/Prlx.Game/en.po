@@ -2772,9 +2772,6 @@ msgstr "Tethys"
 msgid "SESSION_AFFILIATION_INDEPENDENT"
 msgstr "Independent"
 
-msgid "SESSION_CHANGE_AFFILIATION"
-msgstr "Change affiliation"
-
 msgid "SESSION_START_FLIGHT"
 msgstr "Start flight"
 

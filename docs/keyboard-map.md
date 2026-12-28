@@ -145,7 +145,7 @@ From a new flight press **F4 → F3**, type `Mars` and press **F4**. Press **Tab
 
 ## Menus, slots and profiles
 
-Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. **Q / E** or the affiliation chevrons cycle the organization independently of the hull and immediately update its finish. Press **Start flight**, **Enter** or double-click the ship name to start the game. These controls work while the specifications appear.
+Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In the hangar, **1–4**, the arrow keys or a click select Kepler, Polaris, Manta or Gemini. Use **Q / E** or the chevrons to change affiliation. The paint and markings change immediately. Switching ships keeps the affiliation. Click **Start flight**, press **Enter** or double-click the ship name to board. These controls work while the specifications appear. In manual flight, **Q / E** control roll.
 
 **Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 
