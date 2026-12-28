@@ -55,6 +55,28 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [x] **FIX-045 — Continuous flight.** Keep the clock running at flight milestones. Stay in the parking orbit during a review and plan the next maneuver from the current state.
 - [x] **FIX-046 — Time acceleration.** Add a [persistent choice](../README.md#time-acceleration) of manual speed, automatic speed or a return to real time at important events.
 
+### Settings and lists
+
+- [ ] **FIX-047 — Change time modes in the settings row.** Make **Time** work like **Beacons**. Cycle through the three modes in the row and remove the large explanation panel.
+- [ ] **FIX-048 — Align setting names and values.** Keep names aligned to the left. Align values to the right and use the mint accent color. Keep values legible on the selected row in both languages.
+- [ ] **FIX-049 — Separate mouse selection from editing.** The first click anywhere on an unselected row only selects it, even over a value or an arrow. On the selected row, click the value to cycle through choices. For numbers, click **‹** to decrease or **›** to increase the value. Clicking the label leaves the value unchanged.
+- [ ] **FIX-050 — Simplify Keyboard controls.** Omit individual ship shortcuts such as **Select Kepler** from the list of bindings. Group the remaining commands by context so the player can see where each binding applies. Consider a tree with expandable context groups.
+- [ ] **FIX-051 — Show the position in long lists.** Add a vertical scrollbar alongside the existing counter, such as **12 / 103**. Its thumb should indicate the visible part of the list and move as the player scrolls.
+- [ ] **FIX-052 — Remove shortcut hints from lists and settings.** Omit navigation and action prompts. Keep the assigned keys visible in **Keyboard controls**.
+- [ ] **FIX-053 — Reserve the navigation arrow for screen changes.** In **Settings**, show the trailing **→** only on **Keyboard controls** and **Back**. Keep the **‹** and **›** controls for numeric values.
+
+### Surface flight plans and the flight clock
+
+- [ ] **FIX-054 — Plan a surface landing via orbit.** When the pilot selects **Land on the surface** in F4, show the landing site as the destination in the preview and the active route. Plan an orbit suitable for the site, then descend directly from that orbit. Skip the station rendezvous, port reservation and docking. Keep station docking as a separate destination choice.
+  - For the Moon, use the [Apollo 11 flight plan](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11fltpln_final_reformat.pdf#page=169) and [descent timeline, pages 3-68 and 3-69](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/plans11.html) as references. Enter lunar orbit, adjust it to a near-circular orbit, lower the closest point of the orbit for descent, then brake under power and touch down. In prlx the same ship performs all maneuvers.
+- [ ] **FIX-055 — Keep both clocks and time acceleration visible.** Show the current in-game date and time in `yyyy-MM-dd HH:mm` format in the upper-right corner of the flight HUD. Show elapsed play time beside it, using the same counter as the save slots. Display a stopwatch icon with the current multiplier, such as **×1**, **×10** or **×100**. At **×10**, one minute of active play advances the in-game clock by ten minutes and the play time counter by one minute.
+
+### Manual flight and landing terrain
+
+- [ ] **FIX-056 — Allow manual flight to an orbital station.** Extend the [local takeover command](keyboard-map.md#flight-and-hud) to the entire flight to a station. Let the pilot switch off the autopilot during transfer, orbital maneuvers, rendezvous or final approach and fly to the port manually. Preserve position, velocity, attitude and spin when control changes hands.
+- [ ] **FIX-057 — Allow manual landing on the Moon and Mars.** Let the pilot take control at any point from the departure burn in orbit through braking and final descent. The pilot can control thrust and attitude all the way to touchdown. Check both a fully manual descent from the orbit in FIX-054 and a takeover during automatic braking. The ship must continue from its actual state when the pilot takes control.
+- [ ] **FIX-058 — Use regional elevation data for landing terrain.** The [terrain generator](../tasks/M15.md#ground-rendering) can use a coarse elevation map of each body to preserve the shape of the surrounding terrain. Use lunar data for the Moon and Martian data for Mars. Generate finer details consistently at each location and distinguish them from measured elevations. Use the same ground heights for the visible surface and landing contact, including when the pilot steers away from the planned site.
+
 ### Camera review
 
 The [flight controls](keyboard-map.md#flight-and-hud) keep views 1–5. The cabin uses a drawn window frame and the [pilot position for each hull](../tasks/M17.md#cockpit-visibility) to show the bow. The docking axis stays fixed. The station overview, chase and lunar view are virtual aids. The camera selected by the pilot survives manual, scheduled and planned departure. Three additional inspection cameras use the hull bounds. Their aim is independent of flight inputs.
