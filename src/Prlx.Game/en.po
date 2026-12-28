@@ -2930,3 +2930,96 @@ msgstr "Docking without clearance"
 
 msgid "SESSION_PORT_GRANTED"
 msgstr "Cleared to dock"
+
+msgid "SESSION_CONTEXT_ITINERARY"
+msgstr "Station itinerary"
+
+msgid "SESSION_KEY_NAV_ITINERARY"
+msgstr "Stops and maneuvers"
+
+msgid "SESSION_KEY_EDIT_LESS"
+msgstr "Previous value"
+
+msgid "SESSION_KEY_EDIT_MORE"
+msgstr "Next value"
+
+msgid "SESSION_KEY_EDIT_STOP"
+msgstr "Add stop"
+
+msgid "SESSION_KEY_EDIT_MANEUVER"
+msgstr "Add maneuver"
+
+msgid "SESSION_KEY_EDIT_REMOVE"
+msgstr "Remove row"
+
+msgid "SESSION_KEY_EDIT_CHECK"
+msgstr "Check route"
+
+msgid "SESSION_KEY_EDIT_HISTORY"
+msgstr "Flight history"
+
+msgid "SESSION_EDIT_BURN"
+msgstr "Burn"
+
+msgid "SESSION_EDIT_TURN"
+msgstr "Turn"
+
+msgid "SESSION_EDIT_COAST"
+msgstr "Coast"
+
+msgid "SESSION_EDIT_AXIS_FORWARD"
+msgstr "−Z · Forward"
+
+msgid "SESSION_EDIT_AXIS_AFT"
+msgstr "+Z · Aft"
+
+msgid "SESSION_EDIT_AXIS_LEFT"
+msgstr "−X · Left"
+
+msgid "SESSION_EDIT_AXIS_RIGHT"
+msgstr "+X · Right"
+
+msgid "SESSION_EDIT_AXIS_UP"
+msgstr "+Y · Up"
+
+msgid "SESSION_EDIT_AXIS_DOWN"
+msgstr "−Y · Down"
+
+msgid "SESSION_EDIT_ROW"
+msgstr "Row"
+
+msgid "SESSION_EDIT_FIELD"
+msgstr "Field"
+
+msgid "SESSION_EDIT_VALUE"
+msgstr "Value"
+
+msgid "SESSION_EDIT_STAY"
+msgstr "Stay"
+
+msgid "SESSION_EDIT_COLUMNS"
+msgstr "Station / berth / stay before next departure     ·     Maneuver / start / duration / ship axis / thrust or angle"
+
+msgid "SESSION_EDIT_FRAME"
+msgstr "Earth station maneuvers start after release or approval in flight. Turns use the ship axes at ignition."
+
+msgid "SESSION_EDIT_INVALID"
+msgstr "Check maneuver order and duration. Separate overlapping intervals."
+
+msgid "SESSION_EDIT_REVIEW"
+msgstr "Check arrival times and Δv for each stop. Approval replaces the current route."
+
+msgid "SESSION_EDIT_TRACE"
+msgstr "Tick                      Station and berth                                                     Flight phase or maneuver                     Deviation in ticks"
+
+msgid "SESSION_EDIT_TRACE_HINT"
+msgstr "Newest first. One second is 120 ticks. Times refer to the current playthrough."
+
+msgid "SESSION_EDIT_START"
+msgstr "Start"
+
+msgid "SESSION_EDIT_END"
+msgstr "End"
+
+msgid "SESSION_EDIT_ETA"
+msgstr "Time to arrival"

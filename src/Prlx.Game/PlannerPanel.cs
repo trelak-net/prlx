@@ -133,6 +133,8 @@ internal partial class SessionPanel
             DrawRect(new Rect2(478, 116 + first * unit, 3, Math.Max(7, unit * RowsPerPage)), Aqua);
         }
         Line(41, 598, RailEnd, 598, Frame);
+        ButtonAt(63, 601, 398, KeyLabel("nav.itinerary", Flight.CanEditStops ? "KEY_NAV_ITINERARY" : "KEY_EDIT_HISTORY"),
+            () => Scene.Dispatch("nav.itinerary"), false, 32);
         ButtonAt(63, 635, 398, KeyLabel("catalog.toggle", "ADD_CATALOG"), () => Scene.Dispatch("catalog.toggle"), false, 36);
     }
 
@@ -264,6 +266,8 @@ internal partial class SessionPanel
         Text(DetailX, 182, FlightEndpoint, 30, White, true, DetailWidth);
         string status = Flight.Review ? T("REVIEW") : Leg(Flight.Leg);
         Text(DetailX, 223, status + "   ·   " + T(Flight.Automatic ? "AUTO" : "MANUAL"), 19, Aqua, true, DetailWidth);
+        if (Flight.LocalGuidance && Flight.ArrivalEstimate is { } eta)
+            Text(DetailX, 268, T("EDIT_ETA") + "   " + Clock((eta - Flight.Tick) / (double)Flight.Rate), 19, White);
         float y = 266;
         long start = Flight.Review ? Flight.Route[Flight.ArcIndex].Start : Flight.Tick;
         for (int i = Flight.ArcIndex; i < Flight.Route.Length; i++)

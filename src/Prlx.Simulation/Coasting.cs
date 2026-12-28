@@ -19,6 +19,7 @@ public sealed partial class FlightSession
     {
         if (!CanCancelRoute) return false;
         CancelReturn();
+        ClearEdits();
         RequestedDocking = false;
         _origin = ReferenceBerth();
         SetTarget(_origin);

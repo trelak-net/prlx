@@ -7,6 +7,7 @@ public readonly record struct RouteEvent(StationLeg Leg, long Tick);
 public sealed record StationPreview(Berth? Destination, long DepartureTick, RouteEvent[] Events, double DeltaV)
 {
     public CatalogOrbit? Orbit { get; init; }
+    public TracePoint[] Boundaries { get; init; } = [];
     internal TravelRequest? Request { get; init; }
     public long ArrivalTick => Events[^1].Tick;
 }
@@ -122,6 +123,7 @@ public sealed partial class FlightSession
             if (!CanVisit(Target) || !Prepare(berth, released, out _plannedDeltaV)) return false;
         }
         CancelReturn();
+        ClearEdits();
         _origin = berth;
         _cleared = false;
         Ship = released;
@@ -137,6 +139,7 @@ public sealed partial class FlightSession
     public void TakeControl()
     {
         if (Cycling || Powered && !CanPilotRoute || Review && !LeaveReview(false)) return;
+        ClearEdits();
         Automatic = false;
         LastCommand = default;
     }
@@ -180,7 +183,7 @@ public sealed partial class FlightSession
         return preview;
     }
 
-    private StationPreview? LocalPreview()
+    private StationPreview? LocalPreview(CancellationToken cancellation = default)
     {
         long start = Tick;
         var copy = this;
@@ -189,6 +192,7 @@ public sealed partial class FlightSession
         long end = Tick + 1800L * Rate;
         while (!copy.Failed && !copy.EndOfData && copy.Tick < end)
         {
+            if (copy.Tick % Rate == 0) cancellation.ThrowIfCancellationRequested();
             StationLeg phase = copy.Leg;
             copy.Step();
             deltaV += copy.LastCommand.Force.Length / (Craft.Mass * Rate);
@@ -268,6 +272,13 @@ public sealed partial class FlightSession
 
     public void Step(Command pilot = default)
     {
+        var before = Leg;
+        StepCore(pilot);
+        if (before != Leg) Trace();
+    }
+
+    private void StepCore(Command pilot)
+    {
         if (Failed || EndOfData) return;
         if (Cycling) { Cycle(1); return; }
         if (Review) { Advance(1); return; }
@@ -310,7 +321,7 @@ public sealed partial class FlightSession
             double half = _basis.StepSeconds * .5;
             var gradient = new GravityGradient(Ship.Position + Ship.Velocity * half, LunarSystem.EarthGM);
             var externalTorque = gradient.Torque(Ship.Attitude * Rotation.FromRadians(Ship.Omega * half), Craft.Inertia);
-            LastCommand = Automatic ? Guide(externalTorque) : ManualCommand(pilot, externalTorque, LunarSystem.EarthGM);
+            LastCommand = Automatic ? EditedCommand(externalTorque) ?? Guide(externalTorque) : ManualCommand(pilot, externalTorque, LunarSystem.EarthGM);
             Body previous = Ship;
             Ship = Flight.Step(previous, Craft, LastCommand, LunarSystem.EarthGM, _basis.StepSeconds, externalTorque);
             CheckApproach(previous, Ship, time, externalTorque);
@@ -324,6 +335,7 @@ public sealed partial class FlightSession
             }
         }
         Tick++;
+        FinishEdit();
         if (Attached != null)
         {
             if (!moored) OnArrival();

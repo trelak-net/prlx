@@ -39,6 +39,7 @@ public sealed partial class FlightSession
                 var (arcs, dv) = CheckApproachRoute(CatalogTransfer(goal, factor, reference, surface), goal, Orbit, reference);
                 if ((Attached ?? reference) is { } departure) _origin = departure;
                 CancelReturn();
+                ClearEdits();
                 RequestedDocking = false;
                 Attached = null;
                 LastContact = null;

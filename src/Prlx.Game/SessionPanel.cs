@@ -85,6 +85,7 @@ internal partial class SessionPanel : PilotPanel
             case Screen.Telescope: Instrument(); break;
             case Screen.Navigation: Navigation(); break;
             case Screen.Preview: PreviewPanel(); break;
+            case Screen.Itinerary: ItineraryPanel(); break;
             case Screen.Ports: DockingPorts(); break;
             case Screen.Interaction: Interaction(); break;
             case Screen.Library: Library(); break;

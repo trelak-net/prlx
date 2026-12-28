@@ -349,6 +349,14 @@ public sealed partial class FlightSession
 
     public long Advance(long requested, Command pilot = default)
     {
+        var before = Leg;
+        long count = AdvanceCore(requested, pilot);
+        if (before != Leg) Trace();
+        return count;
+    }
+
+    private long AdvanceCore(long requested, Command pilot)
+    {
         if (requested <= 0 || EndOfData || Failed) return 0;
         requested = Math.Min(requested, World.Duration * (long)Rate - Tick);
         if (Review)
@@ -379,7 +387,7 @@ public sealed partial class FlightSession
             LeaveOnTime();
             return requested;
         }
-        Step(pilot);
+        StepCore(pilot);
         return 1;
     }
 }

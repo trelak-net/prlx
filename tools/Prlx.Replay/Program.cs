@@ -2,9 +2,12 @@
 using System.Text.Json;
 using Prlx.Simulation;
 
+if (args is ["--itinerary", var basis, var input, var output])
+    return StationReplay.Run(basis, input, output);
+
 if (args.Length != 2)
 {
-    Console.Error.WriteLine("Usage: Prlx.Replay SCENARIO.json TRACE.json");
+    Console.Error.WriteLine("Usage: Prlx.Replay [--itinerary] SCENARIO.json [ITINERARY.json] TRACE.json");
     return 2;
 }
 
