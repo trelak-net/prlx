@@ -250,6 +250,16 @@ internal partial class SessionPanel : PilotPanel
         DrawTextureRect(_affiliationMarks[Scene.SelectedAffiliation], new Rect2(144, 511, 48, 24), false);
         Text(199, 529, AffiliationName(Scene.SelectedAffiliation), 18, White, true, 143, HorizontalAlignment.Center);
         ButtonAt(356, 503, 48, "›", () => Scene.Dispatch(next));
+        var finish = Scene.FinishPreview;
+        void Change(string id, int y, string label, string value)
+        {
+            string key = Shortcut(id);
+            ButtonAt(468, y, 352, $"{key}  {T(label)} · {value.ToUpperInvariant()}   ›", () => Scene.Dispatch(id), false, 34);
+        }
+        Change("hangar.paint", 554, "SHIP_PAINT", finish.Preset);
+        Change("hangar.mark", 593, "SHIP_BADGE", finish.Badge);
+        string prefix = Scene.Finish.Atlas == StationOperator.Automatic ? T("AUTO") + " / " : "";
+        Change("hangar.operator", 632, "ATLAS_OPERATOR", prefix + Scene.AtlasOperator);
         ButtonAt(80, 588, 326, T("START_FLIGHT"), () => Scene.Dispatch("ui.activate"), true, 50);
     }
 

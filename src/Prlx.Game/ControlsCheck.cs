@@ -232,6 +232,10 @@ public partial class ControlsCheck : Node
         Check(_game.SelectedAffiliation == PlayerAffiliation.Independent, "Wrap affiliation choices backward");
         Keys(E);
         Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "Wrap affiliation choices forward");
+        Keys(C, M, M, O);
+        Check(_game.FinishPreview == new FleetFinish.Paint("meridian", "pl") &&
+            _game.AtlasOperator == "eu" && _game.SelectedAffiliation == PlayerAffiliation.Esa,
+            "Paint, insignia and operator are independent of affiliation");
         // A pointer click resumes after drawing. ProcessFrame alone precedes the next update.
         _game.UpdateFrame(1.0 / 60);
         double elapsed = _game.InspectionSeconds;
@@ -242,7 +246,7 @@ public partial class ControlsCheck : Node
         Keys(E, Escape, Enter);
         Check(_game.Page == Screen.Hangar && _game.Selection == HullType.Kepler && _game.InspectionSeconds == 0,
             "Restart the hangar on entry");
-        Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "Leaving the hangar discards the draft");
+        Check(_game.SelectedAffiliation == PlayerAffiliation.Esa && _game.Finish == default, "Leaving the hangar discards the draft");
         if (Graphics)
         {
             await Click(185, 324);

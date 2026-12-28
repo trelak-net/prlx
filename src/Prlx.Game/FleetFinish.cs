@@ -31,10 +31,11 @@ internal static class FleetFinish
         _ => throw new ArgumentOutOfRangeException(nameof(affiliation))
     };
 
-    internal static Paint Ship(int playthrough, HullType hull, PlayerAffiliation affiliation = PlayerAffiliation.Legacy)
+    internal static Paint Ship(int playthrough, HullType hull, PlayerAffiliation affiliation = PlayerAffiliation.Legacy, ExteriorOptions options = default)
     {
         if (affiliation != PlayerAffiliation.Legacy)
-            return ForAffiliation(affiliation);
+            return new(ForAffiliation(options.Paint == PlayerAffiliation.Legacy ? affiliation : options.Paint).Preset,
+                ForAffiliation(options.Mark == PlayerAffiliation.Legacy ? affiliation : options.Mark).Badge);
 
         // Preserve the historical rotating paint and Gemini flag only for older saves.
         uint offset = unchecked((uint)(playthrough - 1) * 2654435761u) % (uint)Paints.Length;
@@ -42,8 +43,10 @@ internal static class FleetFinish
         return hull == HullType.Gemini ? paint with { Badge = "eu" } : paint;
     }
 
-    internal static string Operator(int playthrough, string stationId)
+    internal static string Operator(int playthrough, string stationId, ExteriorOptions options = default)
     {
+        if (options.Operator(stationId) is { } choice && choice != StationOperator.Automatic)
+            return Operators[(int)choice - 1];
         // String.GetHashCode changes between processes.
         uint hash = (uint)playthrough;
         foreach (char c in stationId) hash = unchecked(hash * 31 + c);

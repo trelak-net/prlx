@@ -2792,3 +2792,21 @@ msgstr "Powiązane hasła"
 
 msgid "SESSION_KEY_INFO_LIBRARY"
 msgstr "Otwórz encyklopedię"
+
+msgid "SESSION_SHIP_PAINT"
+msgstr "Malowanie"
+
+msgid "SESSION_SHIP_BADGE"
+msgstr "Emblemat"
+
+msgid "SESSION_ATLAS_OPERATOR"
+msgstr "Atlas"
+
+msgid "SESSION_KEY_HANGAR_PAINT"
+msgstr "Zmień malowanie"
+
+msgid "SESSION_KEY_HANGAR_MARK"
+msgstr "Zmień emblemat"
+
+msgid "SESSION_KEY_HANGAR_OPERATOR"
+msgstr "Wybierz operatora stacji Atlas"

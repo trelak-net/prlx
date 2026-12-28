@@ -12,3 +12,21 @@ public enum PlayerAffiliation
     Tethys = 5,
     Independent = 6
 }
+
+public enum StationOperator { Automatic, Eu, Usa, Helix, Vector }
+
+/// <summary>Legacy selects the player's default livery. An assigned terminal operator takes precedence.</summary>
+public readonly record struct ExteriorOptions(PlayerAffiliation Paint = PlayerAffiliation.Legacy,
+    PlayerAffiliation Mark = PlayerAffiliation.Legacy, StationOperator Atlas = StationOperator.Automatic)
+{
+    internal bool Valid => Enum.IsDefined(Paint) && Enum.IsDefined(Mark) && Enum.IsDefined(Atlas);
+
+    public StationOperator Operator(string stationId, StationOperator assigned = StationOperator.Automatic) =>
+        assigned != StationOperator.Automatic ? assigned :
+        stationId == EarthStations.A ? Atlas : StationOperator.Automatic;
+}
+
+public sealed partial class FlightSession
+{
+    public ExteriorOptions Exterior { get; init; }
+}

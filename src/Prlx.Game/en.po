@@ -2792,3 +2792,21 @@ msgstr "Related entries"
 
 msgid "SESSION_KEY_INFO_LIBRARY"
 msgstr "Open encyclopedia"
+
+msgid "SESSION_SHIP_PAINT"
+msgstr "Paint"
+
+msgid "SESSION_SHIP_BADGE"
+msgstr "Insignia"
+
+msgid "SESSION_ATLAS_OPERATOR"
+msgstr "Atlas"
+
+msgid "SESSION_KEY_HANGAR_PAINT"
+msgstr "Change paint"
+
+msgid "SESSION_KEY_HANGAR_MARK"
+msgstr "Change insignia"
+
+msgid "SESSION_KEY_HANGAR_OPERATOR"
+msgstr "Choose Atlas operator"

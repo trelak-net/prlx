@@ -26,6 +26,18 @@ public class FleetTests
         finally { File.Delete(file); }
     }
 
+    [Fact]
+    public void ConfirmedFinishAndAtlasOperatorSurviveReload()
+    {
+        ExteriorOptions choice = new(PlayerAffiliation.Nasa, PlayerAffiliation.Polsa, StationOperator.Helix);
+        var f = Reload(new(Basis, HullType.Gemini, 2, PlayerAffiliation.Independent) { Exterior = choice });
+        Assert.Equal(choice, f.Exterior);
+        Assert.Equal(PlayerAffiliation.Independent, f.Affiliation);
+        Assert.Equal(StationOperator.Automatic, f.Exterior.Operator(EarthStations.B));
+        Assert.Equal(StationOperator.Helix, f.Exterior.Operator(EarthStations.A));
+        Assert.Equal(StationOperator.Vector, f.Exterior.Operator(EarthStations.A, StationOperator.Vector));
+    }
+
     private static void Until(FlightSession f, StationLeg leg)
     {
         for (int i = 0; i < 220000 && !f.Failed && f.Leg != leg; i++) f.Advance(f.Cycling ? 1 : 100000000);
