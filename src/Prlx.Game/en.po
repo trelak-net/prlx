@@ -3092,3 +3092,6 @@ msgstr "A dot marks an unread report. Follow a story to include future reports. 
 
 msgid "SESSION_NEWS_NONE"
 msgstr "No received reports match this filter."
+
+msgid "SESSION_HEAT"
+msgstr "Heat flux"

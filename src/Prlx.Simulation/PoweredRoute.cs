@@ -2,7 +2,7 @@
 namespace Prlx.Simulation;
 
 /// <summary>A powered arc in SI units. Boundary velocities are inertial, including the motion of the host.</summary>
-public sealed record Arc(StationLeg Phase, long Start, long End, Body From, Body To)
+public sealed partial record Arc(StationLeg Phase, long Start, long End, Body From, Body To)
 {
     public Body Sample(long tick, int rate, out Vec3 acceleration) =>
         Sample(tick, rate, out acceleration, out _);
@@ -161,7 +161,11 @@ public sealed partial class FlightSession
         {
             if (ClearanceAt(state, time) < -.001)
                 throw new InvalidDataException("Trajectory intersects the landing surface.");
-            a -= Atmosphere.Sample(state, time, Craft.Mass, out var pressure);
+        }
+        if (!(remote ?? FarSide))
+        {
+            a -= Atmosphere.Sample(state, time, Craft.Mass, out var pressure, out var heat);
+            if (heat > Atmosphere.FluxLimit) throw new InvalidDataException("Stagnation heating limit exceeded.");
             if (pressure > Atmosphere.PressureLimit) throw new InvalidDataException("Dynamic pressure limit exceeded.");
         }
         var gravity = World.Gravity(state, Craft.Inertia, time, remote ?? FarSide, out var gradientTorque,
@@ -219,6 +223,27 @@ public sealed partial class FlightSession
                 StationLeg.Descend => Target.StationId,
                 _ => null
             };
+            if (!far && arc.Phase == StationLeg.Transfer)
+            {
+                // Short enough to follow the fast satellites even during a long cruise.
+                int count = Math.Max(32, (int)Math.Ceiling((arc.End - arc.Start) / (1800.0 * Rate)));
+                void Sweep(Func<double, Body> center, double radius)
+                {
+                    for (int j = 0; j < count; j++)
+                    {
+                        long a = arc.Start + (arc.End - arc.Start) * j / count;
+                        long b = arc.Start + (arc.End - arc.Start) * (j + 1) / count;
+                        if (arc.Intersects(a, b, Rate, center, radius))
+                            throw new InvalidDataException("Trajectory intersects a moving body.");
+                    }
+                }
+                Sweep(World.Sun, 7e8);
+                Sweep(World.PhobosAt, MarsSystem.PhobosRadius);
+                foreach (var site in World.Sites)
+                    if (site.Spk > 0) Sweep(t => World.Center(site, t), site.Radius);
+                if (goal != null) Sweep(goal.Body.Center, goal.Body.Radius);
+                if (origin != null) Sweep(origin.Body.Center, origin.Body.Radius);
+            }
             Body previous = arc.From;
             Body previousStation = station == null ? default : World.Station(station, arc.Start / (double)Rate);
             int steps = 256;

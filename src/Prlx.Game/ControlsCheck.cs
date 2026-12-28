@@ -1380,6 +1380,16 @@ public partial class ControlsCheck : Node
         Keys(Escape, Escape);
         Check(_game.Paused, "Changing the time mode preserves pause");
         Load(new FlightSession(Main.LoadScenario(), HullType.Gemini));
+        Keys(X, X);
+        foreach (int factor in new[] { 1000, 10000, 100000, 1000000 })
+        {
+            Keys(X);
+            long previous = Flight.Tick;
+            _game.UpdateFrame(.5);
+            Check(_game.Speed == factor && Flight.Tick - previous == factor * (long)Flight.Rate / 2,
+                $"Preserve a half-second frame at ×{factor} in a berth");
+        }
+        Load(new FlightSession(Main.LoadScenario(), HullType.Gemini));
         CheckFreeFlightClocks();
         Load(review);
         Keys(X, X, L);
@@ -1521,6 +1531,10 @@ public partial class ControlsCheck : Node
         Keys(Escape);
         _game.UpdateFrame(0, now);
         Check(Flight.Tick == tick && Flight.PlaySeconds == active, "Exclude pauses and menus from both clocks");
+        Keys(X);
+        _game.UpdateFrame(.02);
+        for (int i = 0; i < 3; i++) _game.UpdateFrame(0);
+        Check(Flight.Tick == tick + 20 * Flight.Rate, "Carry the remaining ×1000 free-flight ticks across frames");
     }
 
     private void CheckDescent()

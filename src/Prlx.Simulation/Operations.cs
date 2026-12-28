@@ -7,6 +7,16 @@ public sealed partial class FlightSession
 {
     private World.Site SurfaceBody => World.Host(Target.StationId);
     private double Spin => SurfaceBody.Id == World.Mars ? Atmosphere.RotationRate : 2.6617e-6;
+    public double HeatFlux
+    {
+        get
+        {
+            if (FarSide) return 0;
+            Atmosphere.Sample(Ship, Seconds, Craft.Mass, out _, out var heat);
+            return heat;
+        }
+    }
+
     public double DynamicPressure
     {
         get

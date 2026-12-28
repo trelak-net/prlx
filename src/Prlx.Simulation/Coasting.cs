@@ -51,6 +51,11 @@ public sealed partial class FlightSession
         try
         {
             var gravity = World.Gravity(mid, Craft.Inertia, Seconds + dt * .5, FarSide, out var torque);
+            if (!FarSide)
+            {
+                gravity += Atmosphere.Sample(mid, Seconds + dt * .5, Craft.Mass, out var pressure, out var heat);
+                if (pressure > Atmosphere.PressureLimit || heat > Atmosphere.FluxLimit) { Impact(); return; }
+            }
             LastCommand = ManualCommand(pilot, torque, 0, gravity);
             var next = Flight.Step(Ship, Craft, LastCommand, 0, dt, torque, gravity);
             if (FarSide && next.Position.Length <= World.Host(World.Far).Radius ||

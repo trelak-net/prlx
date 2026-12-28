@@ -3092,3 +3092,6 @@ msgstr "Kropka oznacza nieprzeczytany raport. Obserwacja wątku obejmuje kolejne
 
 msgid "SESSION_NEWS_NONE"
 msgstr "Żaden odebrany raport nie pasuje do tego filtra."
+
+msgid "SESSION_HEAT"
+msgstr "Strumień ciepła"

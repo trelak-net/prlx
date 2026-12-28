@@ -383,10 +383,11 @@ public partial class SessionScene : Node3D
     {
         Command pilot = PilotCommand();
         if (pilot != default && Flight.Attached == null && !Flight.Powered && !Flight.Orbiting) SetFlightSpeed(1);
-        // Keep fractional ticks as integers. Above ×100 retain the short frame
-        // budget for high warp, where a long stall could advance days of flight.
-        if (Speed > 100) elapsedUs = Math.Min(elapsedUs, MicrosecondsPerSecond / 4);
-        _budget += elapsedUs * Speed * Flight.Rate;
+        // A long frame still contributes the full interval. Avoid overflow if
+        // a system resumes from sleep beyond the end of the ephemeris.
+        long scale = (long)Speed * Flight.Rate;
+        long remainingBudget = (World.Duration * (long)Flight.Rate - Flight.Tick) * MicrosecondsPerSecond;
+        _budget = Math.Min(remainingBudget, _budget + Math.Min(elapsedUs, remainingBudget / scale + 1) * scale);
         int steps = 0;
         while (_budget >= MicrosecondsPerSecond)
         {
@@ -449,14 +450,13 @@ public partial class SessionScene : Node3D
             // End the old frame budget on a speed change. At very high manual speeds,
             // bound the work per frame without skipping a single contact tick.
             steps++;
-            if (advanced == 0 || Flight.Failed || Flight.EndOfData || Paused || speed != Speed || speed > 100 && steps >= 512)
+            if (advanced == 0 || Flight.Failed || Flight.EndOfData || Paused || speed != Speed)
             {
                 _budget = 0;
                 break;
             }
-            // At up to ×100, process at most 100 simulation seconds of individual
-            // steps per frame. Keep the remaining ticks for the next frame.
-            if (steps >= Flight.Rate * 100) break;
+            // Keep the remaining ticks for the next frame, including at high warp.
+            if (steps >= (speed > 100 ? 1024 : Flight.Rate * 100)) break;
         }
     }
 

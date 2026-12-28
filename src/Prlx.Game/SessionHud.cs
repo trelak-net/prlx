@@ -280,7 +280,10 @@ internal partial class SessionPanel
             if (Flight.Landing && (Flight.ManualRoute || Flight.ArcIndex == Flight.Route.Length - 1))
                 Metric(510, "GEAR_GAP", Math.Max(0, Flight.GearClearance), "m", 2, 75);
             if (Flight.Target.StationId == World.Mars && Flight.DynamicPressure > 0)
+            {
                 Metric(670, "PRESSURE", Flight.DynamicPressure, "Pa", 1, 75);
+                Metric(815, "HEAT", Flight.HeatFlux / 1000, "kW/m²", 1, 75);
+            }
         }
         else if (Flight.Orbit == null && !Flight.Powered &&
             (!Flight.Automatic || Flight.Leg is StationLeg.Approach or StationLeg.Hold || Flight.Failed || Flight.ApproachAlarm != ContactResult.Captured))
@@ -414,6 +417,8 @@ internal partial class SessionPanel
         if (Flight.ApproachAlarm.HasFlag(ContactResult.NotCleared)) Status(T("PORT_DENIED"), Fault);
         if (Flight.IsOccupied(Flight.Target) && Flight.Connected == null) Status(T("PORT_OCCUPIED"), Fault);
         if (Flight.Orbit == null && !Flight.SurfaceDestination && Flight.Closed == Flight.Target) Status(T("CLOSED"), Fault);
+        if (Flight.HeatFlux > .8 * Atmosphere.FluxLimit)
+            Status(T("HEAT") + "  " + Number(Flight.HeatFlux / 1000, 1) + " / " + Number(Atmosphere.FluxLimit / 1000, 1) + " kW/m²", Fault);
         if (Flight.OnSite && !Flight.Landed && Flight.DynamicPressure > Atmosphere.PressureLimit)
             Status(T("PRESSURE") + "  " + Number(Flight.DynamicPressure, 1) + " / " + Number(Atmosphere.PressureLimit, 1) + " Pa", Fault);
         if (Flight.ApproachAlarm != ContactResult.Captured) DockingWarnings(y);

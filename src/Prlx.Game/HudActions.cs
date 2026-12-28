@@ -123,7 +123,9 @@ public partial class SessionScene
             {
                 int maximum = TimeControl == TimeMode.Automatic && Flight.Landing && !Flight.Cycling
                     ? Array.IndexOf(Scales, SpeedLimit) : Scales.Length - 1;
+                int priorSpeed = Speed;
                 _scale = Math.Clamp(Math.Min(_scale, maximum) + (id == "clock.faster" ? 1 : -1), 0, maximum);
+                if (priorSpeed != Speed) _budget = 0;
             }
             return;
         }

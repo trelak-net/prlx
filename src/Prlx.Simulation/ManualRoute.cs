@@ -30,8 +30,8 @@ public sealed partial class FlightSession
         try
         {
             var gravity = World.Gravity(mid, Craft.Inertia, time, FarSide, out var torque, Landing ? SurfaceBody.Id : null);
-            double pressure = 0;
-            var drag = FarSide ? default : Atmosphere.Sample(mid, time, Craft.Mass, out pressure);
+            double pressure = 0, heat = 0;
+            var drag = FarSide ? default : Atmosphere.Sample(mid, time, Craft.Mass, out pressure, out heat);
             double limit = Craft.Mass * DriveAcceleration;
             var drive = Craft with { ForceLimit = new(limit, limit, limit) };
             // Bound diagonal thrust by the total drive rating. Keep rounding
@@ -47,7 +47,7 @@ public sealed partial class FlightSession
             bool hit = FarSide && Ship.Position.Length <= World.Host(World.Far).Radius ||
                 Collision(_origin.StationId) || _origin.StationId != Target.StationId && Collision(Target.StationId);
             Tick++;
-            if (hit || pressure > Atmosphere.PressureLimit) { Impact(); return; }
+            if (hit || pressure > Atmosphere.PressureLimit || heat > Atmosphere.FluxLimit) { Impact(); return; }
             if (Landing) { CheckGround(); return; }
             if (SurfaceDestination || Orbit != null || Distance > 60 || Target == _origin && Leg == StationLeg.Depart) return;
 
