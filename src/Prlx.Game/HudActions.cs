@@ -22,6 +22,8 @@ public partial class SessionScene
                 yield return Flight.Returning ? new("world.interact", "EMBARK", true, "ship.board", site) :
                     Flight.Control == Activity.Walk ? new("world.interact", "COLLECT", true, "sample.collect", site)
                     : new("world.interact", "INSPECT", true, "nozzle.inspect", site);
+            if (Flight.Lock == LockStep.Outside && !Flight.Returning)
+                yield return new("suit.return", "RETURN_SHIP");
             yield return new("suit.assist", Flight.Assist ? "ASSIST_OFF" : "ASSIST_ON", !Flight.ReadyForTask);
             yield break;
         }
@@ -57,6 +59,8 @@ public partial class SessionScene
                 yield return Flight.Landed ? new("flight.ascent", "LIFT_OFF", true, Target: site) : new("flight.land", "LAND_NOW", true, Target: site);
             yield break;
         }
+        if (Flight.CanExit)
+            yield return new("world.interact", "SUIT", false, "ship.exit", site);
         if (Flight.Orbiting) yield break;
         if (WorldContext == "hold" && Flight.Target != Flight.Closed)
             yield return new("dock.proceed", "CONTINUE_DOCK", true, Target: Flight.Target);
@@ -162,6 +166,7 @@ public partial class SessionScene
                 if (!Flight.ResumeGuidance()) Notice = RouteFailure(Flight.Issue);
                 else if (TimeControl == TimeMode.Events) _scale = 0;
                 break;
+            case "suit.return": Flight.ReturnToHatch(); break;
             case "suit.assist": Flight.ToggleAssist(); break;
             case "orbit.raise":
             case "orbit.lower":

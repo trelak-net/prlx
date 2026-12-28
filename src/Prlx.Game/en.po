@@ -2810,3 +2810,27 @@ msgstr "Change insignia"
 
 msgid "SESSION_KEY_HANGAR_OPERATOR"
 msgstr "Choose Atlas operator"
+
+msgid "SESSION_KEY_SUIT_RETURN"
+msgstr "Return to airlock"
+
+msgid "SESSION_LOCK_VENT"
+msgstr "Cabin sealed · venting airlock"
+
+msgid "SESSION_LOCK_OPEN"
+msgstr "Opening outer hatch"
+
+msgid "SESSION_LOCK_EXIT"
+msgstr "Transferring to suit control"
+
+msgid "SESSION_LOCK_ENTER"
+msgstr "Secured · entering airlock"
+
+msgid "SESSION_LOCK_CLOSE"
+msgstr "Closing outer hatch"
+
+msgid "SESSION_LOCK_FILL"
+msgstr "Restoring cabin pressure"
+
+msgid "SESSION_LOCK_BOARD"
+msgstr "Open cabin hatch to board"

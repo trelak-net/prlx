@@ -67,7 +67,12 @@ internal partial class SessionPanel
         bool paused = Scene.Paused && !Flight.Failed && !Flight.EndOfData;
         if (!paused && !HasTask && Scene.Camera == 2)
             Reticle();
-        PortMarker(paused);
+        if (HasTask)
+        {
+            if (Scene.View.Marker is { X: > 54 and < 1240, Y: > 94 and < 610 } p && Flight.Lock == LockStep.Outside)
+                DrawArc(p, 10, 0, Mathf.Tau, 32, Flight.ReadyForTask ? Snow : Accent, 2, true);
+        }
+        else PortMarker(paused);
         ManualMotion? manual = Flight.CanStabilize && !Flight.Automatic ? Flight.Motion : null;
         FlightReadings(manual);
         FlightHints(manual);
@@ -202,8 +207,13 @@ internal partial class SessionPanel
             Caption(Margin, Bottom - Step, T(Flight.Assist ? "ASSIST" : "MANUAL"), Flight.Assist ? Accent : Muted);
             float end = LabelAt(Margin, Bottom, T(target), Snow);
             float unit = Value(end + 68, Bottom, Number(Flight.TaskDistance), "m");
-            if (!Flight.Assist)
-                Metric(unit + 28, "DRIFT", Flight.Pilot.Velocity.Length, "m/s");
+            Metric(unit + 28, "DRIFT", Flight.Pilot.Velocity.Length, "m/s");
+            if (!Flight.Returning && Flight.Lock == LockStep.Outside)
+            {
+                Caption(377, Bottom - Step, Shortcut("suit.return") + " / " + T("HATCH"), Muted);
+                Value(445, Bottom, Number((Flight.HatchPoint - Flight.Pilot.Position).Length), "m");
+            }
+            return;
         }
         else if (Flight.Cargo is { } cargo)
         {

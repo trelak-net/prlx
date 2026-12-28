@@ -270,6 +270,11 @@ internal partial class SessionPanel
         bool walking = Flight.Control == Activity.Walk;
         string name = T("MISSION") + " / " + (walking ? T("SURFACE_TASK") + " · " + NameOf(Flight.Target.StationId) : T("NOZZLE"));
         string goal = T(Flight.Returning ? "RETURN_SHIP" : walking ? "COLLECT_SAMPLE" : "CHECK_NOZZLE");
+        if (Flight.Lock != LockStep.Outside)
+        {
+            name = T("SUIT") + " / " + T("HATCH");
+            goal = T("LOCK_" + Flight.Lock.ToString().ToUpperInvariant());
+        }
         bool expanded = _open == Group.Mission;
         float width = expanded ? 1150 : 384;
         Caption(CaptionX, 32, name, Accent, width);

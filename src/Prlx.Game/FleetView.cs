@@ -131,7 +131,6 @@ internal sealed class FleetView(SurveyView view)
         public void Fly(FlightSession f, bool steady, string? instrument)
         {
             var c = f.Mechanism;
-            bool outside = f.Control != Activity.Cabin;
             double gear = f.OnSite ? Math.Clamp((f.SurfaceHeight - 25) / 200, 0, 1) : 1;
             var craft = f.Craft;
             if (f.Powered) craft = craft with { ForceLimit = new Vec3(1, 1, 1) * (craft.Mass * FlightSession.DriveAcceleration) };
@@ -141,8 +140,8 @@ internal sealed class FleetView(SurveyView view)
                 {
                     "LandingGear" => gear,
                     "Locker" => 1,
-                    "LiftGate" or "Lift" or "Boarding" => outside ? 0 : 1,
-                    "Airlock" => outside ? 1 : 0,
+                    "LiftGate" or "Lift" or "Boarding" => 1 - Ease(f.OuterDoor),
+                    "Airlock" => Ease(f.OuterDoor),
                     "DockLock" => Ease(c.Hatch * 4),
                     "DockHatch" => Ease((c.Hatch - .25) / .75),
                     "Radiators" => f.Orbiting ? 1 : f.Leg == StationLeg.Transfer && f.Powered ?
