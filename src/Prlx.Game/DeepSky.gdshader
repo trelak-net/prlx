@@ -11,6 +11,8 @@ uniform vec3 satellite_light;
 uniform float pixel_angle;
 uniform vec4 planet;
 uniform vec4 satellite;
+uniform int extra_count = 0;
+uniform vec4 other_discs[6];
 uniform bool planet_air = true;
 uniform bool satellite_air = false;
 uniform bool planet_in_front = false;
@@ -111,7 +113,15 @@ void sky() {
             }
             if (planet_air && planet.w>0.0) c+=tint*0.3*exp(130.0*e/planet.w);
             if (satellite_air && satellite.w>0.0) c+=moon_tint*0.3*exp(130.0*m/satellite.w);
+            for (int i=0;i<extra_count;i++) {
+                float edge=margin(r,other_discs[i]);
+                if (edge>0.0) {
+                    c=disc(r,other_discs[i],edge,vec3(0.58,0.54,0.5),false,false,planet_map,planet_local,solar);
+                    break;
+                }
+            }
         }
+        if ((e>0.0 || m>0.0) && exposure>1.0) c*=sqrt(exposure);
     }
     COLOR=c*min(1.0,exposure);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY

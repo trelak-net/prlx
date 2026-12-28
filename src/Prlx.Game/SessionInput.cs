@@ -25,6 +25,7 @@ public partial class SessionScene
         Screen.Information => "info",
         Screen.Catalog => "catalog",
         Screen.Telescope => "scope",
+        Screen.Science => "science",
         Screen.Help => "help",
         Screen.Settings => "settings",
         Screen.Menu => "menu",
@@ -56,13 +57,14 @@ public partial class SessionScene
             "nav.pin" => Page == Screen.Navigation ? Place != null && !ActiveRoute : CanOpenNavigation && SourcePlace != null,
             "scope.previous" or "scope.next" => Articles.Length > 1,
             "scope.open" => !Flight.FarSide && (Page == Screen.Information || !Categories && Selected?.CanPoint == true),
-            "scope.record" => Flight.Visible(Article) && Flight.Log.Count < 500,
+            "scope.record" => Flight.Visible(Article) && Flight.CanRecordScience && TargetInField,
             _ => true
         };
     }
 
-    internal bool Running => Page == Screen.Flight && !Paused && !Flight.Failed && !Flight.EndOfData;
-    private bool PilotEnabled => Running && _panel.HudContext == null && (!Flight.Powered || Flight.ManualRoute);
+    internal bool Running => (Page == Screen.Flight && !Paused || Page == Screen.Telescope && Top.Tracking) &&
+        !Flight.Failed && !Flight.EndOfData;
+    private bool PilotEnabled => Page == Screen.Flight && Running && _panel.HudContext == null && (!Flight.Powered || Flight.ManualRoute);
 
     private void CheckOwner()
     {
@@ -226,6 +228,7 @@ public partial class SessionScene
         }
         else if (id == "clock.pause")
         {
+            _waitUntil = null;
             if (!Flight.Failed && !Flight.EndOfData) Paused = !Paused;
         }
         else if (context is "hud" or "list" || id is "hud.next" or "hud.previous") _panel.HandleHud(id);
@@ -237,6 +240,8 @@ public partial class SessionScene
             else if (Page == Screen.Confirm) CancelQuit();
             else Back();
         }
+        else if (id == "science.open") OpenScience();
+        else if (Page == Screen.Science) ScienceAction(id);
         else if (id == "info.library") OpenLibrary();
         else if (Page == Screen.Library) LibraryAction(id);
         else if (id == "info.toggle") Information();

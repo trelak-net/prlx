@@ -347,7 +347,7 @@ public sealed partial class FlightSession
             new(position, pole.Cross(position) * rate, departure.From.Attitude, default));
     }
 
-    public long Advance(long requested, Command pilot = default)
+    private long AdvanceCore(long requested, Command pilot)
     {
         if (requested <= 0 || EndOfData || Failed) return 0;
         requested = Math.Min(requested, World.Duration * (long)Rate - Tick);
@@ -379,7 +379,7 @@ public sealed partial class FlightSession
             LeaveOnTime();
             return requested;
         }
-        Step(pilot);
+        StepCore(pilot);
         return 1;
     }
 }

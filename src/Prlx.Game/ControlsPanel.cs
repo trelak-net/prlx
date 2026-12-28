@@ -117,6 +117,7 @@ internal partial class SessionPanel
             "library" => "LIBRARY_RULE",
             "catalog" => "TREE_RULE",
             "scope" => "SCOPE_ZOOM_RULE",
+            "science" => "SCI_HELP",
             "info" => "SCOPE_RULE",
             "preview" => "PREVIEW_RULE",
             "nav" => "PLAN_RULE",

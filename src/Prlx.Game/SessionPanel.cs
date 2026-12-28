@@ -82,6 +82,7 @@ internal partial class SessionPanel : PilotPanel
             case Screen.Information: Information(); break;
             case Screen.Catalog: Directory(); break;
             case Screen.Telescope: Instrument(); break;
+            case Screen.Science: SciencePanel(); break;
             case Screen.Navigation: Navigation(); break;
             case Screen.Preview: PreviewPanel(); break;
             case Screen.Interaction: Interaction(); break;
@@ -438,6 +439,7 @@ internal partial class SessionPanel : PilotPanel
     {
         Panel(40, 35, 1200, 650);
         Styled(74, 89, T("INFO"), TextRole.PanelTitle, White);
+        ButtonAt(292, 60, 192, KeyLabel("science.open", "SCI_TITLE"), () => Scene.Dispatch("science.open"));
         ButtonAt(495, 60, 248, T("ENCYCLOPEDIA"), () => Scene.Dispatch("info.library"));
         ButtonAt(755, 60, 243, KeyLabel("catalog.toggle", "CATALOG"), () => Scene.Dispatch("catalog.toggle"));
         ButtonAt(1034, 60, 162, KeyLabel("ui.back", "CLOSE"), () => Scene.Dispatch("ui.back"));
@@ -509,6 +511,7 @@ internal partial class SessionPanel : PilotPanel
 
     private void Instrument()
     {
+        TelescopeControls();
         Panel(18, 16, 1244, 66);
         Text(44, 57, T("OBSERVE") + "    /    " + NameOf(Scene.Article), 21, Aqua, true, 630);
         string field = Scene.ScopeField.ToString("0.###", Culture);
@@ -518,12 +521,12 @@ internal partial class SessionPanel : PilotPanel
         ButtonAt(165, 561, 72, Shortcut("scope.previous"), () => Scene.Dispatch("scope.previous"));
         ButtonAt(1043, 561, 72, Shortcut("scope.next"), () => Scene.Dispatch("scope.next"));
         Centered(588, $"{Scene.Choice + 1} / {Scene.Articles.Length}     ·     " +
-            (Flight.Occluder(Scene.Article) is { } blocker ? T("BLOCKER") + " · " + NameOf(blocker) :
+            (!Scene.TargetInField ? T("SCI_OUTSIDE") : Flight.Occluder(Scene.Article) is { } blocker ? T("BLOCKER") + " · " + NameOf(blocker) :
                 T(Scene.Notice ?? "CLEAR_SKY")), 17, Soft, true, 790);
         Panel(18, 621, 1244, 78);
         ButtonAt(40, 640, 320, KeyLabel("scope.record", "RECORD"), () => Scene.Dispatch("scope.record"));
         TargetButtons(388, 640, 844);
-        if (Scene.Article == "K27")
+        if (Scene.Article == "K27" && Scene.ScopeCentered)
         {
             DrawCircle(new(640, 360), Flight.Located ? 5 : 15, Warn, false, 2, true);
             Centered(510, T(Flight.Located ? "FIT" : "BASELINE"), 17, Warn, true, 810);

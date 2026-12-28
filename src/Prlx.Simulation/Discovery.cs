@@ -75,7 +75,7 @@ public sealed partial class FlightSession
     public bool Inspected => _log.Any(x => x.Id == "NOZZLE");
     private void Record(string id, Vec3 bearing = default)
     {
-        if (_log.Length >= 512) return;
+        if (_log.Length + ReservedReadings >= 512) return;
         _log = [.. _log, new(Tick, id, Ship.Position, bearing)];
     }
 
@@ -166,7 +166,7 @@ public sealed partial class FlightSession
 
     public bool Observe(string id)
     {
-        if (!Visible(id) || _log.Length >= 500) return false;
+        if (!Visible(id) || !CanRecordScience) return false;
         Vec3 bearing = Bearing(id);
         if (id == "K27" && !Located)
         {

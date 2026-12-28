@@ -11,7 +11,8 @@ public sealed partial class FlightSession
         Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null,
         int Playthrough = 1, double PlaySeconds = 0, CatalogOrbit? Orbit = null, HullType Hull = HullType.Legacy, long CouplingStart = 0, double Roll = 0,
         string[]? Pins = null, string[]? Recent = null, bool FlightAssist = false, bool Stabilizing = false,
-        Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy);
+        Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy,
+        ScienceState? Science = null);
 
     private const int SaveFormat = 6;
     private SaveData? _saved;
@@ -35,7 +36,7 @@ public sealed partial class FlightSession
     private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
             OrbitOffsetKm, DurationPercent, FarSide, _log, ManualRoute), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime, _rest, Regional: true), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
-            FlightAssist, Stabilizing, _freeDrift, Affiliation);
+            FlightAssist, Stabilizing, _freeDrift, Affiliation, _science);
 
     public void Save(string path)
     {
@@ -213,6 +214,7 @@ public sealed partial class FlightSession
         flight.PlaySeconds = data.PlaySeconds;
         flight._pins = ReadPlaces(data.Pins);
         flight._recent = ReadPlaces(data.Recent);
+        flight.RestoreScience(data.Science);
         flight._saved = flight.Capture();
         return flight;
     }

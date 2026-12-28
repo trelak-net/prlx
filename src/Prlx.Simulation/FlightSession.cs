@@ -265,11 +265,12 @@ public sealed partial class FlightSession
         ContactAt(hit, target, time);
     }
 
-    public void Step(Command pilot = default)
+    public void Step(Command pilot = default) => Advance(1, pilot);
+
+    private void StepCore(Command pilot)
     {
         if (Failed || EndOfData) return;
         if (Cycling) { Cycle(1); return; }
-        if (Orbiting || Review) { Advance(1); return; }
         if (ManualRoute) { FlyRoute(pilot); return; }
         if (Powered) { Follow(1); return; }
         if (Cargo != null) StepCargo();

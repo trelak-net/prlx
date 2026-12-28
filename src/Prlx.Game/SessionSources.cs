@@ -135,6 +135,7 @@ public partial class SessionScene
 
     internal void SelectArticle(int index)
     {
+        Top.Manual = null;
         Choice = (index + Articles.Length) % Articles.Length;
         Top.SelectedId = Articles[Choice];
         Notice = null;
@@ -166,9 +167,19 @@ public partial class SessionScene
             case "scope.open": OpenScope(); return;
             case "scope.previous" or "scope.next" when Articles.Length <= 1: return;
             case "scope.record":
-                Notice = !Flight.Visible(Article) ? "BLOCKED" : Flight.Log.Count >= 500 ? "LOG_FULL" :
-                    Flight.Observe(Article) ? "RECORDED" : "OBSCURED";
+                Notice = !TargetInField ? "SCI_OUTSIDE" : !Flight.Visible(Article) ? "BLOCKED" : !Flight.CanRecordScience ? "LOG_FULL" :
+                    Flight.RecordScope(Article, ScopePose, ScopeField, Top.Ev) ? "RECORDED" : "OBSCURED";
                 return;
+            case "scope.track": TrackNext(); return;
+            case "scope.live":
+                Top.Tracking = !Top.Tracking && !Flight.Failed && !Flight.EndOfData;
+                if (Top.Tracking) { _waitUntil = null; _scale = 0; }
+                return;
+            case "scope.up" or "scope.down" or "scope.left" or "scope.right":
+                PanScope(id); return;
+            case "scope.center": Top.Manual = null; Notice = null; return;
+            case "scope.more" or "scope.less":
+                Top.Ev = Math.Clamp(Top.Ev + (id == "scope.more" ? 1 : -1), -3, 3); return;
             case "info.page_up" or "info.page_down":
                 Top.LogPage = Math.Clamp(LogPage + (id == "info.page_down" ? 1 : -1), 0, Math.Max(0, (Flight.Log.Count - 1) / 5));
                 return;

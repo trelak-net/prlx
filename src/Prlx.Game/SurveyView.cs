@@ -30,6 +30,21 @@ internal sealed class SurveyView
     private Vec3? _location;
     public Vec3 Eye { get; private set; }
     public Rotation Pose { get; private set; }
+    internal readonly List<(string Id, Vector2 Pixel)> ScopeTargets = [];
+    private bool _extras;
+
+    internal void ExtraDiscs(Vector4[] discs)
+    {
+        if (discs.Length == 0 && !_extras) return;
+        _extras = discs.Length > 0;
+        int count = discs.Length;
+        Array.Resize(ref discs, 6);
+        foreach (var shader in new[] { _sky, _points })
+        {
+            shader.SetShaderParameter("extra_count", count);
+            shader.SetShaderParameter("other_discs", discs);
+        }
+    }
     public static Vector3 Render(Vec3 d) => new((float)d.X, (float)d.Y, (float)d.Z);
     public static Basis Axes(Rotation a) => new(Render(a.Apply(Vec3.Right)), Render(a.Apply(Vec3.Up)), Render(a.Apply(Vec3.Back)));
 

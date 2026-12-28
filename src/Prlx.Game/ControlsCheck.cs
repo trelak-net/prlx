@@ -30,6 +30,15 @@ public partial class ControlsCheck : Node
                 return;
             }
             AddChild(_game);
+            if (OS.GetCmdlineUserArgs().Contains("--check-measurements"))
+            {
+                Keys(Enter, Enter);
+                Check(_game.Running && Flight.Attached == EarthStations.Home, "Start instrument checks at Atlas");
+                await CheckMeasurements();
+                GD.Print($"Verified measurements. {_checks} assertions.");
+                await ExitGame();
+                return;
+            }
             await CheckMenus(data);
             await CheckCockpits();
             if (Graphics) await CheckLandingSky();
@@ -1438,6 +1447,73 @@ public partial class ControlsCheck : Node
         tick = Flight.Tick;
         _game.UpdateFrame(.1);
         Check(Flight.Tick > tick, "Keep moving after arrival");
+        Load(new FlightSession(Main.LoadScenario(), HullType.Kepler));
+        await CheckMeasurements();
+    }
+
+    private async Task CheckMeasurements()
+    {
+        Keys(Space, I, Up, Enter, W, E);
+        _game.UpdateFrame(0);
+        Check(_game.Article == "55CNC" && _game.ScopeEv == 1 && !_game.ScopeCentered &&
+            _game.PilotCommand() == default, "Pan and adjust gain without thrust");
+        await ReviewPair("science-telescope");
+        Keys(Home, Enter, R, Down, Right, Right);
+        Check(_game.Page == Screen.Science && _game.Desk.Request.Mode == SurveyMode.Burst &&
+            _game.Desk.Request.Ev == 1 && Flight.Log.Count == 1 && Flight.ScienceOrders == 0,
+            "Prepare the campaign with the telescope settings on a paused clock");
+        await ReviewPair("science-plan");
+        Keys(F1, Escape, Enter);
+        Check(_game.Desk.Tab == 1 && Flight.ScienceOrders == 1 &&
+            !Flight.ScienceReports.Any(r => r.Order == 1 && r.Plate != null), "Hide undelivered observations");
+        await ReviewPair("science-waiting");
+        Keys(Space);
+        _game.UpdateFrame(.125);
+        Check(_game.Page == Screen.Flight && _game.Paused && Flight.Log.Count == 2,
+            "Fly to first data return and stop at the forecast tick");
+        Keys(I, R, Key2, Space);
+        _game.UpdateFrame(.125);
+        Check(Flight.ScienceReports.Any(r => r.Result == ScienceResult.Complete && r.Metadata.Length == 200),
+            "Survey while the pilot flies");
+        Keys(I, R, Key2, F, Enter);
+        Check(_game.Desk.History.Last().Result == ScienceResult.FetchSent, "Request flagged segment by radio");
+        Flight.Step();
+        Check(_game.Desk.History.Last().Result == ScienceResult.Preserved, "Receive protected segment");
+        await ReviewPair("science-archive");
+        Keys(Escape, Escape, I, R, Key3, Down, Down, Right);
+        var manual = _game.Desk.Fit;
+        Keys(M, B);
+        Check(manual != null && _game.Desk.Fit == manual && _game.Desk.Assisted && _game.Desk.Blink,
+            "Compare the same measured point by hand and with automatic selection");
+        Keys(B);
+        await ReviewPair("science-comparison");
+        Keys(R, Down, Down, Right, Enter);
+        Check(_game.Desk.Selected?.Status == ScienceResult.Late, "Show missed deadline");
+        Flight.Step();
+        Check(_game.Desk.History.Last().Result == ScienceResult.Late, "Receive rejection");
+        await ReviewPair("science-late");
+        Keys(Escape, Escape);
+        Keys(I, Down, Down, Down, Down, Down, Down, Enter);
+        _game.UpdateFrame(0);
+        Check(_game.Article == "jupiter" && _game.View.ScopeTargets.Any(t => t.Id.StartsWith("sat/jupiter-")),
+            "Resolve the Jovian system in one field");
+        Keys(Tab, T);
+        long start = Flight.Tick;
+        _game.UpdateFrame(.1);
+        Check(_game.ScopeLive && _game.ScopeCentered && Flight.Tick > start && _game.Article != "jupiter",
+            "Select a satellite in the image and track it while the ship moves");
+        Keys(T);
+        using var zoom = new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Position = new(640, 360) };
+        for (int i = 0; i < 17; i++)
+        {
+            zoom.Pressed = true;
+            GetViewport().PushInput(zoom, true);
+            zoom.Pressed = false;
+            GetViewport().PushInput(zoom, true);
+        }
+        _game.UpdateFrame(0);
+        await ReviewPair("science-tracking");
+        Keys(Escape, Escape);
     }
 
     private void CheckFreeFlightClocks()

@@ -2792,3 +2792,375 @@ msgstr "Related entries"
 
 msgid "SESSION_KEY_INFO_LIBRARY"
 msgstr "Open encyclopedia"
+
+msgid "SESSION_SCI_TITLE"
+msgstr "Measurements"
+
+msgid "SESSION_SCI_PLAN"
+msgstr "Schedule"
+
+msgid "SESSION_SCI_HISTORY"
+msgstr "Archive"
+
+msgid "SESSION_SCI_COMPARE"
+msgstr "Compare"
+
+msgid "SESSION_SCI_CENTER"
+msgstr "Center"
+
+msgid "SESSION_SCI_TRACK"
+msgstr "Track object"
+
+msgid "SESSION_SCI_LIVE"
+msgstr "Live view"
+
+msgid "SESSION_SCI_CHECK"
+msgstr "Check received data in Information"
+
+msgid "SESSION_SCI_OUTSIDE"
+msgstr "Target outside field. Center the instrument."
+
+msgid "SESSION_SCI_EMPTY"
+msgstr "No records for this selection."
+
+msgid "SESSION_SCI_NO_WINDOW"
+msgstr "No clear interval in the next three hours at one-minute intervals."
+
+msgid "SESSION_SCI_NO_WAIT"
+msgstr "No future return available. Check flight status and received messages."
+
+msgid "SESSION_SCI_REJECT"
+msgstr "Command unavailable. Check schedule, device and limits."
+
+msgid "SESSION_SCI_HELP"
+msgstr "The simulation stops in this panel. Fly to the forecast time or return to flight and set the speed."
+
+msgid "SESSION_SCI_PLAN_KEYS"
+msgstr "↑ ↓  Select a setting     ← →  Adjust     ·     55 Cancri includes a generated calibration signal."
+
+msgid "SESSION_SCI_HISTORY_KEYS"
+msgstr "↑ ↓  Request    ← →  Segment    PgUp / PgDn  ±10    F  Alert    ·    Retrieval also takes radio time."
+
+msgid "SESSION_SCI_COMPARE_KEYS"
+msgstr "↑ ↓  Select frame A, frame B or point     ← →  Change     ·     Select a point in the registered field."
+
+msgid "SESSION_SCI_PAUSED"
+msgstr "Paused   /   J2000   ·   Esc returns to the previous panel. Resume flight for the data to arrive."
+
+msgid "SESSION_SCI_SITE"
+msgstr "Instrument"
+
+msgid "SESSION_SCI_PROGRAM"
+msgstr "Program"
+
+msgid "SESSION_SCI_START"
+msgstr "Start"
+
+msgid "SESSION_SCI_ASAP"
+msgstr "On receipt + setup"
+
+msgid "SESSION_SCI_EXPOSURE"
+msgstr "Exposure"
+
+msgid "SESSION_SCI_PAIR"
+msgstr "First frame"
+
+msgid "SESSION_SCI_PAIR_YES"
+msgstr "With ship telescope"
+
+msgid "SESSION_SCI_PAIR_NO"
+msgstr "Remote only"
+
+msgid "SESSION_SCI_FRAMES"
+msgstr "Frames"
+
+msgid "SESSION_SCI_KEEP"
+msgstr "Retention per raw frame"
+
+msgid "SESSION_SCI_MODE_SINGLE"
+msgstr "One exposure"
+
+msgid "SESSION_SCI_MODE_WATCH"
+msgstr "1 h survey"
+
+msgid "SESSION_SCI_MODE_BURST"
+msgstr "40 s pulse recorder"
+
+msgid "SESSION_SCI_MODE_LONG"
+msgstr "180 d survey"
+
+msgid "SESSION_SCI_WINDOW"
+msgstr "Next clear interval"
+
+msgid "SESSION_SCI_SEND"
+msgstr "Send"
+
+msgid "SESSION_SCI_FORECAST"
+msgstr "Forecast"
+
+msgid "SESSION_SCI_UPLINK"
+msgstr "Transmission"
+
+msgid "SESSION_SCI_COMMAND"
+msgstr "Command at site"
+
+msgid "SESSION_SCI_DEADLINE"
+msgstr "Last send time"
+
+msgid "SESSION_SCI_DOWNLINK"
+msgstr "First return"
+
+msgid "SESSION_SCI_END"
+msgstr "Last return"
+
+msgid "SESSION_SCI_SETUP"
+msgstr "Setup / processing"
+
+msgid "SESSION_SCI_READY"
+msgstr "First exposure clear"
+
+msgid "SESSION_SCI_GENERATED"
+msgstr "55 Cancri   ·   generated test point, 200 ms pulse every 30 s"
+
+msgid "SESSION_SCI_SOURCE"
+msgstr "Geometric approximation where emission predates the data."
+
+msgid "SESSION_SCI_SEGMENT"
+msgstr "Segment"
+
+msgid "SESSION_SCI_EXPIRES"
+msgstr "Buffer expiry"
+
+msgid "SESSION_SCI_UNKNOWN"
+msgstr "Awaiting a measurement or metadata"
+
+msgid "SESSION_SCI_PULSE"
+msgstr "Pulse detected"
+
+msgid "SESSION_SCI_QUIET"
+msgstr "Exposure complete, no pulse detected"
+
+msgid "SESSION_SCI_RETRIEVE"
+msgstr "Preserve and get"
+
+msgid "SESSION_SCI_CANCEL"
+msgstr "Cancel"
+
+msgid "SESSION_SCI_REPEAT"
+msgstr "Repeat"
+
+msgid "SESSION_SCI_WAIT"
+msgstr "Fly to reply"
+
+msgid "SESSION_SCI_RECEIVED"
+msgstr "Command history and received data"
+
+msgid "SESSION_SCI_AGE"
+msgstr "Age"
+
+msgid "SESSION_SCI_A"
+msgstr "Frame A"
+
+msgid "SESSION_SCI_B"
+msgstr "Frame B"
+
+msgid "SESSION_SCI_POINT"
+msgstr "Point"
+
+msgid "SESSION_SCI_CANDIDATE"
+msgstr "Candidate"
+
+msgid "SESSION_SCI_OPTICAL"
+msgstr "Light time"
+
+msgid "SESSION_SCI_GEOMETRIC"
+msgstr "Geometric"
+
+msgid "SESSION_SCI_MATCH"
+msgstr "Catalog match"
+
+msgid "SESSION_SCI_UNCERTAIN"
+msgstr "Inconclusive"
+
+msgid "SESSION_SCI_ASSISTED"
+msgstr "Assisted"
+
+msgid "SESSION_SCI_MANUAL"
+msgstr "Manual"
+
+msgid "SESSION_SCI_SHIFT"
+msgstr "Shift and uncertainty"
+
+msgid "SESSION_SCI_BASE"
+msgstr "Projected baseline"
+
+msgid "SESSION_SCI_RESIDUAL"
+msgstr "Catalog residual"
+
+msgid "SESSION_SCI_STATIC"
+msgstr "Range if stationary"
+
+msgid "SESSION_SCI_NEXT"
+msgstr "Repeat from a third position to check for source motion."
+
+msgid "SESSION_SCI_LONGER"
+msgstr "Repeat with a longer transverse baseline to separate the points."
+
+msgid "SESSION_SCI_NO_PAIR"
+msgstr "Choose two different frames with the same visible point."
+
+msgid "SESSION_SCI_BLINK"
+msgstr "Blink"
+
+msgid "SESSION_SCI_AUTO"
+msgstr "Find"
+
+msgid "SESSION_SCI_SENT"
+msgstr "Request sent"
+
+msgid "SESSION_SCI_ACCEPTED"
+msgstr "Receipt confirmed"
+
+msgid "SESSION_SCI_RECORDED"
+msgstr "Image received"
+
+msgid "SESSION_SCI_LATE"
+msgstr "Too late for setup"
+
+msgid "SESSION_SCI_BLOCKED"
+msgstr "Field obstructed"
+
+msgid "SESSION_SCI_CANCELED"
+msgstr "Canceled"
+
+msgid "SESSION_SCI_TOOLATE"
+msgstr "Cancellation too late"
+
+msgid "SESSION_SCI_OFFLINE"
+msgstr "Instrument offline"
+
+msgid "SESSION_SCI_CONFLICT"
+msgstr "Instrument booked"
+
+msgid "SESSION_SCI_FULL"
+msgstr "Log or queue full"
+
+msgid "SESSION_SCI_COVERAGE"
+msgstr "Time outside coverage"
+
+msgid "SESSION_SCI_INVALID"
+msgstr "Unsupported field"
+
+msgid "SESSION_SCI_COMPLETE"
+msgstr "Survey complete"
+
+msgid "SESSION_SCI_ALERT"
+msgstr "Pulse alert"
+
+msgid "SESSION_SCI_PRESERVED"
+msgstr "Saved segment received"
+
+msgid "SESSION_SCI_EXPIRED"
+msgstr "Segment overwritten"
+
+msgid "SESSION_SCI_MISSING"
+msgstr "No recording"
+
+msgid "SESSION_SCI_CANCELSENT"
+msgstr "Cancellation sent"
+
+msgid "SESSION_SCI_FETCHSENT"
+msgstr "Retrieval requested"
+
+msgid "SESSION_CONTEXT_SCIENCE"
+msgstr "Measurements and archive"
+
+msgid "SESSION_SCI_LOCALBLOCKED"
+msgstr "Ship view obstructed"
+
+msgid "SESSION_SCI_NEW_ALERT"
+msgstr "Pulse detected. Check Measurements in Information."
+
+msgid "SESSION_KEY_SCOPE_UP"
+msgstr "Pan up"
+
+msgid "SESSION_KEY_SCOPE_DOWN"
+msgstr "Pan down"
+
+msgid "SESSION_KEY_SCOPE_LEFT"
+msgstr "Pan left"
+
+msgid "SESSION_KEY_SCOPE_RIGHT"
+msgstr "Pan right"
+
+msgid "SESSION_KEY_SCOPE_LESS"
+msgstr "Decrease exposure"
+
+msgid "SESSION_KEY_SCOPE_MORE"
+msgstr "Increase exposure"
+
+msgid "SESSION_KEY_SCOPE_CENTER"
+msgstr "Center the target"
+
+msgid "SESSION_KEY_SCOPE_TRACK"
+msgstr "Track another object in the field"
+
+msgid "SESSION_KEY_SCOPE_LIVE"
+msgstr "Start or stop live tracking"
+
+msgid "SESSION_KEY_SCIENCE_OPEN"
+msgstr "Measurements and archive"
+
+msgid "SESSION_KEY_SCIENCE_PLAN"
+msgstr "Plan a measurement"
+
+msgid "SESSION_KEY_SCIENCE_HISTORY"
+msgstr "Requests and recordings"
+
+msgid "SESSION_KEY_SCIENCE_COMPARE"
+msgstr "Compare frames"
+
+msgid "SESSION_KEY_SCIENCE_NEXT"
+msgstr "Next page"
+
+msgid "SESSION_KEY_SCIENCE_UP"
+msgstr "Previous setting or request"
+
+msgid "SESSION_KEY_SCIENCE_DOWN"
+msgstr "Next setting or request"
+
+msgid "SESSION_KEY_SCIENCE_LEFT"
+msgstr "Previous value or segment"
+
+msgid "SESSION_KEY_SCIENCE_RIGHT"
+msgstr "Next value or segment"
+
+msgid "SESSION_KEY_SCIENCE_EARLIER"
+msgstr "Back ten segments"
+
+msgid "SESSION_KEY_SCIENCE_LATER"
+msgstr "Forward ten segments"
+
+msgid "SESSION_KEY_SCIENCE_SEND"
+msgstr "Send, retrieve or compare"
+
+msgid "SESSION_KEY_SCIENCE_CANCEL"
+msgstr "Send cancellation"
+
+msgid "SESSION_KEY_SCIENCE_WINDOW"
+msgstr "Find the next clear interval"
+
+msgid "SESSION_KEY_SCIENCE_WAIT"
+msgstr "Fly to the expected reply"
+
+msgid "SESSION_KEY_SCIENCE_BLINK"
+msgstr "Overlay or blink A and B"
+
+msgid "SESSION_KEY_SCIENCE_MATCH"
+msgstr "Find a candidate"
+
+msgid "SESSION_KEY_SCIENCE_RETRY"
+msgstr "Repeat this request"
+
+msgid "SESSION_KEY_SCIENCE_ALERT"
+msgstr "Select the flagged segment"

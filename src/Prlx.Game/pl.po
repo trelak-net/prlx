@@ -2792,3 +2792,375 @@ msgstr "Powiązane hasła"
 
 msgid "SESSION_KEY_INFO_LIBRARY"
 msgstr "Otwórz encyklopedię"
+
+msgid "SESSION_SCI_TITLE"
+msgstr "Pomiary"
+
+msgid "SESSION_SCI_PLAN"
+msgstr "Plan"
+
+msgid "SESSION_SCI_HISTORY"
+msgstr "Archiwum"
+
+msgid "SESSION_SCI_COMPARE"
+msgstr "Porównanie"
+
+msgid "SESSION_SCI_CENTER"
+msgstr "Wycentruj"
+
+msgid "SESSION_SCI_TRACK"
+msgstr "Śledź obiekt"
+
+msgid "SESSION_SCI_LIVE"
+msgstr "Widok na żywo"
+
+msgid "SESSION_SCI_CHECK"
+msgstr "Sprawdź odebrane dane w Informacjach"
+
+msgid "SESSION_SCI_OUTSIDE"
+msgstr "Cel poza polem widzenia. Wycentruj teleskop."
+
+msgid "SESSION_SCI_EMPTY"
+msgstr "Brak danych dla tego wyboru."
+
+msgid "SESSION_SCI_NO_WINDOW"
+msgstr "Nie znaleziono okna w najbliższych trzech godzinach przy próbkowaniu co minutę."
+
+msgid "SESSION_SCI_NO_WAIT"
+msgstr "Brak oczekiwanej odpowiedzi. Sprawdź lot i odebrane wiadomości."
+
+msgid "SESSION_SCI_REJECT"
+msgstr "Polecenie niedostępne. Sprawdź harmonogram, urządzenie i limity."
+
+msgid "SESSION_SCI_HELP"
+msgstr "Panel wstrzymuje symulację. Leć do prognozowanej odpowiedzi lub wróć do lotu i ustaw tempo."
+
+msgid "SESSION_SCI_PLAN_KEYS"
+msgstr "↑ ↓  Wybierz ustawienie     ← →  Zmień     ·     Pole 55 Cancri zawiera generowany sygnał kalibracyjny."
+
+msgid "SESSION_SCI_HISTORY_KEYS"
+msgstr "↑ ↓  Zlecenie    ← →  Fragment    PgUp / PgDn  ±10    F  Alarm    ·    Pobieranie też wymaga czasu na łączność."
+
+msgid "SESSION_SCI_COMPARE_KEYS"
+msgstr "↑ ↓  Wybierz klatkę A, klatkę B lub punkt     ← →  Zmień     ·     Wskaż punkt we wspólnym polu."
+
+msgid "SESSION_SCI_PAUSED"
+msgstr "Pauza   /   J2000   ·   Esc wraca do poprzedniego panelu. Wznów lot, aby odebrać dane."
+
+msgid "SESSION_SCI_SITE"
+msgstr "Przyrząd"
+
+msgid "SESSION_SCI_PROGRAM"
+msgstr "Program"
+
+msgid "SESSION_SCI_START"
+msgstr "Początek"
+
+msgid "SESSION_SCI_ASAP"
+msgstr "Po odbiorze i nastawieniu"
+
+msgid "SESSION_SCI_EXPOSURE"
+msgstr "Ekspozycja"
+
+msgid "SESSION_SCI_PAIR"
+msgstr "Pierwsza klatka"
+
+msgid "SESSION_SCI_PAIR_YES"
+msgstr "Razem ze statkiem"
+
+msgid "SESSION_SCI_PAIR_NO"
+msgstr "Tylko zdalnie"
+
+msgid "SESSION_SCI_FRAMES"
+msgstr "Klatki"
+
+msgid "SESSION_SCI_KEEP"
+msgstr "Czas przechowywania klatki"
+
+msgid "SESSION_SCI_MODE_SINGLE"
+msgstr "Jeden pomiar"
+
+msgid "SESSION_SCI_MODE_WATCH"
+msgstr "Przegląd 1 h"
+
+msgid "SESSION_SCI_MODE_BURST"
+msgstr "Rejestrator 40 s"
+
+msgid "SESSION_SCI_MODE_LONG"
+msgstr "Przegląd 180 dni"
+
+msgid "SESSION_SCI_WINDOW"
+msgstr "Następne okno"
+
+msgid "SESSION_SCI_SEND"
+msgstr "Wyślij"
+
+msgid "SESSION_SCI_FORECAST"
+msgstr "Prognoza"
+
+msgid "SESSION_SCI_UPLINK"
+msgstr "Wysłanie"
+
+msgid "SESSION_SCI_COMMAND"
+msgstr "Odbiór zlecenia"
+
+msgid "SESSION_SCI_DEADLINE"
+msgstr "Termin wysłania"
+
+msgid "SESSION_SCI_DOWNLINK"
+msgstr "Pierwsza odpowiedź"
+
+msgid "SESSION_SCI_END"
+msgstr "Ostatnia odpowiedź"
+
+msgid "SESSION_SCI_SETUP"
+msgstr "Nastawienie / obróbka"
+
+msgid "SESSION_SCI_READY"
+msgstr "Pierwsza ekspozycja bez przeszkód"
+
+msgid "SESSION_SCI_GENERATED"
+msgstr "55 Cancri   ·   generowany punkt testowy, błysk 200 ms co 30 s"
+
+msgid "SESSION_SCI_SOURCE"
+msgstr "Dla emisji przed zakresem danych użyto przybliżenia geometrycznego."
+
+msgid "SESSION_SCI_SEGMENT"
+msgstr "Fragment"
+
+msgid "SESSION_SCI_EXPIRES"
+msgstr "Koniec retencji"
+
+msgid "SESSION_SCI_UNKNOWN"
+msgstr "Oczekiwanie na pomiar lub metadane"
+
+msgid "SESSION_SCI_PULSE"
+msgstr "Wykryto błysk"
+
+msgid "SESSION_SCI_QUIET"
+msgstr "Koniec ekspozycji, brak błysku"
+
+msgid "SESSION_SCI_RETRIEVE"
+msgstr "Zachowaj i pobierz"
+
+msgid "SESSION_SCI_CANCEL"
+msgstr "Anuluj"
+
+msgid "SESSION_SCI_REPEAT"
+msgstr "Powtórz"
+
+msgid "SESSION_SCI_WAIT"
+msgstr "Leć do odpowiedzi"
+
+msgid "SESSION_SCI_RECEIVED"
+msgstr "Historia poleceń i odebrane dane"
+
+msgid "SESSION_SCI_AGE"
+msgstr "Wiek"
+
+msgid "SESSION_SCI_A"
+msgstr "Klatka A"
+
+msgid "SESSION_SCI_B"
+msgstr "Klatka B"
+
+msgid "SESSION_SCI_POINT"
+msgstr "Punkt"
+
+msgid "SESSION_SCI_CANDIDATE"
+msgstr "Kandydat"
+
+msgid "SESSION_SCI_OPTICAL"
+msgstr "Czas światła"
+
+msgid "SESSION_SCI_GEOMETRIC"
+msgstr "Geometryczny"
+
+msgid "SESSION_SCI_MATCH"
+msgstr "Zgodność z katalogiem"
+
+msgid "SESSION_SCI_UNCERTAIN"
+msgstr "Brak rozstrzygnięcia"
+
+msgid "SESSION_SCI_ASSISTED"
+msgstr "Automatycznie"
+
+msgid "SESSION_SCI_MANUAL"
+msgstr "Ręcznie"
+
+msgid "SESSION_SCI_SHIFT"
+msgstr "Przesunięcie i niepewność"
+
+msgid "SESSION_SCI_BASE"
+msgstr "Baza poprzeczna"
+
+msgid "SESSION_SCI_RESIDUAL"
+msgstr "Odchylenie od katalogu"
+
+msgid "SESSION_SCI_STATIC"
+msgstr "Odległość przy braku ruchu"
+
+msgid "SESSION_SCI_NEXT"
+msgstr "Powtórz z trzeciej pozycji, aby sprawdzić ruch źródła."
+
+msgid "SESSION_SCI_LONGER"
+msgstr "Powtórz przy dłuższej bazie poprzecznej, aby rozdzielić punkty."
+
+msgid "SESSION_SCI_NO_PAIR"
+msgstr "Wybierz dwie różne klatki z tym samym widocznym punktem."
+
+msgid "SESSION_SCI_BLINK"
+msgstr "Miganie"
+
+msgid "SESSION_SCI_AUTO"
+msgstr "Znajdź"
+
+msgid "SESSION_SCI_SENT"
+msgstr "Wysłano zlecenie"
+
+msgid "SESSION_SCI_ACCEPTED"
+msgstr "Potwierdzono odbiór"
+
+msgid "SESSION_SCI_RECORDED"
+msgstr "Odebrano obraz"
+
+msgid "SESSION_SCI_LATE"
+msgstr "Za późno na nastawienie"
+
+msgid "SESSION_SCI_BLOCKED"
+msgstr "Widok zasłonięty"
+
+msgid "SESSION_SCI_CANCELED"
+msgstr "Anulowano"
+
+msgid "SESSION_SCI_TOOLATE"
+msgstr "Za późno na anulowanie"
+
+msgid "SESSION_SCI_OFFLINE"
+msgstr "Przyrząd niedostępny"
+
+msgid "SESSION_SCI_CONFLICT"
+msgstr "Przyrząd zarezerwowany"
+
+msgid "SESSION_SCI_FULL"
+msgstr "Pełny dziennik lub kolejka"
+
+msgid "SESSION_SCI_COVERAGE"
+msgstr "Czas poza zakresem danych"
+
+msgid "SESSION_SCI_INVALID"
+msgstr "Pole niedostępne"
+
+msgid "SESSION_SCI_COMPLETE"
+msgstr "Koniec przeglądu"
+
+msgid "SESSION_SCI_ALERT"
+msgstr "Alarm błysku"
+
+msgid "SESSION_SCI_PRESERVED"
+msgstr "Odebrano zapisany fragment"
+
+msgid "SESSION_SCI_EXPIRED"
+msgstr "Nadpisany fragment"
+
+msgid "SESSION_SCI_MISSING"
+msgstr "Brak nagrania"
+
+msgid "SESSION_SCI_CANCELSENT"
+msgstr "Wysłano anulowanie"
+
+msgid "SESSION_SCI_FETCHSENT"
+msgstr "Zlecono pobranie"
+
+msgid "SESSION_CONTEXT_SCIENCE"
+msgstr "Pomiary i archiwum"
+
+msgid "SESSION_SCI_LOCALBLOCKED"
+msgstr "Zasłonięty widok statku"
+
+msgid "SESSION_SCI_NEW_ALERT"
+msgstr "Wykryto błysk. Sprawdź Pomiary w Informacjach."
+
+msgid "SESSION_KEY_SCOPE_UP"
+msgstr "Przesuń obraz w górę"
+
+msgid "SESSION_KEY_SCOPE_DOWN"
+msgstr "Przesuń obraz w dół"
+
+msgid "SESSION_KEY_SCOPE_LEFT"
+msgstr "Przesuń obraz w lewo"
+
+msgid "SESSION_KEY_SCOPE_RIGHT"
+msgstr "Przesuń obraz w prawo"
+
+msgid "SESSION_KEY_SCOPE_LESS"
+msgstr "Zmniejsz ekspozycję"
+
+msgid "SESSION_KEY_SCOPE_MORE"
+msgstr "Zwiększ ekspozycję"
+
+msgid "SESSION_KEY_SCOPE_CENTER"
+msgstr "Wyceluj w środek obiektu"
+
+msgid "SESSION_KEY_SCOPE_TRACK"
+msgstr "Śledź inny obiekt w polu widzenia"
+
+msgid "SESSION_KEY_SCOPE_LIVE"
+msgstr "Włącz lub zatrzymaj śledzenie na żywo"
+
+msgid "SESSION_KEY_SCIENCE_OPEN"
+msgstr "Pomiary i archiwum"
+
+msgid "SESSION_KEY_SCIENCE_PLAN"
+msgstr "Zaplanuj pomiar"
+
+msgid "SESSION_KEY_SCIENCE_HISTORY"
+msgstr "Zlecenia i nagrania"
+
+msgid "SESSION_KEY_SCIENCE_COMPARE"
+msgstr "Porównaj klatki"
+
+msgid "SESSION_KEY_SCIENCE_NEXT"
+msgstr "Następna karta"
+
+msgid "SESSION_KEY_SCIENCE_UP"
+msgstr "Poprzednie ustawienie lub zlecenie"
+
+msgid "SESSION_KEY_SCIENCE_DOWN"
+msgstr "Następne ustawienie lub zlecenie"
+
+msgid "SESSION_KEY_SCIENCE_LEFT"
+msgstr "Poprzednia wartość lub fragment"
+
+msgid "SESSION_KEY_SCIENCE_RIGHT"
+msgstr "Następna wartość lub fragment"
+
+msgid "SESSION_KEY_SCIENCE_EARLIER"
+msgstr "Dziesięć fragmentów wstecz"
+
+msgid "SESSION_KEY_SCIENCE_LATER"
+msgstr "Dziesięć fragmentów do przodu"
+
+msgid "SESSION_KEY_SCIENCE_SEND"
+msgstr "Wyślij, pobierz lub porównaj"
+
+msgid "SESSION_KEY_SCIENCE_CANCEL"
+msgstr "Wyślij anulowanie"
+
+msgid "SESSION_KEY_SCIENCE_WINDOW"
+msgstr "Znajdź następne okno widoczności"
+
+msgid "SESSION_KEY_SCIENCE_WAIT"
+msgstr "Leć do przewidywanej odpowiedzi"
+
+msgid "SESSION_KEY_SCIENCE_BLINK"
+msgstr "Nakładaj lub przełączaj klatki A i B"
+
+msgid "SESSION_KEY_SCIENCE_MATCH"
+msgstr "Znajdź kandydata"
+
+msgid "SESSION_KEY_SCIENCE_RETRY"
+msgstr "Ponów zlecenie"
+
+msgid "SESSION_KEY_SCIENCE_ALERT"
+msgstr "Wybierz zgłoszony fragment"
