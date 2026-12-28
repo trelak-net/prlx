@@ -122,6 +122,23 @@ public partial class ControlsCheck : Node
         Check(_game.Context != "list", "Click operation " + id);
     }
 
+    private void CheckShipFinish(PlayerAffiliation affiliation)
+    {
+        _game._Process(0);
+        var exterior = _game.FindChildren("Exterior", "Node", true, false).Single(n => n.GetParent<Node3D>().Visible);
+        var hull = _game.Page == Screen.Hangar ? _game.Selection : Flight.Hull;
+        var finish = FleetFinish.Ship(1, hull, affiliation);
+        Check(exterior.Get("preset").AsString() == finish.Preset && exterior.Get("badge").AsString() == finish.Badge,
+            "Visible ship uses chosen affiliation");
+        var marks = new List<StandardMaterial3D>();
+        foreach (MeshInstance3D mesh in exterior.GetParent().FindChildren("*", "MeshInstance3D", true, false))
+            for (int i = 0; i < mesh.GetSurfaceOverrideMaterialCount(); i++)
+                if (mesh.GetSurfaceOverrideMaterial(i) is StandardMaterial3D mat && mat.ResourceName.StartsWith("Badge_", StringComparison.Ordinal))
+                    marks.Add(mat);
+        Check(marks.Count > 0 && marks.All(mat => mat.AlbedoTexture.ResourcePath == $"res://marks/{finish.Badge}.png"),
+            "All affiliation decals use the selected texture");
+    }
+
     private async Task CheckMenus(string data)
     {
         Keys(Down, Enter, F10);
@@ -148,28 +165,64 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Hangar && _game.Choice == 0, "Select a ship before boarding");
         Check(FleetFinish.Ship(4, HullType.Gemini) == new FleetFinish.Paint("meridian", "eu") &&
             FleetFinish.Ship(1, HullType.Manta) == new FleetFinish.Paint("meridian", "us"),
-            "Only Gemini overrides the Meridian flag");
+            "Legacy Gemini overrides the Meridian flag");
+        Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "New game has explicit default affiliation");
+        Check(FleetFinish.Ship(1, HullType.Gemini, PlayerAffiliation.Nasa) == new FleetFinish.Paint("meridian", "us") &&
+            FleetFinish.Ship(1, HullType.Gemini, PlayerAffiliation.Polsa) == new FleetFinish.Paint("kopernik", "pl"),
+            "Explicit NASA and POLSA choices override the legacy Gemini flag");
+        foreach (var affiliation in FleetFinish.Choices)
+        {
+            var expected = FleetFinish.Ship(1, HullType.Kepler, affiliation);
+            Check(Enum.GetValues<HullType>().Where(h => h != HullType.Legacy)
+                .All(h => FleetFinish.Ship(9, h, affiliation) == expected), "Affiliation is independent of hull and playthrough");
+        }
+        Keys(Key4, E);
+        Check(_game.Selection == HullType.Gemini && _game.SelectedAffiliation == PlayerAffiliation.Nasa,
+            "Select NASA for Gemini on the same screen");
+        CheckShipFinish(PlayerAffiliation.Nasa);
+        Keys(E);
+        CheckShipFinish(PlayerAffiliation.Polsa);
+        Keys(Q, Key1);
+        Check(_game.SelectedAffiliation == PlayerAffiliation.Nasa, "Changing hull preserves affiliation");
+        CheckShipFinish(PlayerAffiliation.Nasa);
+        Keys(Q);
+        CheckShipFinish(PlayerAffiliation.Esa);
+        Keys(Q);
+        Check(_game.SelectedAffiliation == PlayerAffiliation.Independent, "Wrap affiliation choices backward");
+        Keys(E);
+        Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "Wrap affiliation choices forward");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         double elapsed = _game.InspectionSeconds;
         Keys(Key1);
         Check(elapsed > 0 && _game.InspectionSeconds == elapsed, "Keep typing when the same ship is selected");
         Keys(Key3);
         Check(_game.Selection == HullType.Manta && _game.InspectionSeconds == 0, "Restart the readout for Manta");
-        Keys(Escape, Enter);
+        Keys(E, Escape, Enter);
         Check(_game.Page == Screen.Hangar && _game.Selection == HullType.Kepler && _game.InspectionSeconds == 0,
             "Restart the hangar on entry");
+        Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "Leaving the hangar discards the draft");
         if (Graphics)
         {
             await Click(185, 324);
             Check(_game.Page == Screen.Hangar && _game.Choice == 1, "Click selects without boarding");
             await Click(185, 259);
+            await Click(102, 523);
+            Check(_game.SelectedAffiliation == PlayerAffiliation.Independent, "Left chevron wraps to Independent");
+            await Click(380, 523);
+            await Click(380, 523);
+            Check(_game.Page == Screen.Hangar && _game.SelectedAffiliation == PlayerAffiliation.Nasa &&
+                _game.Selection == HullType.Kepler, "Mouse chooses affiliation without boarding");
             await Click(1040, 636);
             Check(_game.Page == Screen.Hangar, "Ship data is not a boarding button");
             await Click(185, 259, doubleClick: true);
         }
-        else Keys(KpEnter);
+        else Keys(E, KpEnter);
         Check(_game.Running && _game.Camera == 1 && _game.Speed == 1 && Flight.Attached == EarthStations.Home,
             "Board directly into the live cockpit");
+        Check(Flight.Affiliation == PlayerAffiliation.Nasa && Flight.Hull == HullType.Kepler,
+            "Board the chosen ship with the chosen affiliation");
+        Check(FlightSession.Load(Main.LoadScenario(), Path.Combine(data, "earth-checkpoint.json")).Affiliation == PlayerAffiliation.Nasa,
+            "Initial checkpoint preserves affiliation");
         long start = Flight.Tick;
         _game._Process(.1);
         Check(Flight.Tick > start, "Run the clock before the first flight input");
@@ -715,6 +768,8 @@ public partial class ControlsCheck : Node
     {
         Keys(F10, Down, Enter, Home, Enter);
         Check(_game.Page == Screen.Menu && File.Exists(Path.Combine(data, "earth.json")), "Manual save");
+        Check(FlightSession.Load(Main.LoadScenario(), Path.Combine(data, "earth.json")).Affiliation == PlayerAffiliation.Nasa,
+            "The manual slot stores the affiliation");
         Keys(Escape, Space);
         Flight.Advance(10);
         GetWindow().EmitSignal(Window.SignalName.CloseRequested);
@@ -730,8 +785,12 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Title, "Save and return");
         Keys(Enter);
         Check(_game.Running && _game.Camera == 1 && _game.Speed == 1 && _game.Depth == 1, "Continue in the live cockpit");
+        Check(Flight.Affiliation == PlayerAffiliation.Nasa, "Continue preserves affiliation");
+        CheckShipFinish(PlayerAffiliation.Nasa);
         Keys(F4, O, T, B, F10, Down, Down, Enter, Home, Enter);
         Check(_game.Page == Screen.Flight && _game.Paused && _game.Depth == 1, "Load clears stack");
+        Check(Flight.Affiliation == PlayerAffiliation.Nasa, "Load preserves affiliation");
+        CheckShipFinish(PlayerAffiliation.Nasa);
         Keys(F4);
         Check(_game.Duration == 100 && _game.ProposedPort == EarthStations.Outpost, "Load clears draft");
     }

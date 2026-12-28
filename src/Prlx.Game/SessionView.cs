@@ -251,7 +251,7 @@ internal sealed class SessionView
         else { MoonClearAt = null; _forecast = null; }
     }
 
-    internal void Showcase(HullType hull, double time, int playthrough, bool steady)
+    internal void Showcase(HullType hull, double time, int playthrough, PlayerAffiliation affiliation, bool steady)
     {
         _inspectionLight.Visible = true;
         if (_ground != null) _ground.Visible = false;
@@ -268,7 +268,7 @@ internal sealed class SessionView
         var pose = Frames.Look(body.Position - eye, station.Attitude.Apply(Vec3.Up));
         _view.Aim(eye, Frames.Look(body.Position - eye + pose.Apply(-Vec3.Up * 4 - Vec3.Right * (hull == HullType.Polaris ? 17 : 13)), station.Attitude.Apply(Vec3.Up)), 46);
         _view.Root.GetViewport().MeshLodThreshold = 1;
-        _fleet.Inspect(hull, body, time, playthrough, steady);
+        _fleet.Inspect(hull, body, time, playthrough, affiliation, steady);
         Illuminate(_view, 0, false, null);
     }
 

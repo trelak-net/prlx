@@ -48,6 +48,7 @@ public partial class SessionScene : Node3D
     internal double InspectionSeconds { get; private set; }
     private int _nextPlaythrough;
     internal bool SteadyLights { get; private set; }
+    internal PlayerAffiliation SelectedAffiliation { get; private set; } = PlayerAffiliation.Esa;
     internal HullType Selection => (HullType)(Math.Clamp(Choice, 0, 3) + 1);
     private int _scale;
     private bool _playing;
@@ -294,11 +295,12 @@ public partial class SessionScene : Node3D
             case "TIME_CONTROL": ChangeTimeControl(1); break;
             case "NEW":
                 _nextPlaythrough = Saves.Values.Select(x => x.Game?.Playthrough ?? 0).DefaultIfEmpty().Max() + 1;
+                SelectedAffiliation = PlayerAffiliation.Esa;
                 Open(Screen.Hangar);
                 InspectionSeconds = 0;
                 break;
             case "KEPLER" or "POLARIS" or "MANTA" or "GEMINI" when Page == Screen.Hangar:
-                Start(new(_basis, Enum.Parse<HullType>(action, true), _nextPlaythrough));
+                Start(new(_basis, Enum.Parse<HullType>(action, true), _nextPlaythrough, SelectedAffiliation));
                 Store(_checkpoint);
                 break;
             case "CONTINUE":
@@ -447,7 +449,7 @@ public partial class SessionScene : Node3D
         if (Page == Screen.Hangar)
         {
             InspectionSeconds += delta;
-            View.Showcase(Selection, InspectionSeconds, _nextPlaythrough, SteadyLights);
+            View.Showcase(Selection, InspectionSeconds, _nextPlaythrough, SelectedAffiliation, SteadyLights);
         }
         else
         {

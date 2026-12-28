@@ -54,10 +54,12 @@ public sealed partial class FlightSession
 
     public FlightSession(Scenario basis) : this(basis, HullType.Legacy) { }
 
-    public FlightSession(Scenario basis, HullType hull, int playthrough = 1)
+    public FlightSession(Scenario basis, HullType hull, int playthrough = 1, PlayerAffiliation affiliation = PlayerAffiliation.Legacy)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(playthrough);
+        if (!Enum.IsDefined(affiliation)) throw new ArgumentOutOfRangeException(nameof(affiliation));
         Playthrough = playthrough;
+        Affiliation = affiliation;
         Hull = hull;
         Profile = hull == HullType.Legacy ? null : HullProfile.For(hull);
         _basis = Profile?.Fit(basis) ?? basis;

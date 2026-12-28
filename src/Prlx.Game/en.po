@@ -2750,3 +2750,33 @@ msgstr "Ground speed"
 
 msgid "SESSION_GEAR_GAP"
 msgstr "Gear clearance"
+
+msgid "SESSION_AFFILIATION"
+msgstr "Affiliation"
+
+msgid "SESSION_AFFILIATION_ESA"
+msgstr "ESA"
+
+msgid "SESSION_AFFILIATION_NASA"
+msgstr "NASA"
+
+msgid "SESSION_AFFILIATION_POLSA"
+msgstr "POLSA"
+
+msgid "SESSION_AFFILIATION_ASTERION"
+msgstr "Asterion"
+
+msgid "SESSION_AFFILIATION_TETHYS"
+msgstr "Tethys"
+
+msgid "SESSION_AFFILIATION_INDEPENDENT"
+msgstr "Independent"
+
+msgid "SESSION_START_FLIGHT"
+msgstr "Start flight"
+
+msgid "SESSION_KEY_HANGAR_AFFILIATION_PREVIOUS"
+msgstr "Previous affiliation"
+
+msgid "SESSION_KEY_HANGAR_AFFILIATION_NEXT"
+msgstr "Next affiliation"

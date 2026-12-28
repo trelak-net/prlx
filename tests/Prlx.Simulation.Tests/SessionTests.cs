@@ -57,6 +57,55 @@ public class SessionTests
         finally { File.Delete(path); }
     }
 
+    [Theory]
+    [InlineData(PlayerAffiliation.Esa)]
+    [InlineData(PlayerAffiliation.Nasa)]
+    [InlineData(PlayerAffiliation.Polsa)]
+    [InlineData(PlayerAffiliation.Asterion)]
+    [InlineData(PlayerAffiliation.Tethys)]
+    [InlineData(PlayerAffiliation.Independent)]
+    public void AffiliationIsIndependentOfHullAndPersists(PlayerAffiliation affiliation)
+    {
+        foreach (var hull in Enum.GetValues<HullType>().Where(h => h != HullType.Legacy))
+        {
+            var f = new FlightSession(Basis, hull, 3, affiliation);
+            var baseline = new FlightSession(Basis, hull, 3);
+            Assert.Equal(baseline.Ship, f.Ship);
+            Assert.Equal(baseline.Craft, f.Craft);
+            Assert.Equal(affiliation, f.CopyForPlanning().Affiliation);
+            var copy = Reload(f);
+            Assert.Equal(hull, copy.Hull);
+            Assert.Equal(3, copy.Playthrough);
+            Assert.Equal(affiliation, copy.Affiliation);
+            Assert.False(copy.HasChanges);
+            Assert.Equal(f.Ship, copy.Ship);
+        }
+    }
+
+    [Fact]
+    public void MissingAffiliationPreservesLegacyAndUnknownValueIsRejected()
+    {
+        string path = Path.GetTempFileName();
+        try
+        {
+            var f = new FlightSession(Basis, HullType.Gemini, 4);
+            f.Save(path);
+            var data = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            Assert.True(data.Remove("Affiliation"));
+            File.WriteAllText(path, data.ToJsonString());
+            var legacy = FlightSession.Load(Basis, path);
+            Assert.Equal(PlayerAffiliation.Legacy, legacy.Affiliation);
+            Assert.Equal(f.Hull, legacy.Hull);
+            Assert.Equal(f.Playthrough, legacy.Playthrough);
+            Assert.Equal(f.Ship, legacy.Ship);
+            data["Affiliation"] = 999;
+            File.WriteAllText(path, data.ToJsonString());
+            Assert.Throws<InvalidDataException>(() => FlightSession.Load(Basis, path));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new FlightSession(Basis, HullType.Kepler, 1, (PlayerAffiliation)999));
+        }
+        finally { File.Delete(path); }
+    }
+
     [Fact]
     public void DockedSelectionAndTimeSurviveRestart()
     {

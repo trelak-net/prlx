@@ -2,6 +2,16 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Player affiliation (PR #4, FIX-061 and FIX-062)
+
+Start **New game**. Select a ship with **1–4** and an affiliation with **Q / E** or the chevrons. The [hangar](README.md#fly-between-earth-stations) updates the paint and markings. **Enter**, a double-click on the ship name or **Start flight** opens the live cockpit. The Time panel and the save list identify the affiliation. The [M17 review](tasks/M17.md#player-affiliation-review) records the integration decisions and fixes.
+
+Both .NET builds passed with warnings treated as errors. `tools/check.sh --atlas` passed 236 tests, the independent M1 comparison, 410 headless control assertions and the scene checks. The [rendered control check](docs/keyboard-map.md#menus-slots-and-profiles) passed 499 assertions at 1280 × 720 on the RTX 4060 Laptop GPU. Separate English and Polish runs checked all 24 ship and affiliation combinations, the start button and a manual save and reload for Independent Gemini. A test copy of a version 6 save with the affiliation field removed restored the Meridian paint and EU flag for Gemini in playthrough 4.
+
+The [flight benchmark](tasks/M17.md#flight-benchmark) checked 40 lamps, the 24 finishes and a POLSA Kepler flight to Zenith D01. At 1280 × 800 the minimum in a rolling second was 59 frames in the hangar and 53 during departure. This measures frames completed by Godot in a virtual display on the RTX 4060. The short capture scripts reported 24 ObjectDB instances at exit. The benchmark closed through the game menu without this warning.
+
+The next [affiliation task](docs/10-field-science.md#affiliation-and-other-researchers) is to define how policies, equipment and resources affect a research assignment in M23.
+
 ## 2026-12-28 — Telescope field of view (PR #3, FIX-059 and FIX-060)
 
 The [review and image comparison](tasks/M4.md#onboard-telescope-review) cover the draft, both rebase conflicts and the two defects found during the rendered check. To repeat the observation, start a flight at Atlas, press **I**, select **Mars**, press **Enter** and scroll up. The header now follows the camera. A distant planet becomes a disc as the angle decreases.
