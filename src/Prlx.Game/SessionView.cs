@@ -227,6 +227,7 @@ internal sealed class SessionView
             }
         }
         static bool Air(string? id) => id is "earth" or "venus" or "mars" or "jupiter" or "saturn" or "uranus" or "neptune";
+        view.MapDiscs(primary.Id, secondary.Id, time, pixel, sun - primary.D, sun - secondary.D);
         view.Light(sun, SurveyView.Disc(primary.D, primary.R), primary.Color, SurveyView.Disc(secondary.D, secondary.R),
             radius: radius, visible: visible, satelliteTint: secondary.Color, planetAir: Air(primary.Id), satelliteAir: Air(secondary.Id),
             flightCamera: flightCamera);

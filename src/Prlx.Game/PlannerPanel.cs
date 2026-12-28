@@ -326,7 +326,7 @@ internal partial class SessionPanel
         Text(130, 619, T(Scene.Paused ? "PAUSED" : "READY_LIVE"), 16, Soft, true, 440);
     }
 
-    // A single schematic globe. The relief is illustrative and does not enter the flight model.
+    // A north-up atlas thumbnail with a fixed key light for comparison, even on the night side.
     private string? _globeId;
     private ImageTexture? _globe;
 
@@ -335,10 +335,8 @@ internal partial class SessionPanel
         if (_globeId != body.Id)
         {
             _globeId = body.Id;
-            Color tint = new(World.Sites.FirstOrDefault(x => x.Id == body.Instrument)?.Tint ??
-                (body.Category == BodyType.Star ? "ffb94b" : "a59b90"));
+            var map = PlanetMaps.Get(body.Instrument).Pixels;
             using var image = Image.CreateEmpty(224, 224, false, Image.Format.Rgba8);
-            using var noise = new FastNoiseLite { Frequency = .036f, FractalOctaves = 5 };
             var light = new Vector3(-.72f, -.55f, .43f).Normalized();
             for (int y = 0; y < 224; y++)
                 for (int x = 0; x < 224; x++)
@@ -347,8 +345,11 @@ internal partial class SessionPanel
                     float r = u * u + v * v;
                     if (r >= 1) continue;
                     float z = MathF.Sqrt(1 - r);
-                    float value = .13f + Math.Max(0, light.Dot(new(u, v, z))) * (1.38f + .7f * noise.GetNoise3D(x, y, z * 111));
-                    image.SetPixel(x, y, new Color(tint.R * value, tint.G * value, tint.B * value, Math.Min(1, z * 9)));
+                    float longitude = MathF.Atan2(u, z) / MathF.Tau + .5f;
+                    float latitude = MathF.Asin(v) / MathF.PI + .5f;
+                    var tint = map.GetPixel((int)(longitude * map.GetWidth()), (int)(latitude * map.GetHeight()));
+                    float value = body.Instrument == "sun" ? 1 : .38f + .78f * Math.Max(0, light.Dot(new(u, v, z)));
+                    image.SetPixel(x, y, new Color(tint * value, Math.Min(1, z * 9)));
                 }
             image.GenerateMipmaps();
             _globe?.Dispose();

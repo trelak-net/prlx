@@ -33,6 +33,13 @@ public partial class ControlsCheck : Node
             await CheckMenus(data);
             await CheckCockpits();
             if (Graphics) await CheckLandingSky();
+            foreach (string id in new[] { "earth", World.Moon, World.Mars, "mercury", "venus", "jupiter",
+                "saturn", "neptune", "uranus", "sat/saturn-I", "vesta" })
+            {
+                var image = PlanetMaps.Get(id).Pixels;
+                Check(image.GetWidth() >= 1024 && image.GetWidth() == 2 * image.GetHeight() &&
+                    image.HasMipmaps(), $"Mapped surface and mip pyramid for {id}");
+            }
             CheckTelescopeForeground();
             await CheckSunlight();
             await CheckDestinations();
@@ -1122,18 +1129,16 @@ public partial class ControlsCheck : Node
         }
 
         int edge = LandingSite.Extent / LandingSite.Cell;
-        var (atEdge, along) = LandingTerrain.Coordinates(edge, -1);
+        var (atEdge, along) = LandingSite.Coordinates(edge, -1);
         Check(atEdge == LandingSite.Extent && along == -LandingSite.Cell, "Keep the original walking grid");
-        var (outer, spacing) = LandingTerrain.Coordinates(edge + LandingTerrain.Outer, 1);
+        var (outer, spacing) = LandingSite.Coordinates(edge + LandingSite.Outer, 1);
         Check(outer == 64000 && spacing > 250, "Expand both axes away from the landing site");
         foreach (bool mars in new[] { false, true })
         {
-            using var noise = LandingTerrain.RegionalNoise(mars);
-            Check(LandingTerrain.Relief(atEdge, 0, mars, noise) == LandingSite.Node(atEdge, 0),
+            string id = mars ? World.Mars : World.Moon;
+            Check(LandingSite.Vertex(id, atEdge, 0) == LandingSite.Height(id, atEdge, 0),
                 "Match the walking mesh at the site boundary");
-            double z = mars ? -9200 : -5100;
-            Check(LandingTerrain.Relief(-22000, z, mars, noise) + 1000 < LandingTerrain.Relief(-7400, z, mars, noise),
-                "Keep the regional rim above the crater floor");
+            Check(LandingSite.Height(id, 0, 0) == 0, "Keep the landing pad at the origin");
         }
         Keys(Key4, X);
         Check(_game.Speed == 100, "Accelerate early descent");

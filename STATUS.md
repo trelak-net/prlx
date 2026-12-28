@@ -2,6 +2,12 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Planet maps and shared terrain (FIX-064, FIX-058)
+
+[Branch scope, dependencies and remaining acceptance checks](tasks/planetary-surfaces.md). The game uses 11 mapped bodies including partial Vesta data. Regional terrain uses equatorial LOLA and MOLA templates. Agent 3 owns landing gear contact and control changes.
+
+**Verification.** `python3 tools/prepare_surfaces.py` verified the pinned inputs. `dotnet test Prlx.slnx -m:1` passed 238 tests, with the optional T1 dataset test skipped. `dotnet build src/Prlx.Game --no-restore -m:1` passed without warnings. Godot 4.8 .NET with fresh XDG_DATA_HOME and matching PRLX_CHECK_DATA passed 421 assertions via `"$GODOT" --headless --path src/Prlx.Game res://ControlsCheck.tscn`. The graphical server could not open display sockets. Keep visual continuity, landmark alignment, star occlusion and both M15 30 FPS runs open. No performance claim follows from the headless checks.
+
 ## 2026-12-28 — Cockpit reticle and destination globes (FIX-063 and FIX-064)
 
 **FIX-063.** The [cockpit](docs/flight-hud.md#what-changes-during-flight) uses the physical port connection to control the reticle. Start a new game at Atlas D01. Press **2** to see the docking axis, **1** to return to the clear cockpit and **U** to release. The reticle returns at separation. The occupied berth and latch readings remain visible while docked.

@@ -86,7 +86,7 @@ internal static partial class Models
         GroundDetails(site, mars);
     }
 
-    internal static void GroundDetails(Node3D site, bool mars)
+    internal static void GroundDetails(Node3D site, bool mars, bool regional = false)
     {
         var rock = Paint(mars ? "592b20" : "52515b");
         // The same mesh and material serve every rock. Keep the individual site transforms.
@@ -101,7 +101,8 @@ internal static partial class Models
             float a = i * 2.39f, r = 30 + i * .51f;
             float x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r;
             var scale = new Vector3(1, .74f, .77f) * (.38f + i % 7 * .23f);
-            stones.SetInstanceTransform(i, new(Basis.Identity.Scaled(scale), new(x, (float)LandingSite.Height(x, z), z)));
+            double ground = regional ? LandingSite.Height(mars ? World.Mars : World.Moon, x, z) : LandingSite.Height(x, z);
+            stones.SetInstanceTransform(i, new(Basis.Identity.Scaled(scale), new(x, (float)ground, z)));
         }
         site.AddChild(new MultiMeshInstance3D { Multimesh = stones });
         for (int i = 0; i < 16; i++)

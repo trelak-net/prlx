@@ -107,7 +107,7 @@ public sealed partial class FlightSession
             var q = p + v / Rate;
             q = q.Clamp(new(160, 160, 160));
             if (Profile == null ? Math.Abs(q.X) < 3.5 && Math.Abs(q.Z) < 4.5 : InsideHull(q)) q = p;
-            Pilot = Pilot with { Position = q with { Y = LandingSite.Height(q.X, q.Z) }, Velocity = v };
+            Pilot = Pilot with { Position = q with { Y = LandingSite.Height(SurfaceBody.Id, q.X, q.Z) }, Velocity = v };
             return;
         }
         var pack = Spacewalk.Pack;

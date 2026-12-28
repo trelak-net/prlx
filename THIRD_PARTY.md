@@ -92,3 +92,7 @@ The [directory importer](tools/prepare_catalog.py) uses these NASA/JPL Solar Sys
 - The simulation converts elliptic SBDB elements from the J2000 ecliptic to approximate equatorial states. The four additional stations use the SBDB diameters and DE440 GM values of Ceres, Pallas, Vesta and Hygiea. The orbital elements describe a two-body approximation. The station orbits are generated.
 
 Run `python3 tools/prepare_catalog.py --offline` with the cached inputs to reproduce the index. Omit `--offline` to fetch missing inputs. The importer prints each input digest and checks the table lengths and identifiers. The directory tests check counts for this release. Review changes in the source tables before updating these counts.
+
+## Planetary surfaces
+
+See the [map credits and redistribution terms](assets/planets/CREDITS.md) and [upstream SHA-256 manifest](assets/planets/sources.tsv). The game build copies the credits to licenses/planets.md. The [surface task](tasks/planetary-surfaces.md) distinguishes source imagery, measured relief and generated detail.

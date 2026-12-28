@@ -139,6 +139,28 @@ internal sealed class SurveyView
         return new Vector2(640, 360) + new Vector2((float)p.X, (float)-p.Y) * (focal / (float)-p.Z);
     }
 
+    private string? _primaryMap, _secondaryMap;
+
+    internal void MapDiscs(string? primary, string? secondary, double time, double pixel,
+        Vec3 primarySun, Vec3 secondarySun)
+    {
+        void Bind(string slot, string? id, ref string? last, Vec3 light)
+        {
+            if (id != last)
+            {
+                _sky.SetShaderParameter(slot + "_mapped", id != null);
+                if (id != null) _sky.SetShaderParameter(slot + "_map", PlanetMaps.Get(id).Texture);
+                last = id;
+            }
+            if (id == null) return;
+            _sky.SetShaderParameter(slot + "_local", PlanetMaps.ToLocal(id, time));
+            _sky.SetShaderParameter(slot + "_light", Render(light.Unit()));
+        }
+        Bind("planet", primary, ref _primaryMap, primarySun);
+        Bind("satellite", secondary, ref _secondaryMap, secondarySun);
+        _sky.SetShaderParameter("pixel_angle", (float)pixel);
+    }
+
     public void Light(Vec3 sun, Vector4 planet, Color tint, Vector4 satellite = default, double exposure = 1,
         double radius = .0047, double visible = 1, Vec3 beta = default, Color? satelliteTint = null,
         bool planetAir = true, bool satelliteAir = false, bool flightCamera = false)
