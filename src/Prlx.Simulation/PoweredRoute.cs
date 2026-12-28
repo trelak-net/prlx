@@ -378,7 +378,7 @@ public sealed partial class FlightSession
     public long Advance(long requested, Command pilot = default)
     {
         var before = Leg;
-        long count = AdvanceCore(requested, pilot);
+        long count = AdvanceWithScience(requested, pilot);
         CompleteTraffic();
         if (before != Leg) Trace();
         return count;

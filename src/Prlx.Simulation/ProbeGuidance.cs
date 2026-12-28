@@ -31,16 +31,9 @@ public sealed partial class FlightSession
         if (FarSide || Control != Activity.Cabin || Orbit?.Region?.Probe?.Id == id ||
             Array.Find(_devices, d => d.Id == id && d.Commissioned) is not { CorrectionTime: null } device ||
             ProbeDestination(device)?.Probe is not { } track || track.Drift.Length < 1e-6) return false;
-        double arrival = Seconds;
-        for (int i = 0; i < 8; i++)
-        {
-            arrival = Seconds + (ProbeAt(device, arrival).Position - Ship.Position).Length / 299792458;
-            if (!(arrival <= World.Duration)) return false;
-        }
+        if (Uplink(id) is not double arrival) return false;
         var correction = -track.Drift.Unit() * Math.Min(track.Drift.Length, .1);
         UpdateDevice(device with { CorrectionTime = arrival, Correction = correction });
         return true;
     }
-    partial void AddObservingSites(List<string> ids);
-    partial void GetObservingSite(string id, double seconds, ref Body? observer, ref string? label);
 }

@@ -270,19 +270,12 @@ public sealed partial class FlightSession
         ContactAt(hit, target, time);
     }
 
-    public void Step(Command pilot = default)
-    {
-        var before = Leg;
-        StepCore(pilot);
-        CompleteTraffic();
-        if (before != Leg) Trace();
-    }
+    public void Step(Command pilot = default) => Advance(1, pilot);
 
     private void StepCore(Command pilot)
     {
         if (Failed || EndOfData) return;
         if (Cycling) { Cycle(1); return; }
-        if (Review) { Advance(1); return; }
         if (Control != Activity.Cabin)
         {
             var before = Ship;

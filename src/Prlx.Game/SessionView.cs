@@ -40,6 +40,8 @@ internal sealed partial class SessionView
     private (string Station, int Second)? _forecast;
     internal string? ViewedStation { get; private set; }
     internal Vector2? Project(Vec3 point) => _view.Project(point - _view.Eye);
+    internal Rotation TelescopePose => _view.Pose;
+    internal IReadOnlyList<(string Id, Vector2 Pixel)> ScopeTargets => _view.ScopeTargets;
 
     internal SessionView(Node owner, Scenario basis)
     {
@@ -171,7 +173,7 @@ internal sealed partial class SessionView
     }
 
     private static string Illuminate(SurveyView view, double time, bool far, string? instrument, CatalogOrbit? orbit = null,
-        bool flightCamera = false, string? blocker = null)
+        bool flightCamera = false, string? blocker = null, int ev = 0, SciencePlate? archive = null)
     {
         Vec3 eye = view.Eye;
         view.SetSystem(far ? RemoteOffset : default);
@@ -192,22 +194,49 @@ internal sealed partial class SessionView
         AddCatalogDisc(orbit?.BodyId);
         AddCatalogDisc(instrument);
         AddCatalogDisc(blocker);
-        // The shader draws two discs. Reserve one for the foreground body even
-        // when a larger object outside the telescope field would displace it.
+        if (archive != null && bodies.FindIndex(b => b.Id == instrument) is int index && index >= 0)
+        {
+            var target = bodies[index];
+            target.D = archive.Direction * target.D.Length;
+            bodies[index] = target;
+        }
+        if (instrument != null)
+        {
+            foreach (var moon in VisibleSatellites.Value)
+            {
+                var ray = moon.Center(time).Position - eye;
+                if (ScienceOptics.InField(view.Pose, ray, view.Camera.Fov) && !bodies.Any(b => b.Id == moon.Instrument))
+                    bodies.Add((moon.Instrument, ray, moon.Radius, new Color("b0a599")));
+            }
+        }
         if (blocker == "sun") bodies.RemoveAll(x => x.Id == instrument);
         // A body smaller than a pixel needs a point source. Once resolved,
         // draw only its disc so the point cannot shine through the surface.
         double pixel = 2 * Math.Tan(view.Camera.Fov * Math.PI / 360) /
             Math.Max(1, view.Camera.GetViewport().GetVisibleRect().Size.Y);
-        var discs = bodies.Where(x => x.Id == blocker || x.R / x.D.Length >= pixel)
+        var nose = view.Pose.Apply(-Vec3.Back);
+        double halfDiagonal = Math.Atan(2.04 * Math.Tan(view.Camera.Fov * Math.PI / 360));
+        var discs = bodies.Where(x => x.Id == blocker || x.R / x.D.Length >= pixel &&
+                (instrument == null || ScienceOptics.Angle(nose, x.D) <= halfDiagonal + Math.Asin(Math.Min(1, x.R / x.D.Length))))
             .OrderByDescending(x => x.Id == blocker || x.Id == instrument)
-            .ThenByDescending(x => x.R / x.D.Length).Take(2).OrderBy(x => x.D.Length).ToArray();
+            .ThenByDescending(x => x.R / x.D.Length).Take(instrument == null ? 2 : 8).OrderBy(x => x.D.Length).ToArray();
+        view.ExtraDiscs([.. discs.Skip(2).Select(x => SurveyView.Disc(x.D, x.R))]);
+        view.ScopeTargets.Clear();
+        if (instrument != null)
+        {
+            foreach (var b in bodies.OrderByDescending(b => b.R / b.D.Length))
+                if (view.Project(b.D) is { X: > 8 and < 1272, Y: > 85 and < 548 } point &&
+                    !discs.Any(d => d.Id != b.Id && d.D.Length < b.D.Length && d.D.Dot(b.D) > 0 &&
+                        d.D.Cross(b.D.Unit()).Length < d.R))
+                    view.ScopeTargets.Add((b.Id, point));
+        }
         var lights = bodies.Where(x => !discs.Contains(x) && (blocker == null || x.Id != instrument))
             .Select(x => (x.D.Unit(), x.Id == instrument ? -1.0 : 1.8, .45)).ToList();
         if (instrument == "S17" && blocker == null) lights.Add((Frames.Equatorial(137.22, -11.63), 2, .35));
+        if (archive?.Candidate is { } candidate) lights.Add((candidate, archive.Flash ? -1 : 3.2, .2));
         view.WanderingLights(lights);
         var primary = discs.FirstOrDefault();
-        var secondary = discs.Length == 2 ? discs[1] : default;
+        var secondary = discs.Length >= 2 ? discs[1] : default;
         Vec3 sun = far ? new Vec3(-.4, .44, -.87) * World.Au : World.Sun(time).Position - eye;
         double distance = sun.Length;
         double radius = Math.Asin(Math.Min(1, 6.96e8 / distance));
@@ -230,14 +259,18 @@ internal sealed partial class SessionView
         view.MapDiscs(primary.Id, secondary.Id, time, pixel, sun - primary.D, sun - secondary.D);
         view.Light(sun, SurveyView.Disc(primary.D, primary.R), primary.Color, SurveyView.Disc(secondary.D, secondary.R),
             radius: radius, visible: visible, satelliteTint: secondary.Color, planetAir: Air(primary.Id), satelliteAir: Air(secondary.Id),
-            flightCamera: flightCamera);
+            flightCamera: flightCamera, exposure: Math.Pow(2, ev));
         return bodies.MaxBy(x => x.R / x.D.Length).Id;
     }
 
-    private void Sky(FlightSession f, Vec3 eye, Vec3 moon, int camera, string? instrument)
+    private static readonly Lazy<CatalogBody[]> VisibleSatellites = new(() =>
+        BodyCatalog.All.Where(b => b.Category == BodyType.Moon && b.Kind == "sat" &&
+            b.Destination == null && b.CanPoint && b.Radius >= 50000).ToArray());
+
+    private void Sky(FlightSession f, Vec3 eye, Vec3 moon, int camera, string? instrument, int ev = 0)
     {
         Focus = Illuminate(_view, f.Seconds, f.FarSide, instrument, f.Orbit, flightCamera: camera is >= 1 and <= 5 or 8,
-            blocker: instrument == null ? null : f.Occluder(instrument));
+            blocker: instrument == null ? null : f.Occluder(instrument), ev: ev);
         PassageWindow(f);
         MoonHidden = camera == 5 && !f.FarSide && EarthCoversMoon(eye, moon);
         if (MoonHidden && f.Attached is { } port)
@@ -288,10 +321,11 @@ internal sealed partial class SessionView
     private SubViewport? _plate;
     private SurveyView? _optics;
     private ReceivedImage? _displayed;
+    private (SciencePlate Frame, SciencePlate Reference)? _registered;
 
     internal Texture2D? Plate => _plate?.GetTexture();
 
-    internal void Photograph(ReceivedImage image, int rate)
+    private void PrepareOptics()
     {
         if (_plate == null)
         {
@@ -299,12 +333,29 @@ internal sealed partial class SessionView
             _owner.AddChild(_plate);
             _optics = new(_plate, planetInFront: true);
         }
+    }
+
+    internal void RegisterImage(SciencePlate image, SciencePlate reference)
+    {
+        if (_registered == (image, reference)) return;
+        PrepareOptics();
+        _optics!.Aim(image.Observer.Position, reference.Pose, reference.Field);
+        Illuminate(_optics, image.Epoch, false, image.Target, ev: image.Ev, archive: image);
+        _plate!.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+        _registered = (image, reference);
+        _displayed = null;
+    }
+
+    internal void Photograph(ReceivedImage image, int rate)
+    {
+        PrepareOptics();
         if (_displayed != image)
         {
             _optics!.Aim(image.Eye, image.Pose, 135);
             Illuminate(_optics, image.Acquisition / (double)rate, false, image.Target);
-            _plate.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+            _plate!.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
             _displayed = image;
+            _registered = null;
         }
     }
 
@@ -358,7 +409,7 @@ internal sealed partial class SessionView
     }
 
     internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false,
-        double scopeField = SessionScene.DefaultScopeField)
+        double scopeField = SessionScene.DefaultScopeField, Rotation? manual = null, int ev = 0)
     {
         HideInstruments();
         _inspectionLight.Visible = false;
@@ -455,7 +506,7 @@ internal sealed partial class SessionView
             default:
                 var ray = instrument != null ? flight.Bearing(instrument) : flight.FarSide ? -ship.Position.Unit() : (moon - ship.Position).Unit();
                 eye = instrument == null && flight.Attached is { } berth ? LunarEye(berth.StationId, flight.Seconds, ship.Position + ray * 1e10) : ship.Position;
-                _view.Aim(eye, Frames.Look(instrument == null && !flight.FarSide ? moon - eye : ray, TransferPlan.Pole),
+                _view.Aim(eye, manual ?? Frames.Look(instrument == null && !flight.FarSide ? moon - eye : ray, TransferPlan.Pole),
                     instrument == null ? flight.FarSide ? 62 : 1.4 : scopeField);
                 break;
         }
@@ -492,7 +543,7 @@ internal sealed partial class SessionView
             foreach (var model in _ports.Values) model.Visible = false;
             _ship.Visible = _suit.Body.Visible = _gate.Visible = _gear.Visible = false;
             if (_ground != null) _ground.Visible = false;
-            Sky(flight, eye, moon, camera, instrument);
+            Sky(flight, eye, moon, camera, instrument, ev);
             Marker = null;
             return;
         }

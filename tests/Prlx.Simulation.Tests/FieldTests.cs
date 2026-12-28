@@ -224,22 +224,33 @@ public class FieldTests
         double elapsed = f.Seconds - probe.Epoch;
         Assert.InRange(probe.Drift.Length, .0399, .0401);
         Assert.True(elapsed * probe.Drift.Length > 100);
+        double sent = f.Seconds;
+        var sender = RadioWave.Solar(f.Ship.Position, sent);
         Assert.True(f.TrimProbe(probe.Id));
+        int order = f.SendScience(new(probe.Id, "neptune", Joint: false));
+        Assert.Equal(1, order);
         Assert.False(f.TrimProbe(probe.Id));
         f = Reload(f);
         var corrected = Assert.Single(f.ProbeDestinations());
         double arrival = corrected.Probe!.CorrectionTime!.Value;
         Assert.True(arrival > f.Seconds);
         var aim = f.DeviceAt(probe.Id, arrival);
-        Assert.InRange(Math.Abs((aim.Position - f.Ship.Position).Length / 299792458 - (arrival - f.Seconds)), 0, 1e-6);
+        Assert.InRange(Math.Abs((RadioWave.Solar(aim.Position, arrival) - sender).Length / RadioWave.C - (arrival - sent)), 0, 1e-6);
         Assert.InRange((aim.Velocity - track.System.At(2, arrival).Velocity).Length, 0, .00001);
+        Assert.Equal(f.ScienceOrder(order).Command, arrival, 6);
         Fly(corrected);
         f = Reload(f);
+        var plate = Assert.Single(f.ScienceReports, r => r.Order == order && r.Plate != null).Plate!;
+        Assert.Equal(probe.Id, plate.Site);
+        Assert.Equal(f.DeviceAt(probe.Id, plate.Epoch), plate.Observer);
         var device = f.DeviceAt(probe.Id, f.Seconds);
         Assert.InRange((f.Ship.Position - device.Position).Length, 34.99, 35.01);
         Assert.Equal(device.Velocity, f.Ship.Velocity);
         Exit(f, probe.Id);
         Recover(f);
-        Assert.Empty(Reload(f).ProbeDestinations());
+        f = Reload(f);
+        Assert.Empty(f.ProbeDestinations());
+        Assert.DoesNotContain(probe.Id, f.ObservingSites);
+        Assert.Contains(f.ScienceReports, r => r.Plate == plate);
     }
 }

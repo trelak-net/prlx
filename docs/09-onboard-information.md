@@ -45,7 +45,7 @@ For example, a preliminary orbit report could credit PRLX-01 and two named obser
 
 ## Remote instrument status
 
-**Planned for M18.** Show [request timing](10-field-science.md#request-a-measurement), the age of the last received state and any conflicts in Information. Keep forecasts separate from received evidence.
+**M18.** Press **R** in Information or the telescope to open [Measurements](../tasks/M18.md). The schedule shows the command and return estimates. The archive separates the original forecast from actual messages. The first acknowledgment confirms command receipt. A completed integration returns separately after processing.
 
 | Status | What the pilot knows |
 | --- | --- |
@@ -54,11 +54,13 @@ For example, a preliminary orbit report could credit PRLX-01 and two named obser
 | Confirmed | A reply reached the pilot. State exactly what it confirms. Receipt of a request alone cannot confirm a later exposure. |
 | Data available | The measurement reached the ship or an archive the player can access. Apply the return delay to any remote retrieval. |
 
-Label a late request, late cancellation, obstructed field and unsupported direction separately. Offer the next valid window when known. A predicted result cannot trigger a discovery notification. Keep routine arrivals in the [quiet feed](#delivery-and-checks).
+The result distinguishes a late command, late cancellation, obstructed field and unsupported direction. **N** searches for a clear observation time. In the [survey archive](../tasks/M18.md#run-a-survey), press **F** to select a reported pulse and **Enter** to request the segment. Raw frames have a retention deadline. The completion metadata keeps the integration status.
 
 ## Compare two observations
 
-**Planned for M19.** Align received images on reference stars. Show the observer, exposure epoch, field of view, pointing, angular scale and data age. Offer A/B blinking, an overlay, keyboard selection and optional automatic difference detection. Use the same measured positions and uncertainties in both modes. Keep the comparison in the instrument panel.
+**M19.** Press **3** in Measurements to [compare frames](../tasks/M18.md#compare-the-frames). Select the two exposures and a point. Use **B** for blinking or **M** for automatic selection. Both modes use the same positions and uncertainties. The first trial tests catalog motion against a stationary small-angle estimate. The generated calibration source in the 55 Cancri field supplies a second point.
+
+**Investigation design for review**
 
 1. Select a point. Inspect angular displacement, uncertainty, [projected baseline](04-sky-and-gates.md#apparent-directions-and-parallax) and possible catalog matches. Check for an artifact, target motion or parallax. Allow an inconclusive result.
 2. Compare alternative fits, residuals and assumptions. A short arc may yield a range of distances or a family of orbits. Keep a direction as a search area until a supported rendezvous estimate exists.

@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Regions, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction, Ports, Itinerary, News, DeviceName, AscentFrames }
+internal enum Screen { Title, Regions, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction, Ports, Itinerary, News, DeviceName, AscentFrames, Science }
 internal enum TimeMode { Manual, Automatic, Events }
 
 public partial class SessionScene : Node3D
@@ -26,6 +26,10 @@ public partial class SessionScene : Node3D
         public double CaretSeconds;
         public bool Categories;
         public double ScopeField = DefaultScopeField;
+        public Prlx.Simulation.Rotation? Manual;
+        public int Ev;
+        public bool Tracking;
+        public ResearchDesk? Research;
         public string HelpContext = "";
         public HashSet<string> Inactive = [];
         public HudAction[] Interactions = [];
@@ -265,6 +269,7 @@ public partial class SessionScene : Node3D
             !fromFlightMenu ? 1 : flight.Orbiting || flight.Attached != null ? 3 : 4;
         _lastFlightTime = null;
         _budget = _scale = 0;
+        _waitUntil = null;
         Relative = false;
         Reset(Screen.Flight);
     }
@@ -404,8 +409,12 @@ public partial class SessionScene : Node3D
             long request = _budget / MicrosecondsPerSecond;
             long boundary = Flight.Landing && !Flight.Cycling ? SurfaceView.Warp(Flight).Ticks : long.MaxValue;
             request = Math.Min(request, boundary);
+            if (_waitUntil is long until) request = Math.Min(request, until - Flight.Tick);
             var prior = Images.Pending && request >= 2 ? Flight.CopyForPlanning() : null;
+            int reports = Flight.ScienceReportCount;
             long advanced = Flight.Advance(request, pilot);
+            if (Flight.ScienceReportCount != reports && Flight.ScienceReports.Skip(reports).Any(r => r.Result == ScienceResult.Alert))
+                Notice = "SCI_NEW_ALERT";
             if (Images.Pending) Images.Update(Flight, prior, pilot);
             bool review = !reviewing && Flight.Review;
             if (Flight.Leg != leg || review || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
@@ -443,6 +452,19 @@ public partial class SessionScene : Node3D
             if (cleared || docked || landed || review || orbit || departed)
             {
                 if (!Store(_checkpoint)) Paused = true;
+            }
+            if (_waitUntil is long stop && (Flight.Tick >= stop || milestone || Flight.EndOfData || Flight.Failed))
+            {
+                _waitUntil = null;
+                _scale = 0;
+                Paused = true;
+                Notice = Flight.Tick >= stop ? "SCI_CHECK" : null;
+            }
+            if (Page == Screen.Telescope && (review || docked || landed || Flight.Failed || Flight.FarSide))
+            {
+                Top.Tracking = false;
+                Paused = true;
+                if (Flight.FarSide) Back();
             }
             // Present the contact tick saved above. Carry unused ticks to the next
             // frame at the same speed, so the clock keeps running after touchdown.
@@ -490,10 +512,12 @@ public partial class SessionScene : Node3D
             bool telescope = Page == Screen.Telescope;
             if (Page == Screen.Flight && Camera == 7 && Images.Last is { } image)
                 View.Photograph(image, Flight.Rate);
+            if (Page == Screen.Science && Desk.Tab == 2 && Desk.A is { } first)
+                View.RegisterImage(Desk.ShowB ? Desk.B! : first, first);
             int view = !_playing ? 0 : telescope ? 6 : Camera == 7 ? 1 : Camera;
             if (Page == Screen.AscentFrames) View.ShowAscent(Flight, Flight.AscentFrames[Choice]);
             else View.Render(Flight, view, telescope ? Article : null,
-                SteadyLights || _playing && Speed > 1, ScopeField);
+                SteadyLights || _playing && Speed > 1, ScopeField, telescope ? Top.Manual : null, telescope ? Top.Ev : 0);
         }
         CheckOwner();
         Sound.Update(Flight, _playing, Running, delta);

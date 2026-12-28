@@ -1,6 +1,6 @@
 # Field science and exploration
 
-**Design proposal · 26 December 2026.** The main game already has a [ship telescope, observation log and survey route](09-onboard-information.md). The [M18–M25 roadmap](06-roadmap.md#field-science-and-exploration) extends that flight. All examples and checks below describe future work.
+**Field trials.** Use the [instrument guide](../tasks/M18.md) for the current telescope, remote commands, comparisons and survey archive. The [M18–M25 roadmap](06-roadmap.md#field-science-and-exploration) extends that flight. The examples below include design proposals.
 
 **Author direction.** Fly as a scientist. Choose an affiliation or work independently among other researchers. Carry compact instruments to observing sites, including Lagrange regions. Give probes at most small maneuvering thrusters. Account for travel time in both directions on an ideal spherical radio link. Use parallax to investigate a source. Support public research and private prospecting. Keep [free exploration](01-vision.md#the-pilot-as-a-scientist) available in the same save.
 
@@ -27,7 +27,7 @@ A cancellation travels as a new packet. A future exposure may already be too clo
 
 ## Light-time checks
 
-These are independent numerical cases for future tests. Use the [JPL constants](https://ssd.jpl.nasa.gov/astro_par.html) of `149,597,870,700 m` per au and `299,792,458 m/s` for light in vacuum. One au takes about `499.004783836 s`. Compute from the constants and round only the displayed elapsed time to the nearest second.
+The [science tests](../tests/Prlx.Simulation.Tests/ScienceTests.cs) use the independent cases below. The [JPL constants](https://ssd.jpl.nasa.gov/astro_par.html) give `149,597,870,700 m` per au and `299,792,458 m/s` for light in vacuum. One au takes about `499.004783836 s`. Round only the displayed elapsed time to the nearest second.
 
 ### Fixed endpoints
 

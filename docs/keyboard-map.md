@@ -15,10 +15,15 @@ Main menu
 Flight, including orbit, landing, EVA and transport
   Tab or Shift+Tab → HUD icon → Group → Action
   F4 → Destinations → Purpose → Flight parameters (optional) → Preview → Confirm → Flight
+    Ctrl+L → Lagrange regions and probes → Preview → Flight
+    M → Station itinerary → Maneuvers or stops → B → Enter
+  Ctrl+D in free flight → Nearby ports → Request permission → Approach or Ctrl+R
     In flight → Current route → Select an alternative when diversion is available
     I → Information → Telescope
     F3 → Catalog → Telescope
   I → Information
+    N → Bulletins → Filter, follow or bookmark
+    R → Measurements → Plan, archive or comparison
     Enter → Telescope
     F3 → Catalog → Telescope
     F6 → Encyclopedia → Related entry or Catalog
@@ -146,6 +151,17 @@ On **Current route**, the first **Tab** selects **Cancel route** when available.
 | Telescope | ↑ / ↓ | Select a pointable object from the source snapshot |
 | Telescope | Mouse wheel | Scroll up to zoom in and down to zoom out. The [vertical field of view](../README.md#zoom-the-telescope) stays with the open telescope |
 | Telescope | Enter | Record a visible observation, subject to the log and sampling limits |
+| Telescope | W A S D / Home | Pan manually / center the selected object |
+| Telescope | Q / E | Decrease or increase exposure |
+| Telescope | Tab or click / T | Track another object in the image / toggle live tracking at ×1 |
+| Information or Telescope | R | Open [Measurements](../tasks/M18.md) |
+| Measurements | 1 / 2 / 3 or Tab | Schedule / archive / comparison, or next panel |
+| Measurements | ↑ ↓ / ← → | Select a row or request / change its value or segment |
+| Schedule | N / Enter | Find a later clear time / transmit the request |
+| Archive | C / Space | Send cancellation / advance toward the next return |
+| Archive | PgUp, PgDn / F / Enter | Jump ten frames / select alert / preserve and retrieve |
+| Comparison | B / M or Enter | Blink A and B / select a candidate automatically |
+| Archive or comparison | R | Prepare a repeat for approval |
 | Telescope | Esc | Restore the source and its original selection |
 | All three | F4 / Shift+F4 | Use the displayed object once / request orbit directly |
 
@@ -163,7 +179,7 @@ In the encyclopedia, **F1** opens help and **F10** opens the flight menu. Changi
 
 Settings include language, window mode, master volume, ventilation, engines, alerts, time acceleration, beacons and keyboard controls. Select **Time** and use **← / →**, **Enter** or a click to choose a [time mode](../README.md#time-acceleration). Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. With the mouse, first select a settings row. Then click its value or a numeric chevron. In **Keyboard controls**, expand a context with Enter or a click, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
 
-The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 106 commands in 28 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
+The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 164 commands in 33 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 
 Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ControlMapTests` for the registry and migration checks. Run `tools/check.sh --game` for the session checks with disposable data. To exercise rendered buttons and HUD rows, run the following in a graphical desktop session.
 

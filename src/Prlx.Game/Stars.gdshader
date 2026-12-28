@@ -3,6 +3,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_add, shadows_disabled;
 uniform vec4 planet;
 uniform vec4 satellite;
+uniform int extra_count = 0;
+uniform vec4 other_discs[6];
 uniform vec3 beta;
 uniform float exposure;
 varying float strength;
@@ -26,7 +28,11 @@ void vertex() {
     clip.z=clip.w*(CLIP_SPACE_FAR+0.0000001);
     float radius=clamp(2.8+1.9*log(1.0+flux*24.0),2.6,13.0);
     clip.xy+=UV*radius*clip.w*2.0/VIEWPORT_SIZE*max(1.0,VIEWPORT_SIZE.y/720.0);
-    if (covered(d,planet) || covered(d,satellite) || v.z>=0.0) {
+    bool blocked=covered(d,planet) || covered(d,satellite);
+    for (int i=0;i<extra_count;i++) {
+        if (covered(d,other_discs[i])) blocked=true;
+    }
+    if (blocked || v.z>=0.0) {
         clip=vec4(3,3,3,1);
     }
     POSITION=clip;
