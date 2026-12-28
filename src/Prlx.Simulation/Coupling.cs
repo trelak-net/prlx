@@ -51,7 +51,10 @@ public sealed partial class FlightSession
     {
         var r = hit.Measure(_destination);
         if (r.Lateral > 2.5) return;
-        var result = Target == Closed ? ContactResult.Closed : Limits.Check(r);
+        var result = Limits.Check(r);
+        if (Blocked(Target)) result |= ContactResult.Closed;
+        if (FreeFlight) result |= ContactResult.NotCleared;
+        RequestedDocking = false;
         LastContact = new(hit.Seconds, r, result);
         ResetManual();
         Automatic = false;

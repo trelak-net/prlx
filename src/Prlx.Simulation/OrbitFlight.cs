@@ -28,7 +28,7 @@ public sealed partial class FlightSession
     {
         Issue = RouteIssue.Departure;
         if (!CanPlan && !CanDivert || FarSide && goal != null || goal is { Valid: false } ||
-            goal == null && !surface && (!Orbiting && !CanDivert || Closed == Target || !CanVisit(Target))) return false;
+            goal == null && !surface && (!Orbiting && !CanDivert || Blocked(Target) || !CanVisit(Target))) return false;
         if (CanDivert) reference ??= ReferenceBerth();
 
         // Vary the duration to avoid obstructed arrival geometries. Check each whole candidate before release.
@@ -39,6 +39,7 @@ public sealed partial class FlightSession
                 var (arcs, dv) = CheckApproachRoute(CatalogTransfer(goal, factor, reference, surface), goal, Orbit, reference);
                 if ((Attached ?? reference) is { } departure) _origin = departure;
                 CancelReturn();
+                RequestedDocking = false;
                 Attached = null;
                 LastContact = null;
                 LastCommand = default;

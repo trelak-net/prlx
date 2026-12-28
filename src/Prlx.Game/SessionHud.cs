@@ -310,6 +310,8 @@ internal partial class SessionPanel
     {
         var r = Flight.LastContact?.Readings ?? Flight.Approach;
         Port(Flight.Target, Bottom - 2 * Step);
+        if (Flight.RequestedDocking)
+            Mono(350, Bottom - 2 * Step, "X " + Number(r.X, 3, true) + "    Y " + Number(r.Y, 3, true) + " m", Accent);
         Metric(Margin, "GAP", r.Gap, "m", field: 78);
         Metric(144, "CLOSING", r.Closing, "m/s", field: 75);
         // A stationary hold has zero closing speed. Check alignment against the same
@@ -325,7 +327,7 @@ internal partial class SessionPanel
 
     private IEnumerable<HudAction> PrimaryActions()
     {
-        if (HudContext != null || Flight.Failed || Flight.EndOfData || Scene.Paused && !Flight.Review) yield break;
+        if (HudContext != null || Flight.Failed && !Flight.CanSeparate || Flight.EndOfData || Scene.Paused && !Flight.Review) yield break;
         var primary = Scene.Operations().Where(a => a.Primary).ToLookup(a => a.Id);
         foreach (var group in primary.Take(2))
             yield return group.Count() > 1 ? new(group.Key, "INTERACT_CHOICE", true) : group.First();
@@ -392,7 +394,10 @@ internal partial class SessionPanel
         if (Scene.Notice != null) Status(T(Scene.Notice), Amber);
         else if (Scene.Sound.Alert == "UPCOMING" && Flight.Powered) Status(T("UPCOMING"), Amber);
         if (Flight.EndOfData) Status(T("END"), Amber);
-        if (Flight.Failed) Status(Leg(Flight.Leg) + " · " + T("RETRY"), Fault);
+        if (Flight.RequestedDocking) Status(T("PORT_GRANTED") + " · " + Flight.Target.Code, Accent);
+        if (Flight.Failed) Status(Leg(Flight.Leg) + (Flight.CanSeparate ? "" : " · " + T("RETRY")), Fault);
+        if (Flight.ApproachAlarm.HasFlag(ContactResult.NotCleared)) Status(T("PORT_DENIED"), Fault);
+        if (Flight.IsOccupied(Flight.Target) && Flight.Connected == null) Status(T("PORT_OCCUPIED"), Fault);
         if (Flight.Orbit == null && !Flight.SurfaceDestination && Flight.Closed == Flight.Target) Status(T("CLOSED"), Fault);
         if (Flight.OnSite && !Flight.Landed && Flight.DynamicPressure > Atmosphere.PressureLimit)
             Status(T("PRESSURE") + "  " + Number(Flight.DynamicPressure, 1) + " / " + Number(Atmosphere.PressureLimit, 1) + " Pa", Fault);

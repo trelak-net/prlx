@@ -16,7 +16,7 @@ public sealed partial class FlightSession
         (CanPlan || CanDivert && (station == World.Far) == FarSide);
 
     public bool CanAssign(Berth berth) => CanRouteTo(berth.StationId) && ValidBerth(berth) &&
-        berth != Closed && berth != Attached && (!CanDivert || berth != Reserved);
+        !Blocked(berth) && berth != Attached && (!CanDivert || berth != Reserved);
 
     public Berth? SuggestedBerth(string station) => CanRouteTo(station)
         ? Berths(station).Where(CanAssign).Cast<Berth?>().FirstOrDefault() : null;

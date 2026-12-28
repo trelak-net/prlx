@@ -80,6 +80,7 @@ public partial class SessionScene
             if (DraftOrbit != null || LandingBody != null) return !Flight.FarSide ? null : "ROUTE_DEPARTURE";
             if (DraftStation == null || !Flight.CanRouteTo(DraftStation)) return "ROUTE_DEPARTURE";
             if (ProposedPort is not { } berth) return "NO_BERTH";
+            if (Flight.IsOccupied(berth) && berth != Flight.Attached) return "PORT_OCCUPIED";
             if (berth == Flight.Closed) return "ROUTE_CLOSED";
             if (Flight.CanDivert && berth == Flight.Reserved) return "CURRENT_BERTH";
             return Flight.CanAssign(berth) ? null : "NO_BERTH";

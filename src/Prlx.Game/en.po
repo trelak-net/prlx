@@ -2792,3 +2792,66 @@ msgstr "Related entries"
 
 msgid "SESSION_KEY_INFO_LIBRARY"
 msgstr "Open encyclopedia"
+
+msgid "SESSION_CONTEXT_PORTS"
+msgstr "Local docking clearance"
+
+msgid "SESSION_KEY_DOCK_REQUEST"
+msgstr "Request docking"
+
+msgid "SESSION_KEY_DOCK_SEPARATE"
+msgstr "Separate after contact"
+
+msgid "SESSION_KEY_DOCK_CLOSE"
+msgstr "Close or reopen berth"
+
+msgid "SESSION_KEY_DOCK_TRAFFIC"
+msgstr "Change berth occupancy"
+
+msgid "SESSION_PORT_AVAILABLE"
+msgstr "Available"
+
+msgid "SESSION_PORT_OCCUPIED"
+msgstr "Port occupied"
+
+msgid "SESSION_PORT_RESERVED"
+msgstr "Reserved for your ship"
+
+msgid "SESSION_PORT_CLOSED"
+msgstr "Port closed"
+
+msgid "SESSION_PORT_BUSY"
+msgstr "Finish the current operation"
+
+msgid "SESSION_PORT_INCOMPATIBLE"
+msgstr "Hull or receiver incompatible"
+
+msgid "SESSION_PORT_OUTOFRANGE"
+msgstr "No station within 2 km"
+
+msgid "SESSION_PORT_RULES"
+msgstr "Choose a berth. You keep control until you engage the autopilot."
+
+msgid "SESSION_PORT_WITHDRAWN"
+msgstr "Clearance withdrawn. Select another port."
+
+msgid "SESSION_PORT_OCCUPY"
+msgstr "Occupy"
+
+msgid "SESSION_PORT_VACATE"
+msgstr "Vacate"
+
+msgid "SESSION_PORT_RELEASE"
+msgstr "Cancel clearance"
+
+msgid "SESSION_PORT_CHANGE"
+msgstr "Change port"
+
+msgid "SESSION_PORT_CANCEL"
+msgstr "Reservation released"
+
+msgid "SESSION_PORT_DENIED"
+msgstr "Docking without clearance"
+
+msgid "SESSION_PORT_GRANTED"
+msgstr "Cleared to dock"

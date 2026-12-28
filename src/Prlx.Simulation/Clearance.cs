@@ -4,7 +4,7 @@ namespace Prlx.Simulation;
 public sealed partial class FlightSession
 {
     public Berth? Closed { get; private set; }
-    public Berth? Reserved => !SurfaceDestination && Orbit == null && Attached == null && !Landed && !Failed && Closed != Target &&
+    public Berth? Reserved => !SurfaceDestination && Orbit == null && Attached == null && !Landed && !Failed && !Blocked(Target) &&
         !FreeFlight && !(Leg == StationLeg.Unlocking && !Automatic) ? Target : null;
     public Limits Limits => _basis.Limits;
     public ContactResult ApproachAlarm
@@ -21,7 +21,7 @@ public sealed partial class FlightSession
     }
 
     public bool CanChangeClearance(Berth port) => !SurfaceDestination && !Cycling && Orbit == null && !Failed && !Landed && !InTransit &&
-        port != Attached && Control == Activity.Cabin && (port == Target || CanPlan && CanVisit(port));
+        port != Attached && !IsOccupied(port) && Control == Activity.Cabin && (port == Target || CanPlan && CanVisit(port) || CanRequestDocking && NearbyPorts().Contains(port));
 
     public bool ChangeClearance() => ChangeClearance(Target);
 
@@ -30,11 +30,7 @@ public sealed partial class FlightSession
         if (!CanChangeClearance(port)) return false;
         if (Closed == port) { Closed = null; return true; }
         Closed = port;
-        if (port == Target && Leg == StationLeg.Approach)
-        {
-            Leg = StationLeg.Hold;
-            Automatic = true;
-        }
+        Withdraw(port);
         return true;
     }
 
@@ -57,6 +53,7 @@ public sealed partial class FlightSession
             return false;
         }
         CancelReturn();
+        RequestedDocking = false;
         _origin = ReferenceBerth();
         SetTarget(b);
         double gap = RangeTo(_origin);

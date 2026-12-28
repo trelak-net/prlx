@@ -1447,6 +1447,19 @@ public partial class ControlsCheck : Node
         Check(SessionPanel.ElapsedFlight(longFlight) == "125h20'10\"", "Show total hours across days");
         Keys(U);
         Until(() => Flight.FreeFlight);
+        var freeShip = Flight.Ship;
+        Send(D, true, ctrl: true); Send(D, false);
+        Check(_game.Page == Screen.Ports && _game.Ports.Length == 14, "Find Atlas ports without a route");
+        Keys(Down, C, Enter);
+        Check(_game.Notice == "PORT_CLOSED" && Flight.FreeFlight, "Deny closed port");
+        Keys(C, O, Enter);
+        Check(_game.Notice == "PORT_OCCUPIED" && Flight.FreeFlight, "Deny occupied port");
+        Keys(O, Enter, Key2);
+        Check(_game.Camera == 2 && Flight.Reserved == new Berth(EarthStations.A, 2) &&
+            Flight.Ship == freeShip && !Flight.Automatic, "Reserve D02 without moving the ship");
+        Keys(Key1);
+        Send(R, true, ctrl: true); Send(R, false);
+        Check(Flight.FreeFlight && Flight.Reserved == null && Flight.Ship == freeShip, "Cancel local clearance");
         Check(SessionPanel.ElapsedFlight(Flight) == "0h00'06\"", "Count the six seconds of release");
         ulong now = 0;
         _game.UpdateFrame(0, now);

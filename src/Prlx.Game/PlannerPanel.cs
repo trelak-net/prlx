@@ -33,7 +33,7 @@ internal partial class SessionPanel
         place.Body is { } body ? NameOf(body.Id) : Station(place.Stations[0]);
     private string Intent(VisitPurpose purpose) => T("VISIT_" + purpose.ToString().ToUpperInvariant());
     private string PortOption(Berth port) => port.Code + (port == Flight.Closed ? "  ·  " + T("PORT_BLOCKED") :
-        port == Flight.Attached ? "  ·  " + T("DOCKED") : port == Flight.Reserved ? "  ·  " + T("RESERVED_PORT") : "");
+        port == Flight.Attached ? "  ·  " + T("DOCKED") : Flight.IsOccupied(port) ? "  ·  " + T("PORT_OCCUPIED") : port == Flight.Reserved ? "  ·  " + T("RESERVED_PORT") : "");
 
     private string ValueLabel(PlanField field, int index) => field switch
     {

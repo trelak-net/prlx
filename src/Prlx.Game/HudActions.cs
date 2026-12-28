@@ -14,6 +14,7 @@ public partial class SessionScene
     // Include the concrete operation and target in the identity of a live HUD row.
     internal IEnumerable<HudAction> Operations()
     {
+        if (Flight.CanSeparate) yield return new("dock.separate", "KEY_DOCK_SEPARATE", true);
         if (Flight.Cycling || Flight.Failed || Flight.EndOfData) yield break;
         var site = Flight.Attached ?? Flight.Target;
         if (Flight.Control != Activity.Cabin)
@@ -58,7 +59,10 @@ public partial class SessionScene
             yield break;
         }
         if (Flight.Orbiting) yield break;
-        if (WorldContext == "hold" && Flight.Target != Flight.Closed)
+        if (Flight.CanRequestDocking)
+            yield return new("dock.request", Flight.RequestedDocking ? "PORT_CHANGE" : "KEY_DOCK_REQUEST", true);
+        if (Flight.RequestedDocking) yield return new("dock.separate", "PORT_RELEASE");
+        if (WorldContext == "hold" && !Flight.Blocked(Flight.Target))
             yield return new("dock.proceed", "CONTINUE_DOCK", true, Target: Flight.Target);
         if (WorldContext == "local" && !Flight.FreeFlight) yield return new("pilot.assist", Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO", true);
         if (Flight.CanStabilize)
@@ -211,6 +215,15 @@ public partial class SessionScene
                     SetFlightSpeed(Flight.Landing ? 10 : 100);
                 }
                 else Notice = "NO_ROUTE";
+                break;
+            case "dock.request": DockingRequest(); break;
+            case "dock.separate":
+                if (Flight.CanSeparate ? Flight.Separate() : Flight.CancelRoute())
+                {
+                    _budget = 0;
+                    SetFlightSpeed(1);
+                    Notice = "PORT_CANCEL";
+                }
                 break;
             case "dock.undock":
                 if (Flight.Release()) { _draft = null; Paused = false; SetFlightSpeed(1); }

@@ -312,7 +312,7 @@ public sealed partial class FlightSession
             LastCommand = default;
             return;
         }
-        Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach;
+        Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking || Blocked(Target) ? StationLeg.Hold : StationLeg.Approach;
         if (ReviewCapture && (arc.Phase == StationLeg.Correction || arc.Phase == StationLeg.Capture && !SurfaceDestination))
         {
             Review = true;
