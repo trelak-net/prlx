@@ -100,10 +100,13 @@ internal sealed class SurveyView
 
     public static Vector4 Disc(Vec3 relative, double radius)
     {
-        if (radius <= 0) return new(0, 0, 0, 1);
+        if (radius <= 0) return default;
         var d = Render(relative.Unit());
         double ratio = Math.Min(1, radius / relative.Length);
-        return new(d.X, d.Y, d.Z, (float)Math.Sqrt(1 - ratio * ratio));
+        // Store the squared chord to the limb. For distant planets the cosine
+        // of the angular radius rounds to 1 in the shader, even at high zoom.
+        double chordSquared = 2 * ratio * ratio / (1 + Math.Sqrt(1 - ratio * ratio));
+        return new(d.X, d.Y, d.Z, (float)chordSquared);
     }
 
     // A single shadow map covers the local vehicle and its docking apparatus.
@@ -140,8 +143,6 @@ internal sealed class SurveyView
         double radius = .0047, double visible = 1, Vec3 beta = default, Color? satelliteTint = null,
         bool planetAir = true, bool satelliteAir = false, bool flightCamera = false)
     {
-        if (satellite == default) satellite = new(0, 0, 0, 1);
-        if (planet == default) planet = new(0, 0, 0, 1);
         _sun.Basis = Axes(Frames.Look(-sun, Vec3.Back));
         _sun.LightEnergy = (float)(1.8 * visible);
         foreach (var shader in new[] { _sky, _points })

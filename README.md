@@ -94,6 +94,16 @@ For a first observation, press **I**, choose a visible target and press **Enter*
 
 The [telescope](docs/keyboard-map.md#information-catalog-and-telescope) takes a snapshot of the observable targets from either list. Use **↑ / ↓** to change the target. **Esc** restores the original article or catalog result. **F4** sends the current telescope target to Navigation.
 
+### Zoom the telescope
+
+At the start of a new flight press **I**, select **Mars** and press **Enter**. Scroll up to zoom in and down to zoom out. The angle beside the clock shows the vertical field of view. A smaller angle shows a larger disc. The telescope starts at **12°** and covers **0.01° to 95°**.
+
+Changing the target or returning from **F1** or **F10** keeps the field of view. Close the telescope with **Esc** and open it again to return to **12°**. Zoom leaves the observation time and the hull cameras unchanged.
+
+![Mars in the onboard telescope at a vertical field of 0.01 degrees](docs/telescope-mars.png)
+
+Run `tools/check.sh --game` to check the wheel controls. The [rendered control check](docs/keyboard-map.md#menus-slots-and-profiles) also measures the edge of Mars. See the [PR #3 review](tasks/M4.md#onboard-telescope-review) for the calculation and the before and after images.
+
 ### Fly to Deimos
 
 1. While docked or in a completed orbit, press **F4 → F3**, type `Deimos` and press **F4**. The planner shows the altitude, speed and period of the proposed orbit.

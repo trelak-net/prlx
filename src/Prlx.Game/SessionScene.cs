@@ -23,6 +23,7 @@ public partial class SessionScene : Node3D
         public string Query = "";
         public double CaretSeconds;
         public bool Categories;
+        public double ScopeField = DefaultScopeField;
         public string HelpContext = "";
         public HashSet<string> Inactive = [];
         public HudAction[] Interactions = [];
@@ -30,6 +31,8 @@ public partial class SessionScene : Node3D
 
     private readonly List<Layer> _layers = [];
     private Layer Top => _layers[^1];
+    internal const double DefaultScopeField = 12;
+    internal double ScopeField => Top.ScopeField;
     internal Screen Page => Top.Page;
     internal int Depth => _layers.Count;
     internal int Choice { get => Top.Choice; private set => Top.Choice = value; }
@@ -453,7 +456,7 @@ public partial class SessionScene : Node3D
                 View.Photograph(image, Flight.Rate);
             int view = !_playing ? 0 : telescope ? 6 : Camera == 7 ? 1 : Camera;
             View.Render(Flight, view, telescope ? Article : null,
-                SteadyLights || _playing && Speed > 1);
+                SteadyLights || _playing && Speed > 1, ScopeField);
         }
         CheckOwner();
         Sound.Update(Flight, _playing, Running, delta);

@@ -41,13 +41,21 @@ float clouds(vec3 p) {
     return a;
 }
 
-vec3 disc(vec3 ray,vec4 body,vec3 albedo,bool air) {
-    float c=dot(ray,body.xyz);
-    float h=sqrt(max(0.0,c*c-body.w*body.w));
-    vec3 n=normalize(ray*(c-h)-body.xyz);
+// The signed margin is twice the difference between the ray and limb cosines.
+// Measure it with chords to retain the shape of small discs in the telescope.
+float margin(vec3 ray,vec4 body) {
+    vec3 offset=ray-body.xyz;
+    return body.w-dot(offset,offset);
+}
+
+vec3 disc(vec3 ray,vec4 body,float edge,vec3 albedo,bool air) {
+    // Factor the ray-sphere discriminant before subtracting near-equal cosines.
+    float offset=0.5*(body.w-edge);
+    float h=sqrt(max(0.0,edge*(1.0-0.25*body.w-0.5*offset)));
+    vec3 n=normalize((ray-body.xyz)-ray*(offset+h));
     float shade=max(0.0,dot(n,solar));
     float texture_value=clouds(n*12.0);
-    float limb=(c-body.w)/max(0.00001,1.0-body.w);
+    float limb=edge/body.w;
     vec3 base=albedo*(0.43+texture_value)+smoothstep(0.67,1.03,texture_value)*vec3(0.38,0.42,0.46);
     return base*(0.013+shade*0.75)+(air ? albedo*exp(-limb*110.0)*(0.08+shade) : vec3(0.0));
 }
@@ -56,13 +64,13 @@ void sky() {
     vec3 r=normalize(EYEDIR);
     vec3 c=vec3(0.0006,0.0013,0.0038);
     if (!AT_CUBEMAP_PASS) {
-        float e=dot(r,planet.xyz)-planet.w;
-        float m=dot(r,satellite.xyz)-satellite.w;
+        float e=margin(r,planet);
+        float m=margin(r,satellite);
         float a=length(r-solar);
         if(m>0.0 && !(planet_in_front && e>0.0)) {
-            c=disc(r,satellite,moon_tint,satellite_air);
+            c=disc(r,satellite,m,moon_tint,satellite_air);
         } else if (e>0.0) {
-            c=disc(r,planet,tint,planet_air);
+            c=disc(r,planet,e,tint,planet_air);
         } else {
             float lat=dot(north,r);
             float core=pow(max(0.0,dot(r,center)),4.0);
@@ -76,8 +84,8 @@ void sky() {
                 c+=vec3(12.0,9.0,5.0)*(1.0-smoothstep(0.98,1.01,a/chord));
                 if(!camera_glare) c+=visible*vec3(1.0,0.6,0.26)*(0.1*exp(-a*12.0)+1.4*exp(-a/(sun_radius*1.7)));
             }
-            if (planet_air) c+=tint*0.3*exp(130.0*e/max(0.0001,1.0-planet.w));
-            if (satellite_air) c+=moon_tint*0.3*exp(130.0*m/max(0.0001,1.0-satellite.w));
+            if (planet_air && planet.w>0.0) c+=tint*0.3*exp(130.0*e/planet.w);
+            if (satellite_air && satellite.w>0.0) c+=moon_tint*0.3*exp(130.0*m/satellite.w);
         }
     }
     COLOR=c*min(1.0,exposure);

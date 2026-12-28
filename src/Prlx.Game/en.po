@@ -2478,6 +2478,9 @@ msgstr "The clock follows your pause setting. HUD focus suspends manual thrust a
 msgid "SESSION_TREE_RULE"
 msgstr "Type to filter. The first tree arrow reveals the selected result. Focus the category to change it."
 
+msgid "SESSION_SCOPE_ZOOM_RULE"
+msgstr "Scroll up to zoom in or down to zoom out. The angle at the top shows the vertical field of view."
+
 msgid "SESSION_SCOPE_RULE"
 msgstr "Point at a visible object to record a reading. Planning requires an available destination and a ready ship."
 
