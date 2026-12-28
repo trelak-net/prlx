@@ -17,7 +17,7 @@ Press **P** to take control during transfer, orbital maneuvers, station approach
 | Moon, pilot handover | 59.9 | 57 |
 | Mars, pilot handover | 59.9 | 57 |
 
-**Integration.** The current landing mesh uses the 384 m inner grid for contact. A separate simulation build with `RegionalTerrain.cs`, its two elevation strips and terrain tests from `47a4c23` passed all 29 surface and regional checks. The build selects the body-specific height query when that source is present. During FIX-058 integration keep the call to `GroundAt` in the walk logic. Repeat the rendered checks with the combined terrain and ship controls. The generated gear points approximate the footprint. A human pilot still needs to assess the keyboard response during a full descent.
+**Integration.** The [regional terrain](tasks/planetary-surfaces.md) now supplies the contact heights. Generated gear points approximate the footprint. A human pilot still needs to assess the keyboard response during a full descent.
 
 ## 2026-12-28 — Direct landing plans (FIX-054)
 
@@ -25,13 +25,17 @@ Choose **Land on the surface** in F4. The preview, active route and HUD identify
 
 `PRLX_ATLAS_DATA="$PWD/local-data/atlas" dotnet test Prlx.slnx --no-restore -warnaserror` passed 240 tests. The tests include both bodies, a closed D01, a saved review, a second correction and touchdown. The rendered controls check on the RTX 4060 passed 505 assertions. See the [Mars preview](docs/f4/surface-plan.png). The next checks cover manual handover and terrain contact.
 
+## 2026-12-28 — Planet maps and shared terrain (FIX-064, FIX-058)
+
+[PR #5](https://github.com/trelak-net/prlx/pull/5) supplies 11 maps including partial Vesta data. The local terrain uses fixed equatorial LOLA and MOLA templates. The ship, pilot and renderer use the same height query. Restoring an earlier off-pad landing checks the old support heights before adjusting the ship and walker to the new terrain.
+
+**Verification.** All 11 JPEG hashes matched the manifest. The 29 surface and regional tests passed with the Atlas data available. On the RTX 4060 at 1280 × 720 the first run located sky in the old ridge test area. The new test switches off star masking by the spherical disc and checks the opaque slope with the mesh visible and hidden. The rendered suite passed 520 assertions. At 0.01° the Mars limb was 98 pixels from center against 97.78 expected. Repeat the landing speed tests after the HUD merge.
+
 ## 2026-12-28 — Cockpit reticle and destination globes (FIX-063 and FIX-064)
 
 **FIX-063.** The [cockpit](docs/flight-hud.md#what-changes-during-flight) uses the physical port connection to control the reticle. Start a new game at Atlas D01. Press **2** to see the docking axis, **1** to return to the clear cockpit and **U** to release. The reticle returns at separation. The occupied berth and latch readings remain visible while docked.
 
 The new rendered check reproduced the old reticle at Atlas before the fix. After the fix, the Godot client built with warnings treated as errors. The [rendered control suite](docs/keyboard-map.md#menus-slots-and-profiles) passed 503 assertions on the RTX 4060 Laptop GPU at 1280 × 720, including the cockpit after docking at the Moon and after departure. Separate captures confirmed both views at Atlas, the release sequence and free flight. `PRLX_ATLAS_DATA="$PWD/local-data/atlas" dotnet test Prlx.slnx --no-restore -warnaserror` passed 236 tests.
-
-**FIX-064 remains open.** In **F4 → Destinations**, [DrawBody](src/Prlx.Game/PlannerPanel.cs) shades a 224 × 224 image with a tint and procedural noise. It draws that image in a 125 × 125 area. The [flight and telescope shader](src/Prlx.Game/DeepSky.gdshader) generates a separate pattern. The measured elevations in [T1](tasks/T1.md) describe local terrain. The next [surface map task](docs/06-roadmap.md#camera-review) covers recognizable features on Earth, the Moon and Mars.
 
 ## 2026-12-28 — Player affiliation (PR #4, FIX-061 and FIX-062)
 

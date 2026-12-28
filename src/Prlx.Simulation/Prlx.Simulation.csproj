@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>Double-precision orbital motion, attitude and docking for prlx.</Description>
-    <DefineConstants Condition="Exists('RegionalTerrain.cs')">$(DefineConstants);REGIONAL_TERRAIN</DefineConstants>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/trelak-net/prlx</RepositoryUrl>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../assets/planets/*.dem" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="catalog.tsv.gz" LogicalName="catalog.tsv.gz" />
     <EmbeddedResource Include="world.bin" LogicalName="world.bin" />
     <EmbeddedResource Include="bright-stars.csv" LogicalName="bright-stars.csv" />

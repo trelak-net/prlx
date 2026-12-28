@@ -5,6 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../assets/planets/*.jpg" LogicalName="planet.%(Filename)%(Extension)" />
+    <None Include="../../assets/planets/CREDITS.md" Link="licenses/planets.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="Controls/input.v1.json" LogicalName="input.v1.json" />
     <EmbeddedResource Include="ships/*.json" LogicalName="ships.%(Filename)%(Extension)" />
     <None Include="ships/LICENSE;ships/OFL.txt;stations/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

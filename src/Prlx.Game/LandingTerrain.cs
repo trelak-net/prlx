@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-/// <summary>A generated landscape fixed to the rotating landing site. Dimensions are in metres.</summary>
+/// <summary>A sampled landscape fixed to the rotating landing site. Dimensions are in metres.</summary>
 internal sealed class LandingTerrain : IDisposable
 {
     private readonly Node3D _root, _details;
@@ -19,9 +19,17 @@ internal sealed class LandingTerrain : IDisposable
         Mars = mars;
         _root = Models.Add(parent);
         _details = Models.Add(_root);
-        Models.GroundDetails(_details, mars);
-        var tint = new Color(mars ? "b76949" : "a5a4a8");
-        _soil = new() { VertexColorUseAsAlbedo = true, Roughness = 1, AlbedoColor = tint, AlbedoTexture = Grain() };
+        Models.GroundDetails(_details, mars, regional: true);
+        _soil = new()
+        {
+            VertexColorUseAsAlbedo = true,
+            Roughness = 1,
+            AlbedoTexture = PlanetMaps.Get(mars ? World.Mars : World.Moon).Texture,
+            DetailEnabled = true,
+            DetailAlbedo = Grain(),
+            DetailUVLayer = BaseMaterial3D.DetailUV.UV2,
+            DetailBlendMode = BaseMaterial3D.BlendModeEnum.Mul
+        };
         _blend = (StandardMaterial3D)_soil.Duplicate();
         _blend.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
         _mesh = MeshForSite(mars);
@@ -83,6 +91,13 @@ internal sealed class LandingTerrain : IDisposable
     {
         Vec3 delta = flight.SurfaceOrigin - view.Eye;
         var frame = flight.SurfaceFrame;
+        // Anchor the local albedo to the same meridian as the sky disc. The two
+        // frames co-rotate, so only a new landing site changes the offset.
+        var normal = PlanetMaps.ToLocal(Mars ? World.Mars : World.Moon, flight.Seconds) *
+            SurveyView.Render(frame.Apply(Vec3.Up));
+        float u = .5f + MathF.Atan2(-normal.X, normal.Y) / MathF.Tau;
+        if (_soil.Uv1Offset.Y == 0 || Math.Abs(_soil.Uv1Offset.X - u) > 1e-6f)
+            _soil.Uv1Offset = _blend.Uv1Offset = new(u, .5f, 0);
         // Fade in at the limb. At close range the local terrain itself determines the skyline.
         double distance = delta.Length;
         double elevation = -delta.Dot(frame.Apply(Vec3.Up));
@@ -105,58 +120,27 @@ internal sealed class LandingTerrain : IDisposable
         _root.Transform = new(SurveyView.Axes(frame).Scaled(Vector3.One * (float)scale), SurveyView.Render(delta * scale));
     }
 
-    private const int Range = 64000;
-    private const int Inner = LandingSite.Extent / LandingSite.Cell;
-    internal const int Outer = 96;
-
-    // Keep every vertex and triangle under the walking area identical to LandingSite.Height.
-    internal static (double X, double Z) Coordinates(int x, int z)
-    {
-        // Grow both axes on the same square ring. Independent axes leave thin strips
-        // of three-metre cells running through the entire regional mesh.
-        int ring = Math.Max(Math.Abs(x), Math.Abs(z));
-        if (ring <= Inner) return (x * LandingSite.Cell, z * LandingSite.Cell);
-        double extra = (Range - LandingSite.Extent - Outer * LandingSite.Cell) *
-            Math.Pow((ring - Inner) / (double)Outer, 3);
-        double spacing = LandingSite.Cell + extra / ring;
-        return (x * spacing, z * spacing);
-    }
-
-    internal static FastNoiseLite RegionalNoise(bool mars) =>
-        new() { Seed = mars ? 4 : 301, Frequency = .00034f, FractalOctaves = 5 };
-
-    internal static double Relief(double x, double z, bool mars, FastNoiseLite noise)
-    {
-        double edge = Math.Max(Math.Abs(x), Math.Abs(z));
-        if (edge <= LandingSite.Extent) return LandingSite.Node(x, z);
-        double radius = mars ? MarsSystem.Radius : LunarSystem.MoonRadius;
-        double curvature = Math.Sqrt(radius * radius - x * x - z * z) - radius;
-        double rim = Math.Sqrt(Math.Pow(x + 22000, 2) + Math.Pow(z + (mars ? 9200 : 5100), 2)) / 14600;
-        double basin = 1100 * Math.Exp(-90 * (rim - 1) * (rim - 1)) - 1550 * Math.Max(0, 1 - rim * rim);
-        double ridges = 230 * noise.GetNoise2D((float)x, (float)z) + 35;
-        double weight = SurfaceView.Ease((edge - LandingSite.Extent) / 700);
-        double region = curvature + basin + ridges;
-        return weight == 1 ? region : (1 - weight) * LandingSite.Node(x, z) + weight * region;
-    }
+    private const int Range = LandingSite.Range, Inner = LandingSite.Inner, Outer = LandingSite.Outer;
 
     private static ArrayMesh MeshForSite(bool mars)
     {
         const int half = Inner + Outer, count = 2 * half + 1;
         double radius = mars ? MarsSystem.Radius : LunarSystem.MoonRadius;
-        using var regional = RegionalNoise(mars);
+        string id = mars ? World.Mars : World.Moon;
         using var dust = new FastNoiseLite { Seed = mars ? 2 : 5, Frequency = .018f, FractalOctaves = 4 };
         // Build in managed memory and upload once. Adjacent triangles share the same seam vertices.
         var points = new Vector3[count * count];
         var normals = new Vector3[points.Length];
         var colors = new Color[points.Length];
         var uv = new Vector2[points.Length];
+        var grain = new Vector2[points.Length];
         var indices = new int[6 * (count - 1) * (count - 1)];
         int vertex = 0;
         for (int row = -half; row <= half; row++)
             for (int column = -half; column <= half; column++)
             {
-                var (x, z) = Coordinates(column, row);
-                double h = Relief(x, z, mars, regional);
+                var (x, z) = LandingSite.Coordinates(column, row);
+                double h = LandingSite.Vertex(id, x, z);
                 double r = Math.Sqrt(x * x + z * z);
                 float alpha = (float)SurfaceView.Ease((Range - r) / 25000);
                 double height = h + radius - Math.Sqrt(radius * radius - r * r);
@@ -164,7 +148,9 @@ internal sealed class LandingTerrain : IDisposable
                 float shade = (float)(.73 + .22 * Math.Tanh(height / 240));
                 shade += local * .24f * dust.GetNoise2D((float)x, (float)z);
                 colors[vertex] = new(shade, shade, shade, alpha);
-                uv[vertex] = new((float)x / 64, (float)z / 64);
+                double radial = Math.Sqrt(radius * radius - r * r);
+                uv[vertex] = new((float)(-Math.Atan2(x, radial) / Math.Tau), (float)(-Math.Asin(z / radius) / Math.PI));
+                grain[vertex] = new((float)x / 64, (float)z / 64);
                 points[vertex++] = new((float)x, (float)h, (float)z);
             }
         int center = 0, rim = indices.Length;
@@ -200,6 +186,7 @@ internal sealed class LandingTerrain : IDisposable
         arrays[(int)Mesh.ArrayType.Normal] = normals;
         arrays[(int)Mesh.ArrayType.Color] = colors;
         arrays[(int)Mesh.ArrayType.TexUV] = uv;
+        arrays[(int)Mesh.ArrayType.TexUV2] = grain;
         var mesh = new ArrayMesh();
         arrays[(int)Mesh.ArrayType.Index] = indices[..center];
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);

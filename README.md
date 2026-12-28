@@ -469,3 +469,7 @@ Build your own game, classroom demonstrator, flight computer or simulator with p
 The original software, associated documentation and reference fixtures in this package are released under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software. Contributions back are welcome and optional. External datasets, engine binaries and assets retain their own terms. See [Third-party notices](THIRD_PARTY.md).
 
 All repository documentation, comments and developer instructions are written in English. The language of the player's interface is a separate choice.
+
+### Planet maps and regional terrain
+
+Open **F4 → Destinations** for the map portrait. Compare the same body in **F3** and in flight. At lunar or Martian orbit review use **L** and camera **4** for descent. Use **P** to take control. The gear and the walking pilot sample the triangles of the local mesh. The elevation templates use fixed equatorial regions. The landing meridian sets the surface color map. The compact data ships offline. To rebuild from the pinned sources run `python3 tools/prepare_surfaces.py` followed by `dotnet build src/Prlx.Game -m:1`. See [FIX-064 and FIX-058](tasks/planetary-surfaces.md) for map provenance, the height API and the visual acceptance procedure.

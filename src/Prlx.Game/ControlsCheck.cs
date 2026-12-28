@@ -33,6 +33,13 @@ public partial class ControlsCheck : Node
             await CheckMenus(data);
             await CheckCockpits();
             if (Graphics) await CheckLandingSky();
+            foreach (string id in new[] { "earth", World.Moon, World.Mars, "mercury", "venus", "jupiter",
+                "saturn", "neptune", "uranus", "sat/saturn-I", "vesta" })
+            {
+                var image = PlanetMaps.Get(id).Pixels;
+                Check(image.GetWidth() >= 1024 && image.GetWidth() == 2 * image.GetHeight() &&
+                    image.HasMipmaps(), $"Mapped surface and mip pyramid for {id}");
+            }
             CheckTelescopeForeground();
             await CheckSunlight();
             await CheckDestinations();
@@ -270,6 +277,12 @@ public partial class ControlsCheck : Node
         return GetViewport().GetTexture().GetImage();
     }
 
+    private static void ReviewFrame(Image image, string name)
+    {
+        if (OS.GetCmdlineUserArgs().Contains("--capture-review"))
+            image.SavePng(Path.Combine(OS.GetEnvironment("PRLX_CHECK_DATA"), name + ".png"));
+    }
+
     private async Task CheckReticle(bool expected, string reason)
     {
         using var image = await CaptureFrame();
@@ -457,13 +470,18 @@ public partial class ControlsCheck : Node
         while (sample.UntilTouchdown > 20 * sample.Rate)
             Check(sample.Advance(sample.UntilTouchdown - 20 * sample.Rate) > 0, "Reach the ridge at T-20");
 
-        // Compare the same star field with and without the ridge at the top of camera 4.
+        // The skyline depends on the relief. Probe the solid slope below it.
+        // Disable disc masking on the stars only, so the mesh alone must occlude them.
         _game.SetProcess(false);
         _game.View.Render(sample, 4);
         var root = GetViewport().GetCamera3D().GetParent();
         var ground = (MeshInstance3D)root.FindChild("LandingSurface", true, false);
         var stars = root.GetChildren().OfType<MeshInstance3D>()
             .Where(node => node.Visible && node.MaterialOverride is ShaderMaterial { Shader.ResourcePath: "res://Stars.gdshader" }).ToArray();
+        using (var frame = await CaptureFrame()) ReviewFrame(frame, "mars-descent");
+        var points = (ShaderMaterial)stars.First().MaterialOverride;
+        var planet = points.GetShaderParameter("planet");
+        var satellite = points.GetShaderParameter("satellite");
         async Task<int> StarPixels(bool surface)
         {
             ground.Visible = surface;
@@ -473,19 +491,23 @@ public partial class ControlsCheck : Node
             using var blank = await CaptureFrame();
             var size = sky.GetSize();
             int count = 0;
-            for (int y = size.Y / 10; y < size.Y / 6; y++)
+            for (int y = size.Y / 4; y < size.Y / 3; y++)
                 for (int x = size.X / 8; x < 7 * size.X / 8; x++)
                     if (sky.GetPixel(x, y).V - blank.GetPixel(x, y).V > .15f) count++;
             return count;
         }
         try
         {
+            points.SetShaderParameter("planet", Vector4.Zero);
+            points.SetShaderParameter("satellite", Vector4.Zero);
             int exposed = await StarPixels(false);
             int hidden = await StarPixels(true);
             Check(exposed > 0 && hidden == 0, $"The ridge must hide the stars ({exposed} exposed, {hidden} through terrain)");
         }
         finally
         {
+            points.SetShaderParameter("planet", planet);
+            points.SetShaderParameter("satellite", satellite);
             ground.Visible = true;
             foreach (var node in stars) node.Visible = true;
             _game.SetProcess(true);
@@ -646,6 +668,7 @@ public partial class ControlsCheck : Node
             // from the simulation range and camera projection independently.
             using var image = await CaptureFrame();
             var size = image.GetSize();
+            ReviewFrame(image, "mars-telescope");
             var mars = World.Host(World.Mars);
             double range = (World.Center(mars, Flight.Seconds).Position - Flight.Ship.Position).Length;
             double radius = size.Y / 2.0 * Math.Tan(Math.Asin(mars.Radius / range)) / Math.Tan(.005 * Frames.Degrees);
@@ -1193,18 +1216,16 @@ public partial class ControlsCheck : Node
         }
 
         int edge = LandingSite.Extent / LandingSite.Cell;
-        var (atEdge, along) = LandingTerrain.Coordinates(edge, -1);
+        var (atEdge, along) = LandingSite.Coordinates(edge, -1);
         Check(atEdge == LandingSite.Extent && along == -LandingSite.Cell, "Keep the original walking grid");
-        var (outer, spacing) = LandingTerrain.Coordinates(edge + LandingTerrain.Outer, 1);
+        var (outer, spacing) = LandingSite.Coordinates(edge + LandingSite.Outer, 1);
         Check(outer == 64000 && spacing > 250, "Expand both axes away from the landing site");
         foreach (bool mars in new[] { false, true })
         {
-            using var noise = LandingTerrain.RegionalNoise(mars);
-            Check(LandingTerrain.Relief(atEdge, 0, mars, noise) == LandingSite.Node(atEdge, 0),
+            string id = mars ? World.Mars : World.Moon;
+            Check(LandingSite.Vertex(id, atEdge, 0) == LandingSite.Height(id, atEdge, 0),
                 "Match the walking mesh at the site boundary");
-            double z = mars ? -9200 : -5100;
-            Check(LandingTerrain.Relief(-22000, z, mars, noise) + 1000 < LandingTerrain.Relief(-7400, z, mars, noise),
-                "Keep the regional rim above the crater floor");
+            Check(LandingSite.Height(id, 0, 0) == 0, "Keep the landing pad at the origin");
         }
         Keys(Key4, X);
         Check(_game.Speed == 100, "Accelerate early descent");

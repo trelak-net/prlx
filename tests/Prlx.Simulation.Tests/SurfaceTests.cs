@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Prlx.Game;
 using Xunit;
 
@@ -114,6 +115,8 @@ public class SurfaceTests
         Assert.InRange(Math.Abs(f.GearClearance), 0, .001);
         Assert.True(f.Airlock());
         Assert.InRange(f.Pilot.Position.X, 55, 70);
+        Assert.Equal(LandingSite.Height(id, f.Pilot.Position.X, f.Pilot.Position.Z), f.Pilot.Position.Y);
+        CheckLegacyContact(f, site, spin);
         for (int i = 0; i < 2500 && !f.ReadyForTask; i++) f.Step();
         Assert.True(f.ReadyForTask && f.Airlock());
         for (int i = 0; i < 2500 && !f.ReadyForTask; i++) f.Step();
@@ -121,6 +124,51 @@ public class SurfaceTests
         var atRest = f.Ship;
         Assert.True(f.SurfaceFlight());
         Assert.Equal(atRest, f.Route[0].From);
+    }
+
+    private static void CheckLegacyContact(FlightSession f, World.Site site, double spin)
+    {
+        string path = Path.GetTempFileName();
+        try
+        {
+            f.Save(path);
+            var data = JsonNode.Parse(File.ReadAllText(path))!;
+            var op = data["Operations"]!.AsObject();
+            op.Remove("Regional");
+            var rest = op["Rest"]!.Deserialize<Body>();
+            var hull = f.Profile!;
+            var span = (hull.Max - hull.Min) * .28;
+            double gap = double.PositiveInfinity;
+            foreach (double x in new[] { -span.X, span.X })
+                foreach (double z in new[] { -span.Z, span.Z })
+                {
+                    var foot = rest.Position + rest.Attitude.Apply(new(x, hull.Min.Y, z));
+                    gap = Math.Min(gap, foot.Y - LandingSite.Height(foot.X, foot.Z));
+                }
+            var p = f.Pilot.Position;
+            op["Pilot"]!["Position"]!["Y"] = LandingSite.Height(p.X, p.Z);
+            void Write(double y)
+            {
+                var old = rest.Position with { Y = y };
+                var radius = f.SurfaceFrame.Apply(old + Vec3.Up * site.Radius);
+                var center = World.Center(site, f.Seconds);
+                var options = new JsonSerializerOptions { IgnoreReadOnlyProperties = true };
+                op["Rest"]!["Position"]!["Y"] = y;
+                data["Ship"]!["Position"] = JsonSerializer.SerializeToNode(center.Position + radius, options);
+                data["Ship"]!["Velocity"] = JsonSerializer.SerializeToNode(center.Velocity + (TransferPlan.Pole * spin).Cross(radius), options);
+                File.WriteAllText(path, data.ToJsonString());
+            }
+            Write(rest.Position.Y - gap);
+            var loaded = FlightSession.Load(Basis, path);
+            Assert.Equal(f.Tick, loaded.Tick);
+            Assert.Equal(p, loaded.Pilot.Position);
+            Assert.InRange((loaded.Ship.Position - f.Ship.Position).Length, 0, .001);
+            Assert.InRange(Math.Abs(loaded.GearClearance), 0, .001);
+            Assert.Equal(loaded.Ship, Reload(loaded).Ship);
+            Write(rest.Position.Y - gap + 1);
+            Assert.Throws<InvalidDataException>(() => FlightSession.Load(Basis, path));
+        }
+        finally { File.Delete(path); }
     }
 
     [Theory]

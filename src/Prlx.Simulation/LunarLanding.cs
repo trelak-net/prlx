@@ -3,7 +3,7 @@ namespace Prlx.Simulation;
 
 public enum LandingStage { Orbit, Descent, Final, Landed, Walking, Ascent, Returned, HardLanding, OutsideSite, Expired }
 
-public static class LandingSite
+public static partial class LandingSite
 {
     public const int Cell = 3, Extent = 384;
 

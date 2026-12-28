@@ -7,13 +7,8 @@ public sealed partial class FlightSession
     // when the pilot lands away from the planned point.
     private Body? _rest;
 
-#if REGIONAL_TERRAIN
     private const int GroundRange = LandingSite.Range;
     private double GroundAt(double x, double z) => LandingSite.Height(SurfaceBody.Id, x, z);
-#else
-    private const int GroundRange = LandingSite.Extent;
-    private static double GroundAt(double x, double z) => LandingSite.Height(x, z);
-#endif
 
     private Vec3 OnGround(Vec3 point)
     {
@@ -37,7 +32,7 @@ public sealed partial class FlightSession
 
     // Model four supports inside the hull bounds. Sample each foot against
     // the same triangles as the walker. Local Y already includes curvature.
-    private double ClearanceAt(Body ship, double time)
+    private double ClearanceAt(Body ship, double time, bool legacy = false)
     {
         var local = LocalPosition(ship, time);
         if (Math.Max(Math.Abs(local.X), Math.Abs(local.Z)) > GroundRange - 25 || Math.Abs(local.Y) > 10000)
@@ -47,10 +42,39 @@ public sealed partial class FlightSession
         double Gap(double x, double z)
         {
             var foot = local + attitude.Apply(new(x, -GroundHeight, z));
-            return foot.Y - GroundAt(foot.X, foot.Z);
+            return foot.Y - (legacy ? LandingSite.Height(foot.X, foot.Z) : GroundAt(foot.X, foot.Z));
         }
         return Math.Min(Math.Min(Gap(-span.X, -span.Z), Gap(-span.X, span.Z)),
             Math.Min(Gap(span.X, -span.Z), Gap(span.X, span.Z)));
+    }
+
+    // Validate the previous surface before moving a saved landing onto the new mesh.
+    // Keep the site, horizontal coordinates, attitude and simulation tick unchanged.
+    private void RestoreGround(bool regional)
+    {
+        if (_rest is { } rest)
+        {
+            double limit = (regional ? GroundRange : LandingSite.Extent) - 25;
+            if (!Landed || Target.StationId is not (World.Moon or World.Mars) ||
+                !Frames.Valid(rest) || rest.Velocity != default || rest.Omega != default ||
+                Math.Max(Math.Abs(rest.Position.X), Math.Abs(rest.Position.Z)) > limit ||
+                Math.Abs(rest.Position.Y) > 10000 || RestingShip(Seconds) != Ship ||
+                Math.Abs(ClearanceAt(Ship, Seconds, legacy: !regional)) > .001)
+                throw new InvalidDataException("Invalid ground contact.");
+            if (!regional)
+            {
+                _rest = rest with { Position = rest.Position - Vec3.Up * GearClearance };
+                Ship = RestingShip(Seconds);
+            }
+        }
+        if (Control == Activity.Walk)
+        {
+            var p = Pilot.Position;
+            if (Target.StationId is not (World.Moon or World.Mars) ||
+                Math.Max(Math.Abs(p.X), Math.Abs(p.Z)) > GroundRange)
+                throw new InvalidDataException("Invalid walking position.");
+            if (!regional) Pilot = Pilot with { Position = p with { Y = GroundAt(p.X, p.Z) } };
+        }
     }
 
     public bool SafeLandingMotion

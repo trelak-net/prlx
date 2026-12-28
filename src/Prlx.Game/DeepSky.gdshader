@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: MIT
 shader_type sky;
+uniform sampler2D planet_map : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D satellite_map : source_color, filter_linear_mipmap, repeat_enable;
+uniform bool planet_mapped = false;
+uniform bool satellite_mapped = false;
+uniform mat3 planet_local;
+uniform mat3 satellite_local;
+uniform vec3 planet_light;
+uniform vec3 satellite_light;
+uniform float pixel_angle;
 uniform vec4 planet;
 uniform vec4 satellite;
 uniform bool planet_air = true;
@@ -48,15 +57,31 @@ float margin(vec3 ray,vec4 body) {
     return body.w-dot(offset,offset);
 }
 
-vec3 disc(vec3 ray,vec4 body,float edge,vec3 albedo,bool air) {
+vec3 disc(vec3 ray,vec4 body,float edge,vec3 albedo,bool air,
+          bool mapped,sampler2D atlas,mat3 local_frame,vec3 light_dir) {
     // Factor the ray-sphere discriminant before subtracting near-equal cosines.
     float offset=0.5*(body.w-edge);
     float h=sqrt(max(0.0,edge*(1.0-0.25*body.w-0.5*offset)));
     vec3 n=normalize((ray-body.xyz)-ray*(offset+h));
-    float shade=max(0.0,dot(n,solar));
-    float texture_value=clouds(n*12.0);
+    float shade=max(0.0,dot(n,mapped ? light_dir : solar));
     float limb=edge/body.w;
-    vec3 base=albedo*(0.43+texture_value)+smoothstep(0.67,1.03,texture_value)*vec3(0.38,0.42,0.46);
+    vec3 base;
+    if (mapped) {
+        vec3 p=local_frame*n;
+        float latitude=asin(clamp(p.z,-1.0,1.0));
+        float lon=dot(p.xy,p.xy)>1e-14 ? atan(-p.x,p.y) : 0.0;
+        vec2 uv=vec2(0.5+lon/TAU,0.5-latitude/PI);
+        // Explicit footprint avoids a derivative spike at the longitude wrap.
+        float width=float(textureSize(atlas,0).x);
+        float footprint=pixel_angle*width/(TAU*sqrt(max(edge,1e-20)));
+        float level=max(0.0,log2(max(footprint,0.001)));
+        float pad=min(0.5,exp2(level)/width);
+        uv.y=clamp(uv.y,pad,1.0-pad);
+        base=textureLod(atlas,uv,level).rgb;
+    } else {
+        float texture_value=clouds(n*12.0);
+        base=albedo*(0.43+texture_value)+smoothstep(0.67,1.03,texture_value)*vec3(0.38,0.42,0.46);
+    }
     return base*(0.013+shade*0.75)+(air ? albedo*exp(-limb*110.0)*(0.08+shade) : vec3(0.0));
 }
 
@@ -68,9 +93,9 @@ void sky() {
         float m=margin(r,satellite);
         float a=length(r-solar);
         if(m>0.0 && !(planet_in_front && e>0.0)) {
-            c=disc(r,satellite,m,moon_tint,satellite_air);
+            c=disc(r,satellite,m,moon_tint,satellite_air,satellite_mapped,satellite_map,satellite_local,satellite_light);
         } else if (e>0.0) {
-            c=disc(r,planet,e,tint,planet_air);
+            c=disc(r,planet,e,tint,planet_air,planet_mapped,planet_map,planet_local,planet_light);
         } else {
             float lat=dot(north,r);
             float core=pow(max(0.0,dot(r,center)),4.0);
