@@ -3,9 +3,9 @@ namespace Prlx.Simulation;
 
 public sealed partial class FlightSession
 {
-    private sealed record Operations(Activity Control, Body Pilot, bool Assist, bool Returning, Rotation Site, double Epoch);
+    private sealed record Operations(Activity Control, Body Pilot, bool Assist, bool Returning, Rotation Site, double Epoch, Body? Rest = null);
     private sealed record Journey(Arc[] Arcs, int Index, Body? Relative, bool Review, bool ReviewCapture,
-        int Altitude, int Duration, bool FarSide, LogEntry[] Log);
+        int Altitude, int Duration, bool FarSide, LogEntry[] Log, bool Manual = false);
     private sealed record SaveData(int Format, string Vehicle, long Tick, Body Ship, Berth? Attached,
         Berth Origin, Berth Target, bool Cleared, StationLeg Leg, bool Automatic, bool StopBeforeDocking,
         Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null,
@@ -34,7 +34,7 @@ public sealed partial class FlightSession
 
     private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
-            OrbitOffsetKm, DurationPercent, FarSide, _log), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
+            OrbitOffsetKm, DurationPercent, FarSide, _log, ManualRoute), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime, _rest), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
             FlightAssist, Stabilizing, _freeDrift, Affiliation);
 
     public void Save(string path)
@@ -115,10 +115,11 @@ public sealed partial class FlightSession
                 if (j.Review && (a.Phase != StationLeg.Descend || data.Leg is not (StationLeg.Capture or StationLeg.Correction) ||
                     data.Target.StationId is World.Relay or World.Far))
                     throw new InvalidDataException("Invalid parking orbit.");
-                if ((unlocking ? j.Index != 0 || a.Start != data.CouplingStart + flight.CycleTicks || a.Phase != StationLeg.Depart : data.Tick < a.Start) || !j.Review && data.Tick >= a.End || data.Attached != null || !data.Automatic ||
+                if ((unlocking ? j.Index != 0 || a.Start != data.CouplingStart + flight.CycleTicks || a.Phase != StationLeg.Depart : data.Tick < a.Start) || !j.Review && !j.Manual && data.Tick >= a.End ||
+                    data.Attached != null || data.Automatic == j.Manual || j.Manual && (j.Review || unlocking || j.Relative != null) ||
                     (!unlocking && !j.Review && data.Leg != a.Phase)) throw new InvalidDataException("Invalid flight phase.");
             }
-            else if (j.Review) throw new InvalidDataException("Invalid review.");
+            else if (j.Review || j.Manual) throw new InvalidDataException("Invalid review.");
             flight.Route = j.Arcs;
             flight.ArcIndex = j.Index;
             flight._relative = j.Relative;
@@ -138,6 +139,7 @@ public sealed partial class FlightSession
             flight.Returning = op.Returning;
             flight._site = op.Site;
             flight._siteTime = op.Epoch;
+            flight._rest = op.Rest;
         }
         if (data.Closed is { } closed && (!flight.ValidBerth(closed) || data.Attached == closed))
             throw new InvalidDataException("Invalid closure.");
@@ -152,6 +154,11 @@ public sealed partial class FlightSession
         flight.StopBeforeDocking = data.StopBeforeDocking;
         flight.LastCommand = data.LastCommand;
         flight.LastContact = data.LastContact;
+        if (flight.ManualRoute && !flight.CanPilotRoute ||
+            flight._rest is { } rest && (!flight.Landed || !Frames.Valid(rest) || rest.Velocity != default ||
+            rest.Omega != default || data.Target.StationId is not (World.Moon or World.Mars) ||
+            flight.RestingShip(seconds) != data.Ship || Math.Abs(flight.GearClearance) > .001))
+            throw new InvalidDataException("Invalid manual route or ground contact.");
         if (data.Cargo is { } cargo)
         {
             if (!flight.AtGate || cargo.FromFar != flight.FarSide || cargo.Direction is < -1 or > 1 ||

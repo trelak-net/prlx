@@ -2452,7 +2452,13 @@ msgid "SESSION_NEW_PAUSE"
 msgstr "Pauza w każdej fazie lotu, także podczas przelotu"
 
 msgid "SESSION_NEW_ASSIST"
-msgstr "Tylko prowadzenie lokalne lub asysta skafandra"
+msgstr "Autopilot statku lub wspomaganie skafandra"
+
+msgid "SESSION_DRIFT_AXES"
+msgstr "Znoszenie przód / prawo"
+
+msgid "SESSION_TILT"
+msgstr "Pochylenie"
 
 msgid "SESSION_NEW_ENTER"
 msgstr "Kontynuuj po postoju lub przeglądzie orbity"

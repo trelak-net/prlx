@@ -272,7 +272,7 @@ internal partial class SessionPanel
             var arc = Flight.Route[i];
             bool review = Flight.ReviewCapture && (arc.Phase == StationLeg.Correction || arc.Phase == StationLeg.Capture && !Flight.SurfaceDestination);
             Text(534, y, PhaseName(arc.Phase, Flight.SurfaceDestination, i == Flight.Route.Length - 1), 17, i == Flight.ArcIndex ? Aqua : White, false, 410);
-            Styled(962, y, "+" + Clock((arc.End - start) / (double)Flight.Rate), TextRole.Telemetry, Soft, 235, HorizontalAlignment.Right);
+            if (!Flight.ManualRoute) Styled(962, y, "+" + Clock((arc.End - start) / (double)Flight.Rate), TextRole.Telemetry, Soft, 235, HorizontalAlignment.Right);
             DrawCircle(new(518, y - 6), 4, i == Flight.ArcIndex ? Aqua : Soft);
             y += 30;
             if (review) { Text(534, y, T("REVIEW"), 17, Warn); break; }

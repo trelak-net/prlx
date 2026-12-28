@@ -232,11 +232,12 @@ internal partial class SessionPanel
         else if (Flight.OnSite && (Flight.Landing || Flight.Leg == StationLeg.Ascent))
         {
             var speed = Flight.SurfaceSpeed;
-            string phase = !Flight.Landing ? Leg(Flight.Leg) :
+            string phase = Flight.ManualRoute ? T("SURFACE_SITE") : !Flight.Landing ? Leg(Flight.Leg) :
                 T(Flight.ArcIndex == Flight.Route.Length - 1 ? "FINAL_DESCENT" :
                     Flight.Leg == StationLeg.Landing ? "SURFACE_BRAKE" : "DEORBIT");
             float end = LabelAt(Margin, Bottom - 2 * Step, NameOf(Flight.Target.StationId) + " / " + phase, Snow);
-            if (Flight.Landing)
+            if (Flight.ManualRoute) LabelAt(end + 16, Bottom - 2 * Step, T("MANUAL"), Accent);
+            else if (Flight.Landing)
             {
                 end = LabelAt(end + 16, Bottom - 2 * Step, T("AUTO"), Accent);
                 Mono(end + 12, Bottom - 2 * Step, "−" + Clock(Math.Ceiling(Flight.UntilTouchdown / (double)Flight.Rate)), Accent);
@@ -244,7 +245,7 @@ internal partial class SessionPanel
             Metric(Margin, "ALT", Flight.SurfaceHeight, "m", 1, 100);
             Metric(180, "VERTICAL", speed.Vertical, "m/s", 2, 91);
             Metric(337, "GROUND_SPEED", speed.Horizontal, "m/s", 2, 91);
-            if (Flight.Landing && Flight.ArcIndex == Flight.Route.Length - 1)
+            if (Flight.Landing && (Flight.ManualRoute || Flight.ArcIndex == Flight.Route.Length - 1))
                 Metric(510, "GEAR_GAP", Math.Max(0, Flight.GearClearance), "m", 2, 75);
             if (Flight.Target.StationId == World.Mars && Flight.DynamicPressure > 0)
                 Metric(670, "PRESSURE", Flight.DynamicPressure, "Pa", 1, 75);
@@ -258,7 +259,8 @@ internal partial class SessionPanel
             else if (Flight.SurfaceDestination) LabelAt(Margin, Bottom, LandingName(Flight.Target.StationId), Snow);
             else Port(Flight.Target, Bottom);
             float end = Caption(Margin, Bottom - Step, Leg(Flight.Leg), Accent);
-            if (Flight.Powered) Mono(end + 12, Bottom - Step, "−" + Clock(Flight.UntilEvent / (double)Flight.Rate), Snow);
+            if (Flight.ManualRoute) LabelAt(end + 12, Bottom - Step, T("MANUAL"), Accent);
+            else if (Flight.Powered) Mono(end + 12, Bottom - Step, "−" + Clock(Flight.UntilEvent / (double)Flight.Rate), Snow);
             string[] range = (Flight.SurfaceDestination ? FormatRange(Flight.SurfaceHeight) : Flight.Orbit == null ? Range : OrbitRange(Flight.Orbit)).Split(' ');
             Caption(455, Bottom - Step, T("RANGE"), Muted);
             Value(545, Bottom, range[0], range[1]);
@@ -346,6 +348,14 @@ internal partial class SessionPanel
         {
             Mono(RightEdge, y, "×" + Scene.Speed, Accent, true);
             y -= Step;
+        }
+        if (Flight.ManualRoute && Flight.Landing)
+        {
+            var surface = Flight.SurfaceMotion;
+            Color color = Flight.GearClearance < 25 && !Flight.SafeLandingMotion ? Fault : Muted;
+            Status(T("DRIFT_AXES") + "  " + Number(-surface.Drift.Z, 2, true) + " / " + Number(surface.Drift.X, 2, true) + " m/s", color);
+            Status(T("TILT") + "  " + Number(surface.Tilt / Frames.Degrees, 1) + "°    " +
+                T("SPIN") + "  " + Number(surface.Spin / Frames.Degrees, 1) + "°/s", color);
         }
         if (manual is { } motion)
         {

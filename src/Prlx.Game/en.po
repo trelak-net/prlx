@@ -2452,7 +2452,13 @@ msgid "SESSION_NEW_PAUSE"
 msgstr "Pause in every flight phase, including transfer"
 
 msgid "SESSION_NEW_ASSIST"
-msgstr "Local guidance or suit assist only"
+msgstr "Ship autopilot or suit assistance"
+
+msgid "SESSION_DRIFT_AXES"
+msgstr "Drift forward / right"
+
+msgid "SESSION_TILT"
+msgstr "Tilt"
 
 msgid "SESSION_NEW_ENTER"
 msgstr "Continue from hold or orbit review"

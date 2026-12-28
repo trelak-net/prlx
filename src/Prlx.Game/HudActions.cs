@@ -33,6 +33,8 @@ public partial class SessionScene
         }
         if (Flight.ReturnPort != null)
             yield return new("flight.cancel_return", "CANCEL_TRIP", Flight.DepartureTick != null, Target: Flight.ReturnPort);
+        if (Flight.CanPilotRoute && _correction == null)
+            yield return new("pilot.assist", Flight.Automatic ? "TAKE_OVER" : "ENABLE_AUTO");
         if (Flight.Review)
         {
             yield return _correction == null ? new("orbit.continue", "KEEP_ORBIT", true) : new("orbit.apply", "APPLY_ORBIT", true);
@@ -144,8 +146,16 @@ public partial class SessionScene
                 SetFlightSpeed(1);
                 break;
             case "pilot.assist":
-                if (!Flight.Automatic) Flight.ResumeGuidance();
-                else { Flight.TakeControl(); SetFlightSpeed(1); }
+                SuspendInput();
+                _budget = 0;
+                if (Flight.Automatic)
+                {
+                    Flight.TakeControl();
+                    if (Flight.Automatic) Notice = RouteFailure(Flight.Issue);
+                    else SetFlightSpeed(1);
+                }
+                else if (!Flight.ResumeGuidance()) Notice = RouteFailure(Flight.Issue);
+                else if (Flight.Powered) SetFlightSpeed(Flight.Landing ? 10 : 100000);
                 break;
             case "dock.proceed":
             case "orbit.continue":

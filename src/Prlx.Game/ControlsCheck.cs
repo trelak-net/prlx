@@ -23,9 +23,9 @@ public partial class ControlsCheck : Node
                 throw new InvalidOperationException("Run the control checks with fresh XDG_DATA_HOME and PRLX_CHECK_DATA.");
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             _game = GD.Load<PackedScene>("res://Session.tscn").Instantiate<SessionScene>();
-            if (OS.GetCmdlineUserArgs() is ["--measure-landing", var body])
+            if (OS.GetCmdlineUserArgs() is [var test, var body] && test is "--measure-landing" or "--measure-handover")
             {
-                await MeasureLanding(body, Path.Combine(data, "earth-checkpoint.json"));
+                await MeasureLanding(body, Path.Combine(data, "earth-checkpoint.json"), test == "--measure-handover");
                 await ExitGame();
                 return;
             }
@@ -373,11 +373,21 @@ public partial class ControlsCheck : Node
         return sample;
     }
 
-    private async Task MeasureLanding(string body, string checkpoint)
+    private async Task MeasureLanding(string body, string checkpoint, bool handover)
     {
         if (!Graphics || body is not (World.Moon or World.Mars))
             throw new ArgumentException("Use a graphical display and select luna or mars.");
-        LandingReview(body).Save(checkpoint);
+        if (handover)
+        {
+            var start = new FlightSession(Main.LoadScenario(), HullType.Kepler);
+            var request = new LandingRequest(body, 120, 100, true);
+            var (plan, issue) = start.PlanTravel(request);
+            if (plan == null || start.StartTravel(request, plan) is not { } trip)
+                throw new InvalidOperationException($"Cannot start direct landing at {body} ({issue}).");
+            while (!trip.Review) Check(trip.Advance(long.MaxValue) > 0, "Enter the site orbit");
+            trip.Save(checkpoint);
+        }
+        else LandingReview(body).Save(checkpoint);
         AddChild(_game);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Keys(Enter, Key4, Space);
@@ -390,6 +400,8 @@ public partial class ControlsCheck : Node
         Keys(L, X);
         Check(Flight.Landing && _game.Speed == 100, "Begin the accelerated descent");
         ulong longest = 0;
+        long takeover = -1;
+        bool resumed = false, pulsing = false;
         const ulong second = 1_000_000;
         do
         {
@@ -397,9 +409,31 @@ public partial class ControlsCheck : Node
             ulong now = Time.GetTicksUsec();
             longest = Math.Max(longest, now - frames[^1]);
             frames.Add(now);
+            if (handover && takeover < 0 && Flight.UntilTouchdown <= 170 * Flight.Rate)
+            {
+                takeover = Flight.Tick;
+                pulsing = true;
+                Keys(P);
+                Send(D, true);
+                Check(Flight.ManualRoute && _game.Speed == 1, "Pilot controls powered braking");
+            }
+            else if (takeover >= 0 && !resumed && Flight.Tick - takeover >= 3 * Flight.Rate)
+            {
+                var state = Flight.Ship;
+                Keys(P);
+                Check(Flight.Automatic && Flight.Ship == state, "Recover the descent after manual thrust");
+                resumed = true;
+            }
+            else if (pulsing && Flight.Tick - takeover >= Flight.Rate / 10)
+            {
+                Send(D, false);
+                pulsing = false;
+                Check(Flight.LastCommand.Force.X > 0, "Apply a lateral impulse during braking");
+            }
         } while (Flight.Landing && frames[^1] - frames[0] < 90 * second);
 
         var saved = FlightSession.Load(Main.LoadScenario(), checkpoint);
+        Check(!handover || resumed, "Complete the manual interval");
         Check(Flight.Landed && saved.Landed && saved.Tick == Flight.Tick && saved.Target.StationId == body,
             "Reach contact and save the landing");
         // The frame count in a rolling second can drop only when its left edge passes a frame.
@@ -412,7 +446,7 @@ public partial class ControlsCheck : Node
         }
         double mean = (frames.Count - 1) * 1e6 / (frames[^1] - frames[0]);
         GD.Print($"M15 {body} {RenderingServer.GetVideoAdapterName()} {GetWindow().Size} " +
-            $"mean={mean:F1} min1s={minimum} maxFrame={longest / 1000.0:F1} ms contact={saved.Tick}");
+            $"mean={mean:F1} min1s={minimum} maxFrame={longest / 1000.0:F1} ms contact={saved.Tick} handover={handover}");
         Check(minimum is >= 30 and < int.MaxValue, "Render at least 30 frames in each full second");
     }
 
@@ -906,9 +940,12 @@ public partial class ControlsCheck : Node
         Keys(Enter);
         Check(_game.Page == Screen.Telescope && _game.Article == World.Moon, "Accept lunar telescope");
         Keys(Escape, Escape, P);
-        Check(_game.Context == "transfer" && _game.Paused, "P is inactive on a transfer");
+        Check(_game.Context == "transfer" && _game.Paused && Flight.ManualRoute, "Take over a transfer while paused");
+        var released = Flight.Ship;
+        Keys(P);
+        Check(Flight.Automatic && Flight.Ship == released, "Resume from the release state");
         Until(() => Flight.Review);
-        Keys(P, Pageup, Tab, Right, Enter);
+        Keys(Pageup, Tab, Right, Enter);
         Check(Flight.Review && Flight.OrbitOffsetKm == 120 && _game.Proposed == 145, "HUD cannot apply correction");
         Keys(Escape, Escape, Escape);
         Check(_game.Context == "review" && _game.Proposed == 120, "Discard correction");
@@ -926,6 +963,22 @@ public partial class ControlsCheck : Node
         Keys(F4);
         Check(_game.ActiveRoute && _game.OperationalPort == null && !_game.CanEdit, "Landing has no station commands");
         Keys(Escape);
+        Keys(P);
+        Check(Flight.ManualRoute && _game.Context == "vertical" && _game.Speed == 1, "Take control of the descent");
+        if (_game.Paused) Keys(Space);
+        long start = Flight.Tick;
+        Send(R, true);
+        _game._Process(.05);
+        Check(Flight.Tick > start && Flight.LastCommand.Force.Y > 0, "Manual vertical thrust advances the simulation");
+        Send(R, false);
+        if (Graphics && OS.GetCmdlineUserArgs().Contains("--capture-manual"))
+        {
+            using var image = await CaptureFrame();
+            image.SavePng(Path.Combine(OS.GetEnvironment("PRLX_CHECK_DATA"), "manual.png"));
+        }
+        var actual = Flight.Ship;
+        Keys(P);
+        Check(Flight.Automatic && Flight.Ship == actual, "Resume descent from the pilot's state");
         CheckDescent();
         Until(() => Flight.Landed);
         _game._Process(0);

@@ -49,7 +49,7 @@ From the main menu, a cabin flight opens in camera **1**. A saved walk opens in 
 | W S / A D / R F | Forward and back / left and right / up and down |
 | ↑ ↓ / ← → / Q E | Pitch / yaw / roll |
 | Hold Shift | Apply 10% force and torque on the manual axes |
-| P | Take over or resume local guidance. Toggle assistance during EVA or a walk |
+| P | Take control or resume guidance during transfer, orbital maneuvers, rendezvous, approach or descent. Toggle assistance during EVA or a walk |
 | B | Stop drift and rotation once. A new manual input interrupts the stop |
 | Shift+B | Toggle flight assist. The thrusters counter motion on each released axis |
 | Enter at 20 m | Continue docking if the port is open |
@@ -60,6 +60,8 @@ From the main menu, a cabin flight opens in camera **1**. A saved walk opens in 
 | L | Begin descent at a lunar or Martian station or orbit review. Lift off after boarding on the surface |
 | V / Y | Show relative speed at the port / cancel an active scheduled return |
 | J / K | Start transport, stop or resume forward motion / reverse |
+
+During a powered leg, press **P** before using the axes. At the review of a landing plan, **P** starts manual flight from orbit. The ship keeps its motion. Press **P** again to check a recovery trajectory. A failed recovery leaves the pilot in control. F4 retains the destination and omits times while the pilot flies manually. See [manual control](../README.md#take-control-during-a-flight).
 
 The ship and powered suit use all six manual axes when available. A walk uses W S and A D. Shift alone preserves guidance. The simulation makes inspection, collection and boarding available below 0.42 m distance and 0.18 m/s speed at the task point. **G** uses the displayed task and checks the target again before execution.
 

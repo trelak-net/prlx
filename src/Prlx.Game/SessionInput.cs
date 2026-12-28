@@ -37,6 +37,7 @@ public partial class SessionScene
     // Evaluate before pushing Help so the source selection and field still own context.
     private bool Enabled(string id)
     {
+        if (id.StartsWith("axis.") && Flight.Powered) return Flight.ManualRoute;
         if (Page == Screen.Navigation && ShortcutField(id) is { } field) return Applicable(field);
         if (Context == WorldContext && id.Split('.')[0] is "world" or "dock" or "flight" or "orbit" or "pilot" or "suit" or "transit")
             return Operations().Any(a => a.Id == id);
@@ -60,7 +61,7 @@ public partial class SessionScene
     }
 
     internal bool Running => Page == Screen.Flight && !Paused && !Flight.Failed && !Flight.EndOfData;
-    private bool PilotEnabled => Running && _panel.HudContext == null;
+    private bool PilotEnabled => Running && _panel.HudContext == null && (!Flight.Powered || Flight.ManualRoute);
 
     private void CheckOwner()
     {
@@ -78,7 +79,9 @@ public partial class SessionScene
         int Axis(string positive, string negative) => (_owner.Held(positive) ? 1 : 0) - (_owner.Held(negative) ? 1 : 0);
         Vec3 translation = new(Axis("axis.right", "axis.left"), Axis("axis.up", "axis.down"), Axis("axis.backward", "axis.forward"));
         Vec3 rotation = new(Axis("axis.pitch_up", "axis.pitch_down"), Axis("axis.yaw_left", "axis.yaw_right"), Axis("axis.roll_left", "axis.roll_right"));
-        return (Flight.Control == Activity.Cabin ? Flight.Craft : Spacewalk.Pack).Input(translation, rotation, _owner.Held("axis.precision"));
+        bool fine = _owner.Held("axis.precision");
+        return Flight.Control == Activity.Cabin ? Flight.PilotInput(translation, rotation, fine) :
+            Spacewalk.Pack.Input(translation, rotation, fine);
     }
 
     private static readonly Dictionary<Key, string> Positions = KeyboardPositions();

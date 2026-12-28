@@ -124,7 +124,7 @@ public static class World
     public static Vec3 Gravity(Vec3 position, double time, bool far = false) =>
         Gravity(new(position, default, Rotation.Identity, default), default, time, far, out _);
 
-    internal static Vec3 Gravity(Body ship, Vec3 inertia, double time, bool far, out Vec3 torque)
+    internal static Vec3 Gravity(Body ship, Vec3 inertia, double time, bool far, out Vec3 torque, string? terrainHost = null)
     {
         static Vec3 Pull(Vec3 d, double gm) => d * (gm / (d.Dot(d) * d.Length));
         Vec3 Moment(Vec3 d, double gm) => inertia == default ? default :
@@ -146,7 +146,7 @@ public static class World
         {
             if (site.Spk <= 0) continue;
             var d = Center(site, time).Position - position;
-            if (d.Length <= site.Radius) throw new InvalidDataException("Trajectory intersects " + site.Id);
+            if (d.Length <= site.Radius && (terrainHost != site.Id || d.Length < site.Radius - 10000)) throw new InvalidDataException("Trajectory intersects " + site.Id);
             a += Pull(d, site.GM);
             torque += Moment(d, site.GM);
         }

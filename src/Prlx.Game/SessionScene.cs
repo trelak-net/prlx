@@ -169,7 +169,7 @@ public partial class SessionScene : Node3D
     internal TimeMode TimeControl { get; private set; } = TimeMode.Automatic;
     internal int Speed => Flight.Control != Activity.Cabin ? 1 :
         TimeControl == TimeMode.Automatic ? Math.Min(Scales[_scale], SpeedLimit) : Scales[_scale];
-    private int SpeedLimit => Flight.Cycling || Flight.Review ? 1 :
+    private int SpeedLimit => Flight.Cycling || Flight.Review || Flight.ManualRoute ? 1 :
         Flight.Landing ? SurfaceView.Warp(Flight).Limit :
         Flight.Cargo != null ? 100 : Flight.InTransit ? 10 : Flight.Powered ?
         (Flight.Leg == StationLeg.Transfer ? 1000000 : Flight.Leg is StationLeg.Depart or StationLeg.Rendezvous ? 100 : 1000)
@@ -426,6 +426,9 @@ public partial class SessionScene : Node3D
             {
                 if (!Store(_checkpoint)) Paused = true;
             }
+            // Present the contact tick saved above. Carry unused ticks to the next
+            // frame at the same speed, so the clock keeps running after touchdown.
+            if (landed && !Paused && speed == Speed) break;
             // End the old frame budget on a speed change. At very high manual speeds,
             // bound the work per frame without skipping a single contact tick.
             if (advanced == 0 || Flight.Failed || Flight.EndOfData || Paused || speed != Speed || speed > 100 && ++steps >= 512)

@@ -28,6 +28,8 @@ Read the signed forward speed, total drift and angular speed in this frame. A ne
 
 Follow the [Atlas to Zenith procedure](../README.md#fly-between-earth-stations). Select **H** before departure. At the [20 m hold](m17-zenith.png), check the gap and closing speed at the lower left. **Enter** continues docking at an open port. During final approach the extra alignment readings appear automatically. An unsafe approach shows the cause and the applicable limit. During [capture and release](m17-latches.png) the HUD shows the connected port, latch travel, gap in millimetres and hatch opening. After docking, cameras **1** and **2** show the latch position beside the occupied berth. In the cockpit (**1**), the reticle disappears at capture and returns after the six-second release. The docking camera (**2**) keeps its alignment reticle while the clock runs.
 
+During a [manual descent](../README.md#follow-a-landing-on-the-moon-or-mars) read the clearance below the first gear foot that can touch the ground. The two drift values are positive for motion toward the nose and to starboard. Use **S** to brake forward drift and **A** to brake drift to starboard. The motion readings turn red below 25 m if a contact limit is exceeded. The destination stays visible. The countdown returns when guidance has a new arrival time.
+
 On a [Mars surface walk](../README.md#plan-a-flight-to-mars), follow the distance to the sample. In a spacewalk, follow the distance to the nozzle. **G** appears when the simulation accepts an interaction. After collection or inspection, the objective changes to a return to the ship. Boarding clears the task. Loading a save restores the current task from the same flight state.
 
 | Camera selection | Task details on Mars |

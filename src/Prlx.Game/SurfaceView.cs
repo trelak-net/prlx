@@ -11,6 +11,7 @@ internal static class SurfaceView
     // Stop exactly at each speed change, even when a long frame spans the boundary.
     internal static (int Limit, long Ticks) Warp(FlightSession f)
     {
+        if (f.ManualRoute) return (1, long.MaxValue);
         long left = f.UntilTouchdown;
         if (left > 240 * f.Rate) return (100, left - 240 * f.Rate);
         if (left > 15 * f.Rate) return (10, left - 15 * f.Rate);

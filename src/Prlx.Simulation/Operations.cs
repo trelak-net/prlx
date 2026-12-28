@@ -24,9 +24,19 @@ public sealed partial class FlightSession
     public bool Landed => Leg == StationLeg.Landed;
     public bool SurfaceDestination => Powered && Route[^1].Phase == StationLeg.Landing;
     public bool Landing => SurfaceDestination && !Review && ArcIndex >= Route.Length - 3;
-    public long UntilTouchdown => Landing ? Route[^1].End - Tick : 0;
-    public double GearClearance => SurfaceHeight - GroundHeight;
+    public long UntilTouchdown => Landing && Automatic ? Route[^1].End - Tick : 0;
+    public double GearClearance => ClearanceAt(Ship, Seconds);
     public (double Vertical, double Horizontal) SurfaceSpeed
+    {
+        get
+        {
+            var motion = SurfaceMotion;
+            return (motion.Vertical, motion.Drift.Length);
+        }
+    }
+
+    /// <summary>Surface-relative motion in m/s. Drift uses the ship axes with the radial component removed.</summary>
+    public (double Vertical, Vec3 Drift, double Tilt, double Spin) SurfaceMotion
     {
         get
         {
@@ -35,10 +45,13 @@ public sealed partial class FlightSession
             var up = radius.Unit();
             var velocity = Ship.Velocity - center.Velocity - TransferPlan.Pole.Cross(radius) * Spin;
             double vertical = velocity.Dot(up);
-            return (vertical, (velocity - up * vertical).Length);
+            var inverse = Ship.Attitude.Inverse;
+            double tilt = Math.Acos(Math.Clamp(inverse.Apply(up).Y, -1, 1));
+            return (vertical, inverse.Apply(velocity - up * vertical), tilt,
+                (Ship.Omega - inverse.Apply(TransferPlan.Pole * Spin)).Length);
         }
     }
-    public bool OnSite => Landed || Landing || Powered && Route[0].Phase == StationLeg.Ascent;
+    public bool OnSite => Landed || Landing || Ascending;
     private Rotation _site = Rotation.Identity;
     private double _siteTime;
     public Rotation SurfaceFrame => SurfacePose(Seconds);
@@ -48,8 +61,8 @@ public sealed partial class FlightSession
     private Vec3 Exit => Profile == null ? Spacewalk.Hatch : Profile.Hatch with { X = Profile.Min.X - 2 };
     private Vec3 Service => Profile == null ? Spacewalk.Nozzle : Hull == HullType.Polaris ?
         Profile.Nozzle with { Y = Profile.Min.Y - 2 } : Profile.Nozzle with { Z = Profile.Max.Z + 2 };
-    private Vec3 Ramp => Profile == null ? new(4, 0, 0) : new(Profile.Min.X - 2, 0, Profile.Hatch.Z);
-    public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? Ramp : Profile == null ? LunarLanding.SamplePoint : Ramp - Vec3.Right * 8 :
+    private Vec3 Ramp => OnGround(Profile == null ? new(4, 0, 0) : new(Profile.Min.X - 2, 0, Profile.Hatch.Z));
+    public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? Ramp : OnGround(Profile == null ? LunarLanding.SamplePoint : new(Profile.Min.X - 10, 0, Profile.Hatch.Z)) :
         Returning ? Exit : Service;
     public double TaskDistance => (TaskPoint - Pilot.Position).Length;
     public bool ReadyForTask => TaskDistance < .42 && Pilot.Velocity.Length < .18;
@@ -106,9 +119,11 @@ public sealed partial class FlightSession
             Vec3 v = Pilot.Velocity;
             v += (new Vec3(wish.X, 0, wish.Z) - v) * (.05);
             var q = p + v / Rate;
-            q = q.Clamp(new(160, 160, 160));
-            if (Profile == null ? Math.Abs(q.X) < 3.5 && Math.Abs(q.Z) < 4.5 : InsideHull(q)) q = p;
-            Pilot = Pilot with { Position = q with { Y = LandingSite.Height(q.X, q.Z) }, Velocity = v };
+            Vec3 center = _rest?.Position ?? default;
+            q = (center + (q - center).Clamp(new(160, 160, 160))).Clamp(new(GroundRange, 10000, GroundRange));
+            var local = (_rest?.Attitude ?? Rotation.Identity).Inverse.Apply(q - center) with { Y = 0 };
+            if (Profile == null ? Math.Abs(local.X) < 3.5 && Math.Abs(local.Z) < 4.5 : InsideHull(local)) q = p;
+            Pilot = Pilot with { Position = q with { Y = GroundAt(q.X, q.Z) }, Velocity = v };
             return;
         }
         var pack = Spacewalk.Pack;
@@ -174,6 +189,7 @@ public sealed partial class FlightSession
         if (tick > World.Duration * (long)Rate - 300 * Rate) return false;
         try { (Route, _) = CheckApproachRoute(list.ToArray()); }
         catch (InvalidDataException) { return false; }
+        _rest = null;
         _origin = Target = basePort;
         _destination = _basis with { StationPort = Socket(basePort) };
         ArcIndex = 0;

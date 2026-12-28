@@ -48,6 +48,8 @@
       "transport"
     ],
     "pilot": [
+      "transfer",
+      "vertical",
       "local",
       "hold",
       "eva"
@@ -180,7 +182,7 @@
     {"id": "axis.roll_left", "keys": ["KeyQ"], "inContexts": ["@pilot"], "trigger": "hold", "withPrecision": true},
     {"id": "axis.roll_right", "keys": ["KeyE"], "inContexts": ["@pilot"], "trigger": "hold", "withPrecision": true},
     {"id": "axis.precision", "keys": ["Shift"], "inContexts": ["@pilot"], "trigger": "hold"},
-    {"id": "pilot.assist", "keys": ["KeyP"], "inContexts": ["local"], "trigger": "press"},
+    {"id": "pilot.assist", "keys": ["KeyP"], "inContexts": ["local", "transfer", "review", "vertical"], "trigger": "press"},
     {"id": "pilot.stop", "keys": ["KeyB"], "inContexts": ["local", "hold"], "trigger": "press"},
     {"id": "pilot.damping", "keys": ["Shift+KeyB"], "inContexts": ["local", "hold"], "trigger": "press"},
     {"id": "suit.assist", "keys": ["KeyP"], "inContexts": ["eva", "walk"], "trigger": "press"},

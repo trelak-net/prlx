@@ -75,6 +75,16 @@ The [planner](../src/Prlx.Simulation/TravelPlan.cs) checks a private copy. Close
 
 [Cancellation](../src/Prlx.Simulation/Coasting.cs) clears the route, reservation and return schedule. At up to 2 km from the reference port, the ship uses the local contact solver. Beyond that distance, each free flight step samples the same gravity field as a powered flight at the midpoint of the step. The pilot can apply thrust and torque or plan another transfer.
 
+## Manual transfer and surface contact
+
+[Manual route control](../src/Prlx.Simulation/ManualRoute.cs) suspends the approved burn schedule. A step lasts 1/120 s. The integrator samples gravity, gravity gradient and atmospheric drag at the midpoint. The vector thrust limit is 48 m/s². Below 500 m the keyboard requests 8 m/s² per axis for landing. The ship keeps its torque limits. At 60 m from the target port the station solver uses relative coordinates and docking thrusters. The existing contact limits apply.
+
+To resume, guidance fits a new arc from the actual pose, velocity and spin. It checks clearance, force, torque and dynamic pressure before it commits the arc. After a missed encounter it can retime rendezvous, plan a new transfer or target a later touchdown. A failed check leaves manual control active. The save records the manual state separately from the waypoint times.
+
+[Ground contact](../src/Prlx.Simulation/SurfaceContact.cs) uses four generated support points. The height is the lower hull bound. The offsets on each horizontal axis are ±28% of the hull span. The lowest clearance uses the local triangle height under each point. The regional height includes curvature. The contact calculation uses it once. The fallback mesh extends 384 m from the center on each axis. A build with the regional terrain data uses the 64 km mesh. Contact requires a 25 m margin inside the grid to keep the hull and exit on the terrain.
+
+Both flight modes check the [same limits](../README.md#follow-a-landing-on-the-moon-or-mars) against the rotating ground. Manual contact stores a local pose. The ship, ramp, walk and ascent use this pose after time acceleration and reload.
+
 ## Clock and prediction
 
 Use an accumulator, fixed steps and tick-addressed inputs. Interpolate rendering between consecutive states. Do not decide a collision from rendered frames. Pausing discards incoming wall time. Under load slow simulated progress and report it rather than silently skipping physics.

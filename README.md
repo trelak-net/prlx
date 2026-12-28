@@ -62,6 +62,14 @@ The planner uses the current ship state. Near a port, the first maneuver can inc
 
 Cancellation releases the destination berth and removes a scheduled return. Use **Y** to cancel only the return. During coupling, surface maneuvers, EVA, cargo handling or passage, finish the operation before changing the route.
 
+## Take control during a flight
+
+Press **P** to take over during departure, transfer, orbit review, correction, rendezvous, approach or descent. The ship keeps its position, velocity, attitude and spin. The approved destination stays in F4. With automatic time the clock returns to ×1. If you selected manual time, use **Z** to slow down before taking control.
+
+Use **W / S** for forward and reverse thrust, **A / D** for lateral thrust and **R / F** for up and down. The arrow keys control pitch and yaw. **Q / E** control roll. Hold **Shift** for fine control. The axes follow the ship even when you change cameras. Release the controls to coast under gravity. On Mars the atmosphere also slows the ship.
+
+Press **P** again to resume. Guidance checks a new burn from the current state. If the ship has missed a waypoint, guidance can compute a new transfer. If the constraints prevent recovery, you keep control. Use **F4** for a different destination when route changes are available. At a requested 20 m hold use **Enter** to continue docking.
+
 ## Plan a flight to Mars
 
 1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **For later**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The destination is the landing site. For a station trip, press **Tab → Right** to select **Dock**.
@@ -80,7 +88,18 @@ Use the same procedure to land on the Moon. At either orbital station **L** star
 
 Press **L** at an orbit review or while docked at the local orbital station. Landing and lift-off keep the selected camera. Press **4** to follow the ship from deorbit through touchdown with a fixed 50° field of view. **3** stays with the local orbital station. Use **1** for the cockpit, **2** for the docking axis and **Alt+4** for a hull camera.
 
-The autopilot handles braking and final descent. The HUD shows the time to contact, altitude of the ship origin, vertical and horizontal speeds relative to the rotating surface, and the clearance below the extended gear on final descent.
+For a manual descent from orbit, select **Land on the surface**, enable review with **O** and approve the plan. At review press **P**. You can also take over during braking or final descent. Use **R** to slow your descent when the ship is upright. Press **P** to request recovery.
+
+The HUD shows altitude, surface speeds and gear clearance. Automatic guidance shows time to contact. Manual flight shows tilt, spin and signed drift. Positive drift means forward or right. Use the opposite thruster to slow down. Below 25 m the readings turn red if the motion exceeds a contact limit.
+
+| Contact condition | Maximum |
+| --- | ---: |
+| Vertical speed | 1.5 m/s |
+| Horizontal speed | 0.65 m/s |
+| Tilt from local vertical | 5° |
+| Spin relative to the ground | 2°/s |
+
+The first gear contact determines the outcome. A safe landing keeps the ship at the actual contact point. Save and reload, walk to collect a sample and return to the ship. Press **L** to lift off. To repeat the automated checks, run `dotnet test Prlx.slnx --filter FullyQualifiedName~SurfaceTests` and the [rendered landing benchmark](tasks/M15.md#landing-benchmark).
 
 With [automatic time](#time-acceleration), the descent starts at ×10 after any release. The maximum is ×100 early in the flight, ×10 for the last four minutes and ×1 for the last 15 seconds. The game saves at touchdown and the clock keeps running.
 

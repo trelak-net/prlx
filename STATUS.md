@@ -2,6 +2,23 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the corrected orbit, change the altitude with **PgUp** and press **Enter**. At the next review press **Enter** to descend. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Manual flight and surface contact (FIX-056 and FIX-057)
+
+Press **P** to take control during transfer, orbital maneuvers, station approach or descent. At a landing review, **P** starts the manual descent from the current orbit. Press **P** again to request a checked recovery. See [flight controls](README.md#take-control-during-a-flight) and [contact limits](README.md#follow-a-landing-on-the-moon-or-mars). At touchdown the first rendered frame and the automatic save use the same tick. The clock continues on the next frame.
+
+- `tools/check.sh --atlas` passed 257 .NET tests, the independent M1 trace, 416 headless control assertions and the game scene checks. Godot reported an ObjectDB cleanup warning on headless exit. The rendered control check passed 509 assertions. The Polish landing HUD was inspected at 1280 × 720.
+- The [simulation checks](tests/Prlx.Simulation.Tests/SurfaceTests.cs) use a scripted pilot with discrete thrust and torque pulses. The pilot flew from orbit to contact 75 m from the site center on both bodies. Save, reload, sample collection, return and ascent kept the landing position. Separate tests covered hard impact and handover from departure through docking approach.
+- The [rendered checks](tasks/M15.md#landing-benchmark) ran on an RTX 4060 Laptop GPU with OpenGL at 1280 × 720. A lunar run under concurrent test load fell to 25 frames in one second. The table gives isolated results. Each minimum is the frame count in the slowest rolling second.
+
+| Flight | Mean fps | Minimum frames in 1 s |
+| --- | ---: | ---: |
+| Moon, automatic | 59.9 | 58 |
+| Mars, automatic | 59.9 | 57 |
+| Moon, pilot handover | 59.9 | 57 |
+| Mars, pilot handover | 59.9 | 57 |
+
+**Integration.** The current landing mesh uses the 384 m inner grid for contact. A separate simulation build with `RegionalTerrain.cs`, its two elevation strips and terrain tests from `47a4c23` passed all 29 surface and regional checks. The build selects the body-specific height query when that source is present. During FIX-058 integration keep the call to `GroundAt` in the walk logic. Repeat the rendered checks with the combined terrain and ship controls. The generated gear points approximate the footprint. A human pilot still needs to assess the keyboard response during a full descent.
+
 ## 2026-12-28 — Direct landing plans (FIX-054)
 
 Choose **Land on the surface** in F4. The preview, active route and HUD identify the site. The same ship enters orbit, corrects the orbit and lowers periapsis before braking. **O** adds a review after correction. The generated deorbit targets are 15 km above the Moon and 90 km above Mars. The trajectory uses powered arcs and one terrain region per body. The ground track after a delayed review depends on the departure time.

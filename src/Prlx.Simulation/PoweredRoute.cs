@@ -56,7 +56,7 @@ public sealed partial class FlightSession
     public bool InTransit => Powered && Route[ArcIndex].Phase == StationLeg.Passage;
     public bool FarSide { get; private set; }
     public bool EndOfData => Tick >= World.Duration * (long)Rate;
-    public long UntilEvent => Review ? 0 : Cycling ? CycleTicks + _couplingStart - Tick : Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
+    public long UntilEvent => Review || ManualRoute ? 0 : Cycling ? CycleTicks + _couplingStart - Tick : Powered ? Route[ArcIndex].End - Tick : DepartureTick - Tick ?? 0;
     public double OrbitHeight => Orbit is { } orbit
         ? (Ship.Position - orbit.Body.Center(Seconds).Position).Length - orbit.Body.Radius
         : (Ship.Position - World.Center(World.Host(Target.StationId), Seconds).Position).Length - World.Host(Target.StationId).Radius;
@@ -155,12 +155,17 @@ public sealed partial class FlightSession
     private Command DriveCommand(Arc arc, long tick, out Body state, bool? remote = null)
     {
         state = arc.Sample(tick, Rate, out var a, out var alpha);
-        if (arc.Phase is StationLeg.Landing or StationLeg.Ascent)
+        double time = tick / (double)Rate;
+        bool surface = arc.Phase is StationLeg.Landing or StationLeg.Ascent;
+        if (surface)
         {
-            a -= Atmosphere.Sample(state, tick / (double)Rate, Craft.Mass, out var pressure);
+            if (ClearanceAt(state, time) < -.001)
+                throw new InvalidDataException("Trajectory intersects the landing surface.");
+            a -= Atmosphere.Sample(state, time, Craft.Mass, out var pressure);
             if (pressure > Atmosphere.PressureLimit) throw new InvalidDataException("Dynamic pressure limit exceeded.");
         }
-        var gravity = World.Gravity(state, Craft.Inertia, tick / (double)Rate, remote ?? FarSide, out var gradientTorque);
+        var gravity = World.Gravity(state, Craft.Inertia, time, remote ?? FarSide, out var gradientTorque,
+            surface ? SurfaceBody.Id : null);
         var force = state.Attitude.Inverse.Apply(a - gravity) * Craft.Mass;
         Vec3 torque = Craft.Inertia * alpha + state.Omega.Cross(Craft.Inertia * state.Omega) - gradientTorque;
         if (!double.IsFinite(force.Length) || force.Length > Craft.Mass * DriveAcceleration ||
@@ -316,11 +321,7 @@ public sealed partial class FlightSession
         }
         if (!Powered && arc.Phase == StationLeg.Landing)
         {
-            Leg = StationLeg.Landed;
-            Visit("primary/" + Target.StationId);
-            Automatic = false;
-            LastCommand = default;
-            Record("LAND");
+            CheckGround(scheduled: true);
             return;
         }
         if (!Powered)
@@ -365,7 +366,7 @@ public sealed partial class FlightSession
         if (Landed && Control == Activity.Cabin)
         {
             Tick += requested;
-            Ship = Pad(Seconds, GroundHeight);
+            Ship = RestingShip(Seconds);
             return requested;
         }
         if (Cycling) return Cycle(requested);

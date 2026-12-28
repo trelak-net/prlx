@@ -132,12 +132,18 @@ public sealed partial class FlightSession
         return true;
     }
 
-    public void TakeControl() { if (!Cycling && !Powered) Automatic = false; }
+    public void TakeControl()
+    {
+        if (Cycling || Powered && !CanPilotRoute || Review && !LeaveReview(false)) return;
+        Automatic = false;
+        LastCommand = default;
+    }
 
     public bool ResumeGuidance()
     {
         if (Cycling || Failed || Landed || Orbiting || Attached != null) return false;
         if (Review) return LeaveReview(false);
+        if (ManualRoute) return RejoinRoute();
         if (FreeFlight || Leg == StationLeg.Hold && Target == Closed) return false;
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
@@ -262,10 +268,11 @@ public sealed partial class FlightSession
         if (Failed || EndOfData) return;
         if (Cycling) { Cycle(1); return; }
         if (Orbiting || Review) { Advance(1); return; }
+        if (ManualRoute) { FlyRoute(pilot); return; }
         if (Powered) { Follow(1); return; }
         if (Cargo != null) StepCargo();
         if (Control != Activity.Cabin) StepPilot(pilot);
-        if (Landed) { Tick++; Ship = Pad(Seconds, GroundHeight); return; }
+        if (Landed) { Tick++; Ship = RestingShip(Seconds); return; }
         if (FreeFlight && Distance > StationVicinity)
         {
             Coast(pilot);
