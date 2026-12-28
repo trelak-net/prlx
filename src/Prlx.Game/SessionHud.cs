@@ -53,6 +53,12 @@ internal partial class SessionPanel
         Value(x + field, Bottom, double.IsFinite(number) ? Number(number, digits) : "—", unit);
     }
 
+    internal static string ElapsedFlight(FlightSession flight)
+    {
+        long seconds = flight.Tick / flight.Rate;
+        return FormattableString.Invariant($"{seconds / 3600}h{seconds / 60 % 60:00}'{seconds % 60:00}\"");
+    }
+
     private void Hud()
     {
         _hints.Clear();
@@ -75,7 +81,8 @@ internal partial class SessionPanel
         }
         HudMenu();
         Mono(RightEdge, 27, Flight.StoryTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), Snow, true);
-        Mono(RightEdge, 49, Clock(Flight.PlaySeconds), Muted, true);
+        Mono(RightEdge, 49, ElapsedFlight(Flight), Muted, true);
+        if (Scene.Speed == 1) return;
         string multiplier = "×" + Scene.Speed;
         Color tint = Scene.Running ? Accent : Amber;
         Mono(RightEdge, 71, multiplier, tint, true);

@@ -2,6 +2,16 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the corrected orbit, change the altitude with **PgUp** and press **Enter**. At the next review press **Enter** to descend. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Flight clocks after manual release (FIX-065)
+
+The [two HUD readings](README.md#time-acceleration) use the simulation tick. The second row shows total elapsed hours, minutes and seconds. The stopwatch appears only above ×1. Save labels retain real play time.
+
+Godot supplied 2.27 seconds of frame time during a 4.14 second free flight sample at ×100 on Intel Iris Xe. The client now measures active flight with a monotonic timer. Through ×100 it carries pending steps across frames. The desktop launcher enables compiler optimization for the 120 Hz solver. Above ×100 the existing work limit can still reduce the effective rate near a station.
+
+`tools/check.sh --atlas` passed 265 .NET tests, the M1 trace comparison and 478 control assertions. After Gemini released from Atlas, 12.5 seconds at ×100 advanced the clock by exactly 150,000 ticks (1,250 seconds). The checks include ×1, ×10, pause, the flight menu and the `125h20'10"` display.
+
+On Intel, the readout advanced by 1,254 seconds between frames 12.544 seconds apart, including a deliberate stall. On the RTX 4060 at 1280 × 720, the ×100 sample averaged 60 FPS. The stopwatch disappeared at ×1 during pause and after resume. The test save contained 1,416.86 seconds of flight and 28.36 seconds of play. The existing 24-instance ObjectDB warning remains on short exits. Next, check the effective rate above ×100 near a station.
+
 ## 2026-12-28 — Docking request in free flight
 
 **Planning only.** [M26](docs/06-roadmap.md#m26--request-docking-clearance-in-free-flight) covers local clearance, port selection and manual or automatic approach without a route in F4. The first check starts with manual release from Atlas D01 and a request for another port. The shortcut is open.

@@ -12,7 +12,8 @@ editor=$(command -v "${GODOT:-godot}") || {
     echo "Set GODOT to the Godot 4.8 .NET executable." >&2
     exit 1
 }
-dotnet build "$game/Prlx.Game.csproj"
+# Keep the 120 Hz contact solver fast enough for accelerated free flight.
+dotnet build "$game/Prlx.Game.csproj" -p:Optimize=true
 # Refresh existing checkouts when a flight asset has not been imported yet.
 if [[ ! -e "$game/.godot/uid_cache.bin" ]] ||
     ! compgen -G "$game/.godot/imported/kepler.glb-*.scn" >/dev/null ||

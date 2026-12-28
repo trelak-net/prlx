@@ -46,7 +46,9 @@ public partial class SessionScene : Node3D
     private readonly string _checkpoint = ProjectSettings.GlobalizePath("user://earth-checkpoint.json");
     private static readonly int[] Scales = [1, 10, 100, 1000, 10000, 100000, 1000000];
     private SessionPanel _panel = null!;
-    private double _budget;
+    private const long MicrosecondsPerSecond = 1_000_000;
+    private ulong? _lastFlightTime;
+    private long _budget;
     internal double InspectionSeconds { get; private set; }
     private int _nextPlaythrough;
     internal bool SteadyLights { get; private set; }
@@ -256,6 +258,7 @@ public partial class SessionScene : Node3D
         Paused = fromFlightMenu;
         Camera = flight.Control != Activity.Cabin ? 4 :
             !fromFlightMenu ? 1 : flight.Orbiting || flight.Attached != null ? 3 : 4;
+        _lastFlightTime = null;
         _budget = _scale = 0;
         Relative = false;
         Reset(Screen.Flight);
@@ -370,13 +373,16 @@ public partial class SessionScene : Node3D
         _scale = TimeControl == TimeMode.Automatic ? Array.IndexOf(Scales, automatic) : 0;
     }
 
-    private void Advance(double delta)
+    private void Advance(long elapsedUs)
     {
         Command pilot = PilotCommand();
         if (pilot != default && Flight.Attached == null && !Flight.Powered && !Flight.Orbiting) SetFlightSpeed(1);
-        _budget += Math.Min(delta, .25) * Speed * Flight.Rate;
+        // Keep fractional ticks as integers. Above ×100 retain the short frame
+        // budget for high warp, where a long stall could advance days of flight.
+        if (Speed > 100) elapsedUs = Math.Min(elapsedUs, MicrosecondsPerSecond / 4);
+        _budget += elapsedUs * Speed * Flight.Rate;
         int steps = 0;
-        while (_budget >= 1)
+        while (_budget >= MicrosecondsPerSecond)
         {
             var leg = Flight.Leg;
             int arc = Flight.ArcIndex;
@@ -388,7 +394,7 @@ public partial class SessionScene : Node3D
                 Flight.Attached == null && !Flight.Orbiting && !Flight.Cycling && !Flight.Landed;
             bool outside = checkGap && Flight.Distance >= 1;
             long remaining = Flight.UntilEvent;
-            long request = (long)_budget;
+            long request = _budget / MicrosecondsPerSecond;
             long boundary = Flight.Landing && !Flight.Cycling ? SurfaceView.Warp(Flight).Ticks : long.MaxValue;
             request = Math.Min(request, boundary);
             var prior = Images.Pending && request >= 2 ? Flight.CopyForPlanning() : null;
@@ -396,7 +402,7 @@ public partial class SessionScene : Node3D
             if (Images.Pending) Images.Update(Flight, prior, pilot);
             bool review = !reviewing && Flight.Review;
             if (Flight.Leg != leg || review || remaining > 0 && Flight.UntilEvent <= Flight.Rate * 10) Sound.Event(Flight, leg, remaining);
-            _budget -= advanced;
+            _budget -= advanced * MicrosecondsPerSecond;
             bool near = checkGap && Flight.Distance < 1;
             bool milestone = leg != Flight.Leg || arc != Flight.ArcIndex || review || advanced == boundary || outside && near;
             if (TimeControl == TimeMode.Events && milestone) _scale = 0;
@@ -436,23 +442,36 @@ public partial class SessionScene : Node3D
             if (landed && !Paused && speed == Speed) break;
             // End the old frame budget on a speed change. At very high manual speeds,
             // bound the work per frame without skipping a single contact tick.
-            if (advanced == 0 || Flight.Failed || Flight.EndOfData || Paused || speed != Speed || speed > 100 && ++steps >= 512)
+            steps++;
+            if (advanced == 0 || Flight.Failed || Flight.EndOfData || Paused || speed != Speed || speed > 100 && steps >= 512)
             {
                 _budget = 0;
                 break;
             }
+            // At up to ×100, process at most 100 simulation seconds of individual
+            // steps per frame. Keep the remaining ticks for the next frame.
+            if (steps >= Flight.Rate * 100) break;
         }
     }
 
-    public override void _Process(double delta)
+    public override void _Process(double delta) => UpdateFrame(delta, Time.GetTicksUsec());
+
+    internal void UpdateFrame(double delta, ulong? nowUs = null)
     {
         PollPreview();
         CheckOwner();
         if (Page == Screen.Catalog) Top.CaretSeconds += delta;
+        // Godot caps the frame delta when rendering stalls. Measure active flight
+        // with monotonic timestamps. A menu or pause breaks the interval.
+        var previous = _lastFlightTime;
+        _lastFlightTime = Running ? nowUs : null;
         if (Running)
         {
-            Flight.AddPlayTime(delta);
-            Advance(delta);
+            long elapsedUs = previous.HasValue && nowUs.HasValue
+                ? (long)(nowUs.Value - previous.Value)
+                : (long)Math.Round(delta * MicrosecondsPerSecond);
+            Flight.AddPlayTime(elapsedUs / (double)MicrosecondsPerSecond);
+            Advance(elapsedUs);
         }
         if (Page == Screen.Hangar)
         {

@@ -135,7 +135,7 @@ public partial class ControlsCheck : Node
 
     private void CheckShipFinish(PlayerAffiliation affiliation)
     {
-        _game._Process(0);
+        _game.UpdateFrame(0);
         var exterior = _game.FindChildren("Exterior", "Node", true, false).Single(n => n.GetParent<Node3D>().Visible);
         var hull = _game.Page == Screen.Hangar ? _game.Selection : Flight.Hull;
         var finish = FleetFinish.Ship(1, hull, affiliation);
@@ -233,7 +233,7 @@ public partial class ControlsCheck : Node
         Keys(E);
         Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "Wrap affiliation choices forward");
         // A pointer click resumes after drawing. ProcessFrame alone precedes the next update.
-        _game._Process(1.0 / 60);
+        _game.UpdateFrame(1.0 / 60);
         double elapsed = _game.InspectionSeconds;
         Keys(Key1);
         Check(elapsed > 0 && _game.InspectionSeconds == elapsed, "Keep typing when the same ship is selected");
@@ -273,7 +273,7 @@ public partial class ControlsCheck : Node
         Check(FlightSession.Load(Main.LoadScenario(), Path.Combine(data, "earth-checkpoint.json")).Affiliation == PlayerAffiliation.Nasa,
             "Initial checkpoint preserves affiliation");
         long start = Flight.Tick;
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(Flight.Tick > start, "Run the clock before the first flight input");
         Keys(F1);
         Check(_game.Page == Screen.Help && !_game.Running, "Open help on demand");
@@ -287,10 +287,10 @@ public partial class ControlsCheck : Node
         Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
         double played = Flight.PlaySeconds;
         long before = Flight.Tick;
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.PlaySeconds == played && Flight.Tick == before, "Pause freezes both clocks");
         Keys(Space, X);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.Tick - before == Flight.Rate * 2.5 && Math.Abs(Flight.PlaySeconds - played - .25) < 1e-8,
             "At tenfold speed only the story clock accelerates");
         await ReviewPair("accelerated");
@@ -306,7 +306,7 @@ public partial class ControlsCheck : Node
         {
             Send(Key4, true, alt: true);
             Send(Key4, false);
-            _game._Process(0);
+            _game.UpdateFrame(0);
             Check(_game.Camera == 8 && _game.View.Mount == i && Flight.Ship == ship, "Inspect exterior without moving");
         }
         Send(Key3, true, alt: true);
@@ -315,7 +315,7 @@ public partial class ControlsCheck : Node
         var beforeRequest = Flight.CopyForPlanning();
         Flight.Advance(5 * Flight.Rate);
         _game.Images.Update(Flight, beforeRequest);
-        _game._Process(0);
+        _game.UpdateFrame(0);
         Check(_game.View.Plate != null && _game.Images.Last != null, "Render received Atlas image");
         await ReviewPair("atlas");
         Keys(Key2, Key3);
@@ -386,7 +386,7 @@ public partial class ControlsCheck : Node
         finally
         {
             _game.SetProcess(true);
-            _game._Process(0);
+            _game.UpdateFrame(0);
         }
     }
 
@@ -575,7 +575,7 @@ public partial class ControlsCheck : Node
             ground.Visible = true;
             foreach (var node in stars) node.Visible = true;
             _game.SetProcess(true);
-            _game._Process(0);
+            _game.UpdateFrame(0);
         }
     }
 
@@ -648,7 +648,7 @@ public partial class ControlsCheck : Node
         {
             hud.Visible = true;
             _game.SetProcess(true);
-            _game._Process(0);
+            _game.UpdateFrame(0);
         }
     }
 
@@ -703,7 +703,7 @@ public partial class ControlsCheck : Node
         float restored = await Brightness();
         Check(exposed > shaded + .2f && restored > shaded + .2f, "Block and restore glare at the solar disc");
         _game.SetProcess(true);
-        _game._Process(0);
+        _game.UpdateFrame(0);
     }
 
     private async Task CheckDestinations()
@@ -761,7 +761,7 @@ public partial class ControlsCheck : Node
         }
         void Field(float degrees)
         {
-            _game._Process(0);
+            _game.UpdateFrame(0);
             Check(_game.Page == Screen.Telescope && Mathf.IsEqualApprox(camera.Fov, degrees) &&
                 Mathf.IsEqualApprox((float)_game.ScopeField, degrees), $"Set the telescope field to {degrees} degrees");
         }
@@ -883,9 +883,9 @@ public partial class ControlsCheck : Node
         Send(A, true, ctrl: true, alt: true, unicode: 'ą'); Send(A, false);
         Check(_game.Query == "i bą" && _game.Paused && Flight.Pins.Count == 0, "Text takes priority over flight and planner keys");
         Check(_game.SearchCaret, "Start a visible caret on input");
-        _game._Process(.6);
+        _game.UpdateFrame(.6);
         Check(!_game.SearchCaret, "Hide the caret while paused");
-        _game._Process(.4);
+        _game.UpdateFrame(.4);
         Check(_game.SearchCaret, "Blink without advancing the simulation");
         Send(Home, true, ctrl: true); Send(Home, false);
         Check(_game.Query == "" && !_game.SearchCaret, "Restore the prompt after clearing the query");
@@ -1192,7 +1192,7 @@ public partial class ControlsCheck : Node
         Until(() => Flight.Review);
         Keys(Key3);
         await Operate(L, "flight.land");
-        _game._Process(0);
+        _game.UpdateFrame(0);
         Check(Flight.Landing && _game.Camera == 3 && _game.View.ViewedStation == World.Moon,
             "Starting descent keeps the lunar station view");
         Keys(F4);
@@ -1203,7 +1203,7 @@ public partial class ControlsCheck : Node
         if (_game.Paused) Keys(Space);
         long start = Flight.Tick;
         Send(R, true);
-        _game._Process(.05);
+        _game.UpdateFrame(.05);
         Check(Flight.Tick > start && Flight.LastCommand.Force.Y > 0, "Manual vertical thrust advances the simulation");
         Send(R, false);
         if (Graphics && OS.GetCmdlineUserArgs().Contains("--capture-manual"))
@@ -1216,7 +1216,7 @@ public partial class ControlsCheck : Node
         Check(Flight.Automatic && Flight.Ship == actual, "Resume descent from the pilot's state");
         CheckDescent();
         Until(() => Flight.Landed);
-        _game._Process(0);
+        _game.UpdateFrame(0);
         Check(_game.Camera == 3 && _game.View.ViewedStation == World.Moon,
             "The station view keeps its subject through touchdown");
         Check(!Flight.HasFlightTarget && Flight.ScopeDestination == null, "Touchdown clears the flight destination");
@@ -1257,12 +1257,12 @@ public partial class ControlsCheck : Node
         Check(_game.Article == "S17" && _game.Bulletin == 2, "Keep the follow-up after returning from the telescope");
         await ReviewPair("follow-up");
         Keys(I);
-        _game._Process(0);
+        _game.UpdateFrame(0);
         var lines = new[] { "FeedA", "FeedB", "ElbowA", "ElbowB" }
             .Select(name => (Node3D)_game.FindChild(name, true, false)).ToArray();
         var parked = lines.Select(n => n.Transform).ToArray();
         Flight.Advance(13 * Flight.Rate);
-        _game._Process(0);
+        _game.UpdateFrame(0);
         Check(parked.SequenceEqual(lines.Select(n => n.Transform)), "Keep lunar transfer lines stationary");
         Send(Key4, true, alt: true);
         Send(Key4, false);
@@ -1329,11 +1329,11 @@ public partial class ControlsCheck : Node
         var review = LandingReview(World.Moon);
         Load(review);
         Check(_game.TimeControl == TimeMode.Automatic && _game.Speed == 1, "Default to automatic time");
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.Review && Flight.Tick > review.Tick && Flight.Ship != review.Ship, "Keep moving during review");
         long tick = Flight.Tick;
         Keys(Space);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(_game.Paused && Flight.Tick == tick, "An explicit pause still stops a review");
         Settings();
         Keys(Left);
@@ -1342,7 +1342,10 @@ public partial class ControlsCheck : Node
             display.GetValue("flight", "time_mode").AsString() == "Manual", "Store the manual time preference");
         Keys(Escape, Escape);
         Check(_game.Paused, "Changing the time mode preserves pause");
-        Keys(Space, X, X, L);
+        Load(new FlightSession(Main.LoadScenario(), HullType.Gemini));
+        CheckFreeFlightClocks();
+        Load(review);
+        Keys(X, X, L);
         Check(Flight.Landing && _game.Speed == 100, "Manual speed survives the landing command");
         void Seek(int seconds)
         {
@@ -1351,12 +1354,12 @@ public partial class ControlsCheck : Node
                 Check(Flight.Advance(Flight.UntilTouchdown - left) > 0, "Seek to the next landing event");
         }
         Seek(240);
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(_game.Speed == 100 && Flight.UntilTouchdown < 240 * Flight.Rate, "Manual mode crosses the braking limit");
         Seek(15);
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(_game.Speed == 100 && Flight.UntilTouchdown < 15 * Flight.Rate, "Manual mode crosses the final speed limit");
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(Flight.Landed && _game.Running && _game.Speed == 100, "Manual speed survives touchdown");
         Check(FlightSession.Load(Main.LoadScenario(), path).Landed, "Save contact without pausing");
         Settings();
@@ -1370,37 +1373,37 @@ public partial class ControlsCheck : Node
         Check(Flight.Landing && _game.Speed == 1, "Events mode never accelerates on its own");
         Keys(X, X);
         Seek(240);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.UntilTouchdown == 240 * Flight.Rate && _game.Speed == 1 && _game.Running,
             "Return to real time exactly four minutes before touchdown");
         Keys(X);
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(_game.Speed == 10, "The pilot can accelerate again after an event");
         Seek(15);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.UntilTouchdown == 15 * Flight.Rate && _game.Speed == 1, "Restore real time for final descent");
         Keys(X, X);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.Landed && _game.Speed == 1 && _game.Running, "Return to real time at ground contact");
         tick = Flight.Tick;
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(Flight.Tick > tick, "Keep the landed clock running");
 
         var trip = new FlightSession(Main.LoadScenario(), HullType.Kepler);
         Check(trip.Configure(120, 100, true) && trip.Select(new(World.Mars, 1)) && trip.Release(true), "Start Mars flight");
         Load(trip);
         Keys(X, X);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.Leg == StationLeg.Depart && _game.Speed == 1 && _game.Running, "Unlocking ends at real time");
         while (!Flight.Review)
         {
             Check(Flight.UntilEvent > 0, "Reach another maneuver");
             long end = Flight.Tick + Flight.UntilEvent;
             Keys(X, X, X, X, X, X);
-            while (Flight.Tick < end && !Flight.Failed && _game.Running && _game.Speed > 1) _game._Process(.25);
+            while (Flight.Tick < end && !Flight.Failed && _game.Running && _game.Speed > 1) _game.UpdateFrame(.25);
             Check(Flight.Tick == end && _game.Running && _game.Speed == 1, "Stop acceleration on each arc boundary");
         }
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.Review && Flight.Tick > Flight.Route[Flight.ArcIndex].Start, "Keep the parking orbit live");
         Settings();
         Keys(Right, Enter, Escape, Escape);
@@ -1412,7 +1415,7 @@ public partial class ControlsCheck : Node
         Check(local.Leg == StationLeg.Locking, "Reach the latches");
         Load(local);
         Flight.Advance(Flight.UntilEvent - 1);
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(Flight.Attached == EarthStations.Outpost && _game.Running && _game.Speed == 1,
             "The docked clock runs after the latches close");
 
@@ -1423,11 +1426,45 @@ public partial class ControlsCheck : Node
         orbit.Advance(orbit.UntilEvent - 1);
         Load(orbit);
         Keys(X, X);
-        _game._Process(.2);
+        _game.UpdateFrame(.2);
         Check(Flight.Orbiting && _game.Running && _game.Speed == 1, "Orbit insertion keeps the clock running");
         tick = Flight.Tick;
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(Flight.Tick > tick, "Keep moving after arrival");
+    }
+
+    private void CheckFreeFlightClocks()
+    {
+        var longFlight = new FlightSession(Main.LoadScenario(), HullType.Gemini);
+        longFlight.Advance((125 * 3600 + 20 * 60 + 10) * longFlight.Rate);
+        Check(SessionPanel.ElapsedFlight(longFlight) == "125h20'10\"", "Show total hours across days");
+        Keys(U);
+        Until(() => Flight.FreeFlight);
+        Check(SessionPanel.ElapsedFlight(Flight) == "0h00'06\"", "Count the six seconds of release");
+        ulong now = 0;
+        _game.UpdateFrame(0, now);
+        foreach (int speed in new[] { 1, 10, 100 })
+        {
+            if (speed > 1) Keys(X);
+            long start = Flight.Tick;
+            var date = Flight.StoryTime;
+            double played = Flight.PlaySeconds;
+            // The renderer reports only 1/8 s even when a frame takes half a second.
+            for (int i = 0; i < 25; i++) _game.UpdateFrame(.125, now += 500_000);
+            Check(_game.Speed == speed && Flight.FreeFlight && Flight.Tick - start == 12.5 * speed * Flight.Rate &&
+                Flight.StoryTime == date.AddSeconds(12.5 * speed), $"Advance both flight readouts at ×{speed}");
+            Check(Flight.PlaySeconds - played == 12.5, $"Keep real play time in the save at ×{speed}");
+        }
+        Check(SessionPanel.ElapsedFlight(Flight) == "0h23'13\"", "Show elapsed simulation time after release and all three intervals");
+        long tick = Flight.Tick;
+        double active = Flight.PlaySeconds;
+        Keys(Space);
+        _game.UpdateFrame(.125, now += 2_000_000);
+        Keys(Space, F10);
+        _game.UpdateFrame(.125, now += 3_000_000);
+        Keys(Escape);
+        _game.UpdateFrame(0, now);
+        Check(Flight.Tick == tick && Flight.PlaySeconds == active, "Exclude pauses and menus from both clocks");
     }
 
     private void CheckDescent()
@@ -1454,23 +1491,23 @@ public partial class ControlsCheck : Node
         Keys(Key4, X);
         Check(_game.Speed == 100, "Accelerate early descent");
         Before(240);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.UntilTouchdown == 240 * Flight.Rate && _game.Speed == 10, "Respect braking boundary");
         var camera = GetViewport().GetCamera3D();
         Check(camera.Fov == 50 && _game.Camera == 4, "Keep chase lens during braking");
         Before(68);
-        _game._Process(0);
+        _game.UpdateFrame(0);
         var pose = camera.Basis;
         Check(Flight.SurfaceHeight > 500, "Above the former camera cut");
-        _game._Process(.2);
+        _game.UpdateFrame(.2);
         Check(Flight.SurfaceHeight < 500 && camera.Fov == 50 && pose.Z.Dot(camera.Basis.Z) > .99f,
             "Same chase view below 500 metres");
         Keys(Key3);
-        _game._Process(0);
+        _game.UpdateFrame(0);
         Check(_game.View.ViewedStation == World.Moon, "Station camera remains at the station");
         Keys(Key4);
         Before(15);
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.UntilTouchdown == 15 * Flight.Rate && _game.Speed == 1, "Enter real time at touchdown minus 15");
         Keys(X);
         Check(_game.Speed == 1, "Cannot skip contact by increasing the clock");
@@ -1489,7 +1526,7 @@ public partial class ControlsCheck : Node
             Check(_game.View.ViewedStation == World.Mars, "Keep the station over Mars throughout descent");
         }
         Keys(Key3);
-        _game._Process(0);
+        _game.UpdateFrame(0);
     }
 
     private async Task CheckManualFlight()
@@ -1510,35 +1547,35 @@ public partial class ControlsCheck : Node
         Send(B, false);
         Check(Flight.FlightAssist && !Flight.Automatic, "Toggle manual assistance once");
         Send(Up, true);
-        _game._Process(.2);
+        _game.UpdateFrame(.2);
         Send(Up, false);
-        _game._Process(.05);
+        _game.UpdateFrame(.05);
         Check(Flight.LastCommand.Torque.X < 0, "Counter pitch after key release");
-        _game._Process(.25);
+        _game.UpdateFrame(.25);
         Check(Flight.Motion.AngularRate.Length < 1e-6, "Match station rotation");
         if (Graphics) await Operate(B, "pilot.damping");
         else { Send(B, true, shift: true); Send(B, false); }
         Check(!Flight.FlightAssist, "Return to manual flight");
         Send(W, true);
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Send(W, false);
         Send(S, true);
-        _game._Process(.2);
+        _game.UpdateFrame(.2);
         Check(Flight.ReverseHeld && Math.Abs(Flight.Motion.Velocity.Z) < .00001, "Stop before reversing");
         Send(S, false);
         Send(S, true);
-        _game._Process(.05);
+        _game.UpdateFrame(.05);
         Check(!Flight.ReverseHeld && Flight.Motion.Velocity.Z > .01, "Second press between frames");
         Send(S, false);
         Send(W, true);
-        _game._Process(.2);
+        _game.UpdateFrame(.2);
         Check(Flight.ForwardHeld && !Flight.ReverseHeld && Math.Abs(Flight.Motion.Velocity.Z) < .00001, "Stop before moving forward");
         Send(W, true, echo: true);
-        _game._Process(.1);
+        _game.UpdateFrame(.1);
         Check(Flight.ForwardHeld, "Key repeat cannot release the zero-speed hold");
         Send(W, false);
         Send(W, true);
-        _game._Process(.05);
+        _game.UpdateFrame(.05);
         Check(!Flight.ForwardHeld && Flight.Motion.Velocity.Z < -.01, "Second forward press between frames");
         Send(W, false);
         await Operate(B, "pilot.stop");

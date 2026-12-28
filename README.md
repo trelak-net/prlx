@@ -223,7 +223,9 @@ Open **F10 → Settings → Time** or use **Settings** on the main menu. Select 
 | Automatic (default) | Use the flight plan to accelerate on long legs and slow down for approaches, reviews and final descent. |
 | ×1 at events | Return to real time at each maneuver boundary, orbit review, hold, final metre, docking and touchdown. Descent also returns to ×1 at four minutes and 15 seconds to contact. Press **X** when you want to accelerate again. |
 
-The upper-right readout shows the story calendar starting at 2070-12-28 00:00, active play time and the speed multiplier. Pause freezes both clocks. The amber stopwatch retains the selected speed. Loading uses the saved tick and play counter. Ephemeris dates are independent of this narrative clock.
+The upper right shows the story calendar and elapsed time since the start of the playthrough. Both use the same simulation tick. The calendar starts at 2070-12-28 00:00. The second row counts total hours across days, for example `125h20'10"`. The stopwatch and multiplier appear only above ×1 and turn amber on pause. Save slots show real time spent playing. Loading restores both counters.
+
+To check the clocks, start at Atlas, press **U** and wait for free flight. Press **X** twice to select ×100. In 12.5 seconds of active play the second row advances by **20 min 50 s**. The calendar shows whole minutes. The save slot gains 12.5 seconds of play time.
 
 Flight milestones keep the clock running. During an orbit review the ship follows its parking orbit. The next maneuver uses the position and velocity at your decision time. Press **Space** to pause. Menus suspend flight while open. A suit or surface walk runs at ×1. At high manual multipliers, contact physics can limit the actual rate. The simulation still processes each 120 Hz contact step.
 

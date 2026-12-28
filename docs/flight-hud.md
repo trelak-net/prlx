@@ -18,7 +18,7 @@ Hovering only highlights the icon. With keyboard focus or an open list, the [ses
 
 ## What changes during flight
 
-The upper right shows the story date and time, active play time and the [time multiplier](../README.md#time-acceleration). The stopwatch turns amber during a pause. A saved game restores the simulation tick and active play time.
+The upper right shows the story date and time and the elapsed simulation time. Both advance together. The second row counts hours across days, for example `125h20'10"`. The stopwatch and [time multiplier](../README.md#time-acceleration) appear only above ×1. They turn amber during a pause. The save slot shows real time spent playing.
 
 **Space** pauses or resumes the clock. The pause label appears at the center of the view. At a station, the lower left shows the occupied berth. Open **Operations** or press **G** to start a spacewalk.
 
