@@ -1,6 +1,12 @@
 # prlx status
 
-**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+**Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the corrected orbit, change the altitude with **PgUp** and press **Enter**. At the next review press **Enter** to descend. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
+
+## 2026-12-28 — Direct landing plans (FIX-054)
+
+Choose **Land on the surface** in F4. The preview, active route and HUD identify the site. The same ship enters orbit, corrects the orbit and lowers periapsis before braking. **O** adds a review after correction. The generated deorbit targets are 15 km above the Moon and 90 km above Mars. The trajectory uses powered arcs and one terrain region per body. The ground track after a delayed review depends on the departure time.
+
+`PRLX_ATLAS_DATA="$PWD/local-data/atlas" dotnet test Prlx.slnx --no-restore -warnaserror` passed 240 tests. The tests include both bodies, a closed D01, a saved review, a second correction and touchdown. The rendered controls check on the RTX 4060 passed 505 assertions. See the [Mars preview](docs/f4/surface-plan.png). The next checks cover manual handover and terrain contact.
 
 ## 2026-12-28 — Cockpit reticle and destination globes (FIX-063 and FIX-064)
 

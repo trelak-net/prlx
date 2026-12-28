@@ -44,9 +44,9 @@ internal static class SurfaceView
         double pitch = (18 + 37 * Ease(height / 1600) - 25 * Ease(height / 85000)) * Frames.Degrees;
         Vec3 aft = new Vec3(1, 0, .34).Unit() * Math.Cos(pitch) + Vec3.Up * Math.Sin(pitch);
         var local = Frames.Look(-aft, Vec3.Up);
-        if (!f.Landed && f.ArcIndex == 0)
+        if (!f.Landed && f.ArcIndex == (f.Landing ? f.Route.Length - 3 : 0))
         {
-            var first = f.Route[0];
+            var first = f.Route[f.ArcIndex];
             if (f.Landing)
             {
                 // Use a fixed start orientation so a rolling vehicle cannot flip the interpolation arc.

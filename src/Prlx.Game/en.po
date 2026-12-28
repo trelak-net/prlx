@@ -2592,11 +2592,14 @@ msgstr "Land on the surface"
 msgid "SESSION_ENDPOINT"
 msgstr "Where the ship will fly"
 
-msgid "SESSION_AFTER_ARRIVAL"
-msgstr "After arrival"
+msgid "SESSION_LANDING_ORBIT"
+msgstr "Orbit altitude"
 
-msgid "SESSION_LAND_SEPARATE"
-msgstr "Start landing as a separate step"
+msgid "SESSION_SURFACE_SITE"
+msgstr "Landing site"
+
+msgid "SESSION_SURFACE_PROFILE"
+msgstr "Orbit insertion → Orbit correction → Powered descent"
 
 msgid "SESSION_PARAMETERS"
 msgstr "Flight parameters"

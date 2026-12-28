@@ -14,6 +14,7 @@ public partial class SessionScene
     internal StationPreview? Plan { get; private set; }
 
     private TravelRequest Request() => DraftOrbit is { } orbit ? new OrbitRequest(orbit, Duration) :
+        LandingBody is { } id ? new LandingRequest(id, Height, Duration, ReviewRoute) :
         new DockRequest(DraftStation!, ManualPort, Hold, RoundTrip, ReviewRoute,
             Timed ? Height : 120, Timed ? Duration : 100);
 

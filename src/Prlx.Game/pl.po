@@ -2592,11 +2592,14 @@ msgstr "Wyląduj na powierzchni"
 msgid "SESSION_ENDPOINT"
 msgstr "Dokąd poleci statek"
 
-msgid "SESSION_AFTER_ARRIVAL"
-msgstr "Po przylocie"
+msgid "SESSION_LANDING_ORBIT"
+msgstr "Wysokość orbity"
 
-msgid "SESSION_LAND_SEPARATE"
-msgstr "Rozpocznij lądowanie osobno"
+msgid "SESSION_SURFACE_SITE"
+msgstr "Lądowisko"
+
+msgid "SESSION_SURFACE_PROFILE"
+msgstr "Wejście na orbitę → Korekta orbity → Zejście na silnikach"
 
 msgid "SESSION_PARAMETERS"
 msgstr "Parametry lotu"

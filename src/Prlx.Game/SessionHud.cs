@@ -120,7 +120,7 @@ internal partial class SessionPanel
         if (Flight.HasFlightTarget)
         {
             string destination = Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) :
-                Flight.Landing ? NameOf(Flight.Target.StationId) : Id(Flight.Target);
+                Flight.SurfaceDestination ? LandingName(Flight.Target.StationId) : Id(Flight.Target);
             Caption(398, 42, T("FLIGHT_TARGET") + "  " + destination, Accent);
         }
         if (camera == 8 && _open == Group.Cameras) Caption(398, nextLine, T("AIM_HINT"), Muted);
@@ -128,7 +128,7 @@ internal partial class SessionPanel
 
     private void PortMarker(bool paused)
     {
-        if (Flight.Cycling || Flight.FreeFlight || Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
+        if (Flight.SurfaceDestination || Flight.Cycling || Flight.FreeFlight || Flight.Orbit != null || Flight.Attached != null || Flight.OnSite || Flight.Failed || Flight.InTransit ||
             Scene.Camera is 5 or 7 || Scene.Camera == 3 && Scene.View.ViewedStation != Flight.Target.StationId ||
             Flight.Distance <= 5 || Scene.View.Marker is not { X: > 26 and < 1254, Y: > 22 and < 590 } p) return;
         if (p.X < 400 && p.Y < (_open == null ? 68 : 500) || p.X < 56 && p.Y < 286) return;
@@ -255,14 +255,15 @@ internal partial class SessionPanel
         else
         {
             if (Flight.Orbit is { } target) LabelAt(Margin, Bottom, NameOf(target.BodyId), Snow);
+            else if (Flight.SurfaceDestination) LabelAt(Margin, Bottom, LandingName(Flight.Target.StationId), Snow);
             else Port(Flight.Target, Bottom);
             float end = Caption(Margin, Bottom - Step, Leg(Flight.Leg), Accent);
             if (Flight.Powered) Mono(end + 12, Bottom - Step, "−" + Clock(Flight.UntilEvent / (double)Flight.Rate), Snow);
-            string[] range = (Flight.Orbit == null ? Range : OrbitRange(Flight.Orbit)).Split(' ');
+            string[] range = (Flight.SurfaceDestination ? FormatRange(Flight.SurfaceHeight) : Flight.Orbit == null ? Range : OrbitRange(Flight.Orbit)).Split(' ');
             Caption(455, Bottom - Step, T("RANGE"), Muted);
             Value(545, Bottom, range[0], range[1]);
         }
-        if (Scene.Relative && Flight.Orbit == null && !HasTask && Flight.Attached == null && !Flight.OnSite && !Flight.Review)
+        if (Scene.Relative && !Flight.SurfaceDestination && Flight.Orbit == null && !HasTask && Flight.Attached == null && !Flight.OnSite && !Flight.Review)
         {
             double speed = (Flight.InTargetFrame.Velocity - Flight.PortAt(Flight.Target, Flight.Seconds).Velocity).Length;
             Metric(Flight.FreeFlight ? 1100 : 690, "SPEED", speed, "m/s", 2, 90);
@@ -273,8 +274,13 @@ internal partial class SessionPanel
     {
         var end = LabelAt(Margin, Bottom - 2 * Step, T("REVIEW") + " / " + NameOf(Flight.Target.StationId), Accent);
         Value(end + 85, Bottom - 2 * Step, Number(Flight.OrbitHeight / 1000, 1), "km");
-        end = Caption(Margin, Bottom - Step, T("HEIGHT"), Muted);
-        Value(end + 60, Bottom - Step, "+" + Scene.Proposed, "km");
+        if (Flight.SurfaceDestination)
+            LabelAt(Margin, Bottom - Step, LandingOrbit(Flight.Target.StationId, Scene.Proposed), Muted);
+        else
+        {
+            end = Caption(Margin, Bottom - Step, T("HEIGHT"), Muted);
+            Value(end + 60, Bottom - Step, "+" + Scene.Proposed, "km");
+        }
         float x = Margin;
         foreach (var action in Scene.Operations())
             if (action.Id is "orbit.raise" or "orbit.lower" or "ui.back" && HudContext == null)
@@ -365,7 +371,7 @@ internal partial class SessionPanel
         else if (Scene.Sound.Alert == "UPCOMING" && Flight.Powered) Status(T("UPCOMING"), Amber);
         if (Flight.EndOfData) Status(T("END"), Amber);
         if (Flight.Failed) Status(Leg(Flight.Leg) + " · " + T("RETRY"), Fault);
-        if (Flight.Orbit == null && Flight.Closed == Flight.Target) Status(T("CLOSED"), Fault);
+        if (Flight.Orbit == null && !Flight.SurfaceDestination && Flight.Closed == Flight.Target) Status(T("CLOSED"), Fault);
         if (Flight.OnSite && !Flight.Landed && Flight.DynamicPressure > Atmosphere.PressureLimit)
             Status(T("PRESSURE") + "  " + Number(Flight.DynamicPressure, 1) + " / " + Number(Atmosphere.PressureLimit, 1) + " Pa", Fault);
         if (Flight.ApproachAlarm != ContactResult.Captured) DockingWarnings(y);

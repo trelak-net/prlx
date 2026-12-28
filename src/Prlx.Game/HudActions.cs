@@ -91,7 +91,7 @@ public partial class SessionScene
         {
             if (!Flight.HasFlightTarget) { Notice = "NO_DESTINATION"; return; }
             if (Flight.ScopeDestination is not { } target) { Notice = "NO_POINTING"; return; }
-            if (Flight.Orbit == null && !Flight.Landing)
+            if (Flight.Orbit == null && !Flight.SurfaceDestination)
             {
                 Information();
                 if (!Articles.Contains(target)) Top.Targets = [target, .. Articles];

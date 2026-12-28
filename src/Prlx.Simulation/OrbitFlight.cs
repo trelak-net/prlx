@@ -24,11 +24,11 @@ public sealed partial class FlightSession
 
     public bool StartOrbit(CatalogOrbit goal) => AfterRelease(() => BeginCatalogTransfer(goal, false));
 
-    private bool BeginCatalogTransfer(CatalogOrbit? goal, bool hold, Berth? reference = null)
+    private bool BeginCatalogTransfer(CatalogOrbit? goal, bool hold, Berth? reference = null, bool surface = false)
     {
         Issue = RouteIssue.Departure;
         if (!CanPlan && !CanDivert || FarSide && goal != null || goal is { Valid: false } ||
-            goal == null && (!Orbiting && !CanDivert || Closed == Target || !CanVisit(Target))) return false;
+            goal == null && !surface && (!Orbiting && !CanDivert || Closed == Target || !CanVisit(Target))) return false;
         if (CanDivert) reference ??= ReferenceBerth();
 
         // Vary the duration to avoid obstructed arrival geometries. Check each whole candidate before release.
@@ -36,7 +36,7 @@ public sealed partial class FlightSession
         {
             try
             {
-                var (arcs, dv) = CheckApproachRoute(CatalogTransfer(goal, factor, reference), goal, Orbit, reference);
+                var (arcs, dv) = CheckApproachRoute(CatalogTransfer(goal, factor, reference, surface), goal, Orbit, reference);
                 if ((Attached ?? reference) is { } departure) _origin = departure;
                 CancelReturn();
                 Attached = null;
@@ -73,7 +73,7 @@ public sealed partial class FlightSession
         _ => RouteIssue.Drive
     };
 
-    private Arc[] CatalogTransfer(CatalogOrbit? goal, double factor, Berth? reference)
+    private Arc[] CatalogTransfer(CatalogOrbit? goal, double factor, Berth? reference, bool surface)
     {
         long tick = Tick;
         Body current = Ship;
@@ -89,7 +89,7 @@ public sealed partial class FlightSession
             current = end;
         }
 
-        Body Destination(double t) => goal?.Body.Center(t) ?? Target.StationAt(t);
+        Body Destination(double t) => goal?.Body.Center(t) ?? (surface ? World.Center(SurfaceBody, t) : Target.StationAt(t));
         var delta = Destination(Seconds).Position - Ship.Position;
         double distance = delta.Length;
         var direction = distance > 1 ? delta.Unit() : Vec3.Right;
@@ -138,6 +138,11 @@ public sealed partial class FlightSession
             if (!FarSide)
             {
                 Add(StationLeg.Transfer, cruise, t => Anchor(Target, t, incoming, face));
+                if (surface)
+                {
+                    AppendLanding(arcs, current, tick, capture: true, correct: true);
+                    return arcs.ToArray();
+                }
                 if (Target.StationId != World.Relay)
                     Add(StationLeg.Capture, LiftTime(Target), t => Parking(Target, t, OrbitOffsetKm * 1000));
             }

@@ -337,10 +337,9 @@ internal sealed class SessionView
 
     private void Landscape(FlightSession flight)
     {
-        // The orbit review and the occupied berth are the two starting points for descent.
         // Prepare the local models here, before the flight clock starts the maneuver.
         string body = flight.Attached?.StationId ?? flight.Target.StationId;
-        bool ready = (flight.Review || flight.Attached != null) && body is World.Moon or World.Mars;
+        bool ready = (flight.Review || flight.Attached != null || flight.SurfaceDestination && flight.Leg == StationLeg.Correction) && body is World.Moon or World.Mars;
         if (!flight.OnSite && !ready)
         {
             if (_ground != null) _ground.Visible = false;

@@ -4,7 +4,7 @@ namespace Prlx.Simulation;
 public sealed partial class FlightSession
 {
     public Berth? Closed { get; private set; }
-    public Berth? Reserved => Orbit == null && Attached == null && !Landed && !Failed && Closed != Target &&
+    public Berth? Reserved => !SurfaceDestination && Orbit == null && Attached == null && !Landed && !Failed && Closed != Target &&
         !FreeFlight && !(Leg == StationLeg.Unlocking && !Automatic) ? Target : null;
     public Limits Limits => _basis.Limits;
     public ContactResult ApproachAlarm
@@ -20,7 +20,7 @@ public sealed partial class FlightSession
         }
     }
 
-    public bool CanChangeClearance(Berth port) => !Cycling && Orbit == null && !Failed && !Landed && !InTransit &&
+    public bool CanChangeClearance(Berth port) => !SurfaceDestination && !Cycling && Orbit == null && !Failed && !Landed && !InTransit &&
         port != Attached && Control == Activity.Cabin && (port == Target || CanPlan && CanVisit(port));
 
     public bool ChangeClearance() => ChangeClearance(Target);

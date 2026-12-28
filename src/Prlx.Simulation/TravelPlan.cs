@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 namespace Prlx.Simulation;
 
-/// <summary>Orbit and station requests carry only parameters used by the respective trajectory.</summary>
+/// <summary>Each request carries the parameters for its trajectory.</summary>
 public abstract record TravelRequest(int Duration);
 public sealed record OrbitRequest(CatalogOrbit Orbit, int Duration) : TravelRequest(Duration);
+public sealed record LandingRequest(string BodyId, int Height, int Duration, bool Review = false) : TravelRequest(Duration);
 public sealed record DockRequest(string Station, Berth? Manual, bool Hold, bool Return, bool Review,
     int Height, int Duration) : TravelRequest(Duration);
 
@@ -24,6 +25,12 @@ public sealed partial class FlightSession
     {
         if (!CanNavigate || EndOfData) return null;
         var copy = CopyForPlanning();
+        if (request is LandingRequest landing)
+        {
+            if (assigned != null || !CanPlan && !CanDivert || FarSide ||
+                landing.BodyId is not (World.Moon or World.Mars)) return null;
+            return copy.Configure(landing.Height, landing.Duration, landing.Review) ? copy : null;
+        }
         if (request is OrbitRequest orbit)
         {
             if (assigned != null || !CanPlan && !CanDivert || FarSide || !orbit.Orbit.Valid || Orbit == orbit.Orbit) return null;
@@ -43,6 +50,13 @@ public sealed partial class FlightSession
     /// <summary>Test approaches in the station's port order. Never substitute a manual selection.</summary>
     public (StationPreview? Plan, RouteIssue Issue) PlanTravel(TravelRequest request, CancellationToken cancellation = default)
     {
+        if (request is LandingRequest landing)
+        {
+            var copy = ConfigureTrip(request, null);
+            if (copy == null) return (null, RouteIssue.Departure);
+            if (!copy.StartLanding(landing.BodyId)) return (null, copy.Issue);
+            return (copy.SurfacePreview(landing), RouteIssue.None);
+        }
         if (request is OrbitRequest orbit)
         {
             var copy = ConfigureTrip(request, null);
@@ -72,6 +86,7 @@ public sealed partial class FlightSession
             ConfigureTrip(request, plan.Destination) is not { } copy) return null;
         bool started = request switch
         {
+            LandingRequest landing => copy.StartLanding(landing.BodyId),
             OrbitRequest orbit => copy.StartOrbit(orbit.Orbit),
             DockRequest dock when CanDivert => copy.Divert(plan.Destination!.Value, dock.Hold),
             DockRequest dock => copy.StartTrip(dock.Hold, dock.Return),

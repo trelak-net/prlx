@@ -261,6 +261,7 @@ public sealed partial class FlightSession
         if (!Review) return false;
         try
         {
+            if (SurfaceDestination) return ContinueLanding(correction);
             var (arcs, _) = CheckApproachRoute(Build(_origin, Target, Ship, correction));
             Route = arcs;
             ArcIndex = 0;
@@ -307,7 +308,7 @@ public sealed partial class FlightSession
             return;
         }
         Leg = Powered ? Route[ArcIndex].Phase : StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach;
-        if (arc.Phase is StationLeg.Capture or StationLeg.Correction && ReviewCapture)
+        if (ReviewCapture && (arc.Phase == StationLeg.Correction || arc.Phase == StationLeg.Capture && !SurfaceDestination))
         {
             Review = true;
             Leg = arc.Phase;

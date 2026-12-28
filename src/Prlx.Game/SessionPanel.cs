@@ -107,7 +107,7 @@ internal partial class SessionPanel : PilotPanel
     {
         string location = game.FreeFlight ? T("COAST") :
             game.Orbit is { } orbit ? T(game.Orbiting ? "ORBIT_KEY" : "EN_ROUTE") + " " + NameOf(orbit.BodyId) : game.Attached is { } port ? Id(port) : game.Landed ? NameOf(game.Target.StationId) :
-            T("EN_ROUTE") + " " + Station(game.Target.StationId);
+            T("EN_ROUTE") + " " + (game.SurfaceDestination ? LandingName(game.Target.StationId) : Station(game.Target.StationId));
         string identity = game.Affiliation == PlayerAffiliation.Legacy ? "" : $" · {AffiliationName(game.Affiliation)}";
         return $"{T("PLAYTHROUGH")} {game.Playthrough}{identity} - {location} - {Clock(game.PlaySeconds)}";
     }

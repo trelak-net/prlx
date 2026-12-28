@@ -75,7 +75,7 @@ The example rounds the initial station-to-station measurements. The live display
 
 ### Choose the destination first
 
-Select Mars in F3 and press **Insert**. The planner offers landing, docking and orbital insertion. A landing plan leads to the orbital station. The player starts descent with **L** from the station or an optional orbit review. An independent catalog orbit ends in orbit. To dock from that orbit, plan another flight. The header keeps the departure berth visible while the pilot edits the destination. The preview identifies the actual port.
+Select Mars in F3 and press **Insert**. The planner offers landing, docking and orbital insertion. A landing plan leads to a site on the surface. The ship enters orbit, corrects the altitude and lowers periapsis before powered braking. The player can also start a local descent with **L** at a station or an orbit review. An independent catalog orbit ends in orbit. To dock from that orbit, plan another flight. The header keeps the departure berth visible while the pilot edits the destination. The preview identifies the site, orbit or assigned port.
 
 Keep one approval for automatic flight and optional reviews. Indicate who controls the ship, why it is holding at 20 m and what the next command does. Distinguish a manual takeover, a pause and automatic orbit maintenance. Reproduce the [Deimos indication](gameplay-review.md#engineering-work-still-open) before choosing a replacement label. Test the explanations with sound off.
 

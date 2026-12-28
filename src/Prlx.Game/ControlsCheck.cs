@@ -37,7 +37,7 @@ public partial class ControlsCheck : Node
             await CheckSunlight();
             await CheckDestinations();
             await CheckTelescopeZoom();
-            CheckSources();
+            await CheckSources();
             await CheckFocus();
             CheckSaves(data);
             await CheckJourney();
@@ -634,7 +634,7 @@ public partial class ControlsCheck : Node
             _game.View.MountAim == mount, "Zoom leaves flight time, observations and hull cameras unchanged");
     }
 
-    private void CheckSources()
+    private async Task CheckSources()
     {
         Keys(F3);
         Check(!_game.SearchCaret, "Show the prompt on an empty search");
@@ -653,8 +653,26 @@ public partial class ControlsCheck : Node
         Check(_game.Query == "mars" && _game.Selected?.Id == "primary/mars" && Flight.Pins.Count == 0, "Keep independent catalog search");
         Keys(Escape);
         Keys(F4, F3, Right, Down, Down, Down, Down, F4);
-        Check(_game.Purpose == VisitPurpose.Land && _game.ProposedPort?.StationId == World.Mars, "Mars landing requires station");
-        Keys(Tab, Right, Tab, Enter, Tab, Right, Right, T, I, Escape);
+        Check(_game.Purpose == VisitPurpose.Land && _game.LandingBody == World.Mars &&
+            _game.ProposedPort == null && _game.OperationalPort == null, "Mars landing bypasses station assignment");
+        async Task CapturePlanner(string name)
+        {
+            if (Graphics && OS.GetCmdlineUserArgs().Contains("--capture-planner"))
+            {
+                string language = TranslationServer.GetLocale();
+                TranslationServer.SetLocale("en");
+                using var image = await CaptureFrame();
+                TranslationServer.SetLocale(language);
+                image.SavePng(Path.Combine(OS.GetEnvironment("PRLX_CHECK_DATA"), name + ".png"));
+            }
+        }
+        await CapturePlanner("mars");
+        Keys(B);
+        await WaitForPreview();
+        Check(_game.Plan is { Destination: null, Orbit: null } &&
+            _game.Plan.Events[^1].Leg == StationLeg.Landed, "Land directly from orbit");
+        await CapturePlanner("surface-plan");
+        Keys(Escape, Tab, Right, Tab, Enter, Tab, Right, Right, T, I, Escape);
         Check(_game.Page == Screen.Navigation && _game.Duration == 120 && _game.ProposedPort == new Berth(World.Mars, 2), "Planner return");
         Check(Flight.Target == EarthStations.Outpost && Flight.DurationPercent == 100, "Draft isolation");
         Keys(Escape);
@@ -875,7 +893,7 @@ public partial class ControlsCheck : Node
         Until(() => Flight.Attached != null);
         Keys(Key1, I);
         for (int i = 0; i < _game.Articles.Length && _game.Article != World.Moon; i++) Keys(Down);
-        Keys(F4, O, Enter);
+        Keys(F4, Tab, Right, O, B);
         await Commit();
         Until(() => !Flight.Cycling);
         Keys(F4);

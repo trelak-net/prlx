@@ -5,7 +5,7 @@ public enum Activity { Cabin, Suit, Walk }
 
 public sealed partial class FlightSession
 {
-    private World.Site SurfaceBody => World.Host(Attached?.StationId ?? Target.StationId);
+    private World.Site SurfaceBody => World.Host(Target.StationId);
     private double Spin => SurfaceBody.Id == World.Mars ? Atmosphere.RotationRate : 2.6617e-6;
     public double DynamicPressure
     {
@@ -22,7 +22,8 @@ public sealed partial class FlightSession
     public bool Assist { get; private set; }
     public bool Returning { get; private set; }
     public bool Landed => Leg == StationLeg.Landed;
-    public bool Landing => Powered && Route[^1].Phase == StationLeg.Landing;
+    public bool SurfaceDestination => Powered && Route[^1].Phase == StationLeg.Landing;
+    public bool Landing => SurfaceDestination && !Review && ArcIndex >= Route.Length - 3;
     public long UntilTouchdown => Landing ? Route[^1].End - Tick : 0;
     public double GearClearance => SurfaceHeight - GroundHeight;
     public (double Vertical, double Horizontal) SurfaceSpeed
@@ -131,11 +132,13 @@ public sealed partial class FlightSession
 
     // Pick a site below the projected ground track. Its attitude then follows the local spin.
     private double GroundHeight => Profile == null ? 3.1 : -Profile.Min.Y;
-    public bool SurfaceFlight() => AfterRelease(PlanSurface);
+    public bool SurfaceFlight() => Review && SurfaceDestination ? LeaveReview(false) : AfterRelease(PlanSurface);
     private bool PlanSurface()
     {
         if (Seconds + 12000 > World.Duration || Control != Activity.Cabin || (!Landed && !Review && Attached == null) || (Attached?.StationId ?? Target.StationId) is not (World.Moon or World.Mars)) return false;
-        var basePort = Profile == null ? new Berth(SurfaceBody.Id, 1) : Attached ?? Target;
+        var basePort = Attached ?? Target;
+        if (Profile == null) basePort = new(basePort.StationId, 1);
+        SetTarget(basePort);
         bool mars = basePort.StationId == World.Mars;
         var list = new List<Arc>();
         long tick = Tick;

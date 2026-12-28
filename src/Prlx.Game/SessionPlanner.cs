@@ -43,7 +43,8 @@ public partial class SessionScene
     internal bool ActiveRoute => Editor.Active;
     internal int Option => Editor.Option;
     internal PlanField Field => Editor.Field;
-    internal string? DraftStation => Purpose == VisitPurpose.Orbit ? null : Settings.Station;
+    internal string? DraftStation => Purpose == VisitPurpose.Dock ? Settings.Station : null;
+    internal string? LandingBody => Purpose == VisitPurpose.Land ? Place?.Body?.Destination : null;
     internal Berth? ManualPort => DraftStation == null ? null : Settings.Manual;
     internal Berth? ProposedPort => DraftStation is { } id ? ManualPort ?? Flight.SuggestedBerth(id) : null;
     internal CatalogOrbit? DraftOrbit => Purpose == VisitPurpose.Orbit && Place?.Body is { } body ? new(body.Id, Settings.Kind) { RaiseSteps = Settings.RaiseSteps } : null;
@@ -58,14 +59,13 @@ public partial class SessionScene
     internal bool CanSeeRoute => !Flight.CanPlan && Flight.Attached == null && !Flight.FreeFlight;
     internal bool LocalRoute => Flight.Attached is { } origin && IsEarth(origin.StationId) && IsEarth(DraftStation);
     private static bool IsEarth(string? id) => id is EarthStations.A or EarthStations.B;
-    private bool CanReview => CanEdit && DraftStation is not (null or World.Relay or World.Far);
+    private bool CanReview => CanEdit && (LandingBody != null || DraftStation is not (null or World.Relay or World.Far));
     private bool DirectEarthRoute => LocalRoute || Flight.LocalGuidance && IsEarth(DraftStation);
     private bool Timed => DraftOrbit != null || CanReview && (!DirectEarthRoute || ReviewRoute);
-    internal bool Here => Purpose == VisitPurpose.Land && Flight.Attached?.StationId == DraftStation ||
-        DraftOrbit != null && Flight.Orbiting && DraftOrbit == Flight.Orbit || ManualPort != null && ManualPort == Flight.Attached;
+    internal bool Here => DraftOrbit != null && Flight.Orbiting && DraftOrbit == Flight.Orbit || ManualPort != null && ManualPort == Flight.Attached;
 
-    internal Berth? OperationalPort => ActiveRoute ? Flight.Orbit == null && !Flight.Landing ? Flight.Target : null :
-        Flight.CanDivert || Here ? null : ManualPort ?? (Flight.Closed?.StationId == DraftStation ? Flight.Closed : ProposedPort);
+    internal Berth? OperationalPort => ActiveRoute ? Flight.Orbit == null && !Flight.SurfaceDestination ? Flight.Target : null :
+        DraftStation == null || Flight.CanDivert || Here ? null : ManualPort ?? (Flight.Closed?.StationId == DraftStation ? Flight.Closed : ProposedPort);
 
     internal string? BlockReason
     {
@@ -77,7 +77,7 @@ public partial class SessionScene
             if (Flight.EndOfData) return "ROUTE_TIMELIMIT";
             if (ActiveRoute) return Flight.CanDivert ? "CAN_REDIRECT" : "LOCKED";
             if (!CanEdit) return "ROUTE_DEPARTURE";
-            if (DraftOrbit != null) return !Flight.FarSide ? null : "ROUTE_DEPARTURE";
+            if (DraftOrbit != null || LandingBody != null) return !Flight.FarSide ? null : "ROUTE_DEPARTURE";
             if (DraftStation == null || !Flight.CanRouteTo(DraftStation)) return "ROUTE_DEPARTURE";
             if (ProposedPort is not { } berth) return "NO_BERTH";
             if (berth == Flight.Closed) return "ROUTE_CLOSED";
@@ -92,6 +92,11 @@ public partial class SessionScene
         if (DraftOrbit != null)
         {
             yield return PlanField.Orbit;
+            yield return PlanField.Height;
+        }
+        else if (LandingBody != null)
+        {
+            yield return PlanField.Review;
             yield return PlanField.Height;
         }
         else if (DraftStation != null)

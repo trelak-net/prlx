@@ -95,7 +95,7 @@ The HUD follows the player's pause setting. With HUD focus, **Space**, **F1** an
 | I | Inspect the selected object or station host |
 | Tab / Shift+Tab | Next or previous visible field |
 | Arrows / Enter on a field | Change the value / open a list, select an option or toggle a setting |
-| Purpose of visit | Choose among the supported actions. Landing at Mars or the Moon requires a separate **L** command at the station or an orbit review |
+| Purpose of visit | Choose among the supported actions. A landing plan goes directly from orbit to the surface of Mars or the Moon. Use **O** for an optional review before descent |
 | Flight parameters | Expand to select a station, port or orbit type and edit the applicable settings |
 | Port | Automatic selection checks compatible berths in station order. A manual selection fixes both station and port |
 | O | Toggle orbit review. A local Earth trip with review goes via orbit |

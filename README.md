@@ -44,7 +44,7 @@ Press **F3** to search the full catalog. Type `Mars` to replace the prompt with 
 
 The globe in **F4** is a shaded illustration. It uses a procedural pattern for surface detail. Use the catalog for orbital data.
 
-![Destinations with Mars selected, its orbital station and the separate landing step](docs/f4/mars.png)
+![Destinations with Mars selected and the route to its landing site](docs/f4/mars.png)
 
 Use **Tab / Shift+Tab** to move between fields. **Enter** on a field edits it. **B** opens the timeline. A fresh **Enter** on the ready preview approves departure. If a port closes, check the new preview. A manual selection stays on that port until you change it. In flight, **F4** shows the current phase and destination. See the [F4 checks and screenshots](docs/f4-review.md) and [keyboard map](docs/keyboard-map.md#navigation).
 
@@ -64,13 +64,13 @@ Cancellation releases the destination berth and removes a scheduled return. Use 
 
 ## Plan a flight to Mars
 
-1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **For later**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The route leads to Mars Orbital Station. You decide when to start the landing.
-2. Press **O** for an orbit review. The default first orbit is 120 km above the station orbit. Use **PgUp** or **PgDn** to change the offset and **T** to adjust the transfer duration. Press **B** to preview and **Enter** to approve. Press **Space** if paused.
-3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stays in the new orbit while you review it. Press **Enter** to continue to the station or **L** to land. **Esc** cancels a pending altitude change. You can also land directly from the first review.
+1. Press **F4 → F3**, type `Mars` and select Mars. Press **Insert** to add it to **For later**. The first visit defaults to **Land on the surface**. Check **Where the ship will fly**. The destination is the landing site. For a station trip, press **Tab → Right** to select **Dock**.
+2. Press **O** for an orbit review. The default corrected orbit is 520 km above Mars. Use **PgUp** or **PgDn** to change the altitude and **T** to adjust the transfer duration. Press **B** to preview and **Enter** to approve. Press **Space** if paused.
+3. At the review, check the altitude. Press **PgUp** once and **Enter** to move from 520 to 545 km above Mars. The ship stays in the new orbit while you review it. Press **Enter** to start the deorbit maneuver. **Esc** cancels a pending altitude change. With review off, the ship continues from orbit to the surface automatically.
 4. On the surface press **G** to walk. Wait for the suit to reach the marker. Press **G** to take a sample, then **G** at the ship to board. Press **L** to lift off and dock in orbit.
 5. Press **F4 → F3**, type `Phobos`, select Phobos and press **F4**. Preview and approve the trip. At the survey station press **I**, select **Phobos**, press **Enter** to aim and **Enter** to record. Return to Navigation to plan the next flight.
 
-![Mars flight plan from station A with a review after orbit insertion](docs/m17-mars.png)
+![Mars landing plan with orbit insertion, correction, braking and touchdown](docs/f4/surface-plan.png)
 
 After docking at Mars D01, press **3** and increase time with **X**. At ×1000 a quarter orbit takes about 1.8 seconds. The horizon stays level as the stars move. Each orbital station keeps the same side toward its host. The port and the docked ship turn together. At release the ship retains that rotation and moves away from the port at 0.4 m/s.
 

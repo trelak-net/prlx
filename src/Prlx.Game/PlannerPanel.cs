@@ -10,8 +10,22 @@ internal partial class SessionPanel
     private const float RailEnd = 484, DetailX = 512, DetailWidth = 700;
     private const int RowsPerPage = 7;
 
+    private string PhaseName(StationLeg leg, bool surface, bool final) => surface ? leg switch
+    {
+        StationLeg.Descend => T("DEORBIT"),
+        StationLeg.Landing => T(final ? "FINAL_DESCENT" : "SURFACE_BRAKE"),
+        _ => Leg(leg)
+    } : Leg(leg);
+
+    private string LandingOrbit(string id, int offset)
+    {
+        var site = World.Host(id);
+        return T("LANDING_ORBIT") + "   " + FormatRange(site.Orbit - site.Radius + offset * 1000);
+    }
+
+    private string LandingName(string id) => NameOf(id) + " · " + T("SURFACE_SITE");
     private string FlightEndpoint => Flight.Orbit is { } orbit ? NameOf(orbit.BodyId) + " · " + OrbitLabel(orbit) :
-        Flight.Landing ? NameOf(Flight.Target.StationId) + " · " + T("LAND") : Id(Flight.Target);
+        Flight.SurfaceDestination ? LandingName(Flight.Target.StationId) : Id(Flight.Target);
     private string FlightLocation => Flight.FreeFlight ? Leg(Flight.Leg) : Flight.Attached is { } port ? Id(port) : Flight.Orbiting ?
         NameOf(Flight.Orbit!.BodyId) + " · " + OrbitLabel(Flight.Orbit) :
         Leg(Flight.Leg) + "   →   " + FlightEndpoint;
@@ -42,6 +56,8 @@ internal partial class SessionPanel
             PlanField.Orbit => T("ORBIT_KEY") + "   ·   " + Value(),
             PlanField.Duration => Key("nav.duration") + T("DURATION") + "   ·   " + Value(),
             PlanField.Height when Scene.DraftOrbit is { } goal => T("RAISE_ORBIT") + "   +" + FormatRange(goal.RaiseSteps * goal.StepMetres),
+            PlanField.Height when Scene.LandingBody is { } id =>
+                (preview ? "" : Pair("orbit.lower", "orbit.raise") + "   ") + LandingOrbit(id, Scene.Height),
             PlanField.Height => (preview ? "" : Pair("orbit.lower", "orbit.raise") + "   ") + T("HEIGHT") + "   +" + Scene.Height + " km",
             PlanField.Review => Key("nav.review") + T(Scene.ReviewRoute ? "VIA_REVIEW" : "NO_REVIEW"),
             PlanField.Hold => Key("nav.hold") + T(Scene.Hold ? "STOP" : "DIRECT"),
@@ -155,9 +171,9 @@ internal partial class SessionPanel
         if (Scene.CanSeeRoute)
             ButtonAt(910, 246, 302, T("ACTIVE_ROUTE"), Scene.ShowActiveRoute, false, 36);
 
-        string end = Scene.DraftOrbit is { } orbit ? OrbitLabel(orbit) + "   ·   " + FormatRange(orbit.Altitude) :
+        string end = Scene.LandingBody is { } id ? LandingName(id) : Scene.DraftOrbit is { } orbit ? OrbitLabel(orbit) + "   ·   " + FormatRange(orbit.Altitude) :
             Scene.DraftStation is { } station ? Station(station) + (Scene.ManualPort is { } p ? " / " + p.Code : "") : "";
-        string note = Scene.DraftOrbit != null ? OrbitData(place.Body!) : Scene.Here ? T("ALREADY_HERE") :
+        string note = Scene.LandingBody != null ? T("SURFACE_PROFILE") : Scene.DraftOrbit != null ? OrbitData(place.Body!) : Scene.Here ? T("ALREADY_HERE") :
             (Scene.ManualPort == null ? T("ASSIGN_AUTO") + "   ·   " : "") + T(Scene.Hold ? "STOP" : "DIRECT");
         Styled(536, 310, T("ENDPOINT"), TextRole.HudLabel, Aqua);
         DrawCircle(new(518, 305), 5, Aqua);
@@ -165,13 +181,6 @@ internal partial class SessionPanel
         Text(536, 358, note, 15, Soft, false, 666);
         if (Scene.DraftOrbit is { } goal)
             Styled(536, 388, Clock(goal.Period) + "     /     " + Number(goal.Speed, 2) + " m/s", TextRole.Telemetry, Aqua, 666);
-        if (Scene.Purpose == VisitPurpose.Land)
-        {
-            Line(518, 311, 518, 381, Frame);
-            DrawCircle(new(518, 384), 5, Soft, false, 1, true);
-            Styled(536, 389, T("AFTER_ARRIVAL"), TextRole.HudLabel, Soft);
-            Text(716, 389, KeyLabel("flight.land", "LAND_SEPARATE"), 16, White, false, 496);
-        }
         if (Scene.CanEdit)
         {
             Line(DetailX, 404, 1212, 404, Frame);
@@ -261,8 +270,8 @@ internal partial class SessionPanel
         for (int i = Flight.ArcIndex; i < Flight.Route.Length; i++)
         {
             var arc = Flight.Route[i];
-            bool review = Flight.ReviewCapture && arc.Phase is StationLeg.Capture or StationLeg.Correction;
-            Text(534, y, Leg(arc.Phase), 17, i == Flight.ArcIndex ? Aqua : White, false, 410);
+            bool review = Flight.ReviewCapture && (arc.Phase == StationLeg.Correction || arc.Phase == StationLeg.Capture && !Flight.SurfaceDestination);
+            Text(534, y, PhaseName(arc.Phase, Flight.SurfaceDestination, i == Flight.Route.Length - 1), 17, i == Flight.ArcIndex ? Aqua : White, false, 410);
             Styled(962, y, "+" + Clock((arc.End - start) / (double)Flight.Rate), TextRole.Telemetry, Soft, 235, HorizontalAlignment.Right);
             DrawCircle(new(518, y - 6), 4, i == Flight.ArcIndex ? Aqua : Soft);
             y += 30;
@@ -270,7 +279,7 @@ internal partial class SessionPanel
         }
         if (Flight.Review)
             Text(DetailX, 511, KeyLabel("ui.back", "REVIEW"), 17, Aqua);
-        else if (Flight.Orbit == null && !Flight.Landing)
+        else if (Flight.Orbit == null && !Flight.SurfaceDestination)
             Text(DetailX, 511, T(Flight.Target == Flight.Closed ? "ROUTE_CLOSED" :
                 Flight.StopBeforeDocking || Flight.Leg == StationLeg.Hold ? "STOP" : "DIRECT"), 17, Soft, false, DetailWidth);
         Text(DetailX, 558, T(Flight.CanDivert ? "CAN_REDIRECT" : "LOCKED"), 17, Soft, false, DetailWidth);
@@ -288,7 +297,7 @@ internal partial class SessionPanel
         Styled(130, 158, FlightLocation, TextRole.Telemetry, Soft, 445);
         Text(130, 193, PlaceName(Scene.Place!) + "   ·   " + Intent(Scene.Purpose), 21, White, true, 445);
         Styled(130, 228, T("ENDPOINT"), TextRole.HudLabel, Aqua);
-        string destination = Scene.DraftOrbit is { } orbit ? OrbitLabel(orbit) + "   ·   " + FormatRange(orbit.Altitude) :
+        string destination = Scene.LandingBody is { } id ? LandingName(id) : Scene.DraftOrbit is { } orbit ? OrbitLabel(orbit) + "   ·   " + FormatRange(orbit.Altitude) :
             Scene.Plan?.Destination is { } port ? Id(port) : Station(Scene.DraftStation!);
         Text(130, 255, destination, 20, Aqua, true, 445);
         float row = 287;
@@ -299,11 +308,6 @@ internal partial class SessionPanel
         }
         if (Scene.DraftOrbit != null)
             Text(130, row, OrbitData(Scene.Place!.Body!), 16, Soft, false, 444);
-        if (Scene.Purpose == VisitPurpose.Land)
-        {
-            Styled(130, 451, T("AFTER_ARRIVAL"), TextRole.HudLabel, Soft);
-            Text(130, 478, KeyLabel("flight.land", "LAND_SEPARATE"), 17, White, false, 445);
-        }
         if (Flight.Attached != null) Text(130, 515, T("AUTO_RELEASE"), 16, Warn, true, 445);
         else if (Flight.ReturnPort != null) Text(130, 515, T("DIVERT_EFFECT"), 16, Warn, true, 445);
         Line(591, 155, 591, 554, Frame);
@@ -316,7 +320,7 @@ internal partial class SessionPanel
                 float y = 172 + pitch * i++;
                 DrawCircle(new(623, y - 6), 4, Aqua);
                 if (i < plan.Events.Length) Line(623, y, 623, y + pitch - 12, Frame, 2);
-                Styled(643, y, Leg(step.Leg), TextRole.Body, White, 340);
+                Styled(643, y, PhaseName(step.Leg, Scene.LandingBody != null, i == plan.Events.Length - 1), TextRole.Body, White, 340);
                 Styled(988, y, "+" + Clock((step.Tick - plan.DepartureTick) / (double)Flight.Rate), TextRole.Telemetry, Soft, 160, HorizontalAlignment.Right);
             }
             Styled(130, 553, "Δv    " + (plan.DeltaV >= 10000 ? Number(plan.DeltaV / 1000, 1) + " km/s" : Number(plan.DeltaV, 1) + " m/s"), TextRole.Telemetry, Aqua, 444);
