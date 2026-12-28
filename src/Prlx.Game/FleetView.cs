@@ -194,6 +194,7 @@ internal sealed class FleetView(SurveyView view)
         public Node3D Model { get; }
         private readonly Dictionary<Berth, Node3D> _docks = [];
         private string? _operator;
+        private readonly Dictionary<Berth, Node3D> _shuttles = [];
         private readonly Node3D[] _arms;
         private Node3D? _active;
         private readonly Dictionary<Berth, Node3D> _booms = [];
@@ -221,6 +222,38 @@ internal sealed class FleetView(SurveyView view)
                 CheckMarker(dock.GetNode<Node3D>("Mate").GlobalTransform, port, b.Code);
                 CheckMarker(dock.GetNode<Node3D>("Hold20").GlobalTransform, port with { Offset = port.Offset + port.Normal * FlightSession.HoldingGap }, b.Code);
             }
+        }
+
+        // Attach the short-range service craft in station axes. The simulated gap and
+        // mechanical state use the same tick as the pilot's ship and the terminal.
+        private void Traffic(FlightSession f, Berth berth, Node3D dock)
+        {
+            _shuttles.TryGetValue(berth, out var model);
+            if (f.TrafficAt(berth) is not { } traffic)
+            {
+                if (model is { Visible: true })
+                {
+                    model.Visible = false;
+                    dock.Call("apply_pose", 0.0, 0.0);
+                }
+                return;
+            }
+            var socket = f.Socket(berth);
+            if (model == null)
+            {
+                model = new Node3D
+                {
+                    Name = "Shuttle_" + berth.Code,
+                    Basis = new Basis(SurveyView.Render(socket.Up.Cross(socket.Normal)),
+                        SurveyView.Render(socket.Up), SurveyView.Render(socket.Normal))
+                };
+                Models.Vehicle(model, new Thrusters(model, f.Craft), -(float)ShuttlePose.Length / 2);
+                Model.AddChild(model);
+                _shuttles.Add(berth, model);
+            }
+            model.Visible = true;
+            model.Position = SurveyView.Render(socket.Offset + socket.Normal * traffic.Center);
+            dock.Call("apply_pose", traffic.Coupling.Grip, traffic.Coupling.Hatch);
         }
 
         public void Animate(FlightSession f, string id, float pixels, bool steady)
@@ -253,6 +286,7 @@ internal sealed class FleetView(SurveyView view)
                 float scale = Mathf.Clamp(14 * label.GlobalPosition.Length() / (pixels * .69f), 1, 2);
                 label.PixelSize = .0069f * scale;
                 label.Position = new(0, 2.235f + .38f * (scale - 1), -1.009f);
+                Traffic(f, berth, port);
                 bool closed = f.Blocked(berth) || f.Failed && f.Target == berth;
                 bool guide = !closed && (f.Reserved == berth || f.Cycling && f.Connected == berth);
                 if (port.Get("inhibited").AsBool() != closed) port.Call("set_inhibited", closed);
@@ -260,7 +294,7 @@ internal sealed class FleetView(SurveyView view)
             }
             foreach (var (berth, boom) in _booms)
             {
-                bool reserved = f.Connected == berth || f.Reserved == berth;
+                bool reserved = f.IsOccupied(berth) || f.Reserved == berth;
                 if (reserved != boom.Get("reserved").AsBool())
                     boom.Call(reserved ? "reserve" : "release_reservation");
             }

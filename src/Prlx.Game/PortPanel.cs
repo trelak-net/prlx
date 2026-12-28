@@ -28,8 +28,8 @@ public partial class SessionScene
             case "dock.traffic":
                 bool reserved = Flight.Reserved == port;
                 bool changed = id == "dock.close" ? Flight.ChangeClearance(port) :
-                    Flight.SetOccupied(port, !Flight.IsOccupied(port));
-                if (!changed) Notice = "UNAVAILABLE";
+                    Flight.ToggleTraffic(port);
+                if (!changed) Notice = id == "dock.traffic" && Flight.Closed != port ? "PORT_TRAFFIC_BUSY" : "UNAVAILABLE";
                 else if (reserved) Notice = "PORT_WITHDRAWN";
                 break;
             case "ui.activate":
@@ -72,7 +72,13 @@ internal partial class SessionPanel
             if (current) DrawRect(area, Aqua, false);
             var color = state is PortStatus.Available or PortStatus.Reserved ? current ? Aqua : White : Warn;
             Text(216, y + 21, port.Code, 16, color, true);
-            Text(355, y + 21, T(SessionScene.PortMessage(state)), 16, color, false, 485);
+            var status = Flight.TrafficAt(port)?.Phase switch
+            {
+                TrafficPhase.Arriving => "PORT_ARRIVING",
+                TrafficPhase.Leaving => "PORT_LEAVING",
+                _ => SessionScene.PortMessage(state)
+            };
+            Text(355, y + 21, T(status), 16, color, false, 485);
             Text(868, y + 21, FormatRange(Flight.RangeTo(port)), 16, color, true, 183, HorizontalAlignment.Right);
             _buttons.Add((area, () => Scene.SelectRow(row, false)));
         }

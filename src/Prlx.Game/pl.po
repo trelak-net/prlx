@@ -3182,3 +3182,12 @@ msgstr "Kalibracje"
 
 msgid "SESSION_FIELD_DEVICE"
 msgstr "Przyrząd"
+
+msgid "SESSION_PORT_ARRIVING"
+msgstr "Rezerwacja · przylot"
+
+msgid "SESSION_PORT_LEAVING"
+msgstr "Rezerwacja · odlot"
+
+msgid "SESSION_PORT_TRAFFIC_BUSY"
+msgstr "Trwa manewr lub statek jest w korytarzu. Zaczekaj lub odleć dalej."

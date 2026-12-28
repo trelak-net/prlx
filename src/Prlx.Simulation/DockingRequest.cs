@@ -15,6 +15,12 @@ public sealed partial class FlightSession
     public bool SetOccupied(Berth berth, bool occupied)
     {
         if (!ValidBerth(berth) || berth == Connected || !CanVisit(berth) || occupied == IsOccupied(berth)) return false;
+        if (_shuttles.Any(s => s.Port == berth)) return false;
+        if (occupied && (berth.StationId == World.Far) == FarSide)
+        {
+            var station = berth.StationAt(Seconds);
+            if (ShuttleConflict(Socket(berth), station, station, Ship, Ship, 0, 0)) return false;
+        }
         _occupied = occupied ? [.. _occupied, berth] : _occupied.Where(b => b != berth).ToArray();
         if (occupied && Blocked(Target)) Withdraw(Target);
         return true;

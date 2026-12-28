@@ -254,7 +254,9 @@ public sealed partial class FlightSession
                 if (station != null)
                 {
                     var currentStation = World.Station(station, t / (double)Rate);
-                    if (Fleet.Obstructed(station, Profile!, previousStation, currentStation, previous, state))
+                    if (Fleet.Obstructed(station, Profile!, previousStation, currentStation, previous, state) ||
+                        TrafficConflict(station, previousStation, currentStation, previous, state,
+                            i == 0 ? t : arc.Start + (arc.End - arc.Start) * (i - 1) / steps, t))
                         throw new InvalidDataException(StationConflict);
                     previous = state;
                     previousStation = currentStation;
@@ -377,6 +379,7 @@ public sealed partial class FlightSession
     {
         var before = Leg;
         long count = AdvanceCore(requested, pilot);
+        CompleteTraffic();
         if (before != Leg) Trace();
         return count;
     }
