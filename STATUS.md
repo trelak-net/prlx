@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Telescope field of view (PR #3, FIX-059 and FIX-060)
+
+The [review and image comparison](tasks/M4.md#onboard-telescope-review) cover the draft, both rebase conflicts and the two defects found during the rendered check. To repeat the observation, start a flight at Atlas, press **I**, select **Mars**, press **Enter** and scroll up. The header now follows the camera. A distant planet becomes a disc as the angle decreases.
+
+Both .NET builds passed with warnings treated as errors. `tools/check.sh --atlas` passed 229 tests, the independent M1 comparison, 380 headless control assertions and the scene checks. The [rendered control check](docs/keyboard-map.md#menus-slots-and-profiles) passed 467 assertions on the RTX 4060 Laptop GPU at 1280 × 720. At 0.01° the measured edge of Mars was 0.22 pixels from the predicted position. I checked the readout, F1 help and observation log response in English and Polish.
+
+The renderer still draws up to two resolved discs at once. The measurement covers one observation from the starting berth. The short headless title run still reports 24 ObjectDB instances on exit. The next [observatory task](docs/06-roadmap.md#onboard-telescope) is manual pointing.
+
 ## 2026-12-28 — Flight clock (FIX-045 and FIX-046)
 
 The pilot asked to keep flight running through milestones and to choose who controls time acceleration. Open [F10 → Settings → Time](README.md#time-acceleration). **Automatic** remains the default to preserve the familiar transfer and approach speeds. **Manual** keeps the selected speed. **×1 at events** returns to real time at maneuver boundaries and during final approach. The pilot decides when to accelerate again. The device stores this preference separately from flight saves.

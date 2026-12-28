@@ -77,6 +77,17 @@ The [main game](../README.md#fly-between-earth-stations) now includes playable r
 - [ ] **FIX-057 — Allow manual landing on the Moon and Mars.** Let the pilot take control at any point from the departure burn in orbit through braking and final descent. The pilot can control thrust and attitude all the way to touchdown. Check both a fully manual descent from the orbit in FIX-054 and a takeover during automatic braking. The ship must continue from its actual state when the pilot takes control.
 - [ ] **FIX-058 — Use regional elevation data for landing terrain.** The [terrain generator](../tasks/M15.md#ground-rendering) can use a coarse elevation map of each body to preserve the shape of the surrounding terrain. Use lunar data for the Moon and Martian data for Mars. Generate finer details consistently at each location and distinguish them from measured elevations. Use the same ground heights for the visible surface and landing contact, including when the pilot steers away from the planned site.
 
+### Onboard telescope
+
+- [x] **FIX-059 — Show the current field of view.** The [telescope](../README.md#zoom-the-telescope) displays the vertical angle selected with the mouse wheel. It retains the setting across target changes and a visit to help or the flight menu. Each new telescope view starts at 12°.
+- [x] **FIX-060 — Resolve small discs at high magnification.** The sky renderer uses the angular size of the body and the current pixel scale. The [rendered test](../tasks/M4.md#onboard-telescope-review) compares the illuminated edge of Mars with its projected position at 0.01°.
+
+The remaining observatory work from [PR #3](https://github.com/trelak-net/prlx/pull/3) belongs to the same onboard instrument.
+
+- [ ] Let the pilot point the telescope manually.
+- [ ] Render multiple bodies in the same field and let the pilot select and track a moon in the image.
+- [ ] Add exposure control and an image archive that retains the observation settings.
+
 ### Camera review
 
 The [flight controls](keyboard-map.md#flight-and-hud) keep views 1–5. The cabin uses a drawn window frame and the [pilot position for each hull](../tasks/M17.md#cockpit-visibility) to show the bow. The docking axis stays fixed. The station overview, chase and lunar view are virtual aids. The camera selected by the pilot survives manual, scheduled and planned departure. Three additional inspection cameras use the hull bounds. Their aim is independent of flight inputs.

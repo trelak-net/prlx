@@ -2478,6 +2478,9 @@ msgstr "Czas zależy od pauzy. Przy fokusie HUD ręczne sterowanie ciągiem i ob
 msgid "SESSION_TREE_RULE"
 msgstr "Wpisz tekst, aby filtrować. Pierwsza strzałka drzewa odsłania wynik. Wskaż pole kategorii, aby ją zmienić."
 
+msgid "SESSION_SCOPE_ZOOM_RULE"
+msgstr "Kółko myszy w górę przybliża obraz, a w dół oddala. Kąt u góry ekranu to pionowe pole widzenia."
+
 msgid "SESSION_SCOPE_RULE"
 msgstr "Zapis wymaga widocznego obiektu. Planowanie wymaga dostępnego celu i gotowego statku."
 

@@ -8,6 +8,11 @@ uniform float exposure;
 varying float strength;
 varying vec3 spectrum;
 
+bool covered(vec3 direction,vec4 body) {
+    vec3 offset=direction-body.xyz;
+    return dot(offset,offset)<body.w;
+}
+
 void vertex() {
     vec3 d=normalize(VERTEX+beta);
     vec3 v=mat3(VIEW_MATRIX)*d;
@@ -21,7 +26,7 @@ void vertex() {
     clip.z=clip.w*(CLIP_SPACE_FAR+0.0000001);
     float radius=clamp(2.8+1.9*log(1.0+flux*24.0),2.6,13.0);
     clip.xy+=UV*radius*clip.w*2.0/VIEWPORT_SIZE*max(1.0,VIEWPORT_SIZE.y/720.0);
-    if (dot(d,planet.xyz)>planet.w || dot(d,satellite.xyz)>satellite.w || v.z>=0.0) {
+    if (covered(d,planet) || covered(d,satellite) || v.z>=0.0) {
         clip=vec4(3,3,3,1);
     }
     POSITION=clip;

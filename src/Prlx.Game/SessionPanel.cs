@@ -457,7 +457,8 @@ internal partial class SessionPanel : PilotPanel
     {
         Panel(18, 16, 1244, 66);
         Text(44, 57, T("OBSERVE") + "    /    " + NameOf(Scene.Article), 21, Aqua, true, 630);
-        Styled(735, 56, Clock(Flight.Seconds) + "   TDB    /    12°", TextRole.Telemetry, White);
+        string field = Scene.ScopeField.ToString("0.###", Culture);
+        Styled(735, 56, Clock(Flight.Seconds) + "   TDB    /    " + field + "°", TextRole.Telemetry, White);
         ButtonAt(1060, 28, 173, KeyLabel("ui.back", "CLOSE"), () => Scene.Dispatch("ui.back"));
         Reticle();
         Panel(154, 553, 972, 56);

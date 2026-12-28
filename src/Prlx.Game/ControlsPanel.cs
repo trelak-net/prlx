@@ -104,7 +104,8 @@ internal partial class SessionPanel
         {
             "hud" or "list" => "HUD_RULE",
             "catalog" => "TREE_RULE",
-            "scope" or "info" => "SCOPE_RULE",
+            "scope" => "SCOPE_ZOOM_RULE",
+            "info" => "SCOPE_RULE",
             "preview" => "PREVIEW_RULE",
             "nav" => "PLAN_RULE",
             "local" => "MANUAL_RULE",

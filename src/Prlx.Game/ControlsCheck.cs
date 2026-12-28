@@ -36,6 +36,7 @@ public partial class ControlsCheck : Node
             CheckTelescopeForeground();
             await CheckSunlight();
             await CheckDestinations();
+            await CheckTelescopeZoom();
             CheckSources();
             await CheckFocus();
             CheckSaves(data);
@@ -499,6 +500,70 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Preview && !_game.Paused, "Preview returns from menu");
         Keys(Escape, F4, Space);
         Check(_game.Paused && Flight.Attached == EarthStations.Home, "Back to paused ship without launch");
+    }
+
+    private async Task CheckTelescopeZoom()
+    {
+        var camera = GetViewport().GetCamera3D();
+        void Wheel(MouseButton button, int steps = 1)
+        {
+            using var mouse = new InputEventMouseButton { ButtonIndex = button, Position = new(640, 360) };
+            for (int i = 0; i < steps; i++)
+            {
+                mouse.Pressed = true;
+                GetViewport().PushInput(mouse, true);
+                mouse.Pressed = false;
+                GetViewport().PushInput(mouse, true);
+            }
+        }
+        void Field(float degrees)
+        {
+            _game._Process(0);
+            Check(_game.Page == Screen.Telescope && Mathf.IsEqualApprox(camera.Fov, degrees) &&
+                Mathf.IsEqualApprox((float)_game.ScopeField, degrees), $"Set the telescope field to {degrees} degrees");
+        }
+
+        long start = Flight.Tick;
+        var mount = _game.View.MountAim;
+        Keys(I, Down, Down, Down, Enter);
+        Check(_game.Article == World.Mars && Flight.Visible(World.Mars), "Aim at Mars from the initial berth");
+        Field(12);
+        Wheel(MouseButton.WheelUp);
+        Field(9.6f);
+        Wheel(MouseButton.WheelDown);
+        Field(12);
+        Wheel(MouseButton.WheelUp, 40);
+        Field(.01f);
+        Keys(F10);
+        Wheel(MouseButton.WheelDown);
+        Keys(Escape, F1, Escape);
+        Field(.01f);
+        if (Graphics)
+        {
+            // Measure the lit limb away from the reticle. Predict its position
+            // from the simulation range and camera projection independently.
+            using var image = await CaptureFrame();
+            var size = image.GetSize();
+            var mars = World.Host(World.Mars);
+            double range = (World.Center(mars, Flight.Seconds).Position - Flight.Ship.Position).Length;
+            double radius = size.Y / 2.0 * Math.Tan(Math.Asin(mars.Radius / range)) / Math.Tan(.005 * Frames.Degrees);
+            int dy = (int)(radius * .3);
+            double expected = Math.Sqrt(radius * radius - dy * dy);
+            int edge = (int)(radius * 1.5);
+            while (edge > 0 && image.GetPixel(size.X / 2 - edge, size.Y / 2 + dy).R < .3f) edge--;
+            GD.Print($"Telescope Mars at 0.01 deg, expected limb {expected:F2} px, measured {edge} px.");
+            Check(Math.Abs(edge - expected) <= 3, "Resolve the lit limb of Mars at maximum zoom");
+        }
+        Keys(Up);
+        Field(.01f);
+        Check(_game.Article == World.Moon, "Keep the zoom when changing targets");
+        Wheel(MouseButton.WheelDown, 50);
+        Field(95);
+        Keys(Escape, Enter);
+        Field(12);
+        Keys(Escape, Escape);
+        Check(_game.Page == Screen.Flight && Flight.Tick == start && Flight.Log.Count == 0 &&
+            _game.View.MountAim == mount, "Zoom leaves flight time, observations and hull cameras unchanged");
     }
 
     private void CheckSources()

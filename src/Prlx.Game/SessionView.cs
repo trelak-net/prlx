@@ -195,13 +195,18 @@ internal sealed class SessionView
         // The shader draws two discs. Reserve one for the foreground body even
         // when a larger object outside the telescope field would displace it.
         if (blocker == "sun") bodies.RemoveAll(x => x.Id == instrument);
-        var discs = bodies.OrderByDescending(x => x.Id == blocker || x.Id == instrument)
+        // A body smaller than a pixel needs a point source. Once resolved,
+        // draw only its disc so the point cannot shine through the surface.
+        double pixel = 2 * Math.Tan(view.Camera.Fov * Math.PI / 360) /
+            Math.Max(1, view.Camera.GetViewport().GetVisibleRect().Size.Y);
+        var discs = bodies.Where(x => x.Id == blocker || x.R / x.D.Length >= pixel)
+            .OrderByDescending(x => x.Id == blocker || x.Id == instrument)
             .ThenByDescending(x => x.R / x.D.Length).Take(2).OrderBy(x => x.D.Length).ToArray();
-        var lights = bodies.Where(x => !discs.Contains(x) || x.R / x.D.Length < .0004)
+        var lights = bodies.Where(x => !discs.Contains(x) && (blocker == null || x.Id != instrument))
             .Select(x => (x.D.Unit(), x.Id == instrument ? -1.0 : 1.8, .45)).ToList();
         if (instrument == "S17" && blocker == null) lights.Add((Frames.Equatorial(137.22, -11.63), 2, .35));
         view.WanderingLights(lights);
-        var primary = discs[0];
+        var primary = discs.FirstOrDefault();
         var secondary = discs.Length == 2 ? discs[1] : default;
         Vec3 sun = far ? new Vec3(-.4, .44, -.87) * World.Au : World.Sun(time).Position - eye;
         double distance = sun.Length;
@@ -351,7 +356,8 @@ internal sealed class SessionView
         else _ground.Visible = false;
     }
 
-    internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false, double scopeField = 12)
+    internal void Render(FlightSession flight, int camera, string? instrument = null, bool steady = false,
+        double scopeField = SessionScene.DefaultScopeField)
     {
         _inspectionLight.Visible = false;
         var a = EarthStations.At(EarthStations.A, flight.Seconds);

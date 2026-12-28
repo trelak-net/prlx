@@ -134,6 +134,7 @@ On **Current route**, the first **Tab** selects **Cancel route** when available.
 | Catalog | ← / → | Change the focused category or collapse and expand the tree. With a filter, first reveal the selected result |
 | Information or Catalog results | Enter | Aim the telescope at the selected object |
 | Telescope | ↑ / ↓ | Select a pointable object from the source snapshot |
+| Telescope | Mouse wheel | Scroll up to zoom in and down to zoom out. The [vertical field of view](../README.md#zoom-the-telescope) stays with the open telescope |
 | Telescope | Enter | Record a visible observation, subject to the log and sampling limits |
 | Telescope | Esc | Restore the source and its original selection |
 | All three | F4 / Shift+F4 | Use the displayed object once / request orbit directly |
