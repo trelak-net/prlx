@@ -22,6 +22,7 @@ public partial class SessionScene
         Screen.Hangar => "hangar",
         Screen.Navigation => "nav",
         Screen.Preview => "preview",
+        Screen.Ports => "ports",
         Screen.Information => "info",
         Screen.Catalog => "catalog",
         Screen.Telescope => "scope",
@@ -245,6 +246,7 @@ public partial class SessionScene
             else Back();
         }
         else if (Page == Screen.Regions) RegionAction(id);
+        else if (Page == Screen.Ports) PortAction(id);
         else if (id == "info.library") OpenLibrary();
         else if (Page == Screen.Library) LibraryAction(id);
         else if (id == "info.toggle") Information();

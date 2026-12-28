@@ -2867,3 +2867,66 @@ msgstr "Wyrównywanie ciśnienia z kabiną"
 
 msgid "SESSION_LOCK_BOARD"
 msgstr "Otwórz właz kabiny i wejdź na pokład"
+
+msgid "SESSION_CONTEXT_PORTS"
+msgstr "Zgoda na dokowanie"
+
+msgid "SESSION_KEY_DOCK_REQUEST"
+msgstr "Poproś o dokowanie"
+
+msgid "SESSION_KEY_DOCK_SEPARATE"
+msgstr "Odłącz po kontakcie"
+
+msgid "SESSION_KEY_DOCK_CLOSE"
+msgstr "Zamknij lub otwórz port"
+
+msgid "SESSION_KEY_DOCK_TRAFFIC"
+msgstr "Zmień zajętość portu"
+
+msgid "SESSION_PORT_AVAILABLE"
+msgstr "Wolny"
+
+msgid "SESSION_PORT_OCCUPIED"
+msgstr "Port zajęty"
+
+msgid "SESSION_PORT_RESERVED"
+msgstr "Zarezerwowany dla Twojego statku"
+
+msgid "SESSION_PORT_CLOSED"
+msgstr "Port zamknięty"
+
+msgid "SESSION_PORT_BUSY"
+msgstr "Zakończ bieżącą operację"
+
+msgid "SESSION_PORT_INCOMPATIBLE"
+msgstr "Niezgodny kadłub lub kołnierz"
+
+msgid "SESSION_PORT_OUTOFRANGE"
+msgstr "Brak stacji w promieniu 2 km"
+
+msgid "SESSION_PORT_RULES"
+msgstr "Wybierz port. Sterujesz ręcznie do chwili włączenia autopilota."
+
+msgid "SESSION_PORT_WITHDRAWN"
+msgstr "Zgoda wycofana. Wybierz inny port."
+
+msgid "SESSION_PORT_OCCUPY"
+msgstr "Zajmij"
+
+msgid "SESSION_PORT_VACATE"
+msgstr "Zwolnij"
+
+msgid "SESSION_PORT_RELEASE"
+msgstr "Anuluj zgodę"
+
+msgid "SESSION_PORT_CHANGE"
+msgstr "Zmień port"
+
+msgid "SESSION_PORT_CANCEL"
+msgstr "Rezerwacja anulowana"
+
+msgid "SESSION_PORT_DENIED"
+msgstr "Dokowanie bez zgody"
+
+msgid "SESSION_PORT_GRANTED"
+msgstr "Zgoda na dokowanie"

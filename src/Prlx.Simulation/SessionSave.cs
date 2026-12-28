@@ -11,7 +11,7 @@ public sealed partial class FlightSession
         Command LastCommand, Contact? LastContact, Journey? Journey = null, Operations? Operations = null, Berth? Closed = null, CargoTransit? Cargo = null, Berth? ReturnPort = null, long? DepartureTick = null,
         int Playthrough = 1, double PlaySeconds = 0, CatalogOrbit? Orbit = null, HullType Hull = HullType.Legacy, long CouplingStart = 0, double Roll = 0,
         string[]? Pins = null, string[]? Recent = null, bool FlightAssist = false, bool Stabilizing = false,
-        Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy, ExteriorOptions Exterior = default);
+        Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy, ExteriorOptions Exterior = default, bool RequestedDocking = false, Berth[]? Occupied = null);
 
     private const int SaveFormat = 6;
     private SaveData? _saved;
@@ -35,7 +35,7 @@ public sealed partial class FlightSession
     private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
             OrbitOffsetKm, DurationPercent, FarSide, _log, ManualRoute), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime, _rest, Regional: true, LockStart: _lockStart), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
-            FlightAssist, Stabilizing, _freeDrift, Affiliation, Exterior);
+            FlightAssist, Stabilizing, _freeDrift, Affiliation, Exterior, RequestedDocking, _occupied);
 
     public void Save(string path)
     {
@@ -179,6 +179,18 @@ public sealed partial class FlightSession
         }
         else if (data.DepartureTick.HasValue) throw new InvalidDataException("Missing return berth.");
         flight.Orbit = data.Orbit;
+        flight._occupied = data.Occupied ?? [];
+        if (flight._occupied.Any(b => !flight.ValidBerth(b) || b == flight.Connected) ||
+            flight._occupied.Distinct().Count() != flight._occupied.Length)
+            throw new InvalidDataException("Invalid occupied ports.");
+        if (data.RequestedDocking)
+        {
+            if (flight.Blocked(data.Target) || flight.Powered || data.Orbit != null || data.Target.StationId != data.Origin.StationId ||
+                flight.Control != Activity.Cabin || flight.Leg is not (StationLeg.Approach or StationLeg.Depart or StationLeg.Climb
+                or StationLeg.Transfer or StationLeg.Descend or StationLeg.Rendezvous))
+                throw new InvalidDataException("Invalid docking clearance.");
+            flight.RequestedDocking = true;
+        }
         if (flight.FreeFlight && (flight.Automatic || flight.Route.Length != 0 || flight.Orbit != null ||
             flight.ReturnPort != null || flight.Target != flight.Origin))
             throw new InvalidDataException("Invalid free flight state.");

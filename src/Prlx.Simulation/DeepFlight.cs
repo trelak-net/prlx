@@ -77,7 +77,8 @@ public sealed partial class FlightSession
             Ship.Position + Ship.Velocity * half - World.Center(host, Seconds + half).Position, host.GM);
         var torque = gradient.Torque(body.Attitude * Rotation.FromRadians(body.Omega * half), Craft.Inertia);
         var tidal = gradient.RelativeAcceleration(body.Position + body.Velocity * half);
-        LastCommand = Automatic ? DockingAutopilot.Guide(_destination, sample, phase, torque) :
+        LastCommand = Automatic && RequestedDocking && Leg != StationLeg.Approach ? Guide(torque) :
+            Automatic ? DockingAutopilot.Guide(_destination, sample, phase, torque) :
             ManualCommand(pilot, torque, 0, tidal);
         if (Automatic && Leg == StationLeg.Hold)
         {
@@ -92,7 +93,8 @@ public sealed partial class FlightSession
         _relative = after.Ship;
         Ship = World.Add(station, after.Ship);
         double gap = after.Measure(_destination).Gap;
-        if (r.Gap > ContactGap && gap <= ContactGap)
+        if (!_cleared && (_origin != Target || gap > 1)) _cleared = true;
+        if (_cleared && r.Gap > ContactGap && gap <= ContactGap)
         {
             var hit = DockingContact.Crossing(_destination, Sample, r.Gap - ContactGap, gap - ContactGap, ContactGap);
             ContactAt(hit, station, time);

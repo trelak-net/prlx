@@ -15,9 +15,9 @@ public class ControlMapTests
     public void DesktopProfileExpandsWithoutConflicts()
     {
         var m = new ControlMap();
-        Assert.Equal(29, m.Spec.Contexts.Length);
-        Assert.Equal(113, m.Spec.Actions.Length);
-        Assert.Equal(604, m.Count);
+        Assert.Equal(30, m.Spec.Contexts.Length);
+        Assert.Equal(117, m.Spec.Actions.Length);
+        Assert.Equal(614, m.Count);
         foreach (var context in new[] { "local", "hold" })
         {
             Assert.Equal("pilot.stop", m.Find(context, "KeyB")?.Id);
@@ -81,7 +81,7 @@ public class ControlMapTests
     {
         var m = new ControlMap(spec: Extra(null));
         Assert.Empty(m.Keys("sensors.scan"));
-        Assert.Equal(604, m.Count);
+        Assert.Equal(614, m.Count);
         m = m.Edit("sensors.scan", ["KeyM"]);
         Assert.Equal("sensors.scan", m.Find("local", "KeyM")?.Id);
         var saved = new ControlMap().Edit("pilot.assist", ["KeyM"]).Edit("flight.relative_speed", []);

@@ -40,7 +40,7 @@ public sealed partial class FlightSession
         if (DepartureTick != Tick) return;
         var destination = ReturnPort;
         CancelReturn();
-        if (Control != Activity.Cabin || Closed == destination || Target != destination || Preview(Target) == null || !Release(true))
+        if (Control != Activity.Cabin || destination is not { } port || Blocked(port) || Target != destination || Preview(Target) == null || !Release(true))
             Record("DELAYED");
         else Record("DEPARTED");
     }

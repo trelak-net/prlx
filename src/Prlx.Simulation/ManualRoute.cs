@@ -54,7 +54,7 @@ public sealed partial class FlightSession
             // Hand the last metres to the same moving-frame solver as auto docking.
             // Switching coordinates leaves the inertial state and the pilot in control.
             ArcIndex = Route.Length;
-            Leg = StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach;
+            Leg = StopBeforeDocking || Blocked(Target) ? StationLeg.Hold : StationLeg.Approach;
             _cleared = true;
             BeginRelative();
         }

@@ -22,6 +22,7 @@
     "list",
     "nav",
     "regions",
+    "ports",
     "preview",
     "info",
     "catalog",
@@ -63,6 +64,7 @@
     "panels": [
       "nav",
       "regions",
+      "ports",
       "preview",
       "info",
       "catalog",
@@ -93,6 +95,7 @@
       "settings",
       "slots",
       "confirm",
+      "ports",
       "library"
     ],
     "paged": [
@@ -204,6 +207,10 @@
     {"id": "orbit.raise", "keys": ["PageUp"], "inContexts": ["nav", "review", "adjust"], "trigger": "repeat"},
     {"id": "orbit.lower", "keys": ["PageDown"], "inContexts": ["nav", "review", "adjust"], "trigger": "repeat"},
     {"id": "world.interact", "keys": ["KeyG"], "inContexts": ["docked", "landed", "eva", "walk", "local", "orbit"], "trigger": "press"},
+    {"id": "dock.request", "keys": ["Ctrl+KeyD"], "inContexts": ["local"], "trigger": "press"},
+    {"id": "dock.separate", "keys": ["Ctrl+KeyR"], "inContexts": ["local"], "trigger": "press"},
+    {"id": "dock.close", "keys": ["KeyC"], "inContexts": ["ports"], "trigger": "press"},
+    {"id": "dock.traffic", "keys": ["KeyO"], "inContexts": ["ports"], "trigger": "press"},
     {"id": "dock.undock", "keys": ["KeyU"], "inContexts": ["docked"], "trigger": "press"},
     {"id": "flight.land", "keys": ["KeyL"], "inContexts": ["docked", "review"], "trigger": "press"},
     {"id": "flight.ascent", "keys": ["KeyL"], "inContexts": ["landed"], "trigger": "press"},

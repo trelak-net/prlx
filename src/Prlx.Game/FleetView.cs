@@ -231,7 +231,7 @@ internal sealed class FleetView(SurveyView view)
             }
             foreach (var (berth, port) in _docks)
             {
-                bool closed = f.Closed == berth || f.Failed && f.Target == berth;
+                bool closed = f.Blocked(berth) || f.Failed && f.Target == berth;
                 bool guide = !closed && (f.Reserved == berth || f.Cycling && f.Connected == berth);
                 if (port.Get("inhibited").AsBool() != closed) port.Call("set_inhibited", closed);
                 if (port.Get("guidance").AsBool() != guide) port.Call("show_guidance", guide);

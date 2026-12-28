@@ -108,7 +108,7 @@ public sealed partial class FlightSession
     {
         if (Orbiting) return automatic && BeginCatalogTransfer(null, stopBeforeDocking);
         if (Cargo != null || Control != Activity.Cabin || Attached is not { } berth || EndOfData ||
-            automatic && (Closed == Target || berth == Target)) return false;
+            automatic && (Blocked(Target) || berth == Target)) return false;
         var released = Ship with { Velocity = Ship.Velocity + PortAt(berth, Seconds).Normal * _basis.Limits.Release };
         Route = [];
         ArcIndex = 0;
@@ -146,7 +146,8 @@ public sealed partial class FlightSession
         if (Cycling || Failed || Landed || Orbiting || Attached != null) return false;
         if (Review) return LeaveReview(false);
         if (ManualRoute) return RejoinRoute();
-        if (FreeFlight || Leg == StationLeg.Hold && Target == Closed) return false;
+        if (RequestedDocking) return GuideRequestedApproach();
+        if (FreeFlight || Leg == StationLeg.Hold && Blocked(Target)) return false;
         if (Leg == StationLeg.Hold) Leg = StationLeg.Approach;
         Automatic = true;
         return true;
@@ -171,7 +172,7 @@ public sealed partial class FlightSession
     public StationPreview? Preview(Berth destination, bool stopBeforeDocking = false)
     {
         var copy = (FlightSession)MemberwiseClone();
-        Issue = destination == Closed ? RouteIssue.Closed : RouteIssue.Departure;
+        Issue = Blocked(destination) ? RouteIssue.Closed : RouteIssue.Departure;
         copy.Issue = Issue;
         if (!copy.Select(destination) || !copy.Release(true, stopBeforeDocking)) { Issue = copy.Issue; return null; }
         var preview = copy.Powered ? copy.LongPreview() : copy.LocalPreview();
@@ -230,7 +231,7 @@ public sealed partial class FlightSession
                 StationLeg.Climb => StationLeg.Transfer,
                 StationLeg.Transfer => StationLeg.Descend,
                 StationLeg.Descend => StationLeg.Rendezvous,
-                StationLeg.Rendezvous => StopBeforeDocking || Target == Closed ? StationLeg.Hold : StationLeg.Approach,
+                StationLeg.Rendezvous => StopBeforeDocking || Blocked(Target) ? StationLeg.Hold : StationLeg.Approach,
                 _ => Leg
             };
         }
@@ -287,6 +288,7 @@ public sealed partial class FlightSession
         if (Powered) { Follow(1); return; }
         if (Cargo != null) StepCargo();
         if (Landed) { Tick++; Ship = RestingShip(Seconds); return; }
+        if (RequestedDocking && Distance > StationVicinity + 200) CancelRoute();
         if (FreeFlight && Distance > StationVicinity)
         {
             Coast(pilot);

@@ -49,7 +49,7 @@ public readonly record struct Readings(double Gap, double X, double Y, double Cl
 public enum ContactResult
 {
     Captured = 0, Offset = 1, NotClosing = 2, TooFast = 4, LateralSpeed = 8,
-    Axis = 16, Roll = 32, Spin = 64, Closed = 128
+    Axis = 16, Roll = 32, Spin = 64, Closed = 128, NotCleared = 256
 }
 
 /// <summary>Inclusive maxima in m, m/s, degrees and deg/s. Release speed in m/s.</summary>
