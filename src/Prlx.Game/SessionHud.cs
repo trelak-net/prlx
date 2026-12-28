@@ -38,7 +38,7 @@ internal partial class SessionPanel
     private float Mono(float x, float y, string text, Color ink, bool rightAlign = false) =>
         Glyphs(x, y, text, Digits, 14, ink, rightAlign);
 
-    private float Caption(float x, float y, string text, Color ink, float width = 720) =>
+    private float Caption(float x, float y, string text, Color ink, float width = 680) =>
         Glyphs(x, y, Fit(text.ToUpper(Culture), width, Labels, 12), Labels, 12, ink);
 
     private float Value(float right, float y, string value, string unit)
@@ -74,6 +74,16 @@ internal partial class SessionPanel
                 text, font, size, Amber);
         }
         HudMenu();
+        Mono(RightEdge, 27, Flight.StoryTime.ToString("yyyy-MM-dd  HH:mm", System.Globalization.CultureInfo.InvariantCulture), Snow, true);
+        Mono(RightEdge, 49, Clock(Flight.PlaySeconds), Muted, true);
+        string multiplier = "×" + Scene.Speed;
+        Color tint = Scene.Running ? Accent : Amber;
+        Mono(RightEdge, 71, multiplier, tint, true);
+        Vector2 center = new(RightEdge - Width(multiplier, Digits) - 17, 66);
+        DrawCircle(center, 7, tint, false, 1.6f, true);
+        DrawLine(center, center + new Vector2(3, -4), tint, 1.6f, true);
+        DrawLine(center + new Vector2(-2, -10), center + new Vector2(2, -10), tint, 2);
+        DrawLine(center + new Vector2(5, -5), center + new Vector2(7, -7), tint, 2);
     }
 
     private void CameraReadout()
@@ -336,11 +346,6 @@ internal partial class SessionPanel
         }
 
         if (HudContext != null && Scene.Running) Status(T("HUD_LIVE"), Accent);
-        if (!Scene.Paused && Scene.Speed > 1 && !Flight.Failed && !Flight.EndOfData)
-        {
-            Mono(RightEdge, y, "×" + Scene.Speed, Accent, true);
-            y -= Step;
-        }
         if (manual is { } motion)
         {
             if (!Flight.FreeFlight)

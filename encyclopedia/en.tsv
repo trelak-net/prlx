@@ -1,0 +1,137 @@
+asteroid	Asteroid	A small body orbiting the Sun. Most known asteroids occupy the belt between Mars and Jupiter. Their reflected light provides clues to their surface composition.
+blackhole	Stellar-mass black hole	A compact remnant formed when a massive stellar core collapses. Motions of a companion can reveal its mass even when the black hole itself emits no light.
+brown	Brown dwarf	An object too light to sustain ordinary hydrogen fusion in its core. As it ages it cools and becomes easier to distinguish at infrared wavelengths.
+comet	Comet	An icy nucleus can release gas and dust as sunlight warms its surface. The ion tail points away from the Sun while dust follows a curved path.
+dwarf	Dwarf planet	A nearly round body that orbits the Sun and shares its orbital neighbourhood with other objects. Ceres and Pluto belong to this group.
+gas	Gas giant	Hydrogen and helium dominate the bulk composition. The visible bands on Jupiter trace cloud layers moving at different speeds.
+hot	Hot Jupiter	A giant planet on a close orbit around its star. Its short period allows a transit survey to record repeated passages in a relatively short time.
+icegiant	Ice giant	Uranus and Neptune contain large proportions of heavier compounds such as water and methane. The name describes composition rather than the state of the visible clouds.
+kuiper	Kuiper belt object	An icy body in the broad region beyond Neptune. Pluto is one of the larger examples, and its orbit is tied to Neptune by a resonance.
+lum_i	I · Supergiants	These very luminous stars have extended atmospheres. Low surface gravity changes the shapes of absorption lines in their spectra.
+lum_ii	II · Bright giants	This luminosity class lies between giants and supergiants. Compare spectral lines at the same temperature to distinguish the classes.
+lum_iii	III · Giants	A giant has expanded beyond its main-sequence dimensions. Its large radiating area can make it bright even at a modest surface temperature.
+lum_iv	IV · Subgiants	These stars are leaving the main sequence as their cores run low on hydrogen. Expansion changes their surface gravity and spectra.
+lum_v	V · Main-sequence stars	Stars in this class fuse hydrogen in their cores. The Sun belongs to luminosity class V and spectral type G.
+mainbelt	Main asteroid belt	The region between Mars and Jupiter contains Ceres and numerous smaller bodies. Resonances with Jupiter create gaps in the distribution of orbital periods.
+meteoroid	Meteoroid	A small solid fragment travelling through space. Atmospheric entry can produce a meteor, and material reaching the ground is called a meteorite.
+mini	Mini-Neptune	A small exoplanet with a substantial volatile envelope. Mass and radius together help distinguish such planets from predominantly rocky worlds.
+moon	Natural satellite	A body orbiting another planetary body. Comparing its motion with background stars helps determine the orbit and the mass of its primary.
+neutron	Neutron star	A dense stellar remnant supported in part by neutron degeneracy pressure. A rotating beam of radiation can make it visible as a pulsar.
+planet	Solar System planet	A planet orbits the Sun, is nearly round under its own gravity and dominates its orbital neighbourhood. Eight bodies meet these criteria.
+plutino	Plutino	A trans-Neptunian object in a 3:2 orbital resonance with Neptune. It completes two orbits while Neptune completes three.
+rocky	Rocky planet	Rock and metal form most of the planet. The inner Solar System includes four examples with very different atmospheres and surfaces.
+scattered	Scattered disc object	A distant small body on an orbit strongly influenced by Neptune. Large eccentricity can carry it far beyond the main Kuiper belt.
+small	Small Solar System body	This category includes comets and most asteroids orbiting the Sun. Their shapes and spectra preserve evidence of collisions and surface evolution.
+sp_a	A · White stars	Hydrogen absorption lines are especially strong in these stars. Their visible light appears white.
+sp_b	B · Blue-white stars	These hot stars show neutral helium lines. Their short lifetimes often keep them close to regions of recent star formation.
+sp_f	F · Yellow-white stars	The spectra of these stars combine hydrogen lines with prominent ionized metal lines. Their surfaces are hotter than the Sun.
+sp_g	G · Solar-type stars	The Sun belongs to this spectral group. Calcium and other metal lines provide useful temperature and activity indicators.
+sp_k	K · Orange stars	Cooler than the Sun, these stars show numerous neutral metal lines. Their luminosity class distinguishes dwarfs from giants.
+sp_m	M · Red stars	Molecules survive in these cool stellar atmospheres. Titanium oxide bands shape much of the visible spectrum.
+sp_o	O · Blue stars	Very hot stars with ionized helium lines. Their ultraviolet radiation can ionize surrounding clouds of hydrogen.
+super	Super-Earth	An exoplanet more massive than Earth but below the mass range of the larger ice giants. The classification alone cannot establish surface conditions or habitability.
+trojan	Trojan	A small body sharing a planet's orbit near a stable region ahead of or behind it. Jupiter hosts two large swarms.
+type_c	C-type asteroid	A dark asteroid with a carbonaceous spectrum. Some members show signs of minerals altered by water.
+type_m	M-type asteroid	An asteroid with spectral properties historically associated with metals. Radar and density measurements help test that interpretation.
+type_s	S-type asteroid	An asteroid whose reflected light shows silicate absorption bands. Many examples occupy the inner main belt.
+white	White dwarf	The exposed core of an evolved star. With no sustained central fusion it gradually cools, while its high density produces strong surface gravity.
+ceres_body	Ceres	The largest body in the main asteroid belt is a dwarf planet. Bright deposits in Occator crater contain salts left as brine reached the surface and lost water.
+deimos	Deimos	The smaller, more distant moon of Mars looks smoother than Phobos. Loose material softens crater outlines, and low sunlight reveals the remaining relief.
+mars_body	Mars	The fourth planet has a thin atmosphere rich in carbon dioxide. Iron oxides colour its dust red. Look for Valles Marineris, polar caps and the moons Phobos and Deimos.
+pluto	Pluto	This dwarf planet shares a resonance with Neptune. Its surface includes a broad plain of nitrogen ice and rugged mountains of water ice.
+sun	Sun	The central star supplies most of the light in the Solar System. Hydrogen fusion in the core provides the energy that eventually escapes through the photosphere.
+assay	Perigee Assay Office	An independent laboratory tests ore samples for mines, smelters and insurers. Its findings help counterparties agree on the composition of a shipment.
+chain	Interorbital Link	At each freight district boundary the carrier transfers loaded frames to another tug. Cargo can continue without unloading the individual containers.
+ember	Penumbra Foundries	The foundries melt concentrates and supply semi-finished stock to repair yards. Each batch follows the composition of the incoming ore.
+orchard	Long Night Gardens	Orbital greenhouses grow food for expedition crews. Controlled lighting allows cultivation during long periods away from direct sunlight.
+remora	Remora Orbital Recovery	Recovery teams secure wrecks and document the service histories of salvaged components before resale.
+seam	Seventh Seam Consortium	The consortium operates small mines that share a fleet of crushers. Processing equipment travels between extraction sites.
+sill	Fuel Threshold	This operator maintains cryogenic depots. Deliveries of water and carbon dioxide count towards future refuelling.
+spring	Outer Belt Waterworks	The company manages settlement water reserves. Electrolysis plants purchase supplies beyond local needs.
+bifold	Bifora Robotics	The builder of Gemini began with manipulators for orbital observatories. The twin hulls give its deployment arm a protected working area.
+brina	Brina Cryosystems	The yard builds cryogenic tankers and interchangeable refrigerated chambers. Its designs concentrate on keeping cargo cold throughout transfer.
+cirrus	Cirrus Aeroworks	This manufacturer specializes in atmospheric research vessels. Manta is a characteristic example of its low-profile instrument housings.
+kiln	Basalt Heavy Industries	The company builds ore carriers and mobile processing plants for main-belt mines. Its equipment handles bulk rock at several stages of production.
+klin	Klin Shipyard	The yard supplies tractors, frames and barges. Three generations of its hardware share a common coupling.
+odra	Oder Aircraft Works	The builder of Polaris began by developing landing gear for heavy vehicles. Its acceptance rig tests ramp access with each foot at a different height.
+portico	Portico Transit Works	Liners, ferries and hospital ships share a pressure structure. The internal arrangement varies with the passengers and equipment carried.
+zenith	Solstice Shipyard	This expedition yard built Kepler. Designers leave enough clearance for a suited technician to replace a pump without removing adjacent equipment.
+modulebarge	Factory barge	A detachable industrial unit carries production equipment between sites. A tractor supplies transport while the barge stays at its work location.
+rack	Container frame	The frame groups individual containers into one detachable load. Standard couplings let successive carriers exchange the complete assembly.
+silo	Ore cassette	A detachable bin contains loose rock during transport. A mine can fill one cassette while another travels to a processing plant.
+core	Coring probe	The probe cuts a cylindrical sample below the surface. Keeping the layers in order preserves evidence of the site's history.
+drop	Atmospheric probe	Instruments sample pressure, temperature and composition during descent. Data must reach the relay before contact ends.
+flyby	Flyby probe	The probe gathers measurements during a single close passage. The short encounter makes instrument timing and pointing especially important.
+inspector	Inspection drone	A small vehicle examines joints and surfaces beyond the crew's line of sight. Close images help locate damage before a repair.
+orbiter	Survey orbiter	Successive passes build a map of the target. Repeated observations reveal changes under different lighting conditions.
+relay	Orbital relay	The relay receives transmissions from probes and forwards them when the destination becomes visible. Stored packets can bridge gaps in coverage.
+return	Sample return capsule	A capsule protects collected material during the return journey. Seals keep the samples separate from their surroundings.
+rover	Research rover	The rover carries instruments between surface sites. Images and position records connect each measurement to the local terrain.
+coldgas	Cold-gas thrusters	Compressed gas expands through a nozzle to deliver small impulses. Simple valves make this useful for fine attitude adjustments.
+grid	Gridded ion engine	Electric fields between grids accelerate ions. A neutralizer supplies electrons so the vehicle does not accumulate charge.
+hall	Hall thruster	A magnetic field confines electrons while an electric field accelerates ions out of the channel. The resulting low thrust can continue for long periods.
+hydrolox	Hydrogen–oxygen engine	Liquid hydrogen and oxygen react to produce hot exhaust rich in water vapour. The low density of liquid hydrogen requires large insulated tanks.
+methalox	Methane–oxygen engine	Liquid methane burns with liquid oxygen. Both propellants require temperature control during storage and transfer.
+nep	Nuclear electric propulsion	A reactor generates electrical power for thrusters. Radiators reject the heat that cannot be converted into useful work.
+ntr	Nuclear thermal propulsion	A reactor heats a working fluid that expands through a nozzle. Hydrogen gives a high exhaust velocity because of its low molecular mass.
+sail	Solar sail	Reflected sunlight transfers momentum to a broad membrane. Changing its orientation changes the direction of the resulting acceleration.
+steam	Water electrothermal thruster	Electrical heating turns water into hot vapour. Expansion through a nozzle produces thrust from a readily stored working fluid.
+alloy	Structural Fe–Ni alloy	An iron and nickel alloy used for structural stock. Composition and heat treatment influence the properties of finished parts.
+biomass	Food biomass	Edible material from controlled cultivation supplies crews and settlements. Refrigeration slows deterioration during transport.
+ceramic	Sintered regolith	Heating compacted grains bonds them into solid pieces. Local feedstock reduces the amount of construction material that must arrive by ship.
+co2	Carbon dioxide	This gas dominates the Martian atmosphere. Industrial systems can use it as a carbon source for producing methane.
+concentrate	Iron–nickel concentrate	Separation enriches ore in metal-bearing grains. Removing waste rock before transport reduces the load delivered to a smelter.
+kr	Krypton · Kr	A noble gas used as propellant in electric thrusters. Ionization allows an electric field to accelerate the gas.
+lch4	Liquid methane · LCH₄	Chilled methane supplies fuel for methane–oxygen engines. Heat entering a tank can turn part of the liquid into gas.
+lh2	Liquid hydrogen · LH₂	A very cold, low-density fuel for hydrogen–oxygen engines. Insulation limits evaporation during storage.
+lox	Liquid oxygen · LOX	A cryogenic oxidizer carried by chemical spacecraft. It allows fuel to burn where there is no atmospheric oxygen.
+n2	Compressed nitrogen · N₂	Nitrogen supplies pressure systems and gas jets. Storage vessels keep the gas under pressure until use.
+nutrients	Nutrient salts	Dissolved minerals feed hydroponic crops. Monitoring the nutrient solution helps keep the closed circuit in balance.
+purified	Purified water	Treatment removes contaminants from raw water. The required purity depends on whether the destination is a habitat or an industrial plant.
+rawore	Raw ore	Rock from an extraction site contains useful minerals and waste. Crushing and separation prepare it for further processing.
+regolith	Construction regolith	Loose surface material can be sorted and compacted for construction. Grain size affects how the material behaves during sintering.
+scrap	Sorted scrap	Recovered material is separated by composition before remelting. Sorting limits contamination of the next batch.
+waterice	Raw ice	Ice gathered at an extraction site can contain dust and trapped gases. Melting and treatment produce water for storage or electrolysis.
+xe	Xenon · Xe	A heavy noble gas commonly used in ion and Hall thrusters. Charged xenon atoms carry momentum away from the vehicle.
+builder	Assembly ship	Manipulators position large parts while the ship holds alignment. Structural joints are checked before the arms release their load.
+cold	Refrigerated carrier	Temperature-controlled compartments protect perishable cargo. Independent chambers allow loads with different cooling requirements.
+container	Scheduled container carrier	Regular services move standardized containers between terminals. Transfer crews handle the frames as complete loads.
+courier	Priority courier	A small carrier transports urgent consignments. Short turnaround matters more than bulk capacity on these routes.
+crusher	Orbital crusher	The crusher breaks incoming rock into smaller pieces. It contains fragments so they cannot escape into the surrounding orbit.
+cryo	Cryogenic tanker	Insulated tanks carry liquefied gases. Transfer lines must cool before full flow begins to limit vaporization.
+expedition	Expedition ship	A long-range research platform carries instruments and supplies for extended missions. Service access allows a crew to maintain the equipment far from a yard.
+factory	Industrial plant carrier	This heavy carrier delivers production modules to a new site. Its fixtures support machinery during acceleration and release.
+ferry	Crew ferry	The ferry moves small groups between local terminals. Frequent docking cycles place special demands on its hatches and seals.
+heavy	Oversize transporter	External supports carry loads too large for ordinary containers. Their position determines the combined centre of mass.
+hospital	Hospital ship	Medical compartments support treatment and transport. Controlled access separates patients from the ship's normal working spaces.
+ice	Ice harvester	The harvester collects frozen material and contains it during transfer. Processing separates usable water from debris.
+installer	Instrument deployment ship	A manipulator places scientific equipment outside the hull. Several camera angles help the operator verify clearance.
+lab	Quarantine laboratory	Sealed work areas isolate incoming samples. Separate handling paths protect the crew and preserve the material for analysis.
+lander	Field lander	Landing gear distributes the load across several feet. Ramps and lifts connect the vehicle to uneven ground.
+lighter	Orbital lighter	A local cargo boat transfers freight between large vessels and nearby docks. It can reach berths that cannot accept the parent ship.
+liner	Interplanetary liner	A passenger vessel supports crews and travellers over long transfers. Habitable compartments share support systems throughout the voyage.
+mapper	Orbital mapping ship	Repeated ground tracks build a consistent survey. Position and attitude records let analysts align measurements from different passes.
+miner	Mining ship	The vessel extracts material from a deposit and transfers it into sealed containers. Anchoring helps control reaction forces in low gravity.
+ore	Ore carrier	Bulk compartments transport material from a mine to a processor. Loading order keeps the centre of mass within handling limits.
+prospector	Prospector	Remote sensors locate potential deposits. Close sampling tests whether the surface signal represents the material below.
+rescue	Rescue ship	The crew approaches a disabled vehicle and establishes a safe transfer. Equipment supports recovery from both pressurized and exposed locations.
+salvage	Salvage ship	The crew stabilizes abandoned hardware before removing reusable parts. Recovered equipment travels with its service records.
+skimmer	Atmospheric research ship	A short atmospheric pass exposes sensors to flowing gas. Heat protection and instrument placement determine where measurements can be taken.
+smelter	Mobile smelter	The plant converts concentrate into metal stock near the extraction site. Radiators dispose of heat in vacuum.
+tractor	Interorbital tractor	The vehicle supplies propulsion to detachable loads. Standard couplings allow it to leave a frame at a terminal and take another.
+tug	Harbour tug	A tug moves vehicles and cargo around a port. Small controlled impulses help align large loads with their berths.
+water	Water carrier	The ship transports water in sealed tanks. Moving liquid can alter the response of the vessel during manoeuvres.
+workshop	Mobile workshop	Tools and spare parts travel to the damaged equipment. External workstations support repairs away from a permanent yard.
+gemini	Gemini	A deployment arm moves between two hulls. Rangefinders view the work from opposite sides so the operator can follow an instrument even when the gripper blocks one view.
+kepler	Kepler	A long-range research ship carries protected coolant lines and tanks along its truss. External service panels help identify Kepler from the engine end.
+manta	Manta	This atmospheric scout keeps instruments low against the hull. Pressure probes extend beyond the skin, and a mosaic heat shield protects the underside.
+polaris	Polaris	A research lander with a lift, ramp and downward-facing altimeters. Lights illuminate the landing site. The docking port is on the upper side of the hull.
+argus	Argus	A 45-metre dish and two photovoltaic wings distinguish this observing station. The dish points independently of the docking structure.
+farm	Hydroponic station	Plants grow in a circuit that recovers water and nutrients. Lighting and mineral levels are regulated throughout the growing cycle.
+hestia	Hestia	A rotating residential wheel spans 400 metres. Fourteen docking positions serve traffic around the station's central structure.
+nereus	Nereus	Six spherical tanks and two movable transfer lines identify this cargo station. The lines remain folded beside the tanks when parked.
+pit	Surface mine	This site combines an extraction field, sorting machinery and cassette collection points. Loaded bins leave for further processing.
+port	Surface spaceport	The facility receives landers and routes cargo between the landing pad and the settlement. Ground crews coordinate loading and departure.
+quiet	Radio-quiet observatory	Terrain shields the listening site from transmissions originating in major settlements. Local radio use is restricted during observations.
+terminal	Cargo frame terminal	The port accepts detachable freight assemblies. A tractor can release a loaded frame while the terminal sorts its containers.
+vulcan	Vulcan	An open longitudinal truss supports four robots with seven joints each. The arrangement gives the arms access to equipment along the structure.

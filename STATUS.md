@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Interface and onboard information (FIX-047–053, FIX-055, FIX-011)
+
+The [settings and clocks](README.md#time-acceleration) now use inline editing, contextual binding groups and separate story and play clocks. The story starts on 28 December 2070 so all S-17 publications precede delivery. Ephemerides, save schema and existing action IDs are unchanged. Press F6 in Information or Catalog to browse the reference reader. The English edition is condensed.
+
+**Checks.** `dotnet build src/Prlx.Game/Prlx.Game.csproj -m:1 --no-restore -warnaserror` passed. `dotnet test tests/Prlx.Simulation.Tests/Prlx.Simulation.Tests.csproj -m:1 --no-restore` passed 240 tests with the optional measured Atlas case skipped. The isolated Godot 4.8 .NET headless ControlsCheck passed 443 assertions. `python3 encyclopedia/check.py` verified 137 Polish articles, 137 English entries and 283 directed references. Both UI catalogs contain 924 distinct message IDs. The five body links resolve in both languages.
+
+**Pending.** Windowed ControlsCheck attempts at 1280×720, 1920×1080 and 3840×2160 stopped before rendering because X11 and Wayland were unavailable. Repeat the [windowed checks](docs/keyboard-map.md#menus-slots-and-profiles) in both languages, including the settings mouse targets, long articles and top-right HUD. Scrollbars indicate position. Wheel, paging and keyboard navigation move the lists.
+
 ## 2026-12-28 — Cockpit reticle and destination globes (FIX-063 and FIX-064)
 
 **FIX-063.** The [cockpit](docs/flight-hud.md#what-changes-during-flight) uses the physical port connection to control the reticle. Start a new game at Atlas D01. Press **2** to see the docking axis, **1** to return to the clear cockpit and **U** to release. The reticle returns at separation. The occupied berth and latch readings remain visible while docked.

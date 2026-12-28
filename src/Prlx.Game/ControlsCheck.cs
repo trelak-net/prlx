@@ -143,11 +143,29 @@ public partial class ControlsCheck : Node
     {
         Keys(Down, Enter, F10);
         Check(_game.Page == Screen.Settings, "Main menu settings ignore F10");
+        if (Graphics)
+        {
+            int volume = _game.Sound.Level("MASTER");
+            await Click(408, 317);
+            Check(_game.Choice == 2 && _game.Sound.Level("MASTER") == volume, "First click selects the row");
+            await Click(110, 317);
+            Check(_game.Sound.Level("MASTER") == volume, "Label does not edit volume");
+            await Click(408, 317);
+            Check(_game.Sound.Level("MASTER") == volume - 10, "Decrease volume on the selected row");
+            await Click(525, 317);
+            Check(_game.Sound.Level("MASTER") == volume, "Restore volume");
+            Keys(Up, Up);
+        }
         Keys(Up, Up, Up, Enter);
         var display = new ConfigFile();
         Check(_game.SteadyLights && display.Load("user://display.cfg") == Error.Ok &&
             display.GetValue("video", "steady_lights").AsBool(), "Store the steady beacon setting");
-        Keys(Enter, Down, Enter, Pagedown, Pagedown, Down, Down, Down, Down, Down);
+        Keys(Enter, Down, Enter);
+        Check(_game.BindingRows.All(r => r.Id == null), "Start with collapsed contexts");
+        Keys(Down, Enter);
+        Check(_game.BindingRows.All(r => r.Id?.StartsWith("hangar.ship_") != true), "Hide direct ship bindings");
+        Keys(Enter, Down, Enter, Pagedown, Home, Down, Down);
+        for (int i = 0; i < 60 && _game.BindingId != "clock.pause"; i++) Keys(Down);
         Check(!_game.SteadyLights, "Restore pulsing beacons");
         Check(_game.BindingId == "clock.pause", "Profile paging");
         Keys(Enter, Enter, F2);
@@ -243,6 +261,15 @@ public partial class ControlsCheck : Node
         Check(_game.Running, "Menu preserves running clock");
         Keys(Space, F10, Enter);
         Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
+        double played = Flight.PlaySeconds;
+        long before = Flight.Tick;
+        _game._Process(.25);
+        Check(Flight.PlaySeconds == played && Flight.Tick == before, "Pause freezes both clocks");
+        Keys(Space, X);
+        _game._Process(.25);
+        Check(Flight.Tick - before == Flight.Rate * 2.5 && Math.Abs(Flight.PlaySeconds - played - .25) < 1e-8,
+            "At tenfold speed only the story clock accelerates");
+        Keys(Z, Space);
         var ship = Flight.Ship;
         for (int i = 0; i < 3; i++)
         {
@@ -636,6 +663,16 @@ public partial class ControlsCheck : Node
 
     private void CheckSources()
     {
+        foreach (var report in SurveyReport.S17)
+        {
+            Check(Typography.SemiBold.GetStringSize(report.Source, fontSize: 16).X <= 398, report.Source);
+            foreach (var copy in new[] { report.Pl, report.En })
+            {
+                Check(Typography.SemiBold.GetStringSize(copy.Headline, fontSize: 21).X <= 799, copy.Headline);
+                Check(Typography.Regular.GetStringSize(copy.Evidence, fontSize: 16).X <= 799, copy.Evidence);
+                Check(Typography.Regular.GetStringSize(copy.Finding, fontSize: 16).X <= 799, copy.Finding);
+            }
+        }
         Keys(F3);
         Check(!_game.SearchCaret, "Show the prompt on an empty search");
         foreach (char c in "i b") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
@@ -651,6 +688,14 @@ public partial class ControlsCheck : Node
         foreach (char c in "mars") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
         Keys(F4, Escape);
         Check(_game.Query == "mars" && _game.Selected?.Id == "primary/mars" && Flight.Pins.Count == 0, "Keep independent catalog search");
+        Keys(F6);
+        Check(_game.Page == Screen.Library && _game.Book.Id == "prlx.mars_body", "Open Mars by catalogue ID");
+        Keys(Enter, Up, Enter);
+        Check(_game.Page == Screen.Catalog && _game.Selected?.Id == "primary/mars", "Return to Mars in the unfiltered tree");
+        Keys(Escape, Enter, Enter);
+        Check(_game.Page == Screen.Library && _game.Book.Id == "prlx.sun", "Follow a related article");
+        Keys(Escape);
+        Check(_game.Query == "mars", "Restore the original search");
         Keys(Escape);
         Keys(F4, F3, Right, Down, Down, Down, Down, F4);
         Check(_game.Purpose == VisitPurpose.Land && _game.ProposedPort?.StationId == World.Mars, "Mars landing requires station");
@@ -939,6 +984,15 @@ public partial class ControlsCheck : Node
             Keys(Key1);
             await CheckReticle(false, "Clear cockpit after lunar docking");
         }
+        Keys(I);
+        Check(_game.Article == "K27", "Kuiper report remains available");
+        Keys(Down, Right);
+        Check(_game.Article == "S17" && _game.Bulletin == 3, "Open the latest S-17 report");
+        Keys(Left, Left, Left);
+        Check(_game.Bulletin == 1, "Stop at the initial candidate");
+        Keys(Right, Enter, Escape);
+        Check(_game.Article == "S17" && _game.Bulletin == 2, "Keep the follow-up after returning from the telescope");
+        Keys(I);
         _game._Process(0);
         var lines = new[] { "FeedA", "FeedB", "ElbowA", "ElbowB" }
             .Select(name => (Node3D)_game.FindChild(name, true, false)).ToArray();
@@ -1042,7 +1096,7 @@ public partial class ControlsCheck : Node
         Check(Flight.Landed && _game.Running && _game.Speed == 100, "Manual speed survives touchdown");
         Check(FlightSession.Load(Main.LoadScenario(), path).Landed, "Save contact without pausing");
         Settings();
-        if (Graphics) await Click(740, 505);
+        if (Graphics) { await Click(510, 456); await Click(510, 456); }
         else Keys(Left);
         Check(_game.TimeControl == TimeMode.Events, "Select real time at events");
         Keys(Escape, Escape);

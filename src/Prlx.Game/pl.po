@@ -1410,23 +1410,11 @@ msgstr "Przegląd tranzytów · Oczekiwanie na pomiary"
 msgid "SESSION_NEWS0_NOTE"
 msgstr "Symulowany przegląd. Nowe raporty pojawiają się w trakcie misji."
 
-msgid "SESSION_NEWS1"
-msgstr "Zespół obserwacyjny · Powtarzające się spadki jasności S-17"
+msgid "SESSION_PUBLISHED"
+msgstr "Publikacja"
 
-msgid "SESSION_NEWS1_NOTE"
-msgstr "Raport fikcyjny 1 · Kandydat na planetę. Okres jest niepewny."
-
-msgid "SESSION_NEWS2"
-msgstr "Przegląd tranzytów · Sygnał się powtarza"
-
-msgid "SESSION_NEWS2_NOTE"
-msgstr "Raport fikcyjny 2 · Dwa obserwatoria zmierzyły ten sam okres."
-
-msgid "SESSION_NEWS3"
-msgstr "S-17 b · Potwierdzono odkrycie planety"
-
-msgid "SESSION_NEWS3_NOTE"
-msgstr "Raport fikcyjny 3 · Spektroskopia potwierdza okres obiegu."
+msgid "SESSION_SURVEY_ARCHIVE"
+msgstr "Archiwum symulacji"
 
 msgid "SESSION_REPORT"
 msgstr "Przegląd zewnętrznego Układu Słonecznego · Obiekt w pasie Kuipera"
@@ -2780,3 +2768,12 @@ msgstr "Poprzednia organizacja"
 
 msgid "SESSION_KEY_HANGAR_AFFILIATION_NEXT"
 msgstr "Następna organizacja"
+
+msgid "SESSION_ENCYCLOPEDIA"
+msgstr "Encyklopedia"
+
+msgid "SESSION_RELATED"
+msgstr "Powiązane hasła"
+
+msgid "SESSION_KEY_INFO_LIBRARY"
+msgstr "Otwórz encyklopedię"

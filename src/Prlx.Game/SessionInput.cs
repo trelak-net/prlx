@@ -28,7 +28,7 @@ public partial class SessionScene
         Screen.Help => "help",
         Screen.Settings => "settings",
         Screen.Menu => "menu",
-        Screen.Load or Screen.Save or Screen.Bindings => "slots",
+        Screen.Load or Screen.Save or Screen.Bindings or Screen.Library => "slots",
         _ => "confirm"
     };
     internal string HelpContext => Top.HelpContext;
@@ -159,6 +159,14 @@ public partial class SessionScene
             GetViewport().SetInputAsHandled();
             return;
         }
+        if (!Capturing && (Page is Screen.Bindings or Screen.Load or Screen.Save or Screen.Library or Screen.Catalog) &&
+            input is InputEventMouseButton { Pressed: true } scroll && scroll.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
+        {
+            bool down = scroll.ButtonIndex == MouseButton.WheelDown;
+            Dispatch(Page == Screen.Catalog ? down ? "catalog.down" : "catalog.up" : down ? "ui.next" : "ui.previous");
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (Page == Screen.Navigation && input is InputEventMouseButton { Pressed: true } wheel &&
             wheel.ButtonIndex is MouseButton.WheelDown or MouseButton.WheelUp)
         {
@@ -221,9 +229,12 @@ public partial class SessionScene
         {
             if (id == "ui.menu_back" && !_playing) return;
             if (Page == Screen.Flight) { _correction = null; Notice = null; }
+            else if (Page == Screen.Library && LinkIndex >= 0) { LinkIndex = -1; return; }
             else if (Page == Screen.Confirm) CancelQuit();
             else Back();
         }
+        else if (id == "info.library") OpenLibrary();
+        else if (Page == Screen.Library) LibraryAction(id);
         else if (id == "info.toggle") Information();
         else if (id == "catalog.toggle") Catalog();
         else if (id == "nav.toggle")
@@ -257,11 +268,11 @@ public partial class SessionScene
         {
             if (id == "ui.activate")
             {
-                if (binding) Open(Screen.EditBinding);
+                if (binding) ToggleBinding();
                 else PickSlot(Choice + (Page == Screen.Save ? 1 : 0));
                 return;
             }
-            int last = binding ? Controls.Spec.Actions.Length - 1 : SaveSlots.Count - (Page == Screen.Save ? 1 : 0);
+            int last = binding ? BindingRows.Count - 1 : SaveSlots.Count - (Page == Screen.Save ? 1 : 0);
             Choice = Math.Clamp(id switch
             {
                 "ui.first" => 0,
@@ -292,6 +303,7 @@ public partial class SessionScene
             int direction = id == "settings.decrease" ? -1 : 1;
             if (options[Choice] == "TIME_CONTROL") ChangeTimeControl(direction);
             else if (CabinAudio.Channels.Contains(options[Choice])) Adjust(options[Choice], direction * 10);
+            else if (options[Choice] is "LANGUAGE" or "DISPLAY" or "LIGHTS") Activate(options[Choice]);
             return;
         }
         if (id == "ui.activate")

@@ -27,7 +27,7 @@ For a real catalog entry, use the [55 Cnc e extract](../src/Prlx.Simulation/55-c
 
 ## Reports and credit
 
-**FIX-011 remains open for review.** It can be completed independently of the research network. Replace the numbered source labels in the three S-17 reports with credible attributions and concise findings in Polish and English. Identify the event or publication date, evidence, confidence and change from the previous report. Preserve the candidate, follow-up and confirmation sequence.
+**FIX-011.** The S-17 archive uses three in-world research sources with dated evidence and revisions in Polish and English. Publication dates in October–December 2070 precede or coincide with the start of play on 28 December. The player receives the archived sequence at T+35, 140 and 320 seconds. The independent outer-system report remains gated at T+600. **F6** opens the bilingual reference reader from Information or Catalog. Its links use stable IDs and never unlock discoveries.
 
 **M23 proposal.** Add collaboration requests, submissions and publication history to followed stories. Record first detection, receipt, submission, independent confirmation, publication and local delivery separately. Cite the contributing observers and instruments. Retain the original finding when a correction arrives. Another team can reach the same conclusion independently.
 

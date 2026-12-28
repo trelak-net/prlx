@@ -120,6 +120,8 @@ To check the telescope from a low orbit, press **F3**, select Earth and press **
 
 In the catalog, **F4** uses the last compatible purpose for the selected place. **Shift+F4** requests an orbit. For a body with several actions, press **Tab** in Destinations to select **Purpose of visit**, then **← / →** to change it. The **Copernicus Space Objects Catalogue (CSOC)** supplies estimates where data are missing. Check the source line for the affected fields. For example, search for `Eris` to see the [NASA diameter](THIRD_PARTY.md#solar-system-directory) and the CSOC mass estimate. Flight eligibility still depends on time coverage, clearance and drive limits.
 
+Press **F6** or choose **Encyclopedia** in Information or the catalog. Use the wheel, arrows, Home/End or PgUp/PgDn to browse 137 entries. Enter focuses related links. Choose one with the arrows and press Enter again, or click a link. Esc returns focus to the list or closes the reader. Mars, Deimos, Ceres, Pluto and the Sun link to their F3 records. The English edition uses shorter articles with the same links. Run `python3 encyclopedia/check.py` to validate the source data.
+
 Open **I** to see news and recent observations. Reports follow simulation time. Select S-17 and use **← / →** to read earlier reports. Use **PgUp / PgDn** to browse the log. For a first observation, advance the clock with **Space** and **X**. Choose a report, press **Enter** to aim and **Enter** again to log the observation. If a body blocks the line of sight, close the panel and let the ship move. A second observation can require a different position. The report gives the minimum interval and distance. Use **F4** to plan a visit when a route is available.
 
 ## Flight controls
@@ -201,7 +203,7 @@ Open **F10 → Settings → Time** or use **Settings** on the main menu. Select 
 | Automatic (default) | Use the flight plan to accelerate on long legs and slow down for approaches, reviews and final descent. |
 | ×1 at events | Return to real time at each maneuver boundary, orbit review, hold, final metre, docking and touchdown. Descent also returns to ×1 at four minutes and 15 seconds to contact. Press **X** when you want to accelerate again. |
 
-![Time acceleration modes in the flight menu](docs/time-control.png)
+The upper-right readout shows the story calendar starting at 2070-12-28 00:00, active play time and the speed multiplier. Pause freezes both clocks. The amber stopwatch retains the selected speed. Loading uses the saved tick and play counter. Ephemeris dates are independent of this narrative clock.
 
 Flight milestones keep the clock running. During an orbit review the ship follows its parking orbit. The next maneuver uses the position and velocity at your decision time. Press **Space** to pause. Menus suspend flight while open. A suit or surface walk runs at ×1. At high manual multipliers, contact physics can limit the actual rate. The simulation still processes each 120 Hz contact step.
 
@@ -214,6 +216,8 @@ The flight menu stops the clock. **Resume** returns to the previous panel and pa
 The checkpoint and each slot keep the affiliation you selected in the hangar. Open the **Time** panel in flight to check it. Older saves keep the original paint and markings, including the EU flag on Gemini.
 
 Select **F10 → End game** and confirm to return to the main menu. If you have unsaved progress, **Save and return to menu** lets you select a slot. **Return without saving** keeps the last checkpoint and all manual saves unchanged. **Cancel** takes you back to the flight menu. To close the application, select **Quit prlx** in the main menu or use the window close button and confirm.
+
+Click an unselected settings row once to focus it, then click the value to cycle it or the numeric chevrons to adjust it. Click a context heading or use Enter to expand its bindings. The same action in several groups shares a single binding. Direct ship-selection keys still work in the hangar.
 
 Use **Settings → Keyboard controls** to change, add, remove or reset a binding. The session, HUD and help use the same [control profile](src/Prlx.Game/Controls/input.v1.json). **F10** backs out one level in the flight menu. Language, keyboard, display and sound settings persist across loads. Select **Settings → Beacons → Steady** to keep signal lights steady. Time acceleration also stops the pulses. The light color and strip length still show the port status. In **Settings** use **← / →** to adjust master, ventilation, engine and alert levels. The fan continues during a pause. The different drive, braking, maneuvering, suit and landing sounds follow their commands. The instruments show flight events and unsafe approach readings when sound is off.
 

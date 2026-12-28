@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Interaction }
+internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction }
 internal enum TimeMode { Manual, Automatic, Events }
 
 public partial class SessionScene : Node3D
@@ -329,7 +329,7 @@ public partial class SessionScene : Node3D
             case "BIND_ADD": Back(); BeginCapture(true); break;
             case "BIND_CLEAR": Back(); SetBinding([]); break;
             case "BIND_RESET": Back(); SetBinding(null); break;
-            case "BINDINGS": Open(Screen.Bindings); break;
+            case "BINDINGS": Open(Screen.Bindings); BuildBindings(); break;
             case "BACK": Back(); break;
             case "RESUME": Back(); break;
             case "END_GAME": ConfirmExit(ExitTarget.MainMenu); break;
