@@ -2948,3 +2948,66 @@ msgstr "End"
 
 msgid "SESSION_EDIT_ETA"
 msgstr "Time to arrival"
+
+msgid "SESSION_CONTEXT_NEWS"
+msgstr "Bulletins"
+
+msgid "SESSION_KEY_INFO_NEWS"
+msgstr "Bulletins"
+
+msgid "SESSION_KEY_NEWS_FILTER"
+msgstr "Next filter"
+
+msgid "SESSION_KEY_NEWS_PREVIOUS"
+msgstr "Previous filter"
+
+msgid "SESSION_KEY_NEWS_FOLLOW"
+msgstr "Follow story"
+
+msgid "SESSION_KEY_NEWS_SAVE"
+msgstr "Save report"
+
+msgid "SESSION_KEY_NEWS_READ"
+msgstr "Mark as read"
+
+msgid "SESSION_NEWS_UNFOLLOW"
+msgstr "Unfollow"
+
+msgid "SESSION_NEWS_UNSAVE"
+msgstr "Remove bookmark"
+
+msgid "SESSION_NEWS_MARK_UNREAD"
+msgstr "Mark as unread"
+
+msgid "SESSION_NEWS_OPEN"
+msgstr "Open report"
+
+msgid "SESSION_NEWS_ALL"
+msgstr "All reports"
+
+msgid "SESSION_NEWS_UNREAD"
+msgstr "Unread"
+
+msgid "SESSION_NEWS_FOLLOWED"
+msgstr "Following"
+
+msgid "SESSION_NEWS_SAVED"
+msgstr "Saved"
+
+msgid "SESSION_NEWS_TRANSITS"
+msgstr "Topic · Transits"
+
+msgid "SESSION_NEWS_MOVINGSOURCES"
+msgstr "Topic · Moving sources"
+
+msgid "SESSION_NEWS_SOLARSYSTEM"
+msgstr "Solar System"
+
+msgid "SESSION_NEWS_OTHERSYSTEMS"
+msgstr "Other systems"
+
+msgid "SESSION_NEWS_HINT"
+msgstr "A dot marks an unread report. Follow a story to include future reports. A bookmark saves one revision."
+
+msgid "SESSION_NEWS_NONE"
+msgstr "No received reports match this filter."

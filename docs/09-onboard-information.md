@@ -1,6 +1,16 @@
 # Onboard encyclopedia and news
 
-**In the main game.** Press **I** during flight or from [Navigation](07-continuous-flight.md#one-navigation-panel). Select an article with **↑ / ↓**. The S-17 reports appear at 35, 140 and 320 seconds. Use **← / →** to read the sequence. **F3** opens the [offline catalog](../THIRD_PARTY.md#solar-system-directory). In the Solar System, press **Enter** to aim the telescope and **Enter** again to record a visible target. Use **↑ / ↓** to select a target from the source list. **F4** plans a visit. Press **Esc** to return to the original article or catalog selection. **PgUp / PgDn** scroll the observation log. The design below includes proposed filters and follow controls.
+**In the main game.** Press **I** during flight or from [Navigation](07-continuous-flight.md#one-navigation-panel). Select an article with **↑ / ↓**. The S-17 reports appear at 35, 140 and 320 seconds. Use **← / →** to read the sequence. **F3** opens the [offline catalog](../THIRD_PARTY.md#solar-system-directory). In the Solar System, press **Enter** to aim the telescope and **Enter** again to record a visible target. Use **↑ / ↓** to select a target from the source list. **F4** plans a visit. Press **Esc** to return to the original article or catalog selection. **PgUp / PgDn** scroll the observation log. The **Bulletins** button displays the unread count.
+
+### Read and follow reports
+
+Press **I → N**. Use **F** and **Shift+F** to cycle through all received reports, unread, followed, saved, topic and system filters. Use **↑ / ↓** to select a report and **Enter** to read it. **Esc** returns to the filtered list. A dot marks an unread revision.
+
+- **W** follows the selected story, including later revisions as they arrive. Press **W** again to stop following it.
+- **S** adds or removes a bookmark for one revision.
+- **R** changes the read state of one revision. Opening a report from the list marks it as read.
+
+The flight save stores the read markers, followed stories and bookmarks. The simulation tick determines which reports have reached the ship. Run `dotnet test Prlx.slnx --filter FullyQualifiedName~NewsTests` to check delivery, filters, saved selections and keyboard contexts.
 
 ## From a bulletin to an observation
 
