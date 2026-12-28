@@ -2,6 +2,10 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the corrected orbit, change the altitude with **PgUp** and press **Enter**. At the next review press **Enter** to descend. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Docking request in free flight
+
+**Planning only.** [M26](docs/06-roadmap.md#m26--request-docking-clearance-in-free-flight) covers local clearance, port selection and manual or automatic approach without a route in F4. The first check starts with manual release from Atlas D01 and a request for another port. The shortcut is open.
+
 ## 2026-12-28 — Review of PRs #5 and #6
 
 ### [PR #5](https://github.com/trelak-net/prlx/pull/5) · Planet maps and landing terrain (FIX-058 and FIX-064)

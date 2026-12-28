@@ -464,7 +464,7 @@ Open **F4 → Destinations** for the map portrait. Compare the same body in **F3
 | Understand what the player will experience | [Design brief](docs/01-vision.md) |
 | Review the plan for one game and common navigation | [Continuous flight](docs/07-continuous-flight.md) · [Route and maneuvers](docs/07-continuous-flight.md#route-and-maneuver-timeline) · [First station round trip](tasks/M10.md) |
 | Review the startup options and F10 menu | [Menus and settings](docs/07-continuous-flight.md#menus-and-settings) |
-| Review feedback from playtesting | [Playtest fixes](docs/06-roadmap.md#playtest-fixes) · [Milestones M15–M17](docs/06-roadmap.md#milestones-from-playtesting) |
+| Review feedback from playtesting | [Playtest fixes](docs/06-roadmap.md#playtest-fixes) · [Milestones M15–M17](docs/06-roadmap.md#milestones-from-playtesting) · [M26 · Docking clearance in free flight](docs/06-roadmap.md#m26--request-docking-clearance-in-free-flight) |
 | Inspect spacecraft and station mechanisms | [M17 local previews and controls](tasks/M17.md#open-the-previews) · [Cockpit checks for each ship](tasks/M17.md#cockpit-visibility) · [30 FPS check](tasks/M17.md#flight-benchmark) · [Flight hardware](tasks/M17.md#flight-hardware) |
 | Check the interface fonts and HUD layout | [Oxanium and JetBrains Mono](docs/prlx-typography.md) |
 | Review the requests for one game and a shared sky | [Player requests](docs/06-roadmap.md#player-requests) · [Sky during flight](docs/07-continuous-flight.md#sky-during-flight) |

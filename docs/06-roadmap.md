@@ -133,7 +133,7 @@ The tests cover Mars D01 and D02, a moving hold, time acceleration, automatic re
 
 ## Milestones from playtesting
 
-These three milestones were requested on 2026-12-26. The numbers identify the work. The implementation order is open. Use the M17 models to review M15 cameras and M16 clearances.
+The first playtest on 2026-12-26 led to M15–M17. The docking review on 2026-12-28 added M26. The numbers identify the work. The implementation order is open. Use the M17 models to review M15 cameras and M16 clearances.
 
 ### M15 — Continuous landing sequence
 
@@ -169,6 +169,15 @@ New games use the four supplied spacecraft and four station classes. The 1.90 m 
 - [ ] Review the designs from the cockpit, docking camera and suit. Match the visible geometry to the docking points, airlocks, thrusters and collision volumes. Keep port numbers legible on approach.
 - [ ] Include the science rack, docking ring, deployed hardware and exhaust clearance in the scale study. Recognize the long-range ship by silhouette, name, radiators, optics, antennas, thrusters, lights and service fittings.
 
+### M26 — Request docking clearance in free flight
+
+**Planned.** A pilot who reaches a station in free flight should be able to request docking from the cockpit without creating a route in F4. The request keeps the ship under manual control.
+
+- [ ] Add a cockpit action and a configurable shortcut. Let the pilot identify the nearby station and select a free, compatible [berth](07-continuous-flight.md#earth-station-a). Show the reason when a port is unavailable.
+- [ ] Have the station confirm clearance and reserve the selected port. Show the station name, port number and approach instruments for that moving port. Keep the ship's position, velocity, attitude and spin when clearance arrives.
+- [ ] Let the pilot fly the approach or hand it to the autopilot. Use the same [capture limits and latch sequence](../tasks/M17.md#docking-and-release) as a planned arrival. If clearance is denied or withdrawn, explain why and let the pilot request another port. Release the reservation on cancellation.
+- [ ] Test departure from Atlas D01, manual docking at another Atlas port and an autopilot handover at a lunar station. Repeat with a closed port. Check that the selected ring, docking camera and instruments agree throughout the approach.
+
 ## Player requests
 
 All items below belong to the same game. The stage in each row identifies the first playable check. Later stages extend the flight already in progress.
@@ -193,6 +202,7 @@ All items below belong to the same game. The stage in each row identifies the fi
 | M20–M22 · planned | Carry compact instruments. Deploy probes with at most small maneuvering thrusters. Select [Lagrange regions by body pair](07-continuous-flight.md#science-destinations), revisit equipment and retrieve archived evidence. |
 | M23–M24 · planned | Connect the [hangar selection](10-field-science.md#affiliation-and-other-researchers) to research policies and resources. Meet other scientists, share public results or investigate a private prospecting claim. |
 | M25 · planned | Investigate an optional lead using the same evidence and flight tools. Keep free exploration available. |
+| [M26 · planned](#m26--request-docking-clearance-in-free-flight) | Request clearance at a nearby station in free flight. Select a port and dock manually or with the autopilot. |
 
 ## Solar System catalog
 
