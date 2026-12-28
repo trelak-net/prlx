@@ -3023,3 +3023,9 @@ msgstr "End"
 
 msgid "SESSION_EDIT_ETA"
 msgstr "Time to arrival"
+
+msgid "SESSION_TRIM_SENT"
+msgstr "Drift correction transmitted"
+
+msgid "SESSION_TRIM_UNAVAILABLE"
+msgstr "Correction unavailable"

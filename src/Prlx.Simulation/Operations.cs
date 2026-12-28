@@ -62,11 +62,11 @@ public sealed partial class FlightSession
     private Vec3 Service => Profile == null ? Spacewalk.Nozzle : Hull == HullType.Polaris ?
         Profile.Nozzle with { Y = Profile.Min.Y - 2 } : Profile.Nozzle with { Z = Profile.Max.Z + 2 };
     private Vec3 Ramp => OnGround(Profile == null ? new(4, 0, 0) : new(Profile.Min.X - 2, 0, Profile.Hatch.Z));
-    public Vec3 TaskPoint => Control == Activity.Walk ? Returning ? Ramp : OnGround(Profile == null ? LunarLanding.SamplePoint : new(Profile.Min.X - 10, 0, Profile.Hatch.Z)) :
+    public Vec3 TaskPoint => !Returning && Equipment != null ? DevicePoint : Control == Activity.Walk ? Returning ? Ramp : OnGround(Profile == null ? LunarLanding.SamplePoint : new(Profile.Min.X - 10, 0, Profile.Hatch.Z)) :
         Returning ? Exit : Service;
     public double TaskDistance => (TaskPoint - Pilot.Position).Length;
     public bool ReadyForTask => Returning ? Lock == LockStep.Board : Lock == LockStep.Outside && AtWorkPoint;
-    private bool AtWorkPoint => TaskDistance < .42 && Pilot.Velocity.Length < .18;
+    private bool AtWorkPoint => TaskDistance < .42 && (Pilot.Velocity - DeviceVelocity).Length < .18;
 
     public bool Airlock()
     {
@@ -82,6 +82,7 @@ public sealed partial class FlightSession
             return true;
         }
         if (!ReadyForTask) return false;
+        if (Equipment != null) return HandleDevice() == DeviceIssue.None;
         if (!Returning)
         {
             Record(Control == Activity.Walk ? "SAMPLE" : "NOZZLE");
@@ -123,6 +124,7 @@ public sealed partial class FlightSession
             Pilot = Pilot with { Position = q with { Y = GroundAt(q.X, q.Z) }, Velocity = v };
             return;
         }
+        if (Assist) wish += DeviceVelocity;
         var pack = Spacewalk.Pack;
         PackCommand = Assist ? new((Pilot.Attitude.Inverse.Apply(wish - Pilot.Velocity) * (2 * pack.Mass)).Clamp(pack.ForceLimit),
             DockingAutopilot.AlignAttitude(Pilot, pack, Rotation.Identity).Clamp(pack.TorqueLimit)) : command;
@@ -168,6 +170,7 @@ public sealed partial class FlightSession
             _siteTime = Seconds + exitTime + 60 + descent;
             var pass = basePort.StationAt(Seconds + exitTime + (mars ? 315 : 200)).Position - World.Center(SurfaceBody, Seconds + exitTime + (mars ? 315 : 200)).Position;
             _site = Frames.Look(-TransferPlan.Pole, pass);
+            RevisitSurface();
             Add(StationLeg.Landing, descent, t => Pad(t, 400));
             Add(StationLeg.Landing, 60, t => Pad(t, GroundHeight));
         }

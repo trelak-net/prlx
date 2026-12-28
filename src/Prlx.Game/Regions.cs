@@ -23,7 +23,7 @@ public partial class SessionScene
         RegionQuery = query;
         IEnumerable<LibrationTarget> points = LibrationPair.All.SelectMany(pair =>
             Enumerable.Range(1, 5).Select(point => new LibrationTarget(pair.Code, point)));
-        Regions = ProbeDestinations().Concat(points).Where(x => _panel.MatchRegion(x, query)).ToArray();
+        Regions = Flight.ProbeDestinations().Concat(points).Where(x => _panel.MatchRegion(x, query)).ToArray();
         PickRegion(0);
     }
 
@@ -73,8 +73,15 @@ public partial class SessionScene
         }
     }
 
-    private IEnumerable<LibrationTarget> ProbeDestinations() => [];
-    private void CorrectProbe() { }
+    private void CorrectProbe()
+    {
+        if (Region?.Probe is not { } probe) return;
+        bool sent = Flight.TrimProbe(probe.Id);
+        int row = Choice;
+        FindRegion(RegionQuery);
+        PickRegion(row);
+        Notice = sent ? "TRIM_SENT" : "TRIM_UNAVAILABLE";
+    }
 }
 
 internal partial class SessionPanel
@@ -138,7 +145,7 @@ internal partial class SessionPanel
             Text(552, 572, T("DURATION") + "   " + Clock((plan.ArrivalTick - plan.DepartureTick) / (double)Flight.Rate) +
                 "    Δv   " + Number(plan.DeltaV / 1000, 2) + " km/s", 18, Aqua, false, 644);
         else if (Scene.Notice != null) Text(552, 572, T(Scene.Notice), 17, Warn, false, 644);
-        if (region.Probe != null)
+        if (region.Probe is { CorrectionTime: null })
             ButtonAt(552, 604, 284, KeyLabel("regions.correct", "PROBE_TRIM"), () => Scene.Dispatch("regions.correct"));
         ButtonAt(862, 604, 330, KeyLabel("ui.activate", Scene.RegionPreview == null ? "PREVIEW" : "REGION_GO"),
             () => Scene.Dispatch("ui.activate"), true);

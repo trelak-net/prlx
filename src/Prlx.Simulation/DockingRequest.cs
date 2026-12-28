@@ -9,14 +9,14 @@ public sealed partial class FlightSession
     public bool RequestedDocking { get; private set; }
     public bool CanRequestDocking => (FreeFlight || RequestedDocking) && CanDivert && !Powered;
     public bool IsOccupied(Berth berth) => berth == Connected || Array.IndexOf(_occupied, berth) >= 0;
-    public bool Blocked(Berth berth) => berth == Closed || Array.IndexOf(_occupied, berth) >= 0;
+    public bool Blocked(Berth berth) => berth == Closed || _occupied.Length != 0 && !ApproachClear(berth, _occupied);
 
     // Station traffic and private forecasts replace the array independently.
     public bool SetOccupied(Berth berth, bool occupied)
     {
         if (!ValidBerth(berth) || berth == Connected || !CanVisit(berth) || occupied == IsOccupied(berth)) return false;
         _occupied = occupied ? [.. _occupied, berth] : _occupied.Where(b => b != berth).ToArray();
-        if (occupied) Withdraw(berth);
+        if (occupied && Blocked(Target)) Withdraw(Target);
         return true;
     }
 
@@ -43,6 +43,7 @@ public sealed partial class FlightSession
             (Ship.Position - port.StationAt(Seconds).Position).Length > StationVicinity) return PortStatus.OutOfRange;
         if (IsOccupied(port)) return PortStatus.Occupied;
         if (port == Closed) return PortStatus.Closed;
+        if (!ApproachClear(port, _occupied)) return PortStatus.Incompatible;
         if (port == Reserved) return PortStatus.Reserved;
         // Test the actual adapter, receiver orientation and hull envelope at seated contact.
         if (Profile != null)

@@ -3023,3 +3023,9 @@ msgstr "Koniec"
 
 msgid "SESSION_EDIT_ETA"
 msgstr "Czas do przylotu"
+
+msgid "SESSION_TRIM_SENT"
+msgstr "Wysłano korektę dryfu"
+
+msgid "SESSION_TRIM_UNAVAILABLE"
+msgstr "Korekta niedostępna"
