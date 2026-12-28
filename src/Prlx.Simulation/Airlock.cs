@@ -31,6 +31,13 @@ public sealed partial class FlightSession
     public bool ReturnToHatch()
     {
         if (Control == Activity.Cabin || Returning || _lockStart != null) return false;
+        if (Carrying)
+        {
+            Work = FieldWork.Stow;
+            Assist = true;
+            return true;
+        }
+        Work = FieldWork.None;
         Assist = Returning = true;
         return true;
     }

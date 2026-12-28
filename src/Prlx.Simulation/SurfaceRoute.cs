@@ -60,6 +60,7 @@ public sealed partial class FlightSession
             site = Rotation.FromRadians(normal * (lead + rate * (lower + change))).Apply(radial);
         }
         _site = Frames.Look(-normal, site);
+        if (RevisitSurface()) site = _site.Apply(Vec3.Up);
 
         void Add(StationLeg phase, int seconds, Func<double, Body> sample)
         {

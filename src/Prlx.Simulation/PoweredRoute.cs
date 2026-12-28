@@ -287,6 +287,7 @@ public sealed partial class FlightSession
         try
         {
             LastCommand = DriveCommand(arc, end, out var state);
+            if (arc.Phase == StationLeg.Ascent) CaptureAscent(arc, end);
             Ship = state;
         }
         catch (InvalidDataException)
