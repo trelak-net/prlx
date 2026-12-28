@@ -99,7 +99,8 @@ public sealed partial class FlightSession
             var hit = DockingContact.Crossing(_destination, Sample, r.Gap - ContactGap, gap - ContactGap, ContactGap);
             ContactAt(hit, station, time);
         }
-        if (Profile != null && !Failed && !Cycling && Fleet.Obstructed(Target.StationId, Profile, origin, after.Station, body, after.Ship))
+        if (!Failed && !Cycling && (Profile != null && Fleet.Obstructed(Target.StationId, Profile, origin, after.Station, body, after.Ship) ||
+            TrafficConflict(Target.StationId, origin, after.Station, body, after.Ship, Tick, Tick + 1)))
         {
             Leg = StationLeg.Impact;
             Automatic = false;

@@ -3011,3 +3011,12 @@ msgstr "Kropka oznacza nieprzeczytany raport. Obserwacja wątku obejmuje kolejne
 
 msgid "SESSION_NEWS_NONE"
 msgstr "Żaden odebrany raport nie pasuje do tego filtra."
+
+msgid "SESSION_PORT_ARRIVING"
+msgstr "Rezerwacja · przylot"
+
+msgid "SESSION_PORT_LEAVING"
+msgstr "Rezerwacja · odlot"
+
+msgid "SESSION_PORT_TRAFFIC_BUSY"
+msgstr "Trwa manewr lub statek jest w korytarzu. Zaczekaj lub odleć dalej."

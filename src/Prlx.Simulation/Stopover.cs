@@ -40,6 +40,7 @@ public sealed partial class FlightSession
     private void LeaveOnTime()
     {
         if (DepartureTick != Tick) return;
+        CompleteTraffic();
         if (_pendingStops.Length > 0) { DepartForNextStop(); return; }
         var destination = ReturnPort;
         CancelReturn();

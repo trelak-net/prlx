@@ -71,10 +71,67 @@ public class DockingRequestTests
         Assert.Equal(ship, f.Ship);
         Assert.True(f.CancelRoute());
         Assert.Equal(ship, f.Ship);
-        Assert.Equal(PortStatus.Reserved, f.RequestDocking(EarthStations.Home));
-        Assert.True(f.SetOccupied(EarthStations.Home, true));
+        Assert.False(f.SetOccupied(EarthStations.Home, true));
+        Assert.True(f.ChangeClearance(next));
+        Assert.Equal(PortStatus.Reserved, f.RequestDocking(next));
+        Assert.True(f.SetOccupied(next, true));
         Assert.True(f.FreeFlight);
         Assert.Null(f.Reserved);
+    }
+
+    [Fact]
+    public void TrafficKeepsTheReservationThroughReleaseAndRestoresMidMotion()
+    {
+        var f = Release();
+        var port = new Berth(EarthStations.A, 2);
+        Assert.False(f.ToggleTraffic(EarthStations.Home));
+        Assert.True(f.ToggleTraffic(port));
+        Assert.False(f.ToggleTraffic(port));
+        Assert.Equal(PortStatus.Occupied, f.RequestDocking(port));
+        Assert.Equal(ShuttlePose.Corridor + Coupling.Stroke, f.TrafficAt(port)!.Value.Coupling.Gap);
+        void Fly(int ticks)
+        {
+            for (int i = 0; i < ticks; i++) f.Step();
+        }
+        Fly(30 * f.Rate);
+        var here = f.TrafficAt(port);
+        Assert.InRange(here!.Value.Coupling.Gap, 60, 63);
+        f = Reload(f);
+        Assert.Equal(here, f.TrafficAt(port));
+        Fly((ShuttlePose.Duration - 30) * f.Rate);
+        Assert.Equal(TrafficPhase.Docked, f.TrafficAt(port)!.Value.Phase);
+        Assert.True(f.ToggleTraffic(port));
+        Assert.False(f.SetOccupied(port, false));
+        Fly(3 * f.Rate);
+        Assert.Equal(TrafficPhase.Leaving, f.TrafficAt(port)!.Value.Phase);
+        f = Reload(f);
+        Fly((ShuttlePose.Duration - 3) * f.Rate - 1);
+        Assert.True(f.IsOccupied(port));
+        Assert.Null(f.Reserved);
+        f.Step();
+        Assert.Null(f.TrafficAt(port));
+        Assert.False(f.IsOccupied(port));
+        Assert.Equal(PortStatus.Reserved, f.RequestDocking(port));
+    }
+
+    [Fact]
+    public void CrossAnOccupiedAxisAndCompareWithAnEmptyBerth()
+    {
+        var f = Release();
+        var next = new Berth(EarthStations.A, 2);
+        Assert.True(f.ToggleFlightAssist());
+        var clear = f.CopyForPlanning();
+        Assert.True(f.SetOccupied(next, true));
+        var input = f.Craft.Input(new(-1, .58, 0), default, false);
+        for (int i = 0; i < 17 * f.Rate && !f.Failed; i++)
+        {
+            f.Step(input);
+            clear.Step(input);
+        }
+        Assert.Equal(StationLeg.Impact, f.Leg);
+        Assert.True(clear.FreeFlight);
+        Assert.Equal(clear.Tick, f.Tick);
+        Assert.Equal(clear.Ship, f.Ship);
     }
 
     [Fact]

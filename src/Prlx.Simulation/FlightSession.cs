@@ -274,6 +274,7 @@ public sealed partial class FlightSession
     {
         var before = Leg;
         StepCore(pilot);
+        CompleteTraffic();
         if (before != Leg) Trace();
     }
 

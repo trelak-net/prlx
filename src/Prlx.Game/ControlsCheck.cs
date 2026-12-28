@@ -1467,9 +1467,9 @@ public partial class ControlsCheck : Node
         Check(_game.Page == Screen.Ports && _game.Ports.Length == 14, "Find Atlas ports without a route");
         Keys(Down, C, Enter);
         Check(_game.Notice == "PORT_CLOSED" && Flight.FreeFlight, "Deny closed port");
-        Keys(C, O, Enter);
+        Keys(C, Down, O, Enter);
         Check(_game.Notice == "PORT_OCCUPIED" && Flight.FreeFlight, "Deny occupied port");
-        Keys(O, Enter, Key2);
+        Keys(Up, Enter, Key2);
         Check(_game.Camera == 2 && Flight.Reserved == new Berth(EarthStations.A, 2) &&
             Flight.Ship == freeShip && !Flight.Automatic, "Reserve D02 without moving the ship");
         Keys(Key1);
@@ -1478,6 +1478,9 @@ public partial class ControlsCheck : Node
         Check(SessionPanel.ElapsedFlight(Flight) == "0h00'06\"", "Count the six seconds of release");
         ulong now = 0;
         _game.UpdateFrame(0, now);
+        var shuttle = _game.FindChild("Shuttle_D03", true, false) as Node3D;
+        Check(shuttle is { Visible: true } && Flight.TrafficAt(new(EarthStations.A, 3))?.Phase == TrafficPhase.Arriving,
+            "Show the service craft on the D03 axis");
         foreach (int speed in new[] { 1, 10, 100 })
         {
             if (speed > 1) Keys(X);

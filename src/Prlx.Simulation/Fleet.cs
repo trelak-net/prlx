@@ -122,9 +122,12 @@ public sealed partial class FlightSession
 
     private bool Swept(string id, double time, Body from, Body to)
     {
-        if (Profile == null) return EarthStations.Swept(id, Seconds, time, from.Position, to.Position);
+        if (Profile == null && EarthStations.Swept(id, Seconds, time, from.Position, to.Position)) return true;
+        if (Profile == null && _occupied.Length == 0) return false;
         var station = World.Station(id, time);
         if ((station.Position - to.Position).Length > 350 + (to.Position - from.Position).Length) return false;
-        return Fleet.Obstructed(id, Profile, World.Station(id, Seconds), station, from, to);
+        var previous = World.Station(id, Seconds);
+        return Profile != null && Fleet.Obstructed(id, Profile, previous, station, from, to) ||
+            TrafficConflict(id, previous, station, from, to, Tick, Tick + 1);
     }
 }

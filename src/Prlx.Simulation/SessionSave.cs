@@ -12,7 +12,7 @@ public sealed partial class FlightSession
         int Playthrough = 1, double PlaySeconds = 0, CatalogOrbit? Orbit = null, HullType Hull = HullType.Legacy, long CouplingStart = 0, double Roll = 0,
         string[]? Pins = null, string[]? Recent = null, bool FlightAssist = false, bool Stabilizing = false,
         Vec3 FreeDrift = default, PlayerAffiliation Affiliation = PlayerAffiliation.Legacy,
-        bool RequestedDocking = false, Berth[]? Occupied = null, Schedule? Itinerary = null, NewsState? News = null);
+        bool RequestedDocking = false, Berth[]? Occupied = null, Schedule? Itinerary = null, NewsState? News = null, Shuttle[]? Traffic = null);
 
     private const int SaveFormat = 6;
     private SaveData? _saved;
@@ -36,7 +36,7 @@ public sealed partial class FlightSession
     private SaveData Capture() => new(SaveFormat, VehicleId, Tick, Ship, Attached, _origin, Target, _cleared,
             Leg, Automatic, StopBeforeDocking, LastCommand, LastContact, new Journey(Route, ArcIndex, _relative, Review, ReviewCapture,
             OrbitOffsetKm, DurationPercent, FarSide, _log, ManualRoute), new Operations(Control, Pilot, Assist, Returning, _site, _siteTime, _rest, Regional: true), Closed, Cargo, ReturnPort, DepartureTick, Playthrough, PlaySeconds, Orbit, Hull, _couplingStart, _roll, _pins, _recent,
-            FlightAssist, Stabilizing, _freeDrift, Affiliation, RequestedDocking, _occupied, SaveSchedule(), _news);
+            FlightAssist, Stabilizing, _freeDrift, Affiliation, RequestedDocking, _occupied, SaveSchedule(), _news, _shuttles);
 
     public void Save(string path)
     {
@@ -228,6 +228,7 @@ public sealed partial class FlightSession
         flight._recent = ReadPlaces(data.Recent);
         flight.RestoreSchedule(data.Itinerary);
         flight.RestoreNews(data.News);
+        flight.RestoreTraffic(data.Traffic);
         flight._saved = flight.Capture();
         return flight;
     }

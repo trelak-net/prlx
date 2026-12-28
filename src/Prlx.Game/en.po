@@ -3011,3 +3011,12 @@ msgstr "A dot marks an unread report. Follow a story to include future reports. 
 
 msgid "SESSION_NEWS_NONE"
 msgstr "No received reports match this filter."
+
+msgid "SESSION_PORT_ARRIVING"
+msgstr "Reserved · arriving"
+
+msgid "SESSION_PORT_LEAVING"
+msgstr "Reserved · departing"
+
+msgid "SESSION_PORT_TRAFFIC_BUSY"
+msgstr "Traffic in progress or ship in corridor. Wait or move clear."
