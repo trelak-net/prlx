@@ -28,6 +28,8 @@ Click **Start flight**, press **Enter** or double-click the ship name to board. 
 
 ![Docking camera 20 metres from Zenith D01](docs/m17-zenith.png)
 
+In the cockpit (**1**), the reticle disappears at port capture. Press **2** to check the docking axis. Return to **1** and press **U** to undock. The reticle returns when the station releases the ship.
+
 **Camera 4** shows the ship during flight and the coupling during capture. **Camera 2** looks along the adapter axis. On Polaris this axis points up through the roof. The other ships dock nose first. At a gap of 120 mm the station checks the approach, closes six latches and pulls the ship into its seat. The hatches open after seating. Release reverses these steps. Use **Space** to pause or **F10** to save during either sequence.
 
 ![Zenith D01 during capture with the latches partly closed](docs/m17-latches.png)
@@ -39,6 +41,8 @@ For a scheduled return to the departure port, press **Y** in Navigation before y
 ## Keep a list of destinations
 
 Press **F3** to search the full catalog. Type `Mars` to replace the prompt with your query and a blinking caret. **Insert** selects **Save for later** and opens the destination in F4. The pin stays in this save. Only an approved preview changes the route. Use **F4** on a result for one trip or **Shift+F4** to plan an orbit. From Destinations, **Insert** adds or removes a pin. Each save keeps its own pins and recent visits. A visit counts when you dock, enter the selected orbit or land.
+
+The globe in **F4** is a shaded illustration. It uses a procedural pattern for surface detail. Use the catalog for orbital data.
 
 ![Destinations with Mars selected, its orbital station and the separate landing step](docs/f4/mars.png)
 

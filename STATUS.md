@@ -2,6 +2,14 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the first orbit, change the altitude with **PgUp** and press **Enter**. At the second review press **Enter** to dock or **L** to land. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Cockpit reticle and destination globes (FIX-063 and FIX-064)
+
+**FIX-063.** The [cockpit](docs/flight-hud.md#what-changes-during-flight) uses the physical port connection to control the reticle. Start a new game at Atlas D01. Press **2** to see the docking axis, **1** to return to the clear cockpit and **U** to release. The reticle returns at separation. The occupied berth and latch readings remain visible while docked.
+
+The new rendered check reproduced the old reticle at Atlas before the fix. After the fix, the Godot client built with warnings treated as errors. The [rendered control suite](docs/keyboard-map.md#menus-slots-and-profiles) passed 503 assertions on the RTX 4060 Laptop GPU at 1280 × 720, including the cockpit after docking at the Moon and after departure. Separate captures confirmed both views at Atlas, the release sequence and free flight. `PRLX_ATLAS_DATA="$PWD/local-data/atlas" dotnet test Prlx.slnx --no-restore -warnaserror` passed 236 tests.
+
+**FIX-064 remains open.** In **F4 → Destinations**, [DrawBody](src/Prlx.Game/PlannerPanel.cs) shades a 224 × 224 image with a tint and procedural noise. It draws that image in a 125 × 125 area. The [flight and telescope shader](src/Prlx.Game/DeepSky.gdshader) generates a separate pattern. The measured elevations in [T1](tasks/T1.md) describe local terrain. The next [surface map task](docs/06-roadmap.md#camera-review) covers recognizable features on Earth, the Moon and Mars.
+
 ## 2026-12-28 — Player affiliation (PR #4, FIX-061 and FIX-062)
 
 Start **New game**. Select a ship with **1–4** and an affiliation with **Q / E** or the chevrons. The [hangar](README.md#fly-between-earth-stations) updates the paint and markings. **Enter**, a double-click on the ship name or **Start flight** opens the live cockpit. The Time panel and the save list identify the affiliation. The [M17 review](tasks/M17.md#player-affiliation-review) records the integration decisions and fixes.

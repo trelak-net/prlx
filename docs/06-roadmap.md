@@ -95,6 +95,9 @@ The remaining observatory work from [PR #3](https://github.com/trelak-net/prlx/p
 
 ### Camera review
 
+- [x] **FIX-063 — Clear the cockpit reticle while the ship is connected.** [Camera 1](flight-hud.md#what-changes-during-flight) hides the reticle from capture through release. Camera **2** keeps the docking axis visible. The rendered checks cover initial boarding at Atlas, lunar docking and manual departure.
+- [ ] **FIX-064 — Make celestial bodies recognizable.** Replace the schematic globes in **F4 → Destinations** and the generic surface patterns in flight and in the telescope with maps for each body where available. Start with Earth, the Moon and Mars. Check recognizable features at thumbnail size and under magnification. Record sources and distinguish measured imagery from generated detail.
+
 The [flight controls](keyboard-map.md#flight-and-hud) keep views 1–5. The cabin uses a drawn window frame and the [pilot position for each hull](../tasks/M17.md#cockpit-visibility) to show the bow. The docking axis stays fixed. The station overview, chase and lunar view are virtual aids. The camera selected by the pilot survives manual, scheduled and planned departure. Three additional inspection cameras use the hull bounds. Their aim is independent of flight inputs.
 
 The telescope uses the same ship position for the image, occultation test and observation record. Station destinations offer a separate host-body choice. The receiver starts with individual Earth images from Atlas OPT-01, mounted 120 m along station −Y. The command intercepts the moving station. Setup, exposure and processing take 2, 1 and 1 seconds respectively. The return wave meets the actual ship path. These images are session-only. [M18](../tasks/M18.md) adds science requests, persistence and replay. Probe sources and recordings remain in M20–M22.

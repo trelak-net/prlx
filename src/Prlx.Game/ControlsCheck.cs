@@ -219,6 +219,13 @@ public partial class ControlsCheck : Node
         else Keys(E, KpEnter);
         Check(_game.Running && _game.Camera == 1 && _game.Speed == 1 && Flight.Attached == EarthStations.Home,
             "Board directly into the live cockpit");
+        if (Graphics)
+        {
+            await CheckReticle(false, "Clear cockpit at Atlas");
+            Keys(Key2);
+            await CheckReticle(true, "Docking camera retains its axis at Atlas");
+            Keys(Key1);
+        }
         Check(Flight.Affiliation == PlayerAffiliation.Nasa && Flight.Hull == HullType.Kepler,
             "Board the chosen ship with the chosen affiliation");
         Check(FlightSession.Load(Main.LoadScenario(), Path.Combine(data, "earth-checkpoint.json")).Affiliation == PlayerAffiliation.Nasa,
@@ -261,6 +268,14 @@ public partial class ControlsCheck : Node
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         return GetViewport().GetTexture().GetImage();
+    }
+
+    private async Task CheckReticle(bool expected, string reason)
+    {
+        using var image = await CaptureFrame();
+        Color center = image.GetPixelv(image.GetSize() / 2);
+        bool aqua = center.R < .55f && center.G > .8f && center.B > .75f;
+        Check(aqua == expected, reason);
     }
 
     private async Task CheckCockpits()
@@ -919,6 +934,11 @@ public partial class ControlsCheck : Node
         Check(Flight.HasFlightTarget && Flight.ScopeDestination == World.Moon, "Ascent restores the station destination");
         Until(() => Flight.Attached != null);
         Check(Flight.Attached?.StationId == World.Moon && Flight.CanUndock, "Ready to leave lunar D01");
+        if (Graphics)
+        {
+            Keys(Key1);
+            await CheckReticle(false, "Clear cockpit after lunar docking");
+        }
         _game._Process(0);
         var lines = new[] { "FeedA", "FeedB", "ElbowA", "ElbowB" }
             .Select(name => (Node3D)_game.FindChild(name, true, false)).ToArray();
@@ -943,6 +963,7 @@ public partial class ControlsCheck : Node
         GetViewport().PushInput(reset, true);
         Check(_game.View.MountAim == (0, 0, 65), "Reset aim");
         Keys(Key1);
+        if (Graphics) await CheckReticle(true, "Restore the cockpit reticle after release");
         await CheckManualFlight();
         Keys(Space, F4);
         Check(Flight.FreeFlight && !_game.ActiveRoute && _game.CanEdit, "Open destinations after release");
