@@ -23,6 +23,8 @@ public sealed partial class FlightSession
 
     public long Tick { get; private set; }
     public double Seconds => Tick / (double)_basis.Rate;
+    public static readonly DateTime StoryEpoch = new(2070, 12, 28);
+    public DateTime StoryTime => StoryEpoch.AddSeconds(Seconds);
     public int Rate => _basis.Rate;
     public Body Ship { get; private set; }
     public Craft Craft => _basis.Craft;

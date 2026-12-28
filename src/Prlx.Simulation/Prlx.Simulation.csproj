@@ -9,6 +9,9 @@
     <EmbeddedResource Include="catalog.tsv.gz" LogicalName="catalog.tsv.gz" />
     <EmbeddedResource Include="world.bin" LogicalName="world.bin" />
     <EmbeddedResource Include="bright-stars.csv" LogicalName="bright-stars.csv" />
+    <EmbeddedResource Include="s17.json" LogicalName="s17.json" />
+    <EmbeddedResource Include="../../encyclopedia/pl/*/*.md" LogicalName="article.%(Filename)" />
+    <EmbeddedResource Include="../../encyclopedia/en.tsv" LogicalName="en.tsv" />
     <EmbeddedResource Include="phobos.json" LogicalName="phobos.json" />
     <EmbeddedResource Include="55-cnc-e.json" LogicalName="55-cnc-e.json" />
     <EmbeddedResource Include="m3-sky.json" LogicalName="m3-sky.json" />

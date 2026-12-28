@@ -4,7 +4,7 @@ using Prlx.Simulation;
 
 namespace Prlx.Game;
 
-internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Interaction }
+internal enum Screen { Title, Hangar, Flight, Navigation, Preview, Help, Menu, Settings, Bindings, EditBinding, Load, Save, Confirm, Overwrite, Information, Telescope, Catalog, Library, Interaction }
 internal enum TimeMode { Manual, Automatic, Events }
 
 public partial class SessionScene : Node3D
@@ -15,6 +15,8 @@ public partial class SessionScene : Node3D
     {
         public readonly Screen Page = page;
         public int Choice, LogPage, Bulletin;
+        public int LinkIndex = -1;
+        public string? BookId;
         public string? Notice, SelectedId;
         public string[] Targets = [];
         public CatalogTree? Tree;
@@ -118,7 +120,10 @@ public partial class SessionScene : Node3D
         if (Page == Screen.Preview) CancelPreview();
         if (Page == Screen.Bindings) _capturing = false;
         _layers.RemoveAt(_layers.Count - 1);
-        if (Top.SelectedId is { } target)
+        // Both editions use stable article IDs but sort titles independently.
+        if (Top.BookId is { } bookId)
+            Choice = Books.ToList().FindIndex(book => book.Id == bookId);
+        else if (Top.SelectedId is { } target)
         {
             // Frozen source arrays preserve the original order across nested selectors.
             Choice = Page == Screen.Catalog ? Array.FindIndex(Results, r => r.Body?.Id == target) :
@@ -329,7 +334,7 @@ public partial class SessionScene : Node3D
             case "BIND_ADD": Back(); BeginCapture(true); break;
             case "BIND_CLEAR": Back(); SetBinding([]); break;
             case "BIND_RESET": Back(); SetBinding(null); break;
-            case "BINDINGS": Open(Screen.Bindings); break;
+            case "BINDINGS": Open(Screen.Bindings); BuildBindings(); break;
             case "BACK": Back(); break;
             case "RESUME": Back(); break;
             case "END_GAME": ConfirmExit(ExitTarget.MainMenu); break;

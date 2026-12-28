@@ -36,14 +36,16 @@ internal static class PlanetMaps
                 for (int y = 0; y < 467; y++)
                 {
                     float coverage = Mathf.SmoothStep(0, 42, y) * Mathf.SmoothStep(0, 42, 466 - y);
+                    float caption = Mathf.SmoothStep(404, 428, y);
                     for (int x = 0; x < 1280; x++)
                     {
                         var measured = survey.GetPixel(x, y);
-                        float weight = coverage * (y > 428 && x < 240 ? 0 : 1);
+                        float weight = coverage * (1 - caption * (1 - Mathf.SmoothStep(228, 250, x)));
                         pixels.SetPixel(x, y + 173, pixels.GetPixel(x, y + 173).Lerp(measured, weight));
                     }
                 }
             }
+            if (resource is "mimas" or "vesta") BlendMeridian(pixels);
         }
         else
         {
@@ -53,6 +55,23 @@ internal static class PlanetMaps
         }
         pixels.GenerateMipmaps();
         return Cache[id] = (pixels, ImageTexture.CreateFromImage(pixels));
+    }
+
+    // The JPL sheets include a border at the longitude wrap. Interpolate
+    // across the border and taper the correction into the adjacent samples.
+    private static void BlendMeridian(Image image)
+    {
+        int last = image.GetWidth() - 1;
+        for (int y = 0; y < image.GetHeight(); y++)
+        {
+            Color middle = image.GetPixel(2, y).Lerp(image.GetPixel(last - 2, y), .5f);
+            for (int i = 0; i < 8; i++)
+            {
+                float weight = Mathf.SmoothStep(1, 8, i);
+                image.SetPixel(i, y, middle.Lerp(image.GetPixel(i, y), weight));
+                image.SetPixel(last - i, y, middle.Lerp(image.GetPixel(last - i, y), weight));
+            }
+        }
     }
 
     private static Image Generate(string id)

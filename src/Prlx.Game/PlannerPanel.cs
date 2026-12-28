@@ -132,8 +132,6 @@ internal partial class SessionPanel
             DrawRect(new Rect2(478, 116 + first * unit, 3, Math.Max(7, unit * RowsPerPage)), Aqua);
         }
         Line(41, 598, RailEnd, 598, Frame);
-        Text(63, 622, Pair("nav.port_up", "nav.port_down") + "   " + T("SELECT_ROW") +
-            "      " + Shortcut("ui.focus_next") + "   " + T("FIELDS"), 15, Soft, false, 395);
         ButtonAt(63, 635, 398, KeyLabel("catalog.toggle", "ADD_CATALOG"), () => Scene.Dispatch("catalog.toggle"), false, 36);
     }
 

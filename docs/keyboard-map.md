@@ -9,7 +9,7 @@ Main menu
   Continue → Resume at ×1
   New game → Hangar (ship + affiliation) → Enter, Start flight or double-click ship name → Cockpit at Atlas D01, running at ×1
   Load game → Checkpoint or manual slot → Resume at ×1
-  Settings → Language, display, four audio levels, beacons, keyboard controls, back
+  Settings → Language, display, four audio levels, time, beacons, keyboard controls, back
   Quit prlx → Confirm → Desktop
 
 Flight, including orbit, landing, EVA and transport
@@ -21,7 +21,10 @@ Flight, including orbit, landing, EVA and transport
   I → Information
     Enter → Telescope
     F3 → Catalog → Telescope
-  F3 → Catalog → Telescope
+    F6 → Encyclopedia → Related entry or Catalog
+  F3 → Catalog
+    Enter → Telescope
+    F6 → Encyclopedia → Related entry or Catalog
   G → Current interaction or a choice of available interactions
   F1 → Context help
   F10 → Flight menu
@@ -125,6 +128,11 @@ On **Current route**, the first **Tab** selects **Cancel route** when available.
 | Information | ↑ / ↓ | Select an article |
 | Information | ← / → | Browse S-17 bulletins when available, otherwise change article |
 | Information | PgUp / PgDn | Scroll the observation log by five entries |
+| Information or Catalog | F6 | Open the matching article when available |
+| Encyclopedia | ↑ / ↓ or wheel | Select an article or a focused link |
+| Encyclopedia | Home / End or PgUp / PgDn | Select the first or last article or move by ten |
+| Encyclopedia | Enter | Focus the links or open the selected link |
+| Encyclopedia | Esc | Leave link focus or return to the original screen and selection |
 | Catalog | F3 | Open from flight, Navigation or Information. Press again to go back |
 | Catalog | Insert | Save the result for later and select it in the planner |
 | Catalog | Type / Backspace | Filter by up to 50 Unicode characters / remove the last character |
@@ -151,9 +159,11 @@ Use **↑ / ↓** to select an enabled option and **Enter** to activate it. In t
 
 **Save game** offers 30 manual slots. **Load game** also lists the checkpoint. Use **PgUp / PgDn** for ten rows and **Home / End** for the first or last row. A failed flight disables saving. Overwrite and exit dialogs default to the safe choice. Ending a game returns to the main menu. A window close request targets the desktop. With unsaved progress, select save, discard or cancel. Back out of overwrite to the slots and out of the slots to the exit question. A failed write keeps the session and the exit destination.
 
-Settings include language, window mode, master volume, ventilation, engines, alerts, time acceleration, beacons and keyboard controls. Select **Time** and use **← / →**, **Enter** or a click to choose a [time mode](../README.md#time-acceleration). Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. In **Keyboard controls**, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
+In the encyclopedia, **F1** opens help and **F10** opens the flight menu. Changing language keeps the current article and link.
 
-The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 105 commands in 27 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
+Settings include language, window mode, master volume, ventilation, engines, alerts, time acceleration, beacons and keyboard controls. Select **Time** and use **← / →**, **Enter** or a click to choose a [time mode](../README.md#time-acceleration). Press **Enter** on **Beacons** to switch between **Pulsing** and **Steady**. Use **← / →** to adjust audio by ten percentage points. With the mouse, first select a settings row. Then click its value or a numeric chevron. In **Keyboard controls**, expand a context with Enter or a click, select the command and choose change, add, remove all or restore defaults. Press a key or chord to bind it. Release Shift to assign Shift alone. Esc cancels capture.
+
+The [registry](../src/Prlx.Game/Controls/input.v1.json) defines 106 commands in 28 contexts. The per-device profile in `user://controls.json` stores only overrides by action ID. An absent entry inherits defaults. An empty array removes the keys. F2, F5 and F9 stay reserved. The adapter treats both Enter positions alike and tracks both Shift positions independently. The editor checks overlapping contexts, precision combinations, text input and reserved keys. A custom assignment takes precedence over a conflicting new default. The editor marks the affected command.
 
 Run `dotnet test Prlx.slnx --filter FullyQualifiedName~ControlMapTests` for the registry and migration checks. Run `tools/check.sh --game` for the session checks with disposable data. To exercise rendered buttons and HUD rows, run the following in a graphical desktop session.
 

@@ -39,8 +39,12 @@ public partial class ControlsCheck : Node
                 var image = PlanetMaps.Get(id).Pixels;
                 Check(image.GetWidth() >= 1024 && image.GetWidth() == 2 * image.GetHeight() &&
                     image.HasMipmaps(), $"Mapped surface and mip pyramid for {id}");
+                if (id is "sat/saturn-I" or "vesta")
+                    Check(Enumerable.Range(0, image.GetHeight()).All(y =>
+                        image.GetPixel(0, y) == image.GetPixel(image.GetWidth() - 1, y)), $"Join the atlas edges for {id}");
             }
             CheckTelescopeForeground();
+            if (Graphics && OS.GetCmdlineUserArgs().Contains("--capture-review")) await ReviewOrbits();
             await CheckSunlight();
             await CheckDestinations();
             await CheckTelescopeZoom();
@@ -150,13 +154,43 @@ public partial class ControlsCheck : Node
     {
         Keys(Down, Enter, F10);
         Check(_game.Page == Screen.Settings, "Main menu settings ignore F10");
+        if (Graphics)
+        {
+            int volume = _game.Sound.Level("MASTER");
+            await Click(408, 317);
+            Check(_game.Choice == 2 && _game.Sound.Level("MASTER") == volume, "First click selects the row");
+            await Click(110, 317);
+            Check(_game.Sound.Level("MASTER") == volume, "Label does not edit volume");
+            await Click(408, 317);
+            Check(_game.Sound.Level("MASTER") == volume - 10, "Decrease volume on the selected row");
+            await Click(525, 317);
+            Check(_game.Sound.Level("MASTER") == volume, "Restore volume");
+            await Click(500, 457);
+            await Click(118, 457);
+            Check(_game.Choice == 6 && _game.TimeControl == TimeMode.Automatic, "Select Time without changing it");
+            await Click(500, 457);
+            Check(_game.TimeControl == TimeMode.Events, "Cycle Time from its value");
+            await ReviewPair("settings");
+            Keys(Left);
+            await Click(500, 492);
+            Check(!_game.SteadyLights, "Select Beacons without changing it");
+            await Click(500, 492);
+            Check(_game.SteadyLights, "Cycle Beacons from its value");
+            Keys(Left, Down, Down, Down);
+        }
         Keys(Up, Up, Up, Enter);
         var display = new ConfigFile();
         Check(_game.SteadyLights && display.Load("user://display.cfg") == Error.Ok &&
             display.GetValue("video", "steady_lights").AsBool(), "Store the steady beacon setting");
-        Keys(Enter, Down, Enter, Pagedown, Pagedown, Down, Down, Down, Down, Down);
+        Keys(Enter, Down, Enter);
+        Check(_game.BindingRows.All(r => r.Id == null), "Start with collapsed contexts");
+        Keys(Down, Enter);
+        Check(_game.BindingRows.All(r => r.Id?.StartsWith("hangar.ship_") != true), "Hide direct ship bindings");
+        Keys(Enter, Down, Enter, Pagedown, Home, Down, Down);
+        for (int i = 0; i < 60 && _game.BindingId != "clock.pause"; i++) Keys(Down);
         Check(!_game.SteadyLights, "Restore pulsing beacons");
         Check(_game.BindingId == "clock.pause", "Profile paging");
+        await ReviewPair("bindings");
         Keys(Enter, Enter, F2);
         Check(_game.Notice == "PROFILE_INVALID", "Reserved key");
         Keys(Enter, Enter, M);
@@ -198,7 +232,8 @@ public partial class ControlsCheck : Node
         Check(_game.SelectedAffiliation == PlayerAffiliation.Independent, "Wrap affiliation choices backward");
         Keys(E);
         Check(_game.SelectedAffiliation == PlayerAffiliation.Esa, "Wrap affiliation choices forward");
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        // A pointer click resumes after drawing. ProcessFrame alone precedes the next update.
+        _game._Process(1.0 / 60);
         double elapsed = _game.InspectionSeconds;
         Keys(Key1);
         Check(elapsed > 0 && _game.InspectionSeconds == elapsed, "Keep typing when the same ship is selected");
@@ -250,6 +285,22 @@ public partial class ControlsCheck : Node
         Check(_game.Running, "Menu preserves running clock");
         Keys(Space, F10, Enter);
         Check(_game.Paused && _game.Depth == 1, "Menu preserves paused clock");
+        double played = Flight.PlaySeconds;
+        long before = Flight.Tick;
+        _game._Process(.25);
+        Check(Flight.PlaySeconds == played && Flight.Tick == before, "Pause freezes both clocks");
+        Keys(Space, X);
+        _game._Process(.25);
+        Check(Flight.Tick - before == Flight.Rate * 2.5 && Math.Abs(Flight.PlaySeconds - played - .25) < 1e-8,
+            "At tenfold speed only the story clock accelerates");
+        await ReviewPair("accelerated");
+        if (Graphics && OS.GetCmdlineUserArgs().Contains("--capture-review"))
+        {
+            Keys(Space);
+            await ReviewPair("paused");
+            Keys(Space);
+        }
+        Keys(Z, Space);
         var ship = Flight.Ship;
         for (int i = 0; i < 3; i++)
         {
@@ -266,6 +317,7 @@ public partial class ControlsCheck : Node
         _game.Images.Update(Flight, beforeRequest);
         _game._Process(0);
         Check(_game.View.Plate != null && _game.Images.Last != null, "Render received Atlas image");
+        await ReviewPair("atlas");
         Keys(Key2, Key3);
         Check(Flight.ScopeDestination == null, "A suggested berth is not a route");
     }
@@ -281,6 +333,18 @@ public partial class ControlsCheck : Node
     {
         if (OS.GetCmdlineUserArgs().Contains("--capture-review"))
             image.SavePng(Path.Combine(OS.GetEnvironment("PRLX_CHECK_DATA"), name + ".png"));
+    }
+
+    private async Task ReviewPair(string name)
+    {
+        if (!Graphics || !OS.GetCmdlineUserArgs().Contains("--capture-review")) return;
+        var panel = _game.FindChildren("*", "", true, false).OfType<SessionPanel>().Single();
+        for (int i = 0; i < 2; i++)
+        {
+            using var image = await CaptureFrame();
+            ReviewFrame(image, name + "-" + TranslationServer.GetLocale());
+            panel.ToggleLanguage();
+        }
     }
 
     private async Task CheckReticle(bool expected, string reason)
@@ -533,6 +597,61 @@ public partial class ControlsCheck : Node
         _game.View.Render(Flight, _game.Camera);
     }
 
+    // A distant target may be unresolved or eclipsed at Atlas. Render each
+    // body from a sunlit point on its own orbit with the telescope camera.
+    private async Task ReviewOrbits()
+    {
+        var hud = _game.GetChildren().OfType<CanvasLayer>().Single();
+        hud.Visible = false;
+        _game.SetProcess(false);
+        try
+        {
+            foreach (var id in new[] { "primary/earth", "primary/luna", "primary/mars", "sat/saturn-I", "minor/20000004" })
+            {
+                var body = BodyCatalog.Get(id);
+                var orbit = new CatalogOrbit(id, OrbitKind.High);
+                var sample = new FlightSession(Main.LoadScenario(), HullType.Kepler);
+                Check(sample.StartOrbit(orbit), "Depart for " + body.Name);
+                while (sample.Cycling || sample.Powered)
+                    Check(sample.Advance(long.MaxValue) > 0, "Enter orbit around " + body.Name);
+                for (int step = 0; step < 32 && sample.Bearing(body.Instrument).Dot(sample.Bearing("sun")) > -.8; step++)
+                    sample.Advance((long)(orbit.Period * sample.Rate / 32));
+                _game.View.Render(sample, 6, body.Instrument, scopeField: 85);
+                using var frame = await CaptureFrame();
+                ReviewFrame(frame, body.Name + "-orbit");
+            }
+            if (OS.GetCmdlineUserArgs().Contains("--capture-descent"))
+                foreach (string id in new[] { World.Moon, World.Mars })
+                {
+                    var flight = LandingReview(id);
+                    Check(flight.SurfaceFlight(), "Begin the descent at " + id);
+                    async Task Capture(string phase)
+                    {
+                        _game.View.Render(flight, 4);
+                        using var frame = await CaptureFrame();
+                        ReviewFrame(frame, id + "-" + phase);
+                    }
+                    // Capture both sides of the old camera cut and the final burn.
+                    foreach (int seconds in new[] { 70, 68, 66, 61, 59, 20, 1, 0 })
+                    {
+                        long target = seconds * (long)flight.Rate;
+                        while (flight.UntilTouchdown > target)
+                            Check(flight.Advance(flight.UntilTouchdown - target) > 0, "Seek to T-" + seconds);
+                        await Capture("t" + seconds);
+                    }
+                    Check(flight.Landed && flight.SurfaceFlight(), "Lift off from " + id);
+                    flight.Advance(10 * flight.Rate);
+                    await Capture("ascent");
+                }
+        }
+        finally
+        {
+            hud.Visible = true;
+            _game.SetProcess(true);
+            _game._Process(0);
+        }
+    }
+
     private async Task CheckSunlight()
     {
         var sample = Flight.CopyForPlanning();
@@ -649,6 +768,30 @@ public partial class ControlsCheck : Node
 
         long start = Flight.Tick;
         var mount = _game.View.MountAim;
+        if (Graphics && OS.GetCmdlineUserArgs().Contains("--capture-review"))
+        {
+            foreach (var id in new[] { "primary/earth", "primary/luna", "sat/saturn-I", "minor/20000004" })
+            {
+                Keys(F3);
+                var body = BodyCatalog.Get(id);
+                foreach (char c in body.Name.ToLowerInvariant())
+                {
+                    var key = (Key)char.ToUpperInvariant(c);
+                    Send(key, true, unicode: c);
+                    Send(key, false);
+                }
+                _game.SelectResult(Array.FindIndex(_game.Results, n => n.Body?.Id == id));
+                Check(_game.Selected?.Id == id, "Find " + body.Name);
+                Keys(F4);
+                Check(_game.Page == Screen.Navigation, "Preview " + body.Name);
+                using (var frame = await CaptureFrame()) ReviewFrame(frame, body.Name + "-planner");
+                Keys(Escape, Enter);
+                Check(_game.Page == Screen.Telescope, "Point at " + body.Name);
+                Wheel(MouseButton.WheelUp, id == "primary/luna" ? 11 : 40);
+                using (var frame = await CaptureFrame()) ReviewFrame(frame, body.Name + "-scope");
+                Keys(Escape, Escape);
+            }
+        }
         Keys(I, Down, Down, Down, Enter);
         Check(_game.Article == World.Mars && Flight.Visible(World.Mars), "Aim at Mars from the initial berth");
         Field(12);
@@ -691,8 +834,49 @@ public partial class ControlsCheck : Node
             _game.View.MountAim == mount, "Zoom leaves flight time, observations and hull cameras unchanged");
     }
 
+    private async Task CheckReader()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            var books = _game.Books;
+            Keys(End, Pageup);
+            Check(_game.Choice == books.Count - 11, "Page up from the last entry");
+            Keys(Home);
+            await Click(245, 204);
+            Check(_game.Choice == 1, "Select a reference entry by pointer");
+            foreach (var book in books.Where(b => b.CatalogId != null))
+            {
+                _game.ReadBook(books.ToList().IndexOf(book));
+                await Click(782, 415 + book.Links.Length * 34);
+                Check(_game.Page == Screen.Catalog && _game.Selected?.Id == book.CatalogId, "Open " + book.Title);
+                await Click(431, 618);
+                Check(_game.Page == Screen.Library && _game.Book.Id == book.Id, "Read " + book.Title);
+                Keys(Escape, Escape);
+                Check(_game.Page == Screen.Library && _game.Book.Id == book.Id, "Restore the outer reader");
+            }
+            if (OS.GetCmdlineUserArgs().Contains("--capture-review"))
+                foreach (var book in new[] { books.MaxBy(b => b.Text.Length)!, books.MaxBy(b => b.Links.Length)! })
+                {
+                    _game.ReadBook(books.ToList().IndexOf(book));
+                    using var frame = await CaptureFrame();
+                    ReviewFrame(frame, book.Id + "-" + TranslationServer.GetLocale());
+                }
+            Keys(F10, Up, Up, Enter, Enter, Escape, Escape);
+        }
+    }
+
     private async Task CheckSources()
     {
+        foreach (var report in SurveyReport.S17)
+        {
+            Check(Typography.SemiBold.GetStringSize(report.Source, fontSize: 16).X <= 398, report.Source);
+            foreach (var copy in new[] { report.Pl, report.En })
+            {
+                Check(Typography.SemiBold.GetStringSize(copy.Headline, fontSize: 21).X <= 799, copy.Headline);
+                Check(Typography.Regular.GetStringSize(copy.Evidence, fontSize: 16).X <= 799, copy.Evidence);
+                Check(Typography.Regular.GetStringSize(copy.Finding, fontSize: 16).X <= 799, copy.Finding);
+            }
+        }
         Keys(F3);
         Check(!_game.SearchCaret, "Show the prompt on an empty search");
         foreach (char c in "i b") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
@@ -708,6 +892,33 @@ public partial class ControlsCheck : Node
         foreach (char c in "mars") { Send((Key)char.ToUpperInvariant(c), true, unicode: c); Send((Key)char.ToUpperInvariant(c), false); }
         Keys(F4, Escape);
         Check(_game.Query == "mars" && _game.Selected?.Id == "primary/mars" && Flight.Pins.Count == 0, "Keep independent catalog search");
+        if (Graphics)
+        {
+            await Click(413, 618);
+            Check(_game.Page == Screen.Library, "Click the catalog reader button");
+            await CheckReader();
+            Keys(Escape);
+            Check(_game.Query == "mars" && _game.Selected?.Id == "primary/mars", "Restore the filtered catalog");
+        }
+        Keys(F6);
+        Check(_game.Page == Screen.Library && _game.Book.Id == "prlx.mars_body", "Open Mars by catalogue ID");
+        Keys(Enter, Up);
+        int link = _game.LinkIndex;
+        Keys(F1);
+        Check(_game.Page == Screen.Help && _game.HelpContext == "library", "Show help for the reader");
+        Keys(Escape);
+        for (int i = 0; i < 2; i++)
+        {
+            Keys(F10, Up, Up, Enter, Enter, Escape, Escape);
+            Check(_game.Page == Screen.Library && _game.Book.Id == "prlx.mars_body" && _game.LinkIndex == link,
+                "Preserve the selected article and link across language changes");
+        }
+        Keys(Enter);
+        Check(_game.Page == Screen.Catalog && _game.Selected?.Id == "primary/mars", "Return to Mars in the unfiltered tree");
+        Keys(Escape, Enter, Enter);
+        Check(_game.Page == Screen.Library && _game.Book.Id == "prlx.sun", "Follow a related article");
+        Keys(Escape);
+        Check(_game.Query == "mars", "Restore the original search");
         Keys(Escape);
         Keys(F4, F3, Right, Down, Down, Down, Down, F4);
         Check(_game.Purpose == VisitPurpose.Land && _game.LandingBody == World.Mars &&
@@ -716,10 +927,11 @@ public partial class ControlsCheck : Node
         {
             if (Graphics && OS.GetCmdlineUserArgs().Contains("--capture-planner"))
             {
-                string language = TranslationServer.GetLocale();
-                TranslationServer.SetLocale("en");
+                var panel = _game.FindChildren("*", "", true, false).OfType<SessionPanel>().Single();
+                bool polish = TranslationServer.GetLocale().StartsWith("pl", StringComparison.Ordinal);
+                if (polish) panel.ToggleLanguage();
                 using var image = await CaptureFrame();
-                TranslationServer.SetLocale(language);
+                if (polish) panel.ToggleLanguage();
                 image.SavePng(Path.Combine(OS.GetEnvironment("PRLX_CHECK_DATA"), name + ".png"));
             }
         }
@@ -1033,6 +1245,18 @@ public partial class ControlsCheck : Node
             Keys(Key1);
             await CheckReticle(false, "Clear cockpit after lunar docking");
         }
+        Keys(I);
+        Check(_game.Article == "K27", "Kuiper report remains available");
+        Keys(Down, Right);
+        Check(_game.Article == "S17" && _game.Bulletin == 3, "Open the latest S-17 report");
+        await ReviewPair("report");
+        Keys(Left, Left, Left);
+        Check(_game.Bulletin == 1, "Stop at the initial candidate");
+        await ReviewPair("candidate");
+        Keys(Right, Enter, Escape);
+        Check(_game.Article == "S17" && _game.Bulletin == 2, "Keep the follow-up after returning from the telescope");
+        await ReviewPair("follow-up");
+        Keys(I);
         _game._Process(0);
         var lines = new[] { "FeedA", "FeedB", "ElbowA", "ElbowB" }
             .Select(name => (Node3D)_game.FindChild(name, true, false)).ToArray();
@@ -1136,7 +1360,7 @@ public partial class ControlsCheck : Node
         Check(Flight.Landed && _game.Running && _game.Speed == 100, "Manual speed survives touchdown");
         Check(FlightSession.Load(Main.LoadScenario(), path).Landed, "Save contact without pausing");
         Settings();
-        if (Graphics) await Click(740, 505);
+        if (Graphics) { await Click(510, 456); await Click(510, 456); }
         else Keys(Left);
         Check(_game.TimeControl == TimeMode.Events, "Select real time at events");
         Keys(Escape, Escape);

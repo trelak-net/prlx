@@ -27,10 +27,10 @@ public partial class SessionScene
         string? selected = Page == Screen.Navigation ? Place?.Body?.Instrument ??
             (DraftStation == World.Relay ? "K27" : IsEarth(DraftStation) ? "earth" : DraftStation) : null;
         Open(Screen.Information);
-        Top.Targets = [.. (Flight.Reports >= 4 ? new[] { "K27" } : Array.Empty<string>()),
+        Top.Targets = [.. (Flight.HasKuiperReport ? new[] { "K27" } : Array.Empty<string>()),
             "S17", World.Phobos, World.Moon, World.Mars, "mercury", "venus", "jupiter", "saturn",
             "uranus", "neptune", "pluto", "earth", "sun", "55CNC"];
-        Top.Bulletin = Math.Min(3, Flight.Reports);
+        Top.Bulletin = Flight.SurveyCount;
         if (selected != null && !Articles.Contains(selected) && (BodyCatalog.Find(selected) != null || Instruments.ContainsKey(selected)))
             Top.Targets = [selected, .. Articles];
         SelectArticle(Math.Max(0, Array.IndexOf(Articles, selected)));
@@ -172,8 +172,8 @@ public partial class SessionScene
             case "info.page_up" or "info.page_down":
                 Top.LogPage = Math.Clamp(LogPage + (id == "info.page_down" ? 1 : -1), 0, Math.Max(0, (Flight.Log.Count - 1) / 5));
                 return;
-            case "info.left" or "info.right" when Article == "S17" && Flight.Reports > 0:
-                Top.Bulletin = Math.Clamp(Bulletin + (id == "info.right" ? 1 : -1), 1, Math.Min(3, Flight.Reports));
+            case "info.left" or "info.right" when Article == "S17" && Flight.SurveyCount > 0:
+                Top.Bulletin = Math.Clamp(Bulletin + (id == "info.right" ? 1 : -1), 1, Flight.SurveyCount);
                 return;
             case "info.previous" or "info.left" or "scope.previous": SelectArticle(Choice - 1); return;
             case "info.next" or "info.right" or "scope.next": SelectArticle(Choice + 1); return;

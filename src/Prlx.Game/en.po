@@ -1410,23 +1410,11 @@ msgstr "Transit watch · Awaiting measurements"
 msgid "SESSION_NEWS0_NOTE"
 msgstr "Simulated survey. New reports arrive as the mission clock advances."
 
-msgid "SESSION_NEWS1"
-msgstr "Survey team · Repeated dips in S-17"
+msgid "SESSION_PUBLISHED"
+msgstr "Published"
 
-msgid "SESSION_NEWS1_NOTE"
-msgstr "Simulated report 1 · A candidate planet. The period is uncertain."
-
-msgid "SESSION_NEWS2"
-msgstr "Transit survey · The signal repeats"
-
-msgid "SESSION_NEWS2_NOTE"
-msgstr "Simulated report 2 · Two observatories measured the same period."
-
-msgid "SESSION_NEWS3"
-msgstr "S-17 b · A planet confirmed"
-
-msgid "SESSION_NEWS3_NOTE"
-msgstr "Simulated report 3 · Follow-up spectroscopy confirms the orbital period."
+msgid "SESSION_SURVEY_ARCHIVE"
+msgstr "Simulation archive"
 
 msgid "SESSION_REPORT"
 msgstr "Outer Solar System Survey · Unidentified object in the Kuiper belt"
@@ -2343,6 +2331,9 @@ msgstr "Menu"
 msgid "SESSION_CONTEXT_SETTINGS"
 msgstr "Settings"
 
+msgid "SESSION_CONTEXT_LIBRARY"
+msgstr "Encyclopedia"
+
 msgid "SESSION_CONTEXT_SLOTS"
 msgstr "Slots"
 
@@ -2480,6 +2471,9 @@ msgstr "Back one menu level"
 
 msgid "SESSION_HUD_RULE"
 msgstr "The clock follows your pause setting. HUD focus suspends manual thrust and rotation."
+
+msgid "SESSION_LIBRARY_RULE"
+msgstr "Select an entry. Confirm to focus its links. Select a link and confirm again to open it."
 
 msgid "SESSION_TREE_RULE"
 msgstr "Type to filter. The first tree arrow reveals the selected result. Focus the category to change it."
@@ -2789,3 +2783,12 @@ msgstr "Previous affiliation"
 
 msgid "SESSION_KEY_HANGAR_AFFILIATION_NEXT"
 msgstr "Next affiliation"
+
+msgid "SESSION_ENCYCLOPEDIA"
+msgstr "Encyclopedia"
+
+msgid "SESSION_RELATED"
+msgstr "Related entries"
+
+msgid "SESSION_KEY_INFO_LIBRARY"
+msgstr "Open encyclopedia"

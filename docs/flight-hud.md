@@ -18,6 +18,8 @@ Hovering only highlights the icon. With keyboard focus or an open list, the [ses
 
 ## What changes during flight
 
+The upper right shows the story date and time, active play time and the [time multiplier](../README.md#time-acceleration). The stopwatch turns amber during a pause. A saved game restores the simulation tick and active play time.
+
 **Space** pauses or resumes the clock. The pause label appears at the center of the view. At a station, the lower left shows the occupied berth. Open **Operations** or press **G** to start a spacewalk.
 
 The top row identifies the image source and the subject. **Destination** appears during an active route or a scheduled departure. After orbit insertion or touchdown, read the current body at the lower left. To check the mouse controls for a hull camera, open **Cameras** while that camera is active.

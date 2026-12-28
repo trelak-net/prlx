@@ -25,6 +25,7 @@
     "info",
     "catalog",
     "scope",
+    "library",
     "help",
     "menu",
     "settings",
@@ -63,7 +64,8 @@
       "preview",
       "info",
       "catalog",
-      "scope"
+      "scope",
+      "library"
     ],
     "sources": [
       "info",
@@ -87,11 +89,13 @@
       "menu",
       "settings",
       "slots",
-      "confirm"
+      "confirm",
+      "library"
     ],
     "paged": [
       "catalog",
-      "slots"
+      "slots",
+      "library"
     ],
     "interface": [
       "@hudFocus",
@@ -237,6 +241,7 @@
     {"id": "catalog.category_previous", "keys": ["Ctrl+PageUp"], "inContexts": ["catalog"], "trigger": "press"},
     {"id": "catalog.category_next", "keys": ["Ctrl+PageDown"], "inContexts": ["catalog"], "trigger": "press"},
     {"id": "hangar.affiliation_previous", "keys": ["KeyQ"], "inContexts": ["hangar"], "trigger": "press"},
+    {"id": "info.library", "keys": ["F6"], "inContexts": ["info", "catalog"], "trigger": "press"},
     {"id": "hangar.affiliation_next", "keys": ["KeyE"], "inContexts": ["hangar"], "trigger": "press"}
   ],
   "hudOrder": [

@@ -85,6 +85,7 @@ internal partial class SessionPanel : PilotPanel
             case Screen.Navigation: Navigation(); break;
             case Screen.Preview: PreviewPanel(); break;
             case Screen.Interaction: Interaction(); break;
+            case Screen.Library: Library(); break;
             case Screen.Bindings: Bindings(); break;
             case Screen.EditBinding: BindingMenu(); break;
             case Screen.Help: Help(); break;
@@ -114,8 +115,6 @@ internal partial class SessionPanel : PilotPanel
 
     private string KeyLabel(string id, string label) => Shortcut(id) + "   " + T(label);
     private string Pair(string a, string b) => Shortcut(a) + " " + Shortcut(b);
-    private string MenuKeys => Pair("ui.previous", "ui.next") + "    " + KeyLabel("ui.activate", "SELECT_ROW") +
-        (Scene.Page == Screen.Title ? "" : "    " + KeyLabel("ui.back", "BACK"));
 
     private void Slots()
     {
@@ -123,8 +122,9 @@ internal partial class SessionPanel : PilotPanel
         bool save = Scene.Page == Screen.Save;
         int offset = Scene.Choice / 10 * 10;
         Styled(190, 100, T(save ? "SAVE" : "LOAD"), TextRole.PanelTitle, White);
-        ButtonAt(880, 67, 210, KeyLabel("ui.back", "BACK"), () => Scene.Dispatch("ui.back"));
+        ButtonAt(880, 67, 210, T("BACK"), () => Scene.Dispatch("ui.back"));
         int first = save ? 1 : 0;
+        ScrollBar(1100, 131, 435, offset, 10, SaveSlots.Count + 1 - first);
         for (int i = 0; i < 10 && offset + i + first <= SaveSlots.Count; i++)
         {
             int slot = first + offset + i;
@@ -134,19 +134,19 @@ internal partial class SessionPanel : PilotPanel
             Text(190, y + 26, slot == 0 ? T("CHECKPOINT") : $"{slot:00}", 16, Soft, true, 146);
             ButtonAt(345, y, 745, label, () => Scene.SelectRow(slot - first, true), offset + i == Scene.Choice, 39);
         }
-        ButtonAt(190, 596, 132, Shortcut("ui.page_up"), () => Scene.Dispatch("ui.page_up"));
-        ButtonAt(333, 596, 132, Shortcut("ui.page_down"), () => Scene.Dispatch("ui.page_down"));
+        ButtonAt(190, 596, 132, "‹", () => Scene.Dispatch("ui.page_up"));
+        ButtonAt(333, 596, 132, "›", () => Scene.Dispatch("ui.page_down"));
         Text(485, 623, $"{1 + offset / 10} / {(SaveSlots.Count - first) / 10 + 1}", 18, Aqua);
-        Text(565, 622, Scene.Notice == null ? MenuKeys : T(Scene.Notice), 16, Scene.Notice == null ? Soft : Fault, false, 525);
+        Text(565, 622, Scene.Notice == null ? "" : T(Scene.Notice), 16, Scene.Notice == null ? Soft : Fault, false, 525);
     }
 
     private Rect2 MenuRow(int index) => Scene.Page == Screen.Settings
-        ? new(80, 231 + index * 35, 326, 32)
+        ? new(80, 231 + index * 35, 470, 32)
         : new(80, 240 + index * 55, 326, 50);
 
     private void Menu()
     {
-        Panel(48, 48, 391, 624);
+        Panel(48, 48, Scene.Page == Screen.Settings ? 535 : 391, 624);
         for (int i = 0; i < 3; i++)
             Line(81 + i * 14, 146, 104 + i * 14, 100, i == 2 ? White : Aqua, 8);
         Styled(156, 145, "PRLX", TextRole.Logo, White, 249);
@@ -157,30 +157,21 @@ internal partial class SessionPanel : PilotPanel
             Screen.Confirm when Scene.Unsaved => "UNSAVED",
             _ => Scene.Page.ToString().ToUpperInvariant()
         }), TextRole.PanelTitle, Aqua, 325);
-        Line(82, 224, 404, 224, Frame);
+        Line(82, 224, Scene.Page == Screen.Settings ? 550 : 404, 224, Frame);
         int index = 0;
         foreach (string action in Scene.Options)
         {
             Rect2 area = MenuRow(index);
+            if (Scene.Page == Screen.Settings) { Setting(index++, action, area); continue; }
             float y = area.Position.Y;
             bool available = Scene.Available(action);
             bool focus = Scene.Choice == index;
             DrawRect(area, focus ? Aqua : new Color("102437"));
             Color color = focus ? Ink : available ? White : new("728494");
             string label = T(action);
-            if (CabinAudio.Channels.Contains(action))
-                label += "   ‹ " + Scene.Sound.Level(action) + " % ›";
-            if (action == "LANGUAGE") label += "    /    " + (Culture.Name == "pl" ? "Polski" : "English");
-            if (action == "TIME_CONTROL")
-            {
-                label += "    /    " + T(TimeLabel(Scene.TimeControl));
-                if (focus) TimeSettings();
-            }
-            if (action == "LIGHTS") label += "    /    " + T(Scene.SteadyLights ? "STEADY" : "PULSE");
-            if (action == "DISPLAY") label += "    /    " + T(Scene.Fullscreen ? "FULL" : "WINDOW");
-            float baseline = y + (Scene.Page == Screen.Settings ? 23 : 32);
+            float baseline = y + 32;
             Styled(99, baseline, label, TextRole.MainMenu, color, 262);
-            if (focus) Text(373, baseline, "→", 22, Ink, true);
+            if (focus && action is "NEW" or "LOAD" or "SAVE" or "SETTINGS" or "END_GAME" or "QUIT" or "SAVE_RETURN" or "SAVE_QUIT") Text(373, baseline, "→", 22, Ink, true);
             int row = index;
             if (available) _buttons.Add((area, () => Scene.SelectRow(row, Scene.Page != Screen.Hangar)));
             index++;
@@ -193,8 +184,6 @@ internal partial class SessionPanel : PilotPanel
             HangarReadout();
             return;
         }
-        Line(82, 604, 404, 604, Frame);
-        Text(82, 640, MenuKeys, 15, Soft, false, 325);
         if (Scene.Page == Screen.Title)
         {
             Panel(929, 598, 300, 74);
@@ -205,25 +194,50 @@ internal partial class SessionPanel : PilotPanel
 
     private static string TimeLabel(TimeMode mode) => "TIME_" + mode.ToString().ToUpperInvariant();
 
-    private void TimeSettings()
+    private void ScrollBar(float x, float y, float height, int first, int visible, int count)
     {
-        Panel(475, 230, 756, 350);
-        Styled(507, 272, T("TIME_TITLE"), TextRole.PanelTitle, Aqua, 490);
-        Text(1019, 272, Pair("settings.decrease", "settings.increase"), 18, Soft, true, 180, HorizontalAlignment.Right);
-        Line(507, 293, 1199, 293, Frame);
-        float y = 309;
-        foreach (var mode in Enum.GetValues<TimeMode>())
+        if (count <= visible) return;
+        float thumb = Math.Max(12, height * visible / count);
+        float offset = (height - thumb) * Math.Clamp(first / (float)(count - visible), 0, 1);
+        DrawRect(new Rect2(x, y, 5, height), Frame);
+        DrawRect(new Rect2(x, y + offset, 5, thumb), Aqua);
+    }
+
+    private void Setting(int index, string action, Rect2 area)
+    {
+        bool selected = Scene.Choice == index;
+        float y = area.Position.Y;
+        DrawRect(area, selected ? new Color("205155") : new Color("102437"));
+        if (selected) DrawRect(area, Aqua, false);
+        bool navigation = action is "BINDINGS" or "BACK";
+        bool number = CabinAudio.Channels.Contains(action);
+        Text(94, y + 22, T(action), 17, White, true, navigation ? 405 : 222);
+        string value = action switch
         {
-            string key = TimeLabel(mode);
-            bool selected = Scene.TimeControl == mode;
-            Rect2 area = new(507, y, 692, 74);
-            DrawRect(area, new Color("102437"));
-            if (selected) DrawRect(new Rect2(507, y, 4, 74), Aqua);
-            Text(527, y + 29, T(key), 21, selected ? Aqua : White, true);
-            Text(527, y + 55, T(key + "_HELP"), 17, selected ? White : Soft, false, 650);
-            _buttons.Add((area, () => Scene.SelectTimeControl(mode)));
-            y += 84;
+            "LANGUAGE" => Culture.Name == "pl" ? "Polski" : "English",
+            "TIME_CONTROL" => T(TimeLabel(Scene.TimeControl)),
+            "LIGHTS" => T(Scene.SteadyLights ? "STEADY" : "PULSE"),
+            "DISPLAY" => T(Scene.Fullscreen ? "FULL" : "WINDOW"),
+            _ => number ? Scene.Sound.Level(action) + " %" : "→"
+        };
+        float right = number ? 496 : 535;
+        Text(316, y + 22, value, 17, Aqua, true, right - 316, HorizontalAlignment.Right);
+        if (selected && number)
+        {
+            _buttons.Add((new(394, y, 38, 32), () => Scene.Dispatch("settings.decrease")));
+            _buttons.Add((new(507, y, 38, 32), () => Scene.Dispatch("settings.increase")));
         }
+        if (number)
+        {
+            Text(406, y + 23, "‹", 22, Aqua, true);
+            Text(522, y + 23, "›", 22, Aqua, true);
+        }
+        if (selected && !navigation && !number)
+        {
+            float width = Width(value, Typography.SemiBold, 17) + 22;
+            _buttons.Add((new(546 - width, y, width, 32), () => Scene.Dispatch("ui.activate")));
+        }
+        _buttons.Add((area, () => Scene.SelectRow(index, selected && navigation)));
     }
 
     private void HangarAffiliation()
@@ -311,7 +325,7 @@ internal partial class SessionPanel : PilotPanel
         Styled(74, 89, T("CATALOG"), TextRole.PanelTitle, White, 300);
         Text(385, 76, "NASA / JPL     ·     2026-12-25", 16, Soft);
         if (Scene.Selected?.UsesCsoc == true) Text(385, 100, "CSOC    /    " + T("CSOC"), 16, Aqua, false, 620);
-        ButtonAt(1034, 60, 162, KeyLabel("ui.back", "BACK"), () => Scene.Dispatch("ui.back"));
+        ButtonAt(1034, 60, 162, T("BACK"), () => Scene.Dispatch("ui.back"));
         Line(74, 115, 1196, 115, Frame);
         DrawRect(new Rect2(75, 131, 472, 40), new Color("142d41"));
         if (Scene.Query.Length == 0) Text(89, 157, T("SEARCH"), 17, Soft, true, 446);
@@ -323,10 +337,11 @@ internal partial class SessionPanel : PilotPanel
                 DrawRect(new Rect2(92 + Math.Min(available, Width(Scene.Query, size: 17)), 141, 2, 20), Aqua);
         }
         ButtonAt(75, 179, 48, "‹", () => Scene.Dispatch("catalog.category_previous"));
-        ButtonAt(129, 179, 364, KeyLabel("ui.focus_next", Scene.FilterType.ToString().ToUpperInvariant()), () => Scene.Dispatch("ui.focus_next"), Scene.Categories);
+        ButtonAt(129, 179, 364, T(Scene.FilterType.ToString().ToUpperInvariant()), () => Scene.Dispatch("ui.focus_next"), Scene.Categories);
         ButtonAt(499, 179, 48, "›", () => Scene.Dispatch("catalog.category_next"));
         var results = Scene.Results;
         int offset = Scene.Index / SessionScene.PageSize * SessionScene.PageSize;
+        ScrollBar(555, 229, 356, offset, SessionScene.PageSize, results.Length);
         for (int i = offset; i < Math.Min(offset + SessionScene.PageSize, results.Length); i++)
         {
             int k = i;
@@ -347,13 +362,11 @@ internal partial class SessionPanel : PilotPanel
             Text(x + 29, y + 22, label, 17, focus ? Ink : White, focus, 427 - (x - 81));
             _buttons.Add((area, () => Scene.SelectResult(k)));
         }
-        ButtonAt(75, 600, 218, KeyLabel("catalog.clear", "CLEAR_FILTERS"), () => Scene.Dispatch("catalog.clear"));
-        Text(305, 625, Pair("catalog.category_previous", "catalog.category_next"), 15, Soft, true, 243);
-        Text(75, 660, Pair("catalog.up", "catalog.down") + "   " + T("SELECT_ROW") + "     " +
-            Pair("catalog.left", "catalog.right") + "   " + T(Scene.Categories ? "CATEGORY" : "TREE"), 15, Soft, false, 475);
+        ButtonAt(75, 600, 218, T("CLEAR_FILTERS"), () => Scene.Dispatch("catalog.clear"));
+        ButtonAt(302, 600, 245, T("ENCYCLOPEDIA"), () => Scene.Dispatch("info.library"));
         int page = 0;
         foreach (string command in new[] { "ui.first", "ui.page_up", "ui.page_down", "ui.last" })
-            ButtonAt(611 + 149 * page++, 646, 137, Shortcut(command), () => Scene.Dispatch(command), false, 30);
+            ButtonAt(611 + 149 * page++, 646, 137, command switch { "ui.first" => "«", "ui.page_up" => "‹", "ui.page_down" => "›", _ => "»" }, () => Scene.Dispatch(command), false, 30);
         if (Scene.Notice != null) Text(611, 600, T(Scene.Notice), 16, Warn, true, 576);
         Line(576, 145, 576, 650, Frame);
         if (Scene.SelectedNode is not { } current)
@@ -403,10 +416,29 @@ internal partial class SessionPanel : PilotPanel
             " · " + T("ORBIT_KEY"), () => Scene.Dispatch("nav.orbit_target"));
     }
 
+    private void SurveyBulletin()
+    {
+        int index = Scene.Bulletin;
+        var report = SurveyReport.S17[index - 1];
+        var copy = Culture.Name == "pl" ? report.Pl : report.En;
+        Text(610, 163, T("SURVEY_ARCHIVE"), 15, Soft, false, 310);
+        ButtonAt(962, 132, 52, "‹", () => Scene.Dispatch("info.left"));
+        Text(1014, 158, $"{index} / {Flight.SurveyCount}", 16, White, true, 116, HorizontalAlignment.Center);
+        ButtonAt(1130, 132, 52, "›", () => Scene.Dispatch("info.right"));
+        Text(385, 201, report.Source, 16, Aqua, true, 398);
+        Text(795, 201, $"{T("PUBLISHED")} {report.Published:yyyy-MM-dd}    {T("RECEIVED")} T+{Clock(report.Received)}",
+            15, Soft, false, 390, HorizontalAlignment.Right);
+        Text(385, 235, copy.Headline, 21, White, true, 799);
+        Text(385, 264, copy.Evidence, 16, White, false, 799);
+        Text(385, 290, copy.Finding, 16, White, false, 799);
+        Text(385, 320, copy.Status, 16, Aqua, true, 380);
+    }
+
     private void Information()
     {
         Panel(40, 35, 1200, 650);
         Styled(74, 89, T("INFO"), TextRole.PanelTitle, White);
+        ButtonAt(495, 60, 248, T("ENCYCLOPEDIA"), () => Scene.Dispatch("info.library"));
         ButtonAt(755, 60, 243, KeyLabel("catalog.toggle", "CATALOG"), () => Scene.Dispatch("catalog.toggle"));
         ButtonAt(1034, 60, 162, KeyLabel("ui.back", "CLOSE"), () => Scene.Dispatch("ui.back"));
         Line(74, 115, 1196, 115, Frame);
@@ -426,21 +458,17 @@ internal partial class SessionPanel : PilotPanel
             Text(385, 167, T("TARGET_MISSING"), 18, Warn);
             return;
         }
-        Text(385, 167, NameOf(Scene.Article), 26, Aqua, true, 790);
-        if (Scene.Article == "K27" || Scene.Article == "S17" || Scene.Article == "55CNC")
+        bool survey = Scene.Article == "S17" && Scene.Bulletin > 0;
+        Text(385, 167, NameOf(Scene.Article), 26, Aqua, true, survey ? 215 : 790);
+        if (survey) SurveyBulletin();
+        else if (Scene.Article == "K27" || Scene.Article == "S17" || Scene.Article == "55CNC")
         {
             string key = Scene.Article switch
             {
                 "K27" => Flight.Identified ? "FOUND" : Flight.Located ? "FIT" : "REPORT",
-                "S17" => "NEWS" + Scene.Bulletin,
+                "S17" => "NEWS0",
                 _ => "ARCHIVE"
             };
-            if (Scene.Article == "S17" && Scene.Bulletin > 0)
-            {
-                ButtonAt(865, 132, 52, Shortcut("info.left"), () => Scene.Dispatch("info.left"));
-                Text(931, 158, "T+" + Clock(FlightSession.BulletinTimes[Scene.Bulletin - 1]) + "   " + Scene.Bulletin + " / " + Math.Min(3, Flight.Reports), 16, White, true, 188);
-                ButtonAt(1130, 132, 52, Shortcut("info.right"), () => Scene.Dispatch("info.right"));
-            }
             Text(385, 213, T(key), 19, White, true, 799);
             Styled(385, 247, T(key + "_NOTE"), TextRole.Body, Soft, 799);
         }
@@ -452,29 +480,31 @@ internal partial class SessionPanel : PilotPanel
             Reading(530, 213, 184, Number(radius / 1000, 1), "km", White);
             Styled(385, 247, Scene.SourceBody.UsesCsoc ? OrbitData(Scene.SourceBody) : T(id == World.Phobos ? "PHOBOS_NOTE" : "SOURCE"), TextRole.Body, Soft, 796);
         }
+        int offset = survey ? 38 : 0;
         if (!Flight.FarSide)
         {
-            Text(385, 285, T(Flight.Visible(Scene.Article) ? "CLEAR_SKY" : "BLOCKED"), 16, Warn, true);
-            ButtonAt(385, 312, 218, KeyLabel("scope.open", "OBSERVE"), () => Scene.Dispatch("scope.open"), true);
-            TargetButtons(615, 312, 567);
+            Text(survey ? 795 : 385, 285 + offset, T(Flight.Visible(Scene.Article) ? "CLEAR_SKY" : "BLOCKED"), 16, Warn, true, survey ? 390 : 799);
+            ButtonAt(385, 312 + offset, 218, KeyLabel("scope.open", "OBSERVE"), () => Scene.Dispatch("scope.open"), true);
+            TargetButtons(615, 312 + offset, 567);
         }
-        Line(385, 381, 1196, 381, Frame);
-        Styled(385, 420, T("LOG"), TextRole.PanelTitle, Aqua);
+        Line(385, 381 + offset, 1196, 381 + offset, Frame);
+        Styled(385, 420 + offset, T("LOG"), TextRole.PanelTitle, Aqua);
         if (Flight.Log.Count > 5)
         {
-            Text(890, 419, (Scene.LogPage + 1) + " / " + ((Flight.Log.Count + 4) / 5), 16, Soft, true);
-            ButtonAt(980, 392, 94, Shortcut("info.page_up"), () => Scene.Dispatch("info.page_up"));
-            ButtonAt(1088, 392, 94, Shortcut("info.page_down"), () => Scene.Dispatch("info.page_down"));
+            ScrollBar(1190, 438 + offset, 125, Scene.LogPage * 5, 5, Flight.Log.Count);
+            Text(890, 419 + offset, (Scene.LogPage + 1) + " / " + ((Flight.Log.Count + 4) / 5), 16, Soft, true);
+            ButtonAt(980, 392 + offset, 94, "‹", () => Scene.Dispatch("info.page_up"));
+            ButtonAt(1088, 392 + offset, 94, "›", () => Scene.Dispatch("info.page_down"));
         }
         int row = 0;
         foreach (var e in Flight.Log.Reverse().Skip(Scene.LogPage * 5).Take(5))
         {
-            float y = 454 + row++ * 29;
+            float y = 454 + offset + row++ * (survey ? 25 : 29);
             Styled(385, y, Clock(e.Tick / (double)Flight.Rate), TextRole.Telemetry, Soft);
             Text(546, y, NameOf(e.Id), 16, White, true, 638);
         }
-        if (row == 0) Text(385, 454, T("EMPTY"), 16, Soft);
-        Text(385, 634, Scene.Notice != null ? T(Scene.Notice) : Pair("info.previous", "info.next") + "    " + T("SELECT_ROW") + "     " + Pair("info.page_up", "info.page_down") + "    " + T("LOG"), 16, Warn, false, 807);
+        if (row == 0) Text(385, 454 + offset, T("EMPTY"), 16, Soft);
+        if (Scene.Notice != null) Text(385, 634, T(Scene.Notice), 16, Warn, false, 807);
     }
 
     private void Instrument()

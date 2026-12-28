@@ -2,6 +2,39 @@
 
 **Current build** — [M10 through M14](docs/06-roadmap.md#integration-plan), [M15](tasks/M15.md) and [M17](tasks/M17.md#flight-hardware) share one flight session. Run `tools/play.sh` or select **prlx** in the desktop menu. Choose **New game → Kepler → Enter**. In the cockpit, press **F4 → F3**, type `Mars`, select Mars and press **Insert → O → B**. Read the timeline and press **Enter** to approve. Press **Space** to fly if paused. Check the corrected orbit, change the altitude with **PgUp** and press **Enter**. At the next review press **Enter** to descend. See the [flight guide](README.md#plan-a-flight-to-mars) for the controls.
 
+## 2026-12-28 — Review of PRs #5 and #6
+
+### [PR #5](https://github.com/trelak-net/prlx/pull/5) · Planet maps and landing terrain (FIX-058 and FIX-064)
+
+The pilot needs recognizable bodies across Destinations, cameras and the telescope. The [map set](assets/planets/CREDITS.md) covers 11 bodies. The 11 JPEG hashes match the manifest. The orbital review used Earth, the Moon, Mars, Mimas and Vesta. A dark meridian on Vesta came from the edge of the source sheet. The renderer now blends the printed borders on Vesta and Mimas before generating mipmaps. The check compares both edges in each row. At 1280 × 720, the telescope resolved the Mars limb at 98 pixels from center against 97.78 expected.
+
+The merge keeps the off-center landing and walking frames from main. All four gear supports and the walking pilot sample [the same triangles](tasks/planetary-surfaces.md#surface-contact) as the renderer. When loading an older off-pad landing, the simulation checks the original contact before adjusting local height. The 29 surface and regional tests include a 75 m offset on each body, reload, invalid contact and ascent. The old Mars occlusion test sampled sky above the new slope. The revised test disables planetary disc masking for stars and requires zero star pixels through the opaque mesh.
+
+**Limits.** The LOLA and MOLA templates cover fixed equatorial regions. The rotating color map uses the flight meridian. A feature seen from orbit can differ from the relief at the landing site. Vesta has generated polar fill. The fine detail and the gear footprint are generated.
+
+### [PR #6](https://github.com/trelak-net/prlx/pull/6) · Settings, clocks and onboard research (FIX-047–053, FIX-055 and FIX-011)
+
+The [settings](docs/keyboard-map.md#menus-slots-and-profiles) use inline values, separate selection and editing, and expandable control groups. Scrollbars show position. The upper right holds the story clock, active play time and multiplier. The merge retains manual drift, tilt and spin readings. The story starts on 28 December 2070 to include the archived S-17 dates. The orbital data keeps its original epoch.
+
+**F6** in Information or Catalog opens the reader. A dedicated context lets **F1** and **F10** open help and the flight menu. Each layer retains its article ID and link index when the language or catalog changes. The registry has 106 commands in 28 contexts. `python3 encyclopedia/check.py` verified 137 Polish articles, 137 concise English entries and 283 directed references. Both translation files have 929 message IDs. The rendered checks cover the five catalog links in both directions in both languages, time and beacon values, numeric chevrons, saved controls and all three S-17 reports.
+
+### Combined checks
+
+Both builds passed with warnings treated as errors. `tools/check.sh --atlas` passed 265 .NET tests with the measured Atlas data, the independent M1 trace, 465 headless control assertions and the game scene checks. The short headless menu run still reports 24 ObjectDB instances at exit, as in the main build before the merges.
+
+The [rendered checks](README.md#check-maps-and-the-interface) used disposable profiles and scripted keyboard and pointer input. The 1280 × 720 run passed 668 assertions with descent captures. The 1920 × 1080 and 3840 × 2160 runs each passed 644 assertions. The sampled frames show the transition to the final burn, touchdown and ascent on both bodies. In a separate restart check the game retained English, 70 percent master volume, manual time control, steady beacons and the secondary pause binding **M**. The frame checks used the Dummy audio driver.
+
+[Landing benchmarks](tasks/M15.md#landing-benchmark) used Godot 4.8 .NET, OpenGL Compatibility, NVIDIA RTX 4060 Laptop GPU, driver 620.85.02 and an isolated 1280 × 720 Gamescope display. Each run used a fresh profile and cache. The test measures completed frames from the start of descent to the saved contact tick. It excludes site preparation and monitor presentation. The handover runs used **P**, a lateral thrust pulse and **P** again after three seconds.
+
+| Flight | Mean fps | Minimum frames in 1 s | Longest frame interval | Contact tick |
+| --- | ---: | ---: | ---: | ---: |
+| Moon, automatic | 59.6 | 49 | 224.0 ms | 4,613,880 |
+| Mars, automatic | 59.6 | 49 | 214.8 ms | 66,919,920 |
+| Moon, pilot handover | 59.1 | 41 | 330.4 ms | 4,694,040 |
+| Mars, pilot handover | 59.5 | 48 | 216.1 ms | 66,992,520 |
+
+**Next check.** All four runs exceeded 30 frames in every rolling second. Profile the isolated long frames with a fresh shader cache. Check a full human-controlled descent and the horizon on other trajectories.
+
 ## 2026-12-28 — Manual flight and surface contact (FIX-056 and FIX-057)
 
 Press **P** to take control during transfer, orbital maneuvers, station approach or descent. At a landing review, **P** starts the manual descent from the current orbit. Press **P** again to request a checked recovery. See [flight controls](README.md#take-control-during-a-flight) and [contact limits](README.md#follow-a-landing-on-the-moon-or-mars). At touchdown the first rendered frame and the automatic save use the same tick. The clock continues on the next frame.
@@ -24,12 +57,6 @@ Press **P** to take control during transfer, orbital maneuvers, station approach
 Choose **Land on the surface** in F4. The preview, active route and HUD identify the site. The same ship enters orbit, corrects the orbit and lowers periapsis before braking. **O** adds a review after correction. The generated deorbit targets are 15 km above the Moon and 90 km above Mars. The trajectory uses powered arcs and one terrain region per body. The ground track after a delayed review depends on the departure time.
 
 `PRLX_ATLAS_DATA="$PWD/local-data/atlas" dotnet test Prlx.slnx --no-restore -warnaserror` passed 240 tests. The tests include both bodies, a closed D01, a saved review, a second correction and touchdown. The rendered controls check on the RTX 4060 passed 505 assertions. See the [Mars preview](docs/f4/surface-plan.png). The next checks cover manual handover and terrain contact.
-
-## 2026-12-28 — Planet maps and shared terrain (FIX-064, FIX-058)
-
-[PR #5](https://github.com/trelak-net/prlx/pull/5) supplies 11 maps including partial Vesta data. The local terrain uses fixed equatorial LOLA and MOLA templates. The ship, pilot and renderer use the same height query. Restoring an earlier off-pad landing checks the old support heights before adjusting the ship and walker to the new terrain.
-
-**Verification.** All 11 JPEG hashes matched the manifest. The 29 surface and regional tests passed with the Atlas data available. On the RTX 4060 at 1280 × 720 the first run located sky in the old ridge test area. The new test switches off star masking by the spherical disc and checks the opaque slope with the mesh visible and hidden. The rendered suite passed 520 assertions. At 0.01° the Mars limb was 98 pixels from center against 97.78 expected. Repeat the landing speed tests after the HUD merge.
 
 ## 2026-12-28 — Cockpit reticle and destination globes (FIX-063 and FIX-064)
 
